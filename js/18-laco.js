@@ -22,6 +22,7 @@ function tick(now){
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   update(dt);
   const a = performance.now(); if (!drawViagem(now)) draw(now); PERF.drawMs += performance.now() - a; PERF.draws++;
+  if (typeof camera42 === "function") camera42(dt); // v58: câmera do zoom (42-visual)
   hudT += dt; if (hudT > .25){ hudT = 0; renderHudLight(); }
 }
 // leva 8: só mexe no DOM quando o valor muda (evita recalcular estilo/layout 4x por segundo à toa)
@@ -298,6 +299,7 @@ function draw(now){
     labels.push({ id, j, cx, by: sentado ? by + 2 : by, acao, off, deitado, some: esc && esc.a < .6 });
   }
   objs.sort((a, b) => a.z - b.z).forEach(o => o.f());
+  if (typeof fx42 === "function") fx42(tm); // v58: marquinha do toque e poeirinha dos passos
   if (typeof raiosSol34 === "function") raiosSol34(tm, hr); // v46: raios de sol pelas janelas
   if (typeof vidaFora37 === "function") vidaFora37(tm, hr); // v48: nuvem, borboletas, folhas lá fora
 
@@ -337,6 +339,7 @@ function draw(now){
     // (antes: dois createRadialGradient por luz, a cada quadro)
     let lsig = base + lc.width + "x" + lc.height;
     for (const L of lights) lsig += "|" + Math.round(L[0]) + "," + Math.round(L[1]) + "," + L[2] + "," + L[3] + "," + Math.round(L[4] * 50);
+    if (typeof sigLuz42 === "function") lsig += sigLuz42(); // v58: cômodos com a luz acesa
     if (lsig !== luzSig){
       luzSig = lsig;
       const l = lc.getContext("2d");
@@ -346,6 +349,7 @@ function draw(now){
       l.setTransform(1, 0, 0, 1, 0, TOPO); // v47: luzes na posição da cena
       l.globalCompositeOperation = "lighter";
       for (const [x, y, r, c, pw] of lights){ l.globalAlpha = clamp(pw * k, 0, 1); l.drawImage(luzSpr(c, r, 0), x - r, y - r, r * 2, r * 2); }
+      if (typeof luzesComodo42 === "function") luzesComodo42(l, k); // v58: luz de teto de quem está acordado no cômodo
       l.globalAlpha = 1; l.globalCompositeOperation = "source-over"; l.setTransform(1, 0, 0, 1, 0, 0);
     }
     ctx.globalCompositeOperation = "multiply"; ctx.drawImage(lc, 0, -TOPO);
