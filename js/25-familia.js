@@ -1262,18 +1262,18 @@ function famLabels(mctx, K, fs, tm){
   const f2 = Math.round(fs * .82);
   for (const v of famViews){
     const f = filhos[v.fid]; if (!f) continue;
-    if (v.dorme){ mctx.fillStyle = "#CECBF6"; mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace"; mctx.fillText("zZ", (v.cx + 5) * K, (v.by - 6) * K - Math.sin(tm / 400) * K * 1.5); continue; }
+    if (v.dorme){ mctx.fillStyle = "#CECBF6"; mctx.font = fonteJogo(fs); mctx.fillText("zZ", (v.cx + 5) * K, (v.by - 6) * K - Math.sin(tm / 400) * K * 1.5); continue; }
     if (v.eng){ if (v.chora) drawLabelBebe(mctx, K, fs, tm, { x: v.cx, y: v.by - 8, chora: 1 }); continue; }
     const top = (v.by - v.h - 3) * K, nm = f.nome || "";
-    if (nm){ mctx.font = "700 " + f2 + "px 'Pixelify Sans', monospace"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K); mctx.strokeStyle = "rgba(18,14,28,.85)"; mctx.strokeText(nm, v.cx * K, top); mctx.fillStyle = "#FFE6F0"; mctx.fillText(nm, v.cx * K, top); }
+    if (nm){ mctx.font = fonteJogo(f2); mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K); mctx.strokeStyle = "rgba(18,14,28,.85)"; mctx.strokeText(nm, v.cx * K, top); mctx.fillStyle = "#FFE6F0"; mctx.fillText(nm, v.cx * K, top); }
     const fase = (tm + hashStr(v.fid) % 9000) % 16000;
     if (v.brincaPet || fase < 2200){ mctx.font = Math.round(fs * 1.05) + "px sans-serif"; mctx.fillText(v.brincaPet ? "🐾" : v.humor.em, v.cx * K + 8 * K, top - f2 * .9 + Math.sin(tm / 260) * K * .8); }
   }
   for (const v of petViews13){
-    if (v.passaro && !v.triste && (tm + hashStr(v.id) % 5000) % 9000 < 1800){ mctx.fillStyle = "#FFF0B8"; mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace"; mctx.fillText("♪", (v.cx + 6) * K, (v.by - 4) * K - ((tm % 1800) / 1800) * K * 6); }
+    if (v.passaro && !v.triste && (tm + hashStr(v.id) % 5000) % 9000 < 1800){ mctx.fillStyle = "#FFF0B8"; mctx.font = fonteJogo(fs); mctx.fillText("♪", (v.cx + 6) * K, (v.by - 4) * K - ((tm % 1800) / 1800) * K * 6); }
     if (v.pose === "sleep"){ mctx.fillStyle = "#CECBF6"; mctx.fillText("zZ", (v.cx + 7) * K, (v.by - 12) * K - Math.sin(tm / 300) * K * 1.5); }
   }
-  mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace";
+  mctx.font = fonteJogo(fs);
 }
 { const f0 = drawLabels11; drawLabels11 = function(mctx, K, fs){ f0(mctx, K, fs); try { famLabels(mctx, K, fs, Date.now()); } catch(e){ console.error(e); } }; }
 // toque: criança, quem engatinha e bichinhos novos (antes do bichinho principal)

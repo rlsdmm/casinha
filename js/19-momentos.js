@@ -70,7 +70,7 @@ function bolha9(mctx, fs, sx, sy, txt){
   mctx.fillStyle = "#FFFFFF"; mctx.beginPath(); if (mctx.roundRect) mctx.roundRect(bx, by, bw, bh, 8); else mctx.rect(bx, by, bw, bh); mctx.fill();
   mctx.beginPath(); mctx.moveTo(sx - 4, by + bh - 1); mctx.lineTo(sx + 4, by + bh - 1); mctx.lineTo(sx, by + bh + 5); mctx.fill();
   mctx.fillStyle = "#1B1528"; mctx.textAlign = "left"; mctx.fillText(txt, bx + 6, by + bh - f2 * .3); mctx.textAlign = "center";
-  mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace";
+  mctx.font = fonteJogo(fs);
 }
 
 // =====================================================================

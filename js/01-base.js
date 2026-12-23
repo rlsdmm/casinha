@@ -17,6 +17,9 @@ const TOPO_ESCADA = [[15, 1], [16, 1]];           // em cima: patamar de onde se
 const RESERVA_ANDAR2 = [[14, 1], [15, 1], [16, 1]]; // em cima: passagem até o patamar (sem móvel)
 const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+// v59: fonte dos textos desenhados no canvas (nomes, placas, avisos), num ponto só. A Jersey 10 tem a letra mais baixinha
+// que a Pixelify (que ela substituiu porque o "C" parecia "O"), por isso o 1.25.
+const fonteJogo = px => "400 " + Math.round(px * 1.25) + "px 'Jersey 10', 'Pixelify Sans', monospace";
 const store = {
   get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
   set(k, v){ try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(e){} }

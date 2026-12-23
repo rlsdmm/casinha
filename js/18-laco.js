@@ -379,7 +379,7 @@ function draw(now){
   const K = canvas.width / (W * T), dpr = Math.min(window.devicePixelRatio || 1, 3);
   mctx.save(); mctx.translate(0, Math.round(TOPO * K)); // v47: nomes e balões acompanham a cena que desceu
   const fs = Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr));
-  mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace"; mctx.textAlign = "center"; mctx.textBaseline = "bottom";
+  mctx.font = fonteJogo(fs); mctx.textAlign = "center"; mctx.textBaseline = "bottom";
   // leva 8: nomes de quem está lado a lado não se encavalam ("AnBeto"): quem esbarra num nome já posto sobe uma linha
   const postos = [];
   for (const L of labels.slice().sort((a, b) => b.by - a.by || a.cx - b.cx)){
@@ -414,7 +414,7 @@ function draw(now){
     obst.push([bx, bx + tw + 12, byy, byy + bh, L.id]);
     L.bal = { txt, tw, bh, bx, byy };
   }
-  mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace";
+  mctx.font = fonteJogo(fs);
   for (const L of labels){
     if (L.some) continue;
     const sx = L.sx, top = L.top;
@@ -440,7 +440,7 @@ function draw(now){
       else mctx.fillRect(tx0 - 3, byy + bh - 1, 6, 5);
       const pe = top - fs - 4; if (byy < top && pe > byy + bh + 4) mctx.fillRect(tx0 - 1, byy + bh, 2, pe - byy - bh); // balão que subiu: rabinho comprido até o nome
       mctx.fillStyle = "#1B1528"; mctx.textAlign = "left"; mctx.fillText(txt, bx + 6, byy + bh - fs * .25, 80 * K); mctx.textAlign = "center";
-      mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace";
+      mctx.font = fonteJogo(fs);
     }
   }
   drawCasaLabels(mctx, K, fs, tm);
@@ -478,6 +478,6 @@ setTimeout(checarVersao, 15000); setInterval(checarVersao, 5 * 60000);
 document.addEventListener("visibilitychange", checarVersao);
 
 window.addEventListener("hashchange", boot);
-document.fonts && document.fonts.load("700 12px 'Pixelify Sans'").catch(() => {});
+document.fonts && document.fonts.load(fonteJogo(12), "Açúcar").catch(() => {});
 boot();
 requestAnimationFrame(tick);

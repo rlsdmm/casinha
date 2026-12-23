@@ -1009,7 +1009,7 @@ function drawLabels11(mctx, K, fs){
     mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K); mctx.strokeStyle = "rgba(18,14,28,.85)"; mctx.strokeText(nm, x, y);
     mctx.fillStyle = "#FFF4E0"; mctx.fillText(nm, x, y);
   }
-  mctx.textBaseline = "bottom"; mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace";
+  mctx.textBaseline = "bottom"; mctx.font = fonteJogo(fs);
 }
 // luzes dos móveis novos e girados; mural e quadro de troféus do zero (são itens de parede)
 function leva11Luzes(lights, ativo, tm){

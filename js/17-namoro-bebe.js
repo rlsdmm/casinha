@@ -649,7 +649,7 @@ function drawLabelBebe(mctx, K, fs, tm, v){
     const tw = mctx.measureText(txt).width, bh = f2 * 1.4, bx = clamp(sx - tw / 2 - 5, 2, canvas.width - tw - 12), byy = sy - bh - 6 * K / 4 - Math.abs(Math.sin(tm / 200)) * K;
     mctx.fillStyle = "#FFFFFF"; mctx.beginPath(); if (mctx.roundRect) mctx.roundRect(bx, byy, tw + 10, bh, 6); else mctx.rect(bx, byy, tw + 10, bh); mctx.fill();
     mctx.fillStyle = "#3A6FA8"; mctx.textAlign = "left"; mctx.fillText(txt, bx + 5, byy + bh - f2 * .25); mctx.textAlign = "center";
-    mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace";
+    mctx.font = fonteJogo(fs);
   } else if (v.dorme){ mctx.fillStyle = "#CECBF6"; mctx.fillText("z", sx + 6 * K, sy - Math.sin(tm / 400) * K * 1.5); }
 }
 function vigiarBebe(){

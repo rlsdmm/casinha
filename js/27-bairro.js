@@ -575,7 +575,7 @@ function lugarBg(id){
 }
 // ---- carros que passam (puro do tempo) ----
 const CORES_CARRO = ["#E8445E", "#5B8FD0", "#F6C667", "#7FD1B2", "#B49CF4", "#F2F2F2", "#F49A6A"];
-const carSpr = (cor, esq, roda) => sprite("car15:" + cor + ":" + (esq ? 1 : 0) + ":" + roda, 32, 15, (ox, oy) => {
+let carSpr = (cor, esq, roda) => sprite("car15:" + cor + ":" + (esq ? 1 : 0) + ":" + roda, 32, 15, (ox, oy) => {
   const c = cor, cL = sh(c, .3), cD = sh(c, -.25), vd = "#BFE6F7";
   const X = (a, w) => esq ? ox + 32 - a - w : ox + a;
   R(X(1, 30), oy + 6, 30, 6, c); R(X(2, 28), oy + 6, 28, 1, cL); R(X(1, 30), oy + 11, 30, 1, cD);
@@ -671,6 +671,7 @@ function drawBairro(now){
   ctx = lo.getContext("2d"); S = 1; ctx.imageSmoothingEnabled = false;
   const tm = Date.now(), t = srvNow(), oy = oyCena(), rua = c === "rua", cam = rua ? Math.round(EU15.cam) : 0;
   labels15.length = 0;
+  if (rua || c === "praca") ceu43(rua ? cam : 40, tm, climaAgora(), horaRua()); // v59: o céu é uma camada à parte (43-rua)
   if (rua){ garantirRuaBg(); ctx.drawImage(ruaBg, cam, 0, W * T, lo.height, 0, 0, W * T, lo.height); }
   else ctx.drawImage(lugarBg(c), 0, 0);
   ctx.save(); ctx.translate(-cam, oy);
@@ -680,8 +681,8 @@ function drawBairro(now){
     // janelas acesas das casas com gente (à noite)
     const hr = horaRua(), noite = hr >= 17.5 || hr < 6;
     if (noite) for (const L of LOTES){ if (!L.jan || !L.jan.length || !vis(L.x0 + L.w / 2, 80)) continue; if (casaAcesa(L, t)) for (const [x, y, w, h] of L.jan) R(x, y, w, h, "#F6D77A"); }
-    // água do chafariz que dá pra ver por cima da cerca
-    if (vis(88)) for (let i = 0; i < 3; i++){ const ph = (tm / 300 + i / 3) % 1; P(88 - 2 + i * 2, 92 - Math.round(Math.sin(ph * Math.PI) * 6), "#FFFFFF"); }
+    // água do chafariz que aparece no portão da praça
+    if (vis(88)) aguaPraca43(88, tm);
     // Lívia: cachorro na coleira; Dona Cida: regador
   } else {
     if (c === "praca"){
@@ -730,6 +731,7 @@ function drawBairro(now){
   const clima = (rua || c === "praca") ? climaAgora() : null;
   if (clima){ const n = clima === "garoa" ? 70 : 150, len = clima === "garoa" ? 2 : 4; ctx.fillStyle = clima === "garoa" ? "rgba(228,238,255,.55)" : "rgba(212,230,255,.75)"; for (let i = 0; i < n; i++){ const h = hash(i, 3, 777), y = ((tm / (clima === "garoa" ? 9 : 4) + h % 400) % (lo.height + 20)) - 10, x = ((h >>> 9) % 300 + y * .25 + cam * .2) % 300 - 6; ctx.fillRect(Math.round(x), Math.round(y), 1, len); } }
   luzCena(c, cam, clima, t);
+  if (rua) astros43(topo43, cam, tm, horaRua(), clima); else if (c === "praca") astros43(lugarBg(c).topo, 0, tm, horaRua(), clima);
   ctx.drawImage(vig, 0, 0);
   mctx.imageSmoothingEnabled = false; mctx.drawImage(lo, 0, 0, canvas.width, canvas.height);
   textosCena(mctx, c, cam, oy, tm, t);
@@ -751,7 +753,7 @@ function luzCena(c, cam, clima, t){
   const largura = c === "rua" ? RUA_W : W * T, oy = oyCena(), lights = [];
   if (c === "rua"){
     if (k > .3) for (const x of POSTES) lights.push([x + 7, 118 + oy, 46, "255,214,150", 1]);
-    if (k > .3) for (const L of LOTES) if (L.jan && casaAcesa(L, t)) for (const [x, y, w, h] of L.jan) lights.push([x + w / 2, y + h / 2 + oy, 20, "255,206,130", .8]);
+    if (k > .3) for (const L of LOTES) if (L.jan && casaAcesa(L, t)) { for (const [x, y, w, h] of L.jan) lights.push([x + w / 2, y + h / 2 + oy, 20, "255,206,130", .55]); if (L.jan.length) lights.push([L.x0 + L.w / 2, 98 + oy, 39, "255,206,130", .6]); }
   } else if (c === "praca"){ if (k > .3) for (const [x, y] of [[20, 110], [268, 110], [144, 70]]) lights.push([x, y + oy, 50, "255,214,150", 1]); }
   else for (const x of [60, 144, 228]) lights.push([x, 40 + oy, 70, "255,226,180", .7]);
   const sig = c + base + largura + "x" + lo.height + lights.map(L => L.join(",")).join("|");
@@ -772,20 +774,10 @@ const setas15 = [];
 const EMOJIS_PAPO = ["☕", "😂", "🌧️", "⚽", "🐶", "🍰", "🎵", "😮", "💬", "🌻", "📺", "👍"];
 function textosCena(mctx, c, cam, oy, tm, t){
   const K = canvas.width / (W * T), dpr = Math.min(window.devicePixelRatio || 1, 3), fs = Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr));
-  mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace"; mctx.textAlign = "center"; mctx.textBaseline = "bottom"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1);
+  mctx.font = fonteJogo(fs); mctx.textAlign = "center"; mctx.textBaseline = "bottom"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1);
   const nome = (txt, x, y, cor) => { mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(txt, x, y); mctx.fillStyle = cor; mctx.fillText(txt, x, y); };
   // placas
-  if (c === "rua"){
-    const fp = Math.round(fs * .8); mctx.font = "700 " + fp + "px 'Pixelify Sans', monospace";
-    for (const L of LOTES){
-      const txt = L.lugar ? LUGARES[L.lugar].nome : L.nossa ? (nomeCasa || nomeCasaPadrao()) : L.placa ? "Amigos" : L.salao ? "Salão" : null; if (!txt) continue;
-      const bx = (L.lugar === "praca" ? L.porta : L.nossa ? L.porta : L.placa ? L.porta : L.x0 + L.w / 2) - cam, by = (L.lugar === "praca" ? 95 : L.nossa ? 75 : L.placa ? 101 : L.lugar === "mercado" ? 74 : L.lugar === "academia" ? 70 : L.salao ? 75 : 73) + oy;
-      if (bx < -60 || bx > W * T + 60) continue;
-      mctx.fillStyle = "#FFF4E0"; mctx.save(); mctx.beginPath(); const lw = (L.nossa ? 50 : L.placa ? 22 : L.lugar === "praca" ? 50 : L.salao ? 50 : L.w - 32) * K; mctx.rect((bx * K) - lw / 2, (by - 12) * K, lw, 14 * K); mctx.clip();
-      mctx.fillText(txt, bx * K, (by - .5) * K, lw - 4); mctx.restore();
-    }
-    mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace";
-  }
+  if (c === "rua") letreiros43(mctx, K, fs, cam, oy);
   // conversa entre vizinhos (balões com emoji, iguais em todo aparelho)
   const aqui = VIZ_IDS.filter(id => npcVis[id]), bl = Math.floor(tB(t) / 6000), pares = [];
   for (let i = 0; i < aqui.length; i++) for (let j = i + 1; j < aqui.length; j++){ const a = npcVis[aqui[i]], b = npcVis[aqui[j]]; if (Math.abs(a.x - b.x) < 46 && Math.abs(a.y - b.y) < 30 && !a.st.anda && !b.st.anda) pares.push([aqui[i], aqui[j]]); }
@@ -816,7 +808,7 @@ function textosCena(mctx, c, cam, oy, tm, t){
       mctx.fillStyle = "rgba(27,21,40,.78)"; mctx.beginPath(); if (mctx.roundRect) mctx.roundRect(x, y, bw, bh, 8); else mctx.rect(x, y, bw, bh); mctx.fill();
       mctx.fillStyle = "#FFFFFF"; mctx.textAlign = "left"; mctx.fillText(txt, x + 7, y + bh - fpx * .42, tw); mctx.textAlign = "center";
       setas15.push({ x, y, w: bw, h: bh, lote: l.length ? l[0][1].id : null, lado });
-      mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace";
+      mctx.font = fonteJogo(fs);
     }
   }
 }
@@ -1660,7 +1652,7 @@ function drawFerias(now){
   ctx.drawImage(vig, 0, 0);
   mctx.imageSmoothingEnabled = false; mctx.drawImage(lo, 0, 0, canvas.width, canvas.height);
   const K = canvas.width / (W * T), dpr = Math.min(window.devicePixelRatio || 1, 3), fs = Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr));
-  mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace"; mctx.textAlign = "center"; mctx.textBaseline = "bottom"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1);
+  mctx.font = fonteJogo(fs); mctx.textAlign = "center"; mctx.textBaseline = "bottom"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1);
   for (const [id, [x, y]] of Object.entries(nomes)){ const nm = nomeDe(id); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(nm, x * K, (y + oy) * K); mctx.fillStyle = id === pid ? "#FFFFFF" : "#E6DEFF"; mctx.fillText(nm, x * K, (y + oy) * K); }
   bolha9(mctx, fs, canvas.width / 2, (12 + oy) * K + fs * 1.6, d.em + " " + d.lugar + " · dia " + (feDia() + 1) + " de " + f.dias);
   return true;

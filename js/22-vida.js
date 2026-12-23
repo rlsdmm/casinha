@@ -918,13 +918,13 @@ const humorMudou = {};
     if (id === pid) for (const f of flutua12){
       const age = t - f.at; if (age < 0 || age > 1800) continue;
       mctx.globalAlpha = clamp(1.6 - age / 1100, 0, 1);
-      mctx.font = "700 " + Math.round(fs * .9) + "px 'Pixelify Sans', monospace"; mctx.textAlign = "center";
+      mctx.font = fonteJogo(Math.round(fs * .9)); mctx.textAlign = "center";
       const yy = top - fs * 2 - age / 1800 * fs * 1.6;
       mctx.lineWidth = Math.max(3, K); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(f.txt, sx + 4 * K, yy);
       mctx.fillStyle = "#FFF4E0"; mctx.fillText(f.txt, sx + 4 * K, yy); mctx.globalAlpha = 1;
     }
   }
-  mctx.font = "700 " + fs + "px 'Pixelify Sans', monospace";
+  mctx.font = fonteJogo(fs);
 }; }
 
 // ---------------- painel do jogador: Humor, Traços, Desejos, Habilidades ----------------
