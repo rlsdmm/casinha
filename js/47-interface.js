@@ -16,6 +16,7 @@
 // ---------------------------------------------------------------------
 const RE47 = /\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?(?:\u200D\p{Extended_Pictographic}(?:\uFE0F|\p{Emoji_Modifier})?)*\uFE0F?|[\u2713\u232B]/gu;
 const TEM47 = /[\p{Extended_Pictographic}\u2713\u232B]/u;
+const RED47 = new RegExp(RE47.source + "|[★☆♪↻▲▼]", "gu"), TEMD47 = /[\p{Extended_Pictographic}\u2713\u232B★☆♪↻▲▼]/u; // só nos textos da página (no canvas esses sinais seguem como letra)
 const FORA47 = /^[©®™‼⁉ℹ↔↕↖↗↘↙♀♂]/;
 const CONT47 = [30, 20, 44]; // contorno
 const SETA47 = { C: "#FFF3DC", c: "#D9BE98" };
@@ -27,6 +28,13 @@ const DES47 = {
   "▶": [["CC........", "CCCC......", "CCCCCC....", "CCCCCCCC..", "CCCCCCCCCC", "CCCCCCCCcc", "CCCCCCcc..", "CCCCcc....", "CCcc......", "cc........"], SETA47],
   "⌫": [[".......PPPP.", "......PPPPPP", ".....PPPPPPP", "....PPPPPPPp", "...WPPPPPPp.", "..WWWPPPPp..", ".WWWWWPPp...", "WWWWWWWp....", "wWWWWWw.....", ".wWWWw......", "..www......."], { P: "#F28CB0", p: "#C45E86", W: "#FFF6E6", w: "#D8C4A4" }],
   "↩": [["...C........", "..CC........", ".CCCCCCCC...", "CCCCCCCCCC..", ".CCccccCCCC.", "..CC....CCC.", "...c.....CC.", "........CCC.", "...CCCCCCC..", "...ccccccc.."], SETA47],
+  "★": [[".....Y.....", "....YYY....", "....YWY....", "YYYYWYYYYYy", ".YYYYYYYYy.", "..YYYYYYy..", "..YYYYYYy..", ".YYYYyYYYy.", ".YYy...yYy.", ".y.......y."], { Y: "#FFD257", y: "#D9942E", W: "#FFF6D0" }],
+  "☆": [[".....Y.....", "....YYY....", "....YYY....", "YYYYYYYYYYy", ".YYYYYYYYy.", "..YYYYYYy..", "..YYYYYYy..", ".YYYYyYYYy.", ".YYy...yYy.", ".y.......y."], { Y: "#8E7FB0", y: "#6E5F92" }],
+  "♪": [["...CCCCCC", "...CCCCCC", "...CC..CC", "...CC..CC", "...CC..CC", "...CC..CC", ".CCCC.CCC", "CCCCCCCCC", "CCCC.CCCC", ".cc...cc."], SETA47],
+  "↻": [["...CCCC..CC", ".CCCCCCCCCC", ".CCc..cCCCC", "CCc...CCCCC", "CC.........", "CC.......CC", "CCc.....cCC", ".CCc...cCC.", ".CCCCCCCCc.", "...cccccc.."], SETA47],
+  "▲": [[".....G.....", "....GGG....", "...GGGGG...", "..GGGGGGG..", ".GGGGGGGGG.", "GGGGGGGGGGG", "ggggggggggg"], { G: "#7FE0B8", g: "#3F9F7E" }],
+  "▼": [["RRRRRRRRRRR", "RRRRRRRRRRR", ".RRRRRRRRr.", "..RRRRRRr..", "...RRRRr...", "....RRr....", ".....r....."], { R: "#F28C94", r: "#B84A58" }],
+  "⬜": [["BBBBBBBBBBBB", "BLLLLLLLLLLB", "BLFFFFFFFFFB", "BLFFFFFFFFFB", "BLFFFFFFFFFB", "BLFFFFFFFFFB", "BLFFFFFFFFFB", "BLFFFFFFFFFB", "BLFFFFFFFFFB", "BLFFFFFFFFFB", "BLFFFFFFFFFB", "BBBBBBBBBBBB"], { B: "#C3B8DC", L: "#0F0A1A", F: "#241B3A" }], // caixinha vazia (a cheia é o ✅)
   // necessidades e dinheiro (chaves internas, usadas pela faixa)
   "n:fome": [["......MMMM..", "....MMMMMMM.", "...MMLLMMMMm", "...MLLMMMMMm", "...MMMMMMMMm", "...MMMMMMMm.", "....MMMMMm..", "...WmmMmm...", "..WWw.......", "WWWw........", "WwWw........", ".Ww........."], { M: "#E08A3C", L: "#FFC98A", m: "#A8572A", W: "#FFF6E6", w: "#D8C4A4" }],
   "n:energia": [["......YYYY", ".....YYYY.", "....YYYY..", "...YYYY...", "..YYYYYYY.", ".YYYYYYy..", "....YYYy..", "...YYYy...", "...YYy....", "..YYy.....", "..Yy......"], { Y: "#FFE066", y: "#E0A93A" }],
@@ -38,7 +46,7 @@ const DES47 = {
 // a aba e o título do painel usam o mesmo desenho
 for (const [e, k] of [["🏠", "casa"], ["✨", "eu"], ["🎮", "diversao"], ["⚙", "ajustes"]]) if (ICONES42[k]) DES47[e] = ICONES42[k];
 DES47["◀"] = [DES47["▶"][0].map(r => [...r].reverse().join("")), SETA47];
-const IGUAL47 = { "❤": "♥", "★": "⭐", "✔": "✓" };
+const IGUAL47 = { "❤": "♥", "✔": "✓" };
 
 const G47 = 16, icones47 = new Map();
 const novaTela47 = (w, h) => { const c = document.createElement("canvas"); c.width = w; c.height = h; return c; };
@@ -89,16 +97,16 @@ function spanIcone47(e, cls){
 }
 const PULA47 = /^(SCRIPT|STYLE|TEXTAREA|OPTION|TITLE|SELECT)$/;
 function vestirTexto47(n){
-  const p = n.parentNode, t = n.data; if (!p || !t || !TEM47.test(t) || p.nodeType !== 1 || PULA47.test(p.nodeName) || p.namespaceURI !== "http://www.w3.org/1999/xhtml" || p.classList.contains("e47")) return;
+  const p = n.parentNode, t = n.data; if (!p || !t || !TEMD47.test(t) || p.nodeType !== 1 || PULA47.test(p.nodeName) || p.namespaceURI !== "http://www.w3.org/1999/xhtml" || p.classList.contains("e47")) return;
   let i = 0, mudou = false; const f = document.createDocumentFragment();
-  for (const m of t.matchAll(RE47)){
+  for (const m of t.matchAll(RED47)){
     if (FORA47.test(m[0])) continue; const s = spanIcone47(m[0], m[0] === "✅" && m.index === 0 ? "sim47" : ""); if (!s) continue;
     if (m.index > i) f.append(t.slice(i, m.index)); f.append(s); i = m.index + m[0].length; mudou = true;
   }
   if (!mudou) return; if (i < t.length) f.append(t.slice(i)); n.replaceWith(f);
 }
 function vestir47(raiz){
-  if (!raiz.textContent || !TEM47.test(raiz.textContent)) return;
+  if (!raiz.textContent || !TEMD47.test(raiz.textContent)) return;
   const w = document.createTreeWalker(raiz, NodeFilter.SHOW_TEXT), l = []; while (w.nextNode()) l.push(w.currentNode);
   for (const n of l) vestirTexto47(n);
 }
