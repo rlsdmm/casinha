@@ -114,18 +114,26 @@ vestir47(document.body);
 // 2. Canvas grande: ícones no meio do texto, balões e plaquinhas em pixel
 // ---------------------------------------------------------------------
 {
-  const g = canvas.getContext("2d"), P0 = CanvasRenderingContext2D.prototype, ft = P0.fillText, st = P0.strokeText;
+  const g = canvas.getContext("2d"), P0 = CanvasRenderingContext2D.prototype, ft = P0.fillText, st = P0.strokeText, mt = P0.measureText;
+  const corpo = c => parseFloat((/([\d.]+)px/.exec(c.font) || [0, 16])[1]), lado = (ic, px) => Math.max(1, Math.round(px * 1.15 / ic.c.width)) * ic.c.width, vao = px => Math.max(1, Math.round(px * .08));
+  // a medida conta o tamanho do ícone desenhado, e não o da letra do sistema: as plaquinhas ficam certas em qualquer aparelho
+  g.measureText = function(t){
+    t = String(t); if (!TEM47.test(t)) return mt.call(this, t);
+    let w = 0, i = 0; const px = corpo(this);
+    for (const m of t.matchAll(RE47)){ const ic = FORA47.test(m[0]) ? null : icone47(m[0]); if (!ic) continue; w += (m.index > i ? mt.call(this, t.slice(i, m.index)).width : 0) + lado(ic, px) + vao(px) * 2; i = m.index + m[0].length; }
+    return { width: w + (i < t.length ? mt.call(this, t.slice(i)).width : 0) };
+  };
   const escrever = (nat, enche) => function(t, x, y, larg){
     t = String(t);
     if (!TEM47.test(t)) return larg === undefined ? nat.call(this, t, x, y) : nat.call(this, t, x, y, larg);
-    const tot = this.measureText(t).width, f = larg !== undefined && tot > larg ? larg / tot : 1, al = this.textAlign, bl = this.textBaseline, px = parseFloat((/([\d.]+)px/.exec(this.font) || [0, 16])[1]);
+    const tot = this.measureText(t).width, f = larg !== undefined && tot > larg ? larg / tot : 1, al = this.textAlign, bl = this.textBaseline, px = corpo(this);
     this.save(); this.translate(x, y); if (f !== 1) this.scale(f, 1); this.textAlign = "left"; this.imageSmoothingEnabled = false;
     let cx = al === "center" ? -tot / 2 : al === "right" || al === "end" ? -tot : 0, i = 0;
     const txt = s => { if (s){ nat.call(this, s, cx, 0); cx += this.measureText(s).width; } };
     for (const m of t.matchAll(RE47)){
       const ic = FORA47.test(m[0]) ? null : icone47(m[0]); if (!ic) continue;
       txt(t.slice(i, m.index)); i = m.index + m[0].length;
-      const w = this.measureText(m[0]).width, n = Math.max(1, Math.round(px * 1.15 / ic.c.width)) * ic.c.width, meio = bl === "middle" ? 0 : bl === "bottom" ? -px * .5 : bl === "top" || bl === "hanging" ? px * .5 : -px * .34;
+      const n = lado(ic, px), w = n + vao(px) * 2, meio = bl === "middle" ? 0 : bl === "bottom" ? -px * .5 : bl === "top" || bl === "hanging" ? px * .5 : -px * .34;
       if (enche) this.drawImage(ic.c, Math.round(x + cx + (w - n) / 2) - x, Math.round(y + meio - n / 2) - y, n, n);
       cx += w;
     }
@@ -224,7 +232,8 @@ function hud47(){
   for (const w of $("needs").children) w.classList.toggle("baixa47", !!me && me.needs[w.dataset.id] < 25);
   const o = document.body.classList.contains("ferias15on") ? "f" : document.body.classList.contains("fora15") ? "r" : ""; if (o !== onde47){ onde47 = o; $("status").dataset.sig = ""; renderHud(); }
 }
-const livre47tx = () => onde47 === "f" ? "De férias. Aproveitem!" : onde47 === "r" ? "Livre. Toque onde quer ir." : "Livre. Toque em algo na casa.";
+// a dica some em tela muito estreita, em vez de ficar cortada
+function livre47tx(){ const s = el("span", "muted", onde47 === "f" ? "De férias." : "Livre."); s.append(el("span", "dica47", onde47 === "f" ? " Aproveitem!" : onde47 === "r" ? " Toque pra andar." : " Toque em algo!")); return s; }
 
 const obra47 = btn("", "obra47btn", () => setMode(mode === "build" ? "live" : "build")); $("stage").append(obra47);
 function obraBtn47(){
@@ -243,12 +252,19 @@ obraBtn47();
 const colunas47 = window.matchMedia ? matchMedia("(min-width:1000px), (min-width:640px) and (max-height:520px)") : { matches: false };
 // altura da janela que não muda quando a barra do navegador do celular aparece e some
 const regua47 = el("div"); regua47.setAttribute("aria-hidden", "true"); regua47.style.cssText = "position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none"; document.body.append(regua47);
+// celular deitado: o menu vira coluna na esquerda e a fala vai pro lado, pra casa usar a altura toda
+const deitado47 = window.matchMedia ? matchMedia("(min-width:640px) and (max-height:520px)") : { matches: false };
+function lugarFala47(){
+  const t = $("talk"), d = deitado47.matches; if (digitando29 || (t.parentNode.id === "lado47") === d) return;
+  if (d) faixa47.before(t); else document.querySelector(".esq47").append(t);
+}
 const visivel47 = e => !!e && !e.hidden && e.getClientRects().length > 0;
 // quanto sobra pra casa: janela menos cabeçalho, faixa, fala, cartões da cena e menu de baixo
 function livre47(){
+  lugarFala47();
   const st = $("stage"), nav = $("nav16"), vh = regua47.offsetHeight || window.innerHeight, topo = st.getBoundingClientRect().top + window.scrollY;
-  let baixo = Math.max(nav ? nav.offsetHeight : 0, 66) + (window.innerWidth >= 700 ? 26 : 8);
-  const l = colunas47.matches ? ["talk"] : ["faixa47", "viagemCard", "ruaCard", "feriasCard", "talk"];
+  let baixo = deitado47.matches ? 10 : Math.max(nav ? nav.offsetHeight : 0, 66) + (window.innerWidth >= 700 ? 26 : 8);
+  const l = deitado47.matches ? [] : colunas47.matches ? ["talk"] : ["faixa47", "viagemCard", "ruaCard", "feriasCard", "talk"];
   if (mode !== "build") for (const id of l){ const e = $(id); if (visivel47(e)) baixo += e.offsetHeight + 8; }
   return vh - topo - baixo;
 }
@@ -257,4 +273,4 @@ if (window.ResizeObserver){
   let pend = 0; const ro = new ResizeObserver(() => { if (pend) return; pend = requestAnimationFrame(() => { pend = 0; if (!$("screenGame").hidden && !digitando29) resize(); }); });
   for (const e of [faixa47, $("talk"), $("viagemCard"), $("ruaCard"), $("feriasCard"), document.querySelector("header"), document.querySelector("#screenGame .toolbar")]) if (e) ro.observe(e);
 }
-if (colunas47.addEventListener) colunas47.addEventListener("change", () => { if (!$("screenGame").hidden) resize(); });
+for (const q of [colunas47, deitado47]) if (q.addEventListener) q.addEventListener("change", () => { if (!$("screenGame").hidden) resize(); });

@@ -335,7 +335,7 @@ function renderHud(){
     st.append(el("span", null, me.acao.nome));
     const pr = el("div", "prog"); const i = el("i"); i.id = "progBar"; pr.append(i); st.append(pr);
     const b = el("button", "btn ghost small", "Parar"); b.type = "button"; b.onclick = () => setAcao(null); st.append(b);
-  } else st.append(el("span", "muted", me.path.length ? "Andando..." : livre47tx()));
+  } else st.append(me.path.length ? el("span", "muted", "Andando...") : livre47tx());
 }
 function renderPeople(){
   const box = $("people");

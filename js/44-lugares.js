@@ -14,6 +14,9 @@ function caixa44(x, y, w, h, t){ R(x - 1, y - 1, w + 2, h + 2, t.o); R(x, y, w, 
 function prateleira44(x, y, w){ const m = MAD43; R(x - 1, y - 1, w + 2, 5, m.o); R(x, y, w, 3, m.m); R(x, y, w, 1, m.ll); R(x, y + 2, w, 1, m.d); R(x + 1, y + 4, w, 2, SOMB43); for (const a of [x + 5, x + w - 8]){ R(a, y + 4, 3, 4, m.o); R(a + 1, y + 4, 1, 3, m.l); } }
 function pote44(x, by, cor){ const t = tons43(cor); R(x - 1, by - 9, 8, 9, "#4A4456"); R(x, by - 6, 6, 5, t.m); R(x, by - 6, 6, 1, t.l); R(x, by - 8, 6, 2, "#C9DAD8"); R(x, by - 7, 1, 6, "#E8F2EE"); R(x + 5, by - 5, 1, 4, t.d); R(x - 1, by - 11, 8, 3, MAD43.o); R(x, by - 10, 6, 1, MAD43.l); }
 function xicara44(x, by, cor){ const t = tons43(cor || "#EFE6D6"); R(x - 1, by - 5, 7, 5, t.o); R(x, by - 4, 5, 3, t.m); R(x, by - 4, 5, 1, t.ll); R(x + 4, by - 3, 1, 2, t.d); R(x + 6, by - 4, 1, 3, t.o); }
+// xícara cheia, de cima, no pires (nas mesas; na prateleira vai a xicara44, de lado)
+const CAFEZINHO44 = ["..ooooo...", ".oWWWWWo..", ".oWccCWooo", ".omWWWdo.o", ".SommdoSo.", ".sSoooSs..", "..sssss..."];
+function cafezinho44(x, by, vira){ mapa43(x, by - 7, vira ? CAFEZINHO44.map(l => l.split("").reverse().join("")) : CAFEZINHO44, { o: "#5A4038", W: "#FFFDF4", m: "#EFE2CC", d: "#CDB99C", c: "#7A4A2C", C: "#A86E42", S: "#FFF6E4", s: "#D9C6A6" }); }
 function pacote44(x, by, cor){ const t = tons43(cor); R(x - 1, by - 12, 9, 12, t.o); R(x, by - 11, 7, 10, t.m); R(x, by - 11, 7, 2, t.d); R(x, by - 9, 1, 8, t.l); R(x + 6, by - 9, 1, 8, t.d); R(x + 1, by - 7, 5, 4, "#F0E2C6"); R(x + 3, by - 6, 1, 2, "#7A4A34"); }
 function garrafa44(x, by, cor){ const t = tons43(cor); R(x + 1, by - 14, 4, 4, t.o); R(x + 2, by - 13, 2, 3, t.l); R(x, by - 11, 6, 11, t.o); R(x + 1, by - 10, 4, 9, t.m); R(x + 1, by - 10, 1, 9, t.ll); R(x + 4, by - 9, 1, 8, t.d); R(x + 1, by - 6, 4, 3, "#F0E2C6"); }
 function pendente44(x, y0, y, cor){ const t = tons43(cor); R(x, y0, 1, y - y0, "#3A3040"); mapa43(x - 6, y, ["....ooooo....", "...olmmmdo...", "..olmmmmddo..", ".olmmmmmmddo.", "olmmmmmmmmddo", "ooooooooooooo", "...YyWWyY....", "....YyyY....."], { o: t.o, l: t.ll, m: t.m, d: t.d, Y: "#E9B85A", y: "#F6D88A", W: "#FFF6D6" }); }
@@ -60,7 +63,7 @@ function mesa44(x, by, i){
   const m = MAD43; elipse43(x, by, 10, 2, SOMB43);
   R(x - 6, by - 3, 12, 4, m.o); R(x - 5, by - 2, 10, 2, m.m); R(x - 5, by - 2, 10, 1, m.l); R(x - 2, by - 10, 4, 9, m.o); R(x - 1, by - 10, 2, 8, m.m); R(x - 1, by - 10, 1, 8, m.l);
   elipse43(x, by - 11, 11, 5, m.o); elipse43(x, by - 12, 11, 5, m.o); elipse43(x, by - 11, 10, 4, m.d); elipse43(x, by - 13, 10, 4, m.m); elipse43(x - 1, by - 14, 8, 2, mix(m.m, m.l, .55)); R(x - 6, by - 16, 8, 1, m.ll);
-  xicara44(x - 8, by - 12); xicara44(x + 4, by - 11); // xícaras e vasinho
+  cafezinho44(x - 9, by - 11, 0); cafezinho44(x + 3, by - 10, 1); // xícaras no pires e vasinho
   R(x - 2, by - 19, 5, 6, "#3E5668"); R(x - 1, by - 18, 3, 4, "#8FB4C0"); P(x - 1, by - 18, "#D8ECEC"); const f = ["#E2606A", "#F0C868", "#F2A9BC"][i % 3]; R(x, by - 22, 1, 4, "#4F7F46"); P(x - 1, by - 21, "#6FA060"); P(x + 1, by - 20, "#6FA060"); R(x - 1, by - 24, 3, 2, f); P(x, by - 25, f); P(x, by - 24, "#FFF1C2"); P(x + 2, by - 22, f);
 }
 LUG_DRAW.cafe = function(){
@@ -80,7 +83,7 @@ LUG_DRAW.cafe = function(){
   for (const [x, , w] of JANELAS44.cafe){ for (let i = 0; i < w; i++) for (let j = 0; j < 9; j++){ const q = ((i >> 1) + (j >> 1)) % 2, a = (i >> 1) % 2 && (j >> 1) % 2; P(x + i, 7 + j, a ? "#B5505A" : q ? "#D08A88" : "#F1E2CC"); } R(x, 15, w, 1, "#A5505A"); for (let i = 1; i < w; i += 4) R(x + i, 16, 2, 1, "#D08A88"); R(x - 1, 6, w + 2, 1, m.l); }
   R(100, 38, 65, 5, CREME43.o); R(101, 39, 63, 3, CREME43.l); R(101, 41, 63, 1, CREME43.d); vasoFlor43(105, 39, "#E2606A"); vasoFlor43(147, 39, "#F0C868");
   // atrás do balcão: azulejo, prateleiras e o móvel da cafeteira
-  R(168, 1, 116, 47, az.d); for (let y = 1, l = 0; y < 48; y += 5, l++) for (let x = 168 - (l % 2) * 5; x < 284; x += 10){ const a = Math.max(168, x), b = Math.min(284, x + 9); if (b > a){ R(a, y, b - a, 4, az.m); R(a, y, b - a, 1, az.ll); } } R(167, -oy + 9, 1, 0, az.o); R(167, 0, 118, 1, m.o); R(167, 1, 1, 47, m.o); R(284, 1, 1, 47, m.o);
+  R(168, 1, 116, 47, az.d); for (let y = 1, l = 0; y < 48; y += 5, l++) for (let x = 168 - (l % 2) * 5; x < 284; x += 10){ const a = Math.max(168, x), b = Math.min(284, x + 9); if (b > a){ R(a, y, b - a, 4, az.m); R(a, y, b - a, 1, az.ll); } } R(167, 0, 118, 1, m.o); R(167, 1, 1, 47, m.o); R(284, 1, 1, 47, m.o);
   prateleira44(172, 14, 56); prateleira44(172, 32, 56);
   pote44(175, 14, "#6B4430"); pote44(184, 14, "#A8764A"); pacote44(195, 14, "#A9594E"); pacote44(204, 14, "#5F7F8E"); garrafa44(214, 14, "#C98A3A"); garrafa44(221, 14, "#6E9A60");
   for (let i = 0; i < 4; i++) xicara44(175 + i * 8, 32, ["#EFE6D6", "#C9675E", "#EFE6D6", "#6E94A0"][i]); for (let i = 0; i < 2; i++) xicara44(179 + i * 8, 27, i ? "#E3B65A" : "#EFE6D6"); pacote44(208, 32, "#7A9A6A"); pacote44(217, 32, "#8A5A40");
@@ -163,7 +166,7 @@ LUG_DRAW.mercado = function(){
   // geladeiras de porta de vidro
   { const x0 = 188, y0 = 2; R(x0 - 1, y0 - 1, 98, 62, aco.o); R(x0, y0, 96, 60, aco.m); R(x0, y0, 96, 1, aco.ll); R(x0, y0 + 1, 96, 7, "#5F86A8"); R(x0, y0 + 1, 96, 1, "#9FC4DC"); R(x0, y0 + 8, 96, 1, aco.dd);
     for (let d = 0; d < 3; d++){ const x = x0 + 2 + d * 31, y = y0 + 11; R(x, y, 30, 41, aco.o); R(x + 1, y + 1, 28, 39, "#DCEEF0"); R(x + 1, y + 1, 28, 2, "#FFFFFF");
-      for (let l = 0; l < 4; l++){ const yy = y + 10 + l * 10; for (let i = 0, px = x + 2; px < x + 26; i++){ const q = hash(i, d * 4 + l, 487); if (d === 0){ R(px, yy - 7, 4, 7, "#8FA6B4"); R(px, yy - 7, 3, 7, "#FFFFFF"); R(px, yy - 4, 4, 2, ["#5F86A8", "#C4504A", "#6FA060"][l % 3]); R(px + 1, yy - 8, 2, 1, ["#5F86A8", "#C4504A", "#6FA060"][l % 3]); px += 5; } else px += produto44(px, yy, d === 1 ? (q % 3) + 64 * 1 + (q % 3 ? 0 : 0) : q) + 1; } R(x + 1, yy, 28, 1, "#8FA6B4"); }
+      for (let l = 0; l < 4; l++){ const yy = y + 10 + l * 10; for (let i = 0, px = x + 2; px < x + 26; i++){ const q = hash(i, d * 4 + l, 487); if (d === 0){ R(px, yy - 7, 4, 7, "#8FA6B4"); R(px, yy - 7, 3, 7, "#FFFFFF"); R(px, yy - 4, 4, 2, ["#5F86A8", "#C4504A", "#6FA060"][l % 3]); R(px + 1, yy - 8, 2, 1, ["#5F86A8", "#C4504A", "#6FA060"][l % 3]); px += 5; } else px += produto44(px, yy, d === 1 ? (q % 3) + 64 : q) + 1; } R(x + 1, yy, 28, 1, "#8FA6B4"); }
       for (let k = 0; k < 38; k++){ const a = x + 20 - (k >> 1); P(a, y + 2 + k, "rgba(255,255,255,.5)"); P(a + 1, y + 2 + k, "rgba(255,255,255,.3)"); if (a + 6 < x + 29) P(a + 6, y + 2 + k, "rgba(255,255,255,.22)"); } R(x + (d === 2 ? 2 : 26), y + 16, 2, 10, aco.o); R(x + (d === 2 ? 2 : 26), y + 17, 1, 8, aco.ll); }
     R(x0, y0 + 53, 96, 7, aco.d); for (let i = 4; i < 92; i += 4) R(x0 + i, y0 + 55, 2, 3, aco.dd); }
   // hortifruti
@@ -268,7 +271,8 @@ LUG_DRAW.praca = function(){
   calcamento44((x, y) => { const dx = x - cx, dy = (y - cy) * 2.1, r = Math.sqrt(dx * dx + dy * dy); if (r < 62){ const an = Math.floor(r / 9), n = Math.max(6, Math.round((an * 9 + 4.5) * .62)), u = (Math.atan2(dy, dx) / Math.PI / 2 + 1) * n + an * .5, f = u - Math.floor(u), rr = r / 9 - an; return [an + 40, Math.floor(u) % n, f < Math.min(.3, 1.1 / 9 * 1.4), rr < .16, dy < 0 && rr > .7]; }
     const hz = y >= 133 + ondul(x, 1) && y < 154 + ondul(x, 3), vt = y > 120 && x >= 127 + ondul(y, 2) && x < 161 + ondul(y, 5); if (!hz && !vt) return null; const l = Math.floor(y / 7), xx = x + (l % 2) * 7 + (hash(l, 1, 496) % 3), c = Math.floor(xx / 14); return [l, c, xx - c * 14 === 0, y % 7 === 0, y % 7 === 1]; });
   // meio-fio do largo e sombra na grama
-  for (let a = 0; a < 720; a++){ const an = a / 720 * Math.PI * 2, x = Math.round(cx + Math.cos(an) * 63), y = Math.round(cy + Math.sin(an) * 63 / 2.1); if (y > 129 && Math.abs(x - cx) < 18) continue; P(x, y, p.o); P(x, y + 1, mix(g.gD, "#3A2A50", .3)); if (y < cy) P(x, y + 1, p.l); }
+  for (let a = 0; a < 720; a++){ const an = a / 720 * Math.PI * 2, x = Math.round(cx + Math.cos(an) * 63), y = Math.round(cy + Math.sin(an) * 63 / 2.1); if (y > 130) continue; // embaixo o largo emenda no caminho
+    P(x, y, p.o); P(x, y + 1, mix(g.gD, "#3A2A50", .3)); if (y < cy) P(x, y + 1, p.l); }
   // árvores, canteiros, bancos
   [[13, 92, 81], [57, 86, 82], [101, 80, 83], [188, 81, 84], [231, 87, 85], [274, 92, 86]].forEach(([x, by, i]) => { elipse43(x, by, 14, 3, SOMB43); arvore43(x, by, i); });
   canteiro44(4, 128, 34, 1); canteiro44(250, 128, 34, 2); bancoPraca44(64); bancoPraca44(224);
@@ -284,18 +288,19 @@ LUG_DRAW.praca = function(){
   canteiro44(2, 206, 40, 3); canteiro44(246, 206, 40, 4);
 };
 function balanco44(tm){ // estrutura e assentos: a corda acompanha quem está sentado
-  const m = MAD43; R(30, 181, 60, 2, SOMB43); for (const [x, d] of [[33, 1], [85, -1]]) for (let y = 146; y < 182; y++) for (const s of [-1, 1]){ const xx = x + Math.round(s * (y - 146) * .11); R(xx, y, 3, 1, m.o); P(xx + 1, y, s < 0 ? m.l : m.m); }
-  R(27, 142, 66, 6, m.o); R(28, 143, 64, 4, m.m); R(28, 143, 64, 1, m.ll); R(28, 146, 64, 1, m.d);
+  const m = MAD43; guarda44("balanco", () => { R(30, 181, 60, 2, SOMB43); for (const [x, d] of [[33, 1], [85, -1]]) for (let y = 146; y < 182; y++) for (const s of [-1, 1]){ const xx = x + Math.round(s * (y - 146) * .11); R(xx, y, 3, 1, m.o); P(xx + 1, y, s < 0 ? m.l : m.m); }
+  R(27, 142, 66, 6, m.o); R(28, 143, 64, 4, m.m); R(28, 143, 64, 1, m.ll); R(28, 146, 64, 1, m.d); });
   for (const x0 of [50, 70]){ let dx = 0; for (const o of ocupa44) if (Math.abs(o.x - x0) < 6 && Math.abs(o.y - 176) < 3) dx = o.x - x0; for (let y = 148; y < 168; y++){ const s = Math.round(dx * (y - 148) / 20); P(x0 - 6 + s, y, y % 3 ? "#D8C6A2" : "#8A7458"); P(x0 + 6 + s, y, y % 3 ? "#D8C6A2" : "#8A7458"); } R(x0 - 7 + dx, 167, 15, 4, m.o); R(x0 - 6 + dx, 168, 13, 1, m.ll); R(x0 - 6 + dx, 169, 13, 1, m.m); }
 }
 function pipoca44(tm, tem){ // carrinho de pipoca; as pipocas pulam quando o Seu Osvaldo está
-  const v = tons43("#C4504A"), c = tons43("#F3E8D2"), x = 211; R(x + 1, 173, 32, 2, SOMB43);
+  const v = tons43("#C4504A"), c = tons43("#F3E8D2"), x = 211; guarda44("pipoca1", () => { R(x + 1, 173, 32, 2, SOMB43);
   R(x + 1, 158, 30, 13, v.o); R(x + 2, 159, 28, 11, v.m); for (let i = 0; i < 28; i += 8) R(x + 2 + i, 159, 4, 11, c.m); R(x + 2, 159, 28, 1, c.ll); R(x + 2, 169, 28, 1, v.d); R(x + 30, 160, 6, 2, "#3A3444"); R(x + 34, 160, 2, 5, "#3A3444");
-  R(x + 2, 141, 28, 18, "#4A3444"); R(x + 3, 142, 26, 16, "#F6E2B0"); R(x + 3, 142, 26, 3, "#FFF6D8"); R(x + 12, 142, 8, 4, "#8E97A8"); R(x + 13, 143, 6, 2, "#D3D8E0"); for (let i = 0; i < 26; i++){ const h = 4 + Math.round(2.4 * Math.sin(i / 25 * Math.PI)) + hash(i, 2, 499) % 2; R(x + 3 + i, 158 - h, 1, h, i % 2 ? "#FFFBEA" : "#F3DFA2"); if (i % 3 === 0) P(x + 3 + i, 158 - h + 2, "#D9B45E"); }
-  if (tem) for (let i = 0; i < 5; i++){ const ph = (tm / 460 + i * .23) % 1, a = x + 8 + (i * 5) % 18; P(a, 153 - Math.round(Math.sin(ph * Math.PI) * 7), "#FFFFFF"); } for (let k = 0; k < 15; k++) P(x + 24 - (k >> 1), 143 + k, "rgba(255,255,255,.55)");
+  R(x + 2, 141, 28, 18, "#4A3444"); R(x + 3, 142, 26, 16, "#F6E2B0"); R(x + 3, 142, 26, 3, "#FFF6D8"); R(x + 12, 142, 8, 4, "#8E97A8"); R(x + 13, 143, 6, 2, "#D3D8E0"); for (let i = 0; i < 26; i++){ const h = 4 + Math.round(2.4 * Math.sin(i / 25 * Math.PI)) + hash(i, 2, 499) % 2; R(x + 3 + i, 158 - h, 1, h, i % 2 ? "#FFFBEA" : "#F3DFA2"); if (i % 3 === 0) P(x + 3 + i, 158 - h + 2, "#D9B45E"); } });
+  if (tem) for (let i = 0; i < 5; i++){ const ph = (tm / 460 + i * .23) % 1, a = x + 8 + (i * 5) % 18; P(a, 153 - Math.round(Math.sin(ph * Math.PI) * 7), "#FFFFFF"); }
+  guarda44("pipoca2", () => { for (let k = 0; k < 15; k++) P(x + 24 - (k >> 1), 143 + k, "rgba(255,255,255,.55)");
   R(x + 2, 141, 1, 18, v.o); R(x + 29, 141, 1, 18, v.o);
   R(x - 2, 132, 36, 9, v.o); for (let i = 0; i < 34; i++){ const t = Math.floor(i / 5) % 2 ? c : v; R(x - 1 + i, 133, 1, 7, t.m); P(x - 1 + i, 133, t.ll); P(x - 1 + i, 139, t.d); } for (let i = 0; i < 34; i += 5){ const t = (i / 5) % 2 ? c : v; R(x - 1 + i, 141, 4, 1, t.m); R(x - 1 + i, 142, 4, 1, v.o); }
-  R(x + 14, 128, 4, 5, v.o); R(x + 15, 126, 2, 4, "#E9C46A"); for (const wx of [x + 7, x + 25]){ disco(wx, 170, 4, "#3A2A34"); disco(wx, 170, 3, "#C9A25A"); disco(wx, 170, 2, "#3A2A34"); P(wx, 170, "#F3DCA0"); }
+  R(x + 14, 128, 4, 5, v.o); R(x + 15, 126, 2, 4, "#E9C46A"); for (const wx of [x + 7, x + 25]){ disco(wx, 170, 4, "#3A2A34"); disco(wx, 170, 3, "#C9A25A"); disco(wx, 170, 2, "#3A2A34"); P(wx, 170, "#F3DCA0"); } });
 }
 function pombo44(x, by, tm, i){ const f = Math.floor(tm / 260 + i * 5) % 14, bica = f === 3 || f === 5 || f === 6, e = hash(Math.floor(tm / 9000), i, 500) % 2; R(x - 3, by, 7, 1, SOMB43); const L = bica ? [".........", "..ooo....", ".oaabooo.", "oabbbaaho", ".obbboohg", "..o.o..p."] : ["....ooo..", "....ohgp.", ".oooohho.", "oaabbao..", ".oabbbo..", "..o.o...."]; mapa43(x - 4, by - 5, e ? L.map(l => l.split("").reverse().join("")) : L, { o: "#4A4860", a: "#8E93AC", b: "#B4B9CE", h: "#6F7492", g: "#5E9A8A", p: "#E9B45A" }); }
 function aguaFonte44(tm){
@@ -309,15 +314,30 @@ function aguaFonte44(tm){
 // O que fica na altura das pessoas, por lugar (z = linha do pé)
 // =====================================================================
 const ocupa44 = []; // quem está na cena agora (preenchido no drawBairro, pra corda do balanço acompanhar)
+// peça parada: desenhada uma vez só e guardada num canvas do tamanho dela (cada quadro só copia a imagem)
+const pecas44 = new Map();
+function guarda44(k, f){
+  k += "|" + (COZY.ok ? 1 : 0) + estacao(); let p = pecas44.get(k);
+  if (!p){
+    if (pecas44.size > 60) pecas44.clear();
+    const LG = W * T + 32, AL = 272, c = document.createElement("canvas"); c.width = LG; c.height = AL; const g = c.getContext("2d", { willReadFrequently: true });
+    withCtx(g, 1, () => { ctx.save(); ctx.translate(16, 48); f(); ctx.restore(); });
+    const d = g.getImageData(0, 0, LG, AL).data; let x0 = LG, y0 = AL, x1 = 0, y1 = 0;
+    for (let y = 0; y < AL; y++) for (let x = 0; x < LG; x++) if (d[(y * LG + x) * 4 + 3]){ if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const q = document.createElement("canvas"); q.width = Math.max(1, x1 - x0 + 1); q.height = Math.max(1, y1 - y0 + 1); q.getContext("2d").drawImage(c, -x0, -y0);
+    p = { c: q, x: x0 - 16, y: y0 - 48 }; pecas44.set(k, p);
+  }
+  ctx.drawImage(p.c, p.x, p.y);
+}
 function objetos44(c, tm, t){
   const l = [];
   if (c === "cafe"){
-    l.push({ z: 98, f: balcao44 }); [[56, 136], [56, 184], [128, 162]].forEach(([x, y], i) => l.push({ z: y - .5, f: () => mesa44(x, y, i) })); l.push({ z: 176, f: () => { saca44(244, 172); saca44(262, 174); } }, { z: 188, f: () => { saca44(253, 187, 1); movel44("planta", 2, 270, 204); } });
+    l.push({ z: 98, f: () => guarda44("balcao", balcao44) }); [[56, 136], [56, 184], [128, 162]].forEach(([x, y], i) => l.push({ z: y - .5, f: () => guarda44("mesa" + i, () => mesa44(x, y, i)) })); l.push({ z: 176, f: () => guarda44("sacas", () => { saca44(244, 172); saca44(262, 174); }) }, { z: 188, f: () => guarda44("saca3", () => { saca44(253, 187, 1); movel44("planta", 2, 270, 204); }) });
     if (aberto("cafe")) l.push({ z: 0, f: () => { for (let i = 0; i < 3; i++){ const ph = (tm / 1400 + i / 3) % 1; ctx.globalAlpha = .7 * (1 - ph); R(250 + i * 7 + Math.round(Math.sin(ph * 6 + i) * 1.5), 31 - Math.round(ph * 12), 2, 2, "#FFFFFF"); } ctx.globalAlpha = 1; } });
   }
-  if (c === "mercado"){ l.push({ z: 95.5, f: () => gondola44(96, 29, 1) }, { z: 131.5, f: () => gondola44(132, 18, 2) }, { z: 167.5, f: () => gondola44(168, 18, 3) }, { z: 166, f: () => caixaMercado44(tm) }); for (let i = 0; i < 3; i++) l.push({ z: 191 + i * .01, f: () => carrinho44(236 + i * 10, 191) }); }
+  if (c === "mercado"){ l.push({ z: 95.5, f: () => guarda44("gondola1", () => gondola44(96, 29, 1)) }, { z: 131.5, f: () => guarda44("gondola2", () => gondola44(132, 18, 2)) }, { z: 167.5, f: () => guarda44("gondola3", () => gondola44(168, 18, 3)) }, { z: 166, f: () => caixaMercado44(tm) }); for (let i = 0; i < 3; i++) l.push({ z: 191 + i * .01, f: () => guarda44("carrinho" + i, () => carrinho44(236 + i * 10, 191)) }); }
   if (c === "academia"){ l.push({ z: 119, f: () => saco44(tm) }); for (const x of [44, 88]) if (ocupa44.some(o => Math.abs(o.x - x) < 6 && Math.abs(o.y - 110) < 3)) l.push({ z: 100, f: () => esteira44(x, 114, tm) }); }
-  if (c === "praca"){ const h = brAgora(t), osv = npcEstado("npc-osvaldo", t); l.push({ z: 100, f: () => aguaFonte44(tm) }, { z: 175.5, f: () => balanco44(tm) }, { z: 170, f: () => pipoca44(tm, osv && osv.cena === "praca" && osv.s && osv.s.a === "pipoca") }, { z: 132, f: () => { lampiaoPraca44(20, 134); lampiaoPraca44(268, 134); } }); [[104, 146], [118, 150], [196, 143]].forEach(([x, y], i) => l.push({ z: y, f: () => pombo44(x, y, tm, i) })); }
+  if (c === "praca"){ const h = brAgora(t), osv = npcEstado("npc-osvaldo", t); l.push({ z: 100, f: () => aguaFonte44(tm) }, { z: 175.5, f: () => balanco44(tm) }, { z: 170, f: () => pipoca44(tm, osv && osv.cena === "praca" && osv.s && osv.s.a === "pipoca") }, { z: 132, f: () => guarda44("lampioes", () => { lampiaoPraca44(20, 134); lampiaoPraca44(268, 134); }) }); [[104, 146], [118, 150], [196, 143]].forEach(([x, y], i) => l.push({ z: y, f: () => pombo44(x, y, tm, i) })); }
   return l;
 }
 

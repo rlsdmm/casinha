@@ -599,7 +599,7 @@ function carrosAgora(t){
 function caesPraca(t){
   const el = tB(t) / 1000, l = [];
   // v59: um corre entre o balanço e o carrinho de pipoca, o outro na grama da frente (antes um atravessava o balanço)
-  for (let i = 0; i < 2; i++){ const [x, d] = vai(i ? 58 : 102, i ? 232 : 198, 14 + i * 4, el + i * 37, i * 50), parado = Math.floor(el / 6 + i) % 3 === 0; l.push({ x: parado ? (i ? 186 : 112) : x, by: i ? 196 : 164, esq: d < 0, pose: parado ? "sit" : "walk" }); }
+  for (let i = 0; i < 2; i++){ const [x, d] = vai(i ? 58 : 102, i ? 232 : 198, 14 + i * 4, el + i * 37, i * 50), parado = Math.floor(el / 6 + i) % 3 === 0; l.push({ x: parado ? (i ? 186 : 158) : x, by: i ? 196 : 164, esq: d < 0, pose: parado ? "sit" : "walk" }); }
   return l;
 }
 // ---- pessoas na cena ----
@@ -768,7 +768,8 @@ const EMOJIS_PAPO = ["☕", "😂", "🌧️", "⚽", "🐶", "🍰", "🎵", "�
 function textosCena(mctx, c, cam, oy, tm, t){
   const K = canvas.width / (W * T), dpr = Math.min(window.devicePixelRatio || 1, 3), fs = Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr));
   mctx.font = fonteJogo(fs); mctx.textAlign = "center"; mctx.textBaseline = "bottom"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1);
-  const nome = (txt, x, y, cor) => { y += fs * .3; mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(txt, x, y); mctx.fillStyle = cor; mctx.fillText(txt, x, y); };
+  // v59: com zoom, o nome fica dentro do pedaço visível (e some junto com quem saiu dele)
+  const JN = janela42(), nome = (txt, x, y, cor) => { const mw = mctx.measureText(txt).width / 2 + 3 * dpr; y = Math.max(y + fs * .3, JN.y0 + fs * 1.15); x = clamp(x, JN.x0 + mw, Math.max(JN.x0 + mw, JN.x1 - mw)); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(txt, x, y); mctx.fillStyle = cor; mctx.fillText(txt, x, y); };
   // placas
   if (c === "rua") letreiros43(mctx, K, fs, cam, oy); else textos44(mctx, c, K, oy, fs);
   // conversa entre vizinhos (balões com emoji, iguais em todo aparelho)
@@ -777,7 +778,7 @@ function textosCena(mctx, c, cam, oy, tm, t){
   if (pares.length && (tB(t) % 6000) < 3600){ const [a, b] = pares[hash(bl, salaSeed, 61) % pares.length], quem = hash(bl, 3, 62) % 2 ? a : b; if (!npcFalaM[quem] || Date.now() - npcFalaM[quem].at > 4000) npcFalaM[quem] = { txt: EMOJIS_PAPO[hash(bl, 5, 63) % EMOJIS_PAPO.length] + (hash(bl, 6, 64) % 2 ? " " + EMOJIS_PAPO[hash(bl, 7, 65) % EMOJIS_PAPO.length] : ""), at: Date.now() - 600, auto: 1 }; }
   // nomes
   for (const L of labels15){
-    const sx = L.x * K; if (sx < -40 || sx > canvas.width + 40) continue;
+    const sx = L.x * K; if (sx < JN.x0 - 5 * K || sx > JN.x1 + 5 * K) continue;
     const top = (L.y - (L.teen ? 24 : L.sit ? 25 : 28)) * K;
     if (L.npc) nome(L.nome, sx, top, "#FAC775"); else nome(L.nome, sx, top, L.jog === pid ? "#FFFFFF" : "#E6DEFF");
     const f = L.npc ? npcFalaM[L.npc] : null, fj = L.jog && jogadores[L.jog];
@@ -859,9 +860,17 @@ function infoVizinho15(id){
   const v = VIZ[id], r = relDe(pid, id), est = estAmizade(r);
   return v.anos + " anos · " + v.prof + " · " + v.tracos.map(k => TRACOS[k] ? TRACOS[k].ic + " " + TRACOS[k].nome : k).join(", ") + " · " + est.ic + " " + est.nome;
 }
+// v59: tocar em quem está atendendo também mostra o que se compra ali (antes só dava tocando do lado da pessoa)
+const BALCAO15 = { "b-pedir": "Pedir no balcão ☕", "b-caixa": "Fazer compras 🛒", "b-pipoca": "Comprar pipoca 🍿" };
+function balcao15(id, p){
+  const c = EU15.cena, L = LUGARES[c], o = npcVis[id]; if (!L || !o || (o.st && o.st.anda)) return [];
+  const a = L.ativ.find(q => BALCAO15[q.id] && q.hit.some(([x, y, w, h]) => o.x >= x - 4 && o.x <= x + w + 4 && o.y >= y - 4 && o.y <= y + h + 4));
+  return a ? [{ nome: BALCAO15[a.id], info: a.preco ? "$" + a.preco : "", fn: () => tocarAtiv(c, a, p) }] : [];
+}
 function menuVizinho(id, p){
   const v = VIZ[id], am = amizadeDe(pid, id), o = npcVis[id];
   const it = [{ nota: 1, nome: infoVizinho15(id) },
+    ...balcao15(id, p),
     { nome: "Conversar 💬", info: "Amizade", fn: () => interagir(id, "conversa") },
     { nome: "Contar piada 😂", info: "Arriscado", fn: () => interagir(id, "piada") },
     { nome: "Elogiar 🌟", info: "Amizade", fn: () => interagir(id, "elogio") },

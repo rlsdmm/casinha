@@ -793,6 +793,15 @@ input[type=text],input[type=date],textarea,select,.linkbox code,.nomein input,.t
 .sheet-hd h2{display:flex;align-items:center;gap:8px}
 .sheet-hd h2 .e47{width:32px;height:32px;margin-block:-4px}
 
+/* antes de entrar na casa sobra lugar pro nome do jogo; e o espelho do criador cabe em tela pequena */
+@media (max-width:560px){header:not(:has(.chip)) .brand h1{position:static;width:auto;height:auto;overflow:visible;clip-path:none}}
+@media (max-height:480px){.creator #cEspelho{width:192px;height:272px}}
+@media (max-width:360px),(max-width:560px) and (max-height:640px){
+  .creator #cEspelho{width:144px;height:204px}
+  .creator .cprevLado #cPreview{width:90px;height:48px}
+}
+
+@media (max-width:350px){.dica47{display:none}}
 /* minigames */
 .pl canvas,.trof canvas,.item canvas{image-rendering:pixelated}
 .pl canvas{background:linear-gradient(#A99BE8,#7C68C8);clip-path:var(--px)}
@@ -837,5 +846,14 @@ html.travado .toast,html.travado body.comNav16 .toast{left:10px;right:auto;trans
   .faixa47 .need .e47{grid-row:1/span 2;width:32px;height:32px}
   .card.house{gap:10px}.petrow{flex-basis:100%}
 }
-@media (min-width:640px) and (max-height:520px){.jogo47{grid-template-columns:minmax(0,1fr) 270px}.lado47{max-height:calc(100vh - 118px)}}
+/* celular deitado: o menu vira coluna na esquerda e a casa usa a altura toda */
+@media (min-width:640px) and (max-height:520px){
+  .jogo47{grid-template-columns:minmax(0,1fr) 270px}
+  .lado47{max-height:calc(100vh - 76px)}
+  .lado47 #talk{order:0}
+  body.comNav16{padding-bottom:10px;padding-left:calc(74px + env(safe-area-inset-left,0px))}
+  .nav16{left:0;right:auto;top:0;bottom:0;transform:none;width:calc(62px + env(safe-area-inset-left,0px));padding:6px 4px 6px calc(4px + env(safe-area-inset-left,0px));grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);border:0;border-right:2px solid var(--tinta);clip-path:none;box-shadow:inset -2px 0 0 var(--line)}
+  .nav16 button{flex-direction:column;gap:2px;min-height:0;font-size:.66rem;padding:2px}
+  body.comNav16 .sheet-bg{bottom:0;left:calc(62px + env(safe-area-inset-left,0px))}
+}
 @media (prefers-reduced-motion:reduce){.toast,.baixa47 .e47{animation:none!important}}
