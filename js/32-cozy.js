@@ -236,7 +236,7 @@ function filtroCozy(c){
   }
   x.putImageData(d, 0, 0);
 }
-const naoFiltra = t => !!(COZY.pecas[t] || COZY.anim[t]);
+const naoFiltra = t => !!(COZY.pecas[t] || COZY.anim[t] || (typeof ARTE46 !== "undefined" && ARTE46[t])); // v59: os do 46-moveis já nascem na paleta
 { const f1 = furnSprite; furnSprite = function(t, f, cor){
   const s = f1(t, f, cor), c = CAT[t];
   if (c && !c.virt && !naoFiltra(t)) filtroCozy(s.c);

@@ -200,7 +200,7 @@ function draw(now){
     if (id === pid){ if (!me) continue; x = me.px; y = me.py; dir = me.dir; moving = me.path.length > 0; acao = me.acao; }
     else { const d = disp[id]; if (!d) continue; x = d.x; y = d.y; moving = d.moving; if (acao && tm - acao.ini > acao.dur + 3000) acao = null; }
     let cx = Math.round((x + .5) * T), by = Math.round((y + 1) * T - 3), pose = "stand", frame = moving ? Math.floor(tm / 115) % 4 : 0;
-    let deitado = false, sobre = false, sentado = false, movT = null, mv = null, vg = null, slot = 0, esc = null;
+    let deitado = false, sobre = false, sentado = false, movT = null, mv = null, vg = null, slot = 0, esc = null, gir = null;
     const respira = !moving && Math.floor((tm + (id.charCodeAt(2) || 0) * 97) / 800) % 2 === 1; // respirando parado
     if (!blinkUntil[id] || tm > blinkUntil[id] + 3500 + (id.charCodeAt(1) % 7) * 300) blinkUntil[id] = tm + 140;
     const pisca = tm < blinkUntil[id] && !moving;
@@ -213,8 +213,12 @@ function draw(now){
       const aqui = Object.keys(jogadores).filter(k => { const aa = k === pid ? (me && me.acao) : jogadores[k].acao; return aa && aa.mov === acao.mov && (k === pid || jogadores[k].online); });
       const nv = se0 && se0.vagas ? se0.vagas.length : 2;
       slot = Math.max(0, aqui.indexOf(id)) % nv;
-      if (acao.deitar){ deitado = true; pose = "lie"; const s2 = Object.keys(jogadores).indexOf(id) % 2; cx = m0.x * T + (m0.t === "dossel" || m0.t === "casal" ? (c.w > 2 ? (s2 ? 35 : 13) : (s2 ? 23 : 9)) : m0.t === "rede" ? 24 : c.w * T / 2); /* v37: dossel 2x2 */ by = m0.y * T + (m0.t === "rede" ? 8 : 21);
-        if (c.virt){ const largo = c.w > 2 && c.h > 2; cx = Math.round((m0.x + c.w / 2) * T) + (largo ? (s2 ? 10 : -10) : 0); by = Math.round((m0.y + c.h / 2) * T) + 6; } } // leva 11: cama girada
+      if (acao.deitar){ deitado = true; pose = "lie"; const s2 = Object.keys(jogadores).indexOf(id) % 2; cx = m0.x * T + (m0.t === "dossel" || m0.t === "casal" ? (c.w > 2 ? (s2 ? 35 : 13) : (s2 ? 23 : 9)) : m0.t === "rede" ? 24 : m0.t === "colchao" && aqui.length > 1 ? (slot ? 23 : 9) : c.w * T / 2); /* v37: dossel 2x2 */ by = m0.y * T + (m0.t === "rede" ? 8 : 21 - (typeof SOBE46 !== "undefined" && SOBE46[baseT(m0.t)] || 0));
+        if (c.virt){ // v59: cama girada: a cabeça fica no travesseiro e o desenho gira junto com a cama
+          const b0 = CAT[c.base], w0 = b0.w * T, h0 = b0.h * T, u = w0 < 2 * T ? w0 / 2 : c.base === "casal" ? (s2 ? 23 : 9) : aqui.length > 1 ? (slot ? 23 : 9) : w0 / 2;
+          gir = { u, v: 21 - (typeof SOBE46 !== "undefined" && SOBE46[c.base] || 0), m: c.rot === 1 ? [0, 1, -1, 0, m0.x * T + h0, m0.y * T] : c.rot === 3 ? [0, -1, 1, 0, m0.x * T, m0.y * T + w0] : [-1, 0, 0, -1, m0.x * T + w0, m0.y * T + h0] };
+          cx = m0.x * T + (c.rot === 1 ? h0 - 11 : c.rot === 3 ? 11 : w0 - u); by = m0.y * T + (c.rot === 1 ? u : c.rot === 3 ? w0 - u : h0 - 11) + 10;
+        } }
       else {
         vg = se0 ? se0.vagas[slot] : null;
         const usa = vg && (se0.fixas || aqui.length > 1);
@@ -239,7 +243,7 @@ function draw(now){
     }
     // leva 7: namorando: os dois juntinhos no lugar escolhido (posição e carinha dependem da fase)
     const n7 = aid === "namoro" && m0 ? namoroPose(id, acao, m0, tm, pisca) : null;
-    if (n7){ cx = n7.cx; by = n7.by; pose = n7.pose; dir = n7.dir; frame = 0; deitado = !!n7.lie; sentado = !n7.lie && !n7.empe; if (n7.semVaga) vg = null; } // v32: no chuveiro ficam em pé
+    if (n7){ gir = null; cx = n7.cx; by = n7.by; pose = n7.pose; dir = n7.dir; frame = 0; deitado = !!n7.lie; sentado = !n7.lie && !n7.empe; if (n7.semVaga) vg = null; } // v32: no chuveiro ficam em pé
     // leva 9: jantar (conversa corada) e cinema (rir, susto, abraço, choro, comemorar, pipoca)
     const p9 = sentado && (id === pid || j.online) ? leva9Pose(id, aid, acao, m0, tm, cx, by, pisca) : null;
     if (p9){ cx += p9.dx || 0; by += p9.dy || 0; if (p9.pose) pose = p9.pose; if (p9.frame != null) frame = p9.frame; }
@@ -268,7 +272,9 @@ function draw(now){
       if (off) ctx.globalAlpha = .55;
       if (vg && vg.cadeira) cadeiraPc(cx, by, false);
       const nu35 = typeof banhoAgora7 === "function" && banhoAgora7(id, aid, movT); // v35: banho e namoro sem roupa
-      blitAvatar(nu35 ? Object.assign({}, jv, { banho: 1 }) : jv, cx, by, dir, frame, pose);
+      if (gir){ ctx.save(); ctx.transform(...gir.m); }
+      const cg = gir ? gir.u : cx, bg = gir ? gir.v : by;
+      blitAvatar(nu35 ? Object.assign({}, jv, { banho: 1 }) : jv, cg, bg, dir, frame, pose);
       if (aid === "banho" && !deitado && !sentado && (movT === "chuveiro" || movT === "ducha")) vaporBanho(cx, by, tm);
       if (aid === "limpar") drawVassoura(cx, by, dir, tm, !!(m0 && baseT(m0.t) === "pia")); // leva 5
       if (vg && vg.cadeira) cadeiraPc(cx, by, true);
@@ -289,9 +295,10 @@ function draw(now){
         }
       }
       if (deitado && movT === "rede"){ R(cx - 8, by - 2, 16, 2, C.rose); R(cx - 7, by - 3, 14, 1, "#F9C9D6"); R(cx - 8, by, 16, 1, "#D97A96"); }
-      else if (deitado){ const hw = ["solteiro", "camaTeen", "camaInfantil"].includes(baseT(movT)) ? 5 : 7; R(cx - hw, by - 2, hw * 2, 2, C.cream); R(cx - hw + 1, by - 3, hw * 2 - 2, 1, "#FFFFFF"); R(cx - hw, by, hw * 2, 1, C.creamD); } /* v37: coberta do tamanho da cama de solteiro */
+      else if (deitado){ const hw = ["solteiro", "camaTeen", "camaInfantil"].includes(baseT(movT)) ? 5 : 7; R(cg - hw, bg - 2, hw * 2, 2, C.cream); R(cg - hw + 1, bg - 3, hw * 2 - 2, 1, "#FFFFFF"); R(cg - hw, bg, hw * 2, 1, C.creamD); } /* v37: coberta do tamanho da cama de solteiro */
       if (sobre && !sentado && !deitado && (movT === "piscina" || movT === "jacuzzi")){ ctx.globalAlpha = .82; R(cx - 7, by - 6, 14, 5, "#8FD6EE"); ctx.globalAlpha = 1; R(cx - 6, by - 6, 12, 1, "#E6F8FD"); }
-      sobreAvatar7(id, cx, by, dir, pose, deitado, sentado, movT, tm); // leva 7: bebê no colo, barriga na coberta, desejo
+      sobreAvatar7(id, cg, bg, dir, pose, deitado, sentado, movT, tm); // leva 7: bebê no colo, barriga na coberta, desejo
+      if (gir) ctx.restore();
       ctx.globalAlpha = 1;
       if (esc) ctx.restore();
     } });
