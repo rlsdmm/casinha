@@ -256,10 +256,10 @@ function medirTopo43(c){ // primeira linha pintada de cada coluna do fundo da ru
   for (let x = 0; x < c.width; x++) for (let y = 0; y < c.height; y++) if (d[(y * c.width + x) * 4 + 3] > 40){ t[x] = y; break; }
   return t;
 }
-function astros43(topo, cam, tm, h, clima){
+function astros43(topo, cam, tm, h, clima, ate){
   if (clima || !topo) return; const f = h >= 19 ? clamp((h - 19) / 1.2, 0, 1) : h < 5 ? 1 : h < 6 ? 6 - h : 0; if (f <= 0) return;
-  const oy = lo.height - CH15, lim = oy + 40, livre = (x, y) => y < (topo[clamp(x + cam, 0, topo.length - 1)] || 0) && y < lim && !nuv43.some(([a, b, c, d]) => ((x - a) / c) ** 2 + ((y - b) / d) ** 2 < 1);
-  for (let i = 0; i < 46; i++){ const q = hash(i, 5, 470), x = q % (W * T), y = (q >>> 10) % lim; if (!livre(x, y)) continue; const br = (Math.floor(tm / 420) + i * 3) % 11 === 0 ? .35 : i % 4 ? .65 : 1; ctx.globalAlpha = f * br; P(x, y, i % 5 ? "#E8E6FF" : "#FFEFC4"); if (i % 9 === 0 && br > .5){ ctx.globalAlpha = f * .35; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) if (livre(x + a, y + b)) P(x + a, y + b, "#E8E6FF"); } }
+  const oy = lo.height - CH15, lim = ate || oy + 40, livre = (x, y) => y < (topo[clamp(x + cam, 0, topo.length - 1)] || 0) && y < lim && !nuv43.some(([a, b, c, d]) => ((x - a) / c) ** 2 + ((y - b) / d) ** 2 < 1);
+  for (let i = 0; i < (ate ? 84 : 46); i++){ const q = hash(i, 5, 470), x = q % (W * T), y = (q >>> 10) % lim; if (!livre(x, y)) continue; const br = (Math.floor(tm / 420) + i * 3) % 11 === 0 ? .35 : i % 4 ? .65 : 1; ctx.globalAlpha = f * br; P(x, y, i % 5 ? "#E8E6FF" : "#FFEFC4"); if (i % 9 === 0 && br > .5){ ctx.globalAlpha = f * .35; for (const [a, b] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) if (livre(x + a, y + b)) P(x + a, y + b, "#E8E6FF"); } }
   if (!lua43){ lua43 = document.createElement("canvas"); lua43.width = lua43.height = 17; withCtx(lua43.getContext("2d"), 1, () => { disco(8, 8, 7, "#E9D9A6"); disco(8, 7, 6, "#FFF6D8"); disco(7, 6, 4, "#FFFDF0"); for (const [a, b] of [[10, 9], [5, 10], [11, 5]]){ R(a, b, 2, 2, "#EBDDB4"); P(a, b, "#D9C893"); } }); }
   const lx = 214, ly = 6 + Math.round(oy * .3); ctx.globalAlpha = f * .28; ctx.drawImage(luzSpr("255,240,200", 30, 1), lx - 22, ly - 22, 60, 60); ctx.globalAlpha = f;
   for (let i = 0; i < 17; i++){ const a = clamp((topo[clamp(lx + i + cam, 0, topo.length - 1)] || 0) - ly, 0, 17); if (a) ctx.drawImage(lua43, i, 0, 1, a, lx + i, ly, 1, a); }
