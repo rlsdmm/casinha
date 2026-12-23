@@ -1103,7 +1103,7 @@ function openMercado(){
         tx.append(el("strong", null, ing.nome + (n ? " · " + n + " no carrinho" : "")), el("small", null, "$" + precoMercado(k) + " (geladeira: $" + ing.preco + ") · em casa: " + (despensa[k] || 0)));
         const b = el("div", "bb10"); b.append(btn("−", "btn ghost small qt47", () => { if (n) { carrinho15.itens[k] = n - 1; upd(); } }), btn("+", "btn small qt47", () => { carrinho15.itens[k] = n + 1; upd(); }));
         b.children[0].setAttribute("aria-label", "Tirar " + ing.nome); b.children[1].setAttribute("aria-label", "Pôr " + ing.nome + " no carrinho");
-        row.append(tx, b); l.append(row);
+        const esq = el("div", "me"); esq.style.gap = "10px"; esq.append(iconeSpr(ingSprite(k)), tx); row.append(esq, b); l.append(row); // com o desenho do ingrediente, igual à geladeira
       }
       const total = Object.entries(carrinho15.itens).reduce((s, [k, v]) => s + precoMercado(k) * v, 0);
       tot.textContent = total ? "Total: $" + total : "O carrinho está vazio.";
@@ -1494,7 +1494,7 @@ function openFerias(){
       else box.append(el("p", "muted", "Ninguém mais está online agora. Dá pra ir sozinho(a), ou esperar o outro entrar pra convidar."));
       const total = FERIAS_DEST[dest].custo * dias * (1 + sel.size);
       const quem = temFilhos() ? (babaInfo() ? "A Tia Lu (babá) cuida das crianças" : "As crianças ficam com a vó Zezé") : "";
-      box.append(el("p", "muted", [quem, pet || Object.keys(pets).length ? "os bichinhos ficam com a Lívia, a vizinha veterinária" : ""].filter(Boolean).join("; ") + (quem || pet ? ". Nada de ruim acontece em casa enquanto vocês viajam." : "")));
+      box.append(el("p", "muted", [quem, pet || Object.keys(pets).length ? "os bichinhos ficam com a Lívia, a vizinha veterinária" : ""].filter(Boolean).join("; ").replace(/^./, c => c.toUpperCase()) + (quem || pet ? ". Nada de ruim acontece em casa enquanto vocês viajam." : "")));
       box.append(el("p", null, "Total: $" + total + " (você paga)"), btn(sel.size ? "Convidar e esperar 🧳" : "Partir 🧳", "btn", () => criarFerias(dest, dias, [...sel], total)));
     };
     upd(); return upd;
@@ -1512,8 +1512,9 @@ function recusarFerias(){ txn("casa/ferias", cur => { if (!cur || cur.estado !==
 function cancelarFerias(){ txn("casa/ferias", cur => { if (!cur || cur.estado !== "convite") return; cur.estado = "cancelado"; cur.fimAt = srvNow(); return cur; }); }
 let fePartindo = 0;
 function partirFerias(){
-  if (fePartindo && Date.now() - fePartindo < 5000) return; fePartindo = Date.now();
+  if (fePartindo && Date.now() - fePartindo < 5000) return;
   const f = ferias15; if (!f || f.estado !== "convite" || f.por !== pid) return;
+  fePartindo = Date.now(); // só conta quando vai partir mesmo: antes, um aviso atrasado do banco segurava a viagem por 5 s
   const n = Object.keys(f.vai || {}).length, total = FERIAS_DEST[f.destino].custo * f.dias * n;
   if (!gastar(total, "a viagem")){ cancelarFerias(); return; }
   txn("casa/ferias", cur => { if (!cur || cur.estado !== "convite" || cur.por !== pid) return; const t = srvNow(); cur.estado = "viajando"; cur.ini = t; cur.volta = t + cur.dias * B15.dia; delete cur.conv; return cur; })

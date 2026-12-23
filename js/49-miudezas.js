@@ -330,7 +330,7 @@ drawFilme = function(c, m, tm){
 // =====================================================================
 casinhaSpr = function(cod, luz){
   const h = [...cod].reduce((a, ch) => (Math.imul(a, 31) + ch.charCodeAt(0)) | 0, 7) >>> 0, teto = ["#7E6CB4", "#B9604E", "#5E9A72", "#6E8FB4", "#C4788C", "#C2954A"][h % 6], parede = ["#EFE3CF", "#E3CDB6", "#D8E0E2", "#EDD6D4"][(h >>> 4) % 4], mat = ["tabua", "reboco", "tijolo"][(h >>> 6) % 3];
-  return sprite("casa49:" + (h % 24) + ":" + ((h >>> 6) % 3) + ":" + luz, 46, 38, (ox, oy) => {
+  return sprite(["casa49", h % 6, (h >>> 4) % 4, (h >>> 6) % 3, (h >>> 8) % 4, luz ? 1 : 0, estacao()].join(":"), 46, 38, (ox, oy) => {
     const g = GRAMAS[estacao()] || GRAMAS.primavera; R(ox, oy + 33, 46, 5, g.g); R(ox, oy + 33, 46, 1, g.gL); for (let i = 0; i < 14; i++){ const q = hash(i, h % 24, 497); P(ox + q % 46, oy + 34 + (q >>> 7) % 4, i % 3 ? g.gD : g.flores[i % g.flores.length]); }
     parede43(ox + 9, oy + 15, 28, 18, parede, mat === "tijolo" ? "tabua" : mat); chamine43(ox + 28, oy + 2, oy + 12); telhado43(ox + 6, ox + 40, oy + 4, oy + 15, teto, 8);
     const t = tons43(["#8A4E44", "#4E6E8A", "#6E5A3A", "#5E7A5A"][(h >>> 8) % 4]); R(ox + 19, oy + 21, 8, 12, t.o); R(ox + 20, oy + 22, 6, 11, t.m); R(ox + 20, oy + 22, 1, 11, t.l); R(ox + 25, oy + 22, 1, 11, t.d); R(ox + 21, oy + 23, 4, 3, luz ? "#FBDD8C" : "#6A94A6"); P(ox + 24, oy + 28, "#F0C868"); R(ox + 18, oy + 33, 10, 1, "#C9C1C4"); R(ox + 17, oy + 34, 12, 1, "#A79FA3");
@@ -347,12 +347,17 @@ const QUADRO49 = {
   gato: [["llllllllll", "lolllllloL", "loollllool", "looOooOool", "lookookool", "lLoonnooLl", "llooooooll", "llllllllll"], ["AAAAAAAwwA", "AaAAAAAwwA", "AAAoAoAAAa", "AAAoooAAAA", "AaAkokAAoA", "AAAooooAAo", "AAAoOooooA", "mmmmmmmmmm"]],
   mar: [["AAAAAAAAAA", "AAAwAAAAAA", "aaawwaaaaa", "aaawwwaaaa", "BBhhhhhBBB", "BbBBBbBBBB", "BBBbBBBBbB", "SSSSBBBBBB"], ["PPPPPPPPPP", "ppppYYpppp", "ppwpYYpppp", "ywwyyyyyyy", "BhhhBYBBBB", "BBbBBYBbBB", "bBBBYBBBBb", "SSSbbbBBBB"]],
   abstrato: [["cccccccccc", "crrrcccccc", "crrrccyycc", "crrrccyycc", "ccccccbbbc", "ckkkkcbbbc", "ccccccbbbc", "cccccccccc"], ["ccrrrccccB", "crrRrryccB", "crrrkyYycc", "ccrkcyyycc", "cckccckccc", "bbkcckGGcc", "bBkkkcGgGc", "bbccccGGcc"]],
-  casal: [["llllllllll", "llhhllHHll", "lhsshHssHl", "llssllssll", "laaallrrrl", "aaaallrrrr", "aaaallrrrr", "aaaallrrrr"], ["PPPPrPrPPP", "PhhPrrrHHP", "hhhhPrHHHH", "hsshPPHssH", "PssPPPPssP", "paaapprrrp", "aaaaaRrrrr", "aaaaaRrrrr"]]
+  casal: [["lllxllxlll", "lhhxxxxHHl", "hhhhxxHHHH", "hsssllSSSH", "skskllkSkS", "lsssllSSSl", "aaaallrrrr", "aaaallrrrr"], ["PPPxPPxPPP", "PhhxXxxHHP", "hhhhxxHHHH", "hssspPSSSH", "skskppkSkS", "bssspPSSSB", "AaaaarrrrR", "aaaaarrrrr"]]
 };
 const PALQ49 = { a: "#A9D3E0", A: "#7FB4D2", g: "#7FB26A", G: "#5A8E52", y: "#F2CE6A", Y: "#FCE9A8", w: "#F6F4EC", P: "#8E86B8", b: "#6E9CC4", c: "#F1E4CE", r: "#D2566E", R: "#F1A6B4", p: "#EE9A78", v: "#5E84A8", V: "#9CC0D6", d: "#43607E", m: "#A9774C", l: "#D9CDE8", L: "#F2ECFA", o: "#E0903E", O: "#F6CE94", k: "#2A1F33", n: "#E87A8E", B: "#3F78A8", h: "#5E3A28", H: "#9A5A34", S: "#E9CB8E", s: "#E9B892" };
+// o retrato do casal continua com o cabelo, a pele e a roupa de quem mora na casa
+function casalPal49(){
+  const cs = casalVisual(), [e, d] = [0, 1].map(i => { const v = cs[i] || { cabelo: i ? 3 : 0, pele: i ? 0 : 2, roupa: i ? 4 : 2 }; return { h: CABELOS[v.cabelo], s: PELES[v.pele], a: ROUPAS[v.roupa] }; });
+  return { l: "#F3DDE6", P: "#F4C9C4", p: "#EBB3B4", x: "#E8445E", X: "#FFC4CE", k: "#2A1F33", h: e.h, s: e.s, a: e.a, A: sh(e.a, .25), b: mix(e.s, "#E86478", .4), H: d.h, S: d.s, r: d.a, R: sh(d.a, .25), B: mix(d.s, "#E86478", .4) };
+}
 drawQuadro12 = (d0 => function(tema, q, x, y){
   const l = QUADRO49[tema]; if (!l || q < 2) return d0(tema, q, x, y);
-  const ouro = q === 3, t = ouro ? TOM49.ouro : MAD43, pal = tema === "gato" ? Object.assign({}, PALQ49, ouro ? { A: "#4E5A8E", a: "#6A78AC", w: "#FCE9A8" } : { ".": "#D9CDE8" }) : tema === "casal" && ouro ? Object.assign({}, PALQ49, { P: "#F4C9C4", p: "#E3A8A8" }) : tema === "mar" && ouro ? Object.assign({}, PALQ49, { P: "#C9708A" }) : PALQ49;
+  const ouro = q === 3, t = ouro ? TOM49.ouro : MAD43, pal = tema === "gato" ? Object.assign({}, PALQ49, ouro ? { A: "#4E5A8E", a: "#6A78AC", w: "#FCE9A8" } : { ".": "#D9CDE8" }) : tema === "casal" ? casalPal49() : tema === "mar" && ouro ? Object.assign({}, PALQ49, { P: "#C9708A" }) : PALQ49;
   R(x + 1, y + 2, 14, 12, ouro ? "#8A6228" : t.o); R(x + 2, y + 3, 12, 10, t.m); R(x + 2, y + 3, 12, 1, t.ll); R(x + 2, y + 3, 1, 10, t.l); R(x + 13, y + 4, 1, 9, t.d); R(x + 2, y + 12, 12, 1, t.dd);
   if (ouro) for (const [a, b] of [[1, 2], [12, 2], [1, 11], [12, 11]]){ R(x + a, y + b, 3, 3, t.m); R(x + a, y + b, 3, 1, t.l); R(x + a, y + b, 1, 3, t.l); P(x + a + 1, y + b + 1, "#FFF1C4"); P(x + a + 2, y + b + 2, "#8A6228"); }
   clipRect(x + 3, y + 4, 10, 8, () => { mapa43(x + 3, y + 4, l[q - 2], pal); R(x + 3, y + 4, 10, 1, "rgba(58,34,78,.18)"); });

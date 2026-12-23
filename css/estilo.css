@@ -734,6 +734,8 @@ body.comNav16 .sheet{padding-bottom:18px}
 .xbtn{width:40px;height:40px;background:#C2485A;border-color:var(--tinta);color:#fff;font-size:1.5rem;line-height:1;box-shadow:inset 0 2px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.3)}
 .sheet .xbtn{min-height:0}
 .tabs12{top:59px;margin:0 -14px;padding:8px 14px;background:var(--panel);z-index:2}
+.tabs12>*{padding-left:4px;padding-right:4px;letter-spacing:-.02em}
+@media(max-width:430px){.tabs12{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.4fr)}.tabs12>*{font-size:.8rem}}
 .sheet h3{color:var(--creme);font-size:1.12rem}
 .sec,.lbl{color:#D9C7F5}
 .rowi,.trof,.hrow9,.casa10,.chkrow,.conta14,.rel13,.grav10,.humor12,.pl,.cel39,.nivelbtn,.item{background:var(--vao);border-color:#45366E}
@@ -747,6 +749,9 @@ input[type=text],input[type=date],textarea,select,.linkbox code,.nomein input,.t
 .btn.escolha{justify-content:center;min-height:66px;padding:9px 10px}
 .btn.escolha:has(>strong>.e47:first-child){position:relative;padding-left:58px}
 .btn.escolha>strong>.e47:first-child{position:absolute;left:9px;top:50%;width:40px;height:40px;margin-top:-21px;background-color:var(--vao);background-size:32px 32px;clip-path:var(--px)}
+/* cartão escolhido que já tem desenho: o desenho continua no quadrinho e o ✅ vira um selo no canto dele */
+.btn.escolha>strong>.e47.sim47:first-child+.e47{position:absolute;left:9px;top:50%;width:40px;height:40px;margin-top:-21px;background-color:var(--vao);background-size:32px 32px;clip-path:var(--px)}
+.btn.escolha>strong>.e47.sim47:first-child:has(+.e47){left:33px;top:50%;width:20px;height:20px;margin-top:6px;background-color:transparent;background-size:20px 20px;clip-path:none;z-index:1}
 .btn.escolha strong{line-height:1.15}
 .btn.escolha small{line-height:1.25;font-size:.78rem}
 .btn:not(.ghost).escolha small{color:var(--accent-ink);opacity:.85}
@@ -822,7 +827,9 @@ input[type=checkbox]:checked{background-color:#2F8F6E;border-color:#7FE0B8;backg
 .rng::-moz-range-track{height:12px;border:2px solid var(--line);background:var(--vao)}
 .rng::-moz-range-progress{height:12px;background:var(--accent)}
 .rng::-moz-range-thumb{width:18px;height:28px;border:2px solid var(--tinta);border-radius:0;background:var(--creme);box-shadow:inset 0 -4px 0 rgba(150,96,40,.35)}
-.qt47{font-size:1.5rem;line-height:1;padding-block:0}
+.btn.qt47{font-size:0;padding-block:0;display:grid;place-items:center;align-content:center;min-width:44px} /* + e - em blocos de pixel (o texto fica pro leitor de tela) */
+.btn.qt47::before{content:"";width:16px;height:16px;background:linear-gradient(currentColor,currentColor) center/16px 4px no-repeat}
+.btn.qt47:not(.ghost)::before{background:linear-gradient(currentColor,currentColor) center/16px 4px no-repeat,linear-gradient(currentColor,currentColor) center/4px 16px no-repeat}
 
 /* aviso com janela aberta: encosta na esquerda e deixa o X livre */
 html.travado .toast,html.travado body.comNav16 .toast{left:10px;right:auto;transform:none;max-width:min(440px,calc(100% - 84px));animation-name:descej47}

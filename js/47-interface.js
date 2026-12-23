@@ -92,7 +92,7 @@ function vestirTexto47(n){
   const p = n.parentNode, t = n.data; if (!p || !t || !TEM47.test(t) || p.nodeType !== 1 || PULA47.test(p.nodeName) || p.namespaceURI !== "http://www.w3.org/1999/xhtml" || p.classList.contains("e47")) return;
   let i = 0, mudou = false; const f = document.createDocumentFragment();
   for (const m of t.matchAll(RE47)){
-    if (FORA47.test(m[0])) continue; const s = spanIcone47(m[0]); if (!s) continue;
+    if (FORA47.test(m[0])) continue; const s = spanIcone47(m[0], m[0] === "✅" && m.index === 0 ? "sim47" : ""); if (!s) continue;
     if (m.index > i) f.append(t.slice(i, m.index)); f.append(s); i = m.index + m[0].length; mudou = true;
   }
   if (!mudou) return; if (i < t.length) f.append(t.slice(i)); n.replaceWith(f);
