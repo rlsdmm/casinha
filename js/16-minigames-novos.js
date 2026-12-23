@@ -290,7 +290,7 @@ const tDS = {
   tela(g, sx, sy, sw, shh, tm){
     R(sx + 1, sy + 1, sw - 2, shh - 2, "#FFF8EC");
     const r = (g.ds || {}).r || 0, n = Object.keys(((g.tracos || {})[r]) || {}).length;
-    for (let i = 0; i < Math.min(n, 12); i++){ const h = hash(r, i, 33); P(sx + 2 + h % (sw - 4), sy + 2 + (h >> 5) % (shh - 4), DS_CORES[(h >> 9) % 6]); }
+    for (let i = 0; i < Math.min(n, 12); i++){ const h = hash(r, i, 33); P(sx + 2 + h % (sw - 4), sy + 2 + (h >>> 5) % (shh - 4), DS_CORES[(h >>> 9) % 6]); }
   }
 };
 

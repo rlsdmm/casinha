@@ -52,8 +52,8 @@ function drawFace(px, py, room){
     R(px, py + 8, T, 1, "#6FBFA4"); for (let i = 1; i < T; i += 3) P(px + i, py + 8, "#E9F8F2");
   } else if (wp[2] === "estrelas"){ // azul-noite, estrelinhas e faixa neon
     for (let i = 0; i < T; i += 8) R(px + i, py + 4, 4, 5, b);
-    const h = hash(px, py, 3); P(px + 2 + h % 11, py + 5 + (h >> 4) % 3, "#FCE9B8");
-    if (h % 3 === 0){ const sx = px + 3 + (h >> 7) % 9, sy = py + 6; P(sx, sy - 1, "#FFF6D6"); R(sx - 1, sy, 3, 1, "#FFF6D6"); P(sx, sy + 1, "#FFF6D6"); }
+    const h = hash(px, py, 3); P(px + 2 + h % 11, py + 5 + (h >>> 4) % 3, "#FCE9B8");
+    if (h % 3 === 0){ const sx = px + 3 + (h >>> 7) % 9, sy = py + 6; P(sx, sy - 1, "#FFF6D6"); R(sx - 1, sy, 3, 1, "#FFF6D6"); P(sx, sy + 1, "#FFF6D6"); }
     R(px, py + 9, T, 1, "#E8607A"); R(px, py + 10, T, 1, "#7FD0F5"); R(px, py + 11, T, 2, "#2C3560");
   } else if (wp[2] === "fachada"){ // lado de fora: tábuas de revestimento
     for (let j = 0; j < 9; j += 3){ R(px, py + 4 + j, T, 1, sh(a, .14)); R(px, py + 6 + j, T, 1, b); }
@@ -220,12 +220,12 @@ function drawGarden(est, chuva){
     if (tx > 0 && tx < W - 1 && ty < HC) continue;
     const meioQuintal = ty > HC && ty < H - 1 && tx > 0 && tx < W - 1;
     const px = tx * T, py = ty * T;
-    for (let i = 0; i < 9; i++){ const h = hash(tx, ty, i), ax = px + h % 15, ay = py + (h >> 5) % 15; if (i % 3 === 0) R(ax, ay, 2, 1, gD); else if (i % 3 === 1){ P(ax, ay, gL); P(ax, ay + 1, gD); } else P(ax, ay, gD); }
+    for (let i = 0; i < 9; i++){ const h = hash(tx, ty, i), ax = px + h % 15, ay = py + (h >>> 5) % 15; if (i % 3 === 0) R(ax, ay, 2, 1, gD); else if (i % 3 === 1){ P(ax, ay, gL); P(ax, ay + 1, gD); } else P(ax, ay, gD); }
     for (let i = 0; i < gp.nFlor; i++){
       const h = hash(tx, ty, 20 + i); if (h % gp.raro || (meioQuintal && h % 5 > (gp.folhas ? 1 : 0))) continue;
-      const fx = tx === 0 ? px + 1 + h % 6 : tx === W - 1 ? px + 9 + h % 6 : px + (h >> 3) % 15, fy = ty === HC ? py + 10 + (h >> 7) % 5 : py + (h >> 7) % 15;
-      const cor = gp.flores[(h >> 11) % gp.flores.length];
-      if (gp.folhas){ R(fx, fy, 2, 1, cor); P(fx + ((h >> 13) % 2), fy + 1, sh(cor, -.2)); } // folhas caídas
+      const fx = tx === 0 ? px + 1 + h % 6 : tx === W - 1 ? px + 9 + h % 6 : px + (h >>> 3) % 15, fy = ty === HC ? py + 10 + (h >>> 7) % 5 : py + (h >>> 7) % 15;
+      const cor = gp.flores[(h >>> 11) % gp.flores.length];
+      if (gp.folhas){ R(fx, fy, 2, 1, cor); P(fx + ((h >>> 13) % 2), fy + 1, sh(cor, -.2)); } // folhas caídas
       else if (gp.geada){ P(fx, fy, cor); if (h % 3 === 0) P(fx + 1, fy, "#DDE7EA"); } // geada
       else { P(fx, fy, cor); P(fx, fy + 1, "#4F9050"); }
     }
@@ -246,7 +246,7 @@ function drawGarden(est, chuva){
     ctx.fillStyle = "rgba(30,50,90,.13)"; ctx.fillRect(0, 0, W * T, H * T);
     const poca = (x, y, w, h) => { R(x + 1, y, w - 2, h, "#7E9FC0"); R(x, y + 1, w, h - 2, "#7E9FC0"); R(x + 1, y + 1, w - 3, 1, "#A9C6E0"); P(x + w - 2, y + h - 2, "#6A88AA"); };
     for (let tx = 1; tx < W - 1; tx++){ const h = hash(tx, HC, 77); if (h % 4 === 0 && !(portaQ && Math.abs(tx - portaQ) <= 0)) poca(tx * T + 2 + h % 6, HC * T + 11, 6, 3); }
-    for (let ty = HC + 1; ty < H - 1; ty++) for (let tx = 1; tx < W - 1; tx++){ const h = hash(tx, ty, 78); if (h % 5 === 0) poca(tx * T + 2 + h % 5, ty * T + 3 + (h >> 4) % 8, 7 + h % 3, 4); }
+    for (let ty = HC + 1; ty < H - 1; ty++) for (let tx = 1; tx < W - 1; tx++){ const h = hash(tx, ty, 78); if (h % 5 === 0) poca(tx * T + 2 + h % 5, ty * T + 3 + (h >>> 4) % 8, 7 + h % 3, 4); }
     for (const ty of [4, 8]){ poca(1, ty * T + 12, 6, 3); poca((W - 1) * T + 9, ty * T + 2, 6, 3); }
   }
 }
@@ -256,15 +256,15 @@ function copaArvore(cx, cy, r, h, gp, est){
   const [a0, a1, a2, a3] = gp.arb;
   for (let dy = -r; dy <= r; dy++){ const hw = Math.round(Math.sqrt(r * r - dy * dy)); R(cx - hw, cy + dy, hw * 2, 1, dy > r * .45 ? a2 : a0); }
   for (let dy = -r + 1; dy < 1; dy++){ const hw = Math.round(Math.sqrt(Math.max(0, (r - 2) * (r - 2) - dy * dy)) * .55); if (hw > 0) R(cx - hw - Math.round(r * .25), cy + dy, hw, 1, a1); }
-  for (let i = 0; i < r; i++){ const q = hash(h, i, 71), ax = cx - r + 1 + q % (r * 2 - 1), ay = cy - r + 1 + (q >> 6) % (r * 2 - 1); if (Math.hypot(ax - cx, ay - cy) < r - 1) P(ax, ay, i % 3 ? a2 : a3); }
-  if (est === "primavera" || est === "verao") for (let i = 0; i < 3; i++){ const q = hash(h, i, 72); P(cx - r + 2 + q % (r * 2 - 3), cy - r + 2 + (q >> 5) % r, gp.bot[i % 2]); }
+  for (let i = 0; i < r; i++){ const q = hash(h, i, 71), ax = cx - r + 1 + q % (r * 2 - 1), ay = cy - r + 1 + (q >>> 6) % (r * 2 - 1); if (Math.hypot(ax - cx, ay - cy) < r - 1) P(ax, ay, i % 3 ? a2 : a3); }
+  if (est === "primavera" || est === "verao") for (let i = 0; i < 3; i++){ const q = hash(h, i, 72); P(cx - r + 2 + q % (r * 2 - 3), cy - r + 2 + (q >>> 5) % r, gp.bot[i % 2]); }
   if (gp.geada) R(cx - Math.round(r * .5), cy - r, Math.round(r), 1, "#EEF4F2");
 }
 // fundo do 2º andar: o jardim fica lá embaixo (escuro) e as copas das árvores chegam na altura da janela
 function drawVistaAlta(est, chuva){
   const gp = GRAMAS[est] || GRAMAS.primavera, chao = sh(gp.gD, -.32);
   R(0, 0, W * T, H * T, chao);
-  for (let i = 0; i < 260; i++){ const q = hash(i, 7, 33); P(q % (W * T), (q >> 9) % (H * T), i % 2 ? sh(chao, .14) : sh(chao, -.14)); }
+  for (let i = 0; i < 260; i++){ const q = hash(i, 7, 33); P(q % (W * T), (q >>> 9) % (H * T), i % 2 ? sh(chao, .14) : sh(chao, -.14)); }
   for (let k = 0; k < 8; k++){ const q = hash(k, 1, 44); copaArvore(2 + q % 4, k * 27 + q % 10, 6 + q % 3, q, gp, est); }
   for (let k = 0; k < 8; k++){ const q = hash(k, 2, 44); copaArvore(W * T - 3 - q % 4, k * 27 + 12 + q % 10, 6 + q % 3, q, gp, est); }
   for (let k = 0; k < 10; k++){ const q = hash(k, 3, 44); copaArvore(k * 31 + 6 + q % 10, H * T + 2 + q % 3, 8 + q % 4, q, gp, est); }
@@ -276,16 +276,16 @@ function drawVaranda(est, chuva){
   for (let y = 9; y < HC; y++) for (let x = VX + 1; x < W - 1; x++){
     const px = x * T, py = y * T;
     for (let i = 0; i < 3; i++){
-      const q = hash(x, y, 80 + i), fx = px + 1 + q % 14, fy = py + 1 + (q >> 5) % 14;
-      if (gp.folhas && q % 3 < 2){ const c = gp.flores[(q >> 9) % gp.flores.length]; R(fx, fy, 2, 1, c); P(fx + (q >> 12) % 2, fy + 1, sh(c, -.2)); }
+      const q = hash(x, y, 80 + i), fx = px + 1 + q % 14, fy = py + 1 + (q >>> 5) % 14;
+      if (gp.folhas && q % 3 < 2){ const c = gp.flores[(q >>> 9) % gp.flores.length]; R(fx, fy, 2, 1, c); P(fx + (q >>> 12) % 2, fy + 1, sh(c, -.2)); }
       else if (gp.geada && q % 3 === 0){ P(fx, fy, "#EEF4F8"); P(fx + 1, fy, "#DDE7EA"); }
-      else if (est === "primavera" && q % 4 === 0) P(fx, fy, gp.flores[(q >> 9) % gp.flores.length]);
+      else if (est === "primavera" && q % 4 === 0) P(fx, fy, gp.flores[(q >>> 9) % gp.flores.length]);
     }
   }
   if (chuva){
     ctx.fillStyle = "rgba(30,50,90,.14)"; ctx.fillRect((VX + 1) * T, 9 * T, (W - VX - 2) * T, 3 * T);
     for (let y = 9; y < HC; y++) for (let x = VX + 1; x < W - 1; x++){ const q = hash(x, y, 79); if (q % 3) continue;
-      const px = x * T + 2 + q % 6, py = y * T + 3 + (q >> 4) % 8, w = 6 + q % 3; R(px + 1, py, w - 2, 3, "#8FA7C4"); R(px, py + 1, w, 1, "#8FA7C4"); R(px + 1, py, w - 3, 1, "#B7CBE0"); }
+      const px = x * T + 2 + q % 6, py = y * T + 3 + (q >>> 4) % 8, w = 6 + q % 3; poca36(px, py, w, 3); }
   }
 }
 // vão da escada no 2º andar (plano, vai no fundo): degraus descendo e sumindo no escuro
@@ -470,7 +470,7 @@ function drawWindowAnim(tm, hr){
       continue;
     }
     if (kind === "noite"){
-      for (let i = 0; i < 3; i++){ const h = hash(x, i, 7), sx = px + 5 + h % 7, sy = py + 5 + (h >> 4) % 3; if (sx === px + 8) continue; ctx.globalAlpha = .35 + .65 * Math.abs(Math.sin(tm / 700 + h % 10)); P(sx, sy, "#FFFFFF"); }
+      for (let i = 0; i < 3; i++){ const h = hash(x, i, 7), sx = px + 5 + h % 7, sy = py + 5 + (h >>> 4) % 3; if (sx === px + 8) continue; ctx.globalAlpha = .35 + .65 * Math.abs(Math.sin(tm / 700 + h % 10)); P(sx, sy, "#FFFFFF"); }
       ctx.globalAlpha = 1;
     } else {
       const cxp = Math.floor((tm / 1400 + x * 5) % 16) - 3;

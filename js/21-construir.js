@@ -223,11 +223,11 @@ function drawTerreno(est, chuva){
   R(0, 0, W * T, H * T, g);
   for (let ty = 0; ty < H; ty++) for (let tx = 0; tx < W; tx++){
     const px = tx * T, py = ty * T;
-    for (let i = 0; i < 9; i++){ const h = hash(tx, ty, i), ax = px + h % 15, ay = py + (h >> 5) % 15; if (i % 3 === 0) R(ax, ay, 2, 1, gD); else if (i % 3 === 1){ P(ax, ay, gL); P(ax, ay + 1, gD); } else P(ax, ay, gD); }
+    for (let i = 0; i < 9; i++){ const h = hash(tx, ty, i), ax = px + h % 15, ay = py + (h >>> 5) % 15; if (i % 3 === 0) R(ax, ay, 2, 1, gD); else if (i % 3 === 1){ P(ax, ay, gL); P(ax, ay + 1, gD); } else P(ax, ay, gD); }
     for (let i = 0; i < gp.nFlor; i++){
       const h = hash(tx, ty, 20 + i); if (h % gp.raro || h % 5 > (gp.folhas ? 1 : 0)) continue;
-      const fx = px + (h >> 3) % 15, fy = py + (h >> 7) % 15, cor = gp.flores[(h >> 11) % gp.flores.length];
-      if (gp.folhas){ R(fx, fy, 2, 1, cor); P(fx + ((h >> 13) % 2), fy + 1, sh(cor, -.2)); }
+      const fx = px + (h >>> 3) % 15, fy = py + (h >>> 7) % 15, cor = gp.flores[(h >>> 11) % gp.flores.length];
+      if (gp.folhas){ R(fx, fy, 2, 1, cor); P(fx + ((h >>> 13) % 2), fy + 1, sh(cor, -.2)); }
       else if (gp.geada){ P(fx, fy, cor); if (h % 3 === 0) P(fx + 1, fy, "#DDE7EA"); }
       else { P(fx, fy, cor); P(fx, fy + 1, "#4F9050"); }
     }
@@ -295,8 +295,8 @@ function ensureBgZero(hr){
       if (MAP[y][x + 1] === 0 && r !== "quintal") clipRect(px + 8, py, 8, T, () => drawFloorTile(x, y, pisoDe(r)));
     }
     if (chuva){
-      const poca = (x, y, w, h) => { R(x + 1, y, w - 2, h, "#7E9FC0"); R(x, y + 1, w, h - 2, "#7E9FC0"); R(x + 1, y + 1, w - 3, 1, "#A9C6E0"); P(x + w - 2, y + h - 2, "#6A88AA"); };
-      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){ const h = hash(x, y, 78); if (h % 5 === 0 && MAP[y][x] === 0 && comodo(x, y) === "quintal") poca(x * T + 2 + h % 5, y * T + 3 + (h >> 4) % 8, 7 + h % 3, 4); }
+      const poca = poca36;
+      for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++){ const h = hash(x, y, 78); if (h % 5 === 0 && MAP[y][x] === 0 && comodo(x, y) === "quintal") poca(x * T + 2 + h % 5, y * T + 3 + (h >>> 4) % 8, 7 + h % 3, 4); }
     }
     // tapetinho da porta de entrada
     const e = entradaZero();

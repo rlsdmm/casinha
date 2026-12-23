@@ -17,14 +17,14 @@ function veioChao34(){
         if (h < 2) R(px, py + b * 4, T, 4, "rgba(255,236,210,.07)");
         else if (h > 6) R(px, py + b * 4, T, 4, "rgba(70,35,20,.07)");
       }
-      const k = hash(x, y, 93); if (k % 11 === 0) P(px + 2 + k % 12, py + 1 + ((k >> 5) % 4) * 4, "rgba(70,35,20,.25)"); // nó da madeira
+      const k = hash(x, y, 93); if (k % 11 === 0) P(px + 2 + k % 12, py + 1 + ((k >>> 5) % 4) * 4, "rgba(70,35,20,.25)"); // nó da madeira
     } else if (p.tipo === "xadrez" || /Taco|Parquet/.test(p.nome)){ // ladrilho e taco: de quadrinho em quadrinho
       for (let q = 0; q < 4; q++){
         const h = hash(x * 2 + (q & 1), y * 2 + (q >> 1), 92) % 7, qx = px + (q & 1) * 8, qy = py + (q >> 1) * 8;
         if (h === 0) R(qx, qy, 8, 8, "rgba(255,255,255,.07)");
         else if (h === 6) R(qx, qy, 8, 8, "rgba(" + SOMBRA34 + ",.05)");
       }
-      if (p.tipo === "xadrez"){ const k = hash(x, y, 94); if (k % 5 === 0){ const sx = px + 2 + k % 10, sy = py + 2 + (k >> 6) % 10; P(sx, sy, "rgba(255,255,255,.45)"); P(sx + 1, sy, "rgba(255,255,255,.2)"); } } // brilhinho do piso
+      if (p.tipo === "xadrez"){ const k = hash(x, y, 94); if (k % 5 === 0){ const sx = px + 2 + k % 10, sy = py + 2 + (k >>> 6) % 10; P(sx, sy, "rgba(255,255,255,.45)"); P(sx + 1, sy, "rgba(255,255,255,.2)"); } } // brilhinho do piso
     }
   }
 }

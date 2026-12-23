@@ -88,11 +88,11 @@ function padrao35(p, px, ya, h, a, b){
     case "fachada": fileiras(3, y => { R(px, y, T, 1, sh(a, .14)); if (y + 2 < yb) R(px, y + 2, T, 1, b); }); break;
     case "estrelasNoite":
       for (let i = 0; i < T; i += 8) R(px + i, ya, 4, h, b);
-      for (let k = 0; k < 3; k++){ const q = hash(px, k, 3); P(px + 2 + q % 11, ya + 1 + (q >> 4) % (h - 2), "#FCE9B8"); }
-      { const q = hash(px, 9, 3); if (q % 2 === 0){ const sx = px + 3 + (q >> 7) % 9, sy = ya + 3 + (q >> 3) % (h - 6); P(sx, sy - 1, "#FFF6D6"); R(sx - 1, sy, 3, 1, "#FFF6D6"); P(sx, sy + 1, "#FFF6D6"); } }
+      for (let k = 0; k < 3; k++){ const q = hash(px, k, 3); P(px + 2 + q % 11, ya + 1 + (q >>> 4) % (h - 2), "#FCE9B8"); }
+      { const q = hash(px, 9, 3); if (q % 2 === 0){ const sx = px + 3 + (q >>> 7) % 9, sy = ya + 3 + (q >>> 3) % (h - 6); P(sx, sy - 1, "#FFF6D6"); R(sx - 1, sy, 3, 1, "#FFF6D6"); P(sx, sy + 1, "#FFF6D6"); } }
       break;
     default: // liso: só uma textura bem leve
-      for (let k = 0; k < 3; k++){ const q = hash(px, k, 17); P(px + q % T, ya + (q >> 5) % h, sh(a, -.05)); }
+      for (let k = 0; k < 3; k++){ const q = hash(px, k, 17); P(px + q % T, ya + (q >>> 5) % h, sh(a, -.05)); }
   }
 }
 // lambri: painéis de madeira pintada com friso a cada 8 px (ou azulejinho, na cozinha)
@@ -187,7 +187,7 @@ function janelaAltaAnim35(px, x, tm, hr){
     return;
   }
   if (kind === "noite"){
-    for (let i = 0; i < 4; i++){ const q = hash(x, i, 7); ctx.globalAlpha = .35 + .65 * Math.abs(Math.sin(tm / 700 + q % 10)); pp(gx + q % gw, gy + 1 + (q >> 4) % 7, "#FFFFFF"); }
+    for (let i = 0; i < 4; i++){ const q = hash(x, i, 7); ctx.globalAlpha = .35 + .65 * Math.abs(Math.sin(tm / 700 + q % 10)); pp(gx + q % gw, gy + 1 + (q >>> 4) % 7, "#FFFFFF"); }
     ctx.globalAlpha = 1; return;
   }
   const cxp = Math.floor((tm / 1400 + x * 5) % 18) - 4;
@@ -200,7 +200,7 @@ function janelaAltaAnim35(px, x, tm, hr){
 function faixaFora35(px){ // o lado de fora, na faixa de cima (jardim ou, no 2º andar, o chão lá embaixo)
   const gp = GRAMAS[estacao()] || GRAMAS.primavera, cima = andarAtual === 1, g = cima ? sh(gp.gD, -.32) : gp.g;
   R(px, -TOPO, T, TOPO, g);
-  for (let i = 0; i < 7; i++){ const q = hash(px >> 4, -1, i), ax = px + q % 15, ay = -TOPO + (q >> 5) % 15; P(ax, ay, cima ? sh(g, i % 2 ? .14 : -.14) : i % 2 ? gp.gD : gp.gL); }
+  for (let i = 0; i < 7; i++){ const q = hash(px >> 4, -1, i), ax = px + q % 15, ay = -TOPO + (q >>> 5) % 15; P(ax, ay, cima ? sh(g, i % 2 ? .14 : -.14) : i % 2 ? gp.gD : gp.gL); }
 }
 { const d0 = drawWallTile; drawWallTile = function(x, y){
   if (y !== 0) return d0(x, y);

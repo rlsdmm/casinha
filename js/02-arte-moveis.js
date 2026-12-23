@@ -100,8 +100,8 @@ function drawFloorTile(x, y, p){
         const g = hash(bi, gy, 3), v = (g % 7 - 3) * .022;
         R(px + sx, yy, sw, 3, sh(p.a, v)); R(px + sx, yy, sw, 1, sh(p.a, v + .07));
         const g2 = hash(x, gy, 4);
-        if (sw > 6 && g2 % 2) R(px + sx + 1 + g2 % (sw - 5), yy + 1 + (g2 >> 4) % 2, 3 + (g2 >> 7) % 2, 1, sh(p.a, v - .08));
-        if (sw > 6 && g2 % 9 === 0) P(px + sx + 2 + (g2 >> 5) % (sw - 4), yy + 1, p.b);
+        if (sw > 6 && g2 % 2) R(px + sx + 1 + g2 % (sw - 5), yy + 1 + (g2 >>> 4) % 2, 3 + (g2 >>> 7) % 2, 1, sh(p.a, v - .08));
+        if (sw > 6 && g2 % 9 === 0) P(px + sx + 2 + (g2 >>> 5) % (sw - 4), yy + 1, p.b);
       }
       R(px, yy + 3, T, 1, p.b);
       if (rel < 16) R(px + cut, yy, 1, 3, sh(p.b, -.08));
@@ -116,12 +116,12 @@ function drawFloorTile(x, y, p){
       }
       R(xx + 3, py, 1, T, p.b);
       if (rel < 16){ R(xx, py + rel, 3, 1, sh(p.b, .15)); P(xx + 1, py + (rel + 2) % 16, sh(p.a, -.3)); }
-      const h = hash(gx, y, 6); if (h % 3 === 0) R(xx + 1, py + 3 + (h >> 4) % 9, 1, 2, sh(p.a, -.12));
+      const h = hash(gx, y, 6); if (h % 3 === 0) R(xx + 1, py + 3 + (h >>> 4) % 9, 1, 2, sh(p.a, -.12));
     }
   } else {
     R(px, py, T, T, p.a);
     for (let j = 0; j < T; j++) for (let i = (j % 2) * 2; i < T; i += 4) P(px + i, py + j, j % 2 ? sh(p.a, .09) : p.b);
-    for (let i = 0; i < 4; i++){ const h = hash(x, y, 10 + i); P(px + h % 16, py + (h >> 5) % 16, i % 2 ? sh(p.a, .18) : sh(p.b, -.08)); }
+    for (let i = 0; i < 4; i++){ const h = hash(x, y, 10 + i); P(px + h % 16, py + (h >>> 5) % 16, i % 2 ? sh(p.a, .18) : sh(p.b, -.08)); }
   }
 }
 

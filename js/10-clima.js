@@ -59,19 +59,19 @@ function drawChuva(tm, tipo){
   ctx.fillStyle = cor;
   const n = garoa ? 90 : 190;
   for (let i = 0; i < n; i++){
-    const h = hash(i, 31, 5), vel = (garoa ? 55 : 160) + (h >> 9) % 50;
-    const y = ((h >> 4) % (Hh + TOPO + 30) + tm / 1000 * vel) % (Hh + TOPO + 30) - 15 - TOPO;
+    const h = hash(i, 31, 5), vel = (garoa ? 55 : 160) + (h >>> 9) % 50;
+    const y = ((h >>> 4) % (Hh + TOPO + 30) + tm / 1000 * vel) % (Hh + TOPO + 30) - 15 - TOPO;
     const x = (((h % Ww) - Math.floor(y / 5)) % Ww + Ww) % Ww; // inclinação leve
     ctx.fillRect(x, Math.floor(y), 1, len);
   }
   for (const [x, y] of jan) for (let i = 0; i < (garoa ? 2 : 4); i++){
-    const h = hash(x, i, 6), yy = ((h >> 5) % 9 + tm / 1000 * (garoa ? 9 : 22)) % 10;
+    const h = hash(x, i, 6), yy = ((h >>> 5) % 9 + tm / 1000 * (garoa ? 9 : 22)) % 10;
     ctx.fillRect(x * T + 4 + h % 9, y * T + 4 + Math.floor(yy), 1, garoa ? 1 : 2);
   }
   if (!garoa){ // respingos
     const passo = Math.floor(tm / 170), y0 = HC * T + 9, alt = Hh - y0 - 3;
-    for (let i = 0; i < (portaQ ? 14 : 6); i++){ const h = hash(passo, i, 9), x = h % Ww, y = y0 + (h >> 8) % Math.max(4, portaQ ? alt : 6); ctx.fillRect(x - 1, y, 1, 1); ctx.fillRect(x + 1, y, 1, 1); ctx.fillRect(x, y - 1, 1, 1); }
-    if (andarAtual === 1) for (let i = 0; i < 7; i++){ const h = hash(passo, i, 19), x = (VX + 1) * T + 2 + h % ((W - VX - 2) * T - 4), y = 9 * T + 3 + (h >> 8) % (3 * T - 5); ctx.fillRect(x - 1, y, 1, 1); ctx.fillRect(x + 1, y, 1, 1); ctx.fillRect(x, y - 1, 1, 1); }
+    for (let i = 0; i < (portaQ ? 14 : 6); i++){ const h = hash(passo, i, 9), x = h % Ww, y = y0 + (h >>> 8) % Math.max(4, portaQ ? alt : 6); ctx.fillRect(x - 1, y, 1, 1); ctx.fillRect(x + 1, y, 1, 1); ctx.fillRect(x, y - 1, 1, 1); }
+    if (andarAtual === 1) for (let i = 0; i < 7; i++){ const h = hash(passo, i, 19), x = (VX + 1) * T + 2 + h % ((W - VX - 2) * T - 4), y = 9 * T + 3 + (h >>> 8) % (3 * T - 5); ctx.fillRect(x - 1, y, 1, 1); ctx.fillRect(x + 1, y, 1, 1); ctx.fillRect(x, y - 1, 1, 1); }
   }
   ctx.restore();
 }
