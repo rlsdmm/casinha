@@ -2,7 +2,7 @@
 // Casinha · v58: visual
 //  1. Zoom com câmera: a casa aparece maior e a câmera acompanha o bonequinho. Lupa no canto (1x → 1,5x → 2x),
 //     pinça com dois dedos e arrastar com um dedo pra olhar outro canto (até o bonequinho andar de novo).
-//     Só na casa e no modo Viver; no Construir, na rua, no passeio e nas férias volta a mostrar tudo (1x).
+//     Na casa, na rua e nos lugares, no modo Viver; no Construir, no passeio de carro e nas férias mostra tudo (1x).
 //     A escolha fica no aparelho (localStorage casinha-zoom). Celular começa em 1,5x; tela larga em 1x.
 //     O toque continua certo porque worldFromEvent/openMenu usam getBoundingClientRect (que já conta o translate).
 //  2. Luz dos cômodos à noite: cômodo com alguém acordado acende uma luz quente de teto; vazio ou todo mundo
@@ -20,7 +20,7 @@ const ZOOM42 = {
   ze: 1,              // zoom aplicado agora (1 fora de casa / construir)
   cx: null, cy: null, // câmera (px CSS, canto de cima à esquerda da parte visível)
   solto: false,       // arrastou pra olhar: a câmera para de seguir até o bonequinho andar
-  base: { w: 0, h: 0 },
+  base: { w: 0, h: 0, v: 0, hh: 0 }, // tamanho da cena em 1x, altura visível e altura da cena em px dela
   arrastou: 0         // hora do último arrasto (o click que vem logo depois não conta como toque)
 };
 (function(){
@@ -28,21 +28,27 @@ const ZOOM42 = {
   const salvo = parseFloat(store.get("casinha-zoom"));
   ZOOM42.z = q ? clamp(parseFloat(q) || 1, 1, 2.5) : salvo >= 1 ? clamp(salvo, 1, 2.5) : (Math.min(window.innerWidth, 920) < 600 ? 1.5 : 1);
 })();
+const naRua42 = () => { try { return naRuaOuLugar() && !feriasEu() && !viagemOn(); } catch (e){ return false; } }; // v59: o zoom vale na rua e nos lugares também
 function zoomQuer42(){
   if (mode !== "live" || !me) return 1;
-  if (!cenaCasa47()) return 1;
+  if (!cenaCasa47() && !naRua42()) return 1; // passeio de carro e férias: a paisagem inteira
   if (document.querySelector(".tut16")) return 1; // tutorial aponta pros móveis: casa inteira na tela
   return ZOOM42.z;
 }
-// troca o resize do 07-jogo: o palco mantém a altura de sempre e o canvas fica ze vezes maior lá dentro
+// troca o resize do 07-jogo: a largura é a do palco, a altura visível (v) é a que sobra na tela (livre47) e o canvas fica
+// ze vezes maior lá dentro
 resize = function(){
-  const st = $("stage"), w = st.clientWidth || canvas.parentElement.clientWidth, dpr = Math.min(window.devicePixelRatio || 1, 3);
-  const hh = H * T + TOPO, h = w * hh / (W * T), ze = ZOOM42.ze = zoomQuer42();
-  ZOOM42.base = { w, h };
-  const px = Math.min(dpr, 2600 / (w * ze)); // canvas gigante só gasta bateria: no máximo ~2600 px de largura
-  canvas.width = Math.round(w * ze * px); canvas.height = Math.round(h * ze * px);
+  const st = $("stage"), hh = H * T + TOPO, livre = typeof livre47 === "function" ? livre47() : 0, dpr = Math.min(window.devicePixelRatio || 1, 3);
+  // tela larga: a cena inteira cabe na altura da janela (o palco estreita e fica no meio)
+  const larga = window.innerWidth >= 700 || window.innerWidth > window.innerHeight;
+  st.style.maxWidth = larga && livre > 0 ? Math.round(Math.max(300, livre * W * T / hh)) + "px" : "";
+  const w = st.clientWidth || canvas.parentElement.clientWidth; if (!w) return;
+  const h = w * hh / (W * T), ze = ZOOM42.ze = zoomQuer42(), v = Math.round(Math.max(h, Math.min(h * ze, livre)));
+  ZOOM42.base = { w, h, v, hh };
+  const px = Math.min(dpr, 2600 / (w * ze)), cw = Math.round(w * ze * px), ch = Math.round(h * ze * px); // canvas gigante só gasta bateria: no máximo ~2600 px de largura
+  if (canvas.width !== cw || canvas.height !== ch){ canvas.width = cw; canvas.height = ch; }
   canvas.style.width = (w * ze) + "px"; canvas.style.height = (h * ze) + "px";
-  st.style.height = ze > 1 ? h + "px" : "";
+  st.style.height = ze > 1 ? v + "px" : "";
   st.classList.toggle("zoom42", ze > 1);
   if (ze <= 1){ canvas.style.transform = ""; ZOOM42.cx = ZOOM42.cy = null; }
   else camera42(0, true);
@@ -50,19 +56,25 @@ resize = function(){
 };
 // posição do meu bonequinho em px CSS do canvas ampliado
 function alvoCam42(){
-  const { w, h } = ZOOM42.base, ze = ZOOM42.ze, s = w * ze / (W * T);
-  const x = ((me.px || 0) + .5) * T * s, y = (((me.py || 0) + 1) * T - 10 + TOPO) * s;
-  return [clamp(x - w / 2, 0, w * ze - w), clamp(y - h / 2, 0, h * ze - h)];
+  const { w, h, v } = ZOOM42.base, ze = ZOOM42.ze, s = w * ze / (W * T), rua = naRua42();
+  const x = rua ? (EU15.x - (EU15.cena === "rua" ? EU15.cam : 0)) * s : ((me.px || 0) + .5) * T * s;
+  const y = rua ? (EU15.y - 14 + oyCena()) * s : (((me.py || 0) + 1) * T - 10 + TOPO) * s;
+  return [clamp(x - w / 2, 0, w * ze - w), clamp(y - v / 2, 0, Math.max(0, h * ze - v))];
+}
+// pedaço do canvas que aparece no palco (px do canvas): setas da rua e balões ficam dentro dele
+function janela42(){
+  const { w, v } = ZOOM42.base, ze = ZOOM42.ze; if (ze <= 1 || !w) return { x0: 0, y0: 0, x1: canvas.width, y1: canvas.height };
+  const k = canvas.width / (w * ze), x0 = (ZOOM42.cx || 0) * k, y0 = (ZOOM42.cy || 0) * k; return { x0, y0, x1: x0 + w * k, y1: y0 + v * k };
 }
 function camera42(dt, ja){
   if (!me || $("screenGame").hidden) return;
   checarCena42();
-  if (zoomQuer42() !== ZOOM42.ze){ resize(); return; }
+  if (zoomQuer42() !== ZOOM42.ze || ZOOM42.base.hh !== H * T + TOPO){ if (!ja) resize(); return; }
   if (ZOOM42.ze <= 1) return;
-  const { w, h } = ZOOM42.base, ze = ZOOM42.ze;
-  if (ZOOM42.solto && me.path && me.path.length) ZOOM42.solto = false; // andou: volta a seguir
+  const { w, h, v } = ZOOM42.base, ze = ZOOM42.ze;
+  if (ZOOM42.solto && (naRua42() ? Math.abs(EU15.tx - EU15.x) + Math.abs(EU15.ty - EU15.y) > 1 : me.path && me.path.length)) ZOOM42.solto = false; // andou: volta a seguir
   let [tx, ty] = ZOOM42.solto ? [ZOOM42.cx, ZOOM42.cy] : alvoCam42();
-  tx = clamp(tx, 0, w * ze - w); ty = clamp(ty, 0, h * ze - h);
+  tx = clamp(tx, 0, w * ze - w); ty = clamp(ty, 0, Math.max(0, h * ze - v));
   if (ja || ZOOM42.cx == null){ ZOOM42.cx = tx; ZOOM42.cy = ty; }
   else if (!ZOOM42.solto){ const a = Math.min(1, dt * 5); ZOOM42.cx += (tx - ZOOM42.cx) * a; ZOOM42.cy += (ty - ZOOM42.cy) * a; }
   canvas.style.transform = "translate3d(" + (-Math.round(ZOOM42.cx)) + "px," + (-Math.round(ZOOM42.cy)) + "px,0)";
@@ -82,7 +94,7 @@ zoomB42.onclick = e => {
 };
 $("stage").append(zoomB42);
 function zoomBtn42(){
-  const pode = mode === "live" && !!me && cenaCasa47();
+  const pode = mode === "live" && !!me && (cenaCasa47() || naRua42());
   zoomB42.hidden = !pode;
   const z = ZOOM42.z, tx = (Math.abs(z - Math.round(z)) < .05 ? String(Math.round(z)) : z.toFixed(1).replace(".", ",")) + "×";
   zoomB42.textContent = ""; zoomB42.append(el("span", "ic", "🔍"), el("span", "tx", tx));
@@ -111,8 +123,8 @@ canvas.addEventListener("pointermove", e => {
   const dx = e.clientX - arr42.x, dy = e.clientY - arr42.y;
   if (!arr42.mexeu && Math.hypot(dx, dy) < 8) return;
   arr42.mexeu = true; ZOOM42.solto = true; ZOOM42.arrastou = Date.now();
-  const { w, h } = ZOOM42.base, ze = ZOOM42.ze;
-  ZOOM42.cx = clamp(arr42.cx - dx, 0, w * ze - w); ZOOM42.cy = clamp(arr42.cy - dy, 0, h * ze - h);
+  const { w, h, v } = ZOOM42.base, ze = ZOOM42.ze;
+  ZOOM42.cx = clamp(arr42.cx - dx, 0, w * ze - w); ZOOM42.cy = clamp(arr42.cy - dy, 0, Math.max(0, h * ze - v));
   canvas.style.transform = "translate3d(" + (-Math.round(ZOOM42.cx)) + "px," + (-Math.round(ZOOM42.cy)) + "px,0)";
 });
 const solta42 = e => {
@@ -125,7 +137,7 @@ canvas.addEventListener("pointerup", solta42); canvas.addEventListener("pointerc
 canvas.addEventListener("click", e => { if (Date.now() - ZOOM42.arrastou < 250){ e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 // roda do mouse com Ctrl (pinça do trackpad) também dá zoom
 canvas.addEventListener("wheel", e => {
-  if (!e.ctrlKey || mode !== "live" || !cenaCasa47()) return;
+  if (!e.ctrlKey || mode !== "live" || !(cenaCasa47() || naRua42())) return;
   e.preventDefault(); mudarZoom42(ZOOM42.z * (e.deltaY < 0 ? 1.1 : 1 / 1.1), true);
 }, { passive: false });
 

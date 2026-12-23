@@ -39,7 +39,7 @@ function renderHudLight(){
   setTx($("meMood"), mood()); setTx($("money"), "$ " + Math.floor(me.dinheiro));
   if (mode === "build") setTx($("money2"), "$ " + Math.floor(me.dinheiro));
   if (mode === "live") renderHouseCard();
-  renderLeva2Hud(); renderClima(); renderAndarUI(); renderLeva5Hud();
+  renderLeva2Hud(); renderClima(); renderAndarUI(); renderLeva5Hud(); hud47();
 }
 
 const SPEED = 4.2;
@@ -406,19 +406,19 @@ function draw(now){
   // leva 16a: balões de fala também não se encavalam (com outro balão nem com o nome de outra pessoa): quem esbarra sobe
   const falaOn = L => L.j.fala && L.j.falaAt && tm - L.j.falaAt < 7000 && tm - L.j.falaAt > -60000;
   const obst = postos.map(r => [r[0], r[1], r[2] - fs * .95, r[2], r[3]]);
-  mctx.font = "700 " + fs + "px Nunito, sans-serif";
+  mctx.font = fonteFala47(fs); const pad = Math.round(fs * .55), J = janela42(); // v59: balões de pixel (47-interface), dentro da parte visível
   for (const L of labels.slice().sort((a, b) => b.by - a.by || a.cx - b.cx)){
     L.bal = null; if (L.some || !falaOn(L)) continue;
-    const txt = String(L.j.fala), tw = Math.min(mctx.measureText(txt).width, 80 * K), bh = fs * 1.5;
-    let bx = clamp(L.sx - tw / 2 - 6, 2, canvas.width - tw - 14);
-    const w = tw + 12, bate = (x, y) => obst.find(r => r[4] !== L.id && x < r[1] && x + w > r[0] && y < r[3] + 2 && y + bh > r[2] - 2);
+    const txt = String(L.j.fala), tw = Math.min(mctx.measureText(txt).width, 80 * K), bh = Math.round(fs * 1.6);
+    const w = tw + pad * 2, xMax = Math.max(J.x0 + 2, J.x1 - w - 2); let bx = clamp(L.sx - w / 2, J.x0 + 2, xMax);
+    const bate = (x, y) => obst.find(r => r[4] !== L.id && x < r[1] && x + w > r[0] && y < r[3] + 2 && y + bh > r[2] - 2);
     // lugares possíveis, do mais perto pro mais longe: em cima da cabeça (subindo de linha em linha), depois embaixo dos pés;
     // em cada altura tenta no meio, um pouco pra direita e pra esquerda
-    const base = L.top - fs - bh - 4, pe = (L.by + 3) * K, ys = [], xs = [0, .6, -.6, 1.2, -1.2].map(f => clamp(bx + f * w, 2, canvas.width - w - 2));
+    const base = L.top - fs - bh - 4, pe = (L.by + 3) * K, ys = [], xs = [0, .6, -.6, 1.2, -1.2].map(f => clamp(bx + f * w, J.x0 + 2, xMax));
     for (let k = 0; k < 4; k++) ys.push(base - k * (bh + 4)); for (let k = 0; k < 3; k++) ys.push(pe + k * (bh + 4));
-    let byy = Math.max(2, base), achou = false;
-    for (const y of ys){ if (y < 2 || y + bh > canvas.height - 2) continue; for (const x of xs) if (!bate(x, y)){ bx = x; byy = y; achou = true; break; } if (achou) break; }
-    obst.push([bx, bx + tw + 12, byy, byy + bh, L.id]);
+    let byy = Math.max(J.y0 + 2, base), achou = false;
+    for (const y of ys){ if (y < J.y0 + 2 || y + bh > J.y1 - 2) continue; for (const x of xs) if (!bate(x, y)){ bx = x; byy = y; achou = true; break; } if (achou) break; }
+    obst.push([bx, bx + w, byy, byy + bh, L.id]);
     L.bal = { txt, tw, bh, bx, byy };
   }
   mctx.font = fonteJogo(fs);
@@ -440,13 +440,10 @@ function draw(now){
       mctx.fillStyle = "#8E7CF0"; mctx.fillRect(sx - w / 2, top + 3, w * pr, bh);
     }
     if (L.bal){
-      const { txt, tw, bh, bx, byy } = L.bal; mctx.font = "700 " + fs + "px Nunito, sans-serif";
-      mctx.fillStyle = "#FFFFFF"; mctx.beginPath(); if (mctx.roundRect) mctx.roundRect(bx, byy, tw + 12, bh, 6); else mctx.rect(bx, byy, tw + 12, bh); mctx.fill();
-      const tx0 = clamp(sx, bx + 6, bx + tw + 6); // balão que escorregou pro lado: o rabinho fica na ponta mais perto
-      if (byy > top) mctx.fillRect(tx0 - 3, byy - 4, 6, 5); // balão embaixo dos pés: rabinho pra cima
-      else mctx.fillRect(tx0 - 3, byy + bh - 1, 6, 5);
-      const pe = top - fs - 4; if (byy < top && pe > byy + bh + 4) mctx.fillRect(tx0 - 1, byy + bh, 2, pe - byy - bh); // balão que subiu: rabinho comprido até o nome
-      mctx.fillStyle = "#1B1528"; mctx.textAlign = "left"; mctx.fillText(txt, bx + 6, byy + bh - fs * .25, 80 * K); mctx.textAlign = "center";
+      const { txt, tw, bh, bx, byy } = L.bal, embaixo = byy > top, pe = top - fs - 4;
+      if (!embaixo && pe > byy + bh + 8){ const p = px47(); mctx.fillStyle = BAL47.borda; mctx.fillRect(Math.round(clamp(sx, bx + 6, bx + tw + pad)) - p, byy + bh, p * 2, pe - byy - bh); } // balão que subiu: linha até o nome
+      balao47(mctx, bx, byy, tw + pad * 2, bh, sx, embaixo ? -1 : 1);
+      mctx.font = fonteFala47(fs); mctx.fillStyle = BAL47.tinta; mctx.textAlign = "left"; mctx.textBaseline = "middle"; mctx.fillText(txt, bx + pad, byy + bh * .52, 80 * K); mctx.textAlign = "center"; mctx.textBaseline = "bottom";
       mctx.font = fonteJogo(fs);
     }
   }

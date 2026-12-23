@@ -276,7 +276,8 @@ function openSom(movId){
       const w = el("div", "need"), lab = el("label", null, rot), r = el("input");
       r.type = "range"; r.min = "0"; r.max = "100"; r.className = "rng"; r.id = "rng-" + k; lab.htmlFor = r.id;
       r.value = String(Math.round(prefVol(k, .6) * 100));
-      r.oninput = () => { store.set(k, String(r.value / 100)); aplicarVolSom(); };
+      const pinta = () => r.style.setProperty("--v", r.value + "%"); pinta(); // v59: parte cheia da barrinha
+      r.oninput = () => { pinta(); store.set(k, String(r.value / 100)); aplicarVolSom(); };
       r.onchange = () => { if (k === "casinha-vol-som") sfx("moeda"); };
       w.append(lab, r); return w;
     };

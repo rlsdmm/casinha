@@ -273,7 +273,7 @@ function escolherJogo(mov, outro){
     const g = el("div", "grid2");
     for (const [k, n] of Object.entries(JOGO_TIPOS)){
       const b = btn("", "btn ghost escolha", () => { closePanel(); convidarJogo(mov, outro, k); });
-      b.append(el("strong", null, n), el("small", null, JOGO_DESC[k])); g.append(b);
+      b.append(el("strong", null, ({ velha: "⭕", memoria: "🃏", reflexo: "⚡", desenho: "✏️", perguntas: "💬" }[k] || "🎮") + " " + n), el("small", null, JOGO_DESC[k])); g.append(b);
     }
     corpo.append(g);
   });

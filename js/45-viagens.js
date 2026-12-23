@@ -706,6 +706,6 @@ drawFerias = function(now){
   const K = canvas.width / (W * T), dpr = Math.min(window.devicePixelRatio || 1, 3), fs = Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr));
   mctx.font = fonteJogo(fs); mctx.textAlign = "center"; mctx.textBaseline = "bottom"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1);
   for (const [id, [x, y]] of Object.entries(nomes)){ const nm = nomeDe(id); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(nm, x * K, (y + oy) * K); mctx.fillStyle = id === pid ? "#FFFFFF" : "#E6DEFF"; mctx.fillText(nm, x * K, (y + oy) * K); }
-  bolha9(mctx, fs, canvas.width / 2, (12 + oy) * K + fs * 1.6, d.em + " " + d.lugar + " · dia " + (feDia() + 1) + " de " + f.dias);
+  letreiro47(mctx, fs, canvas.width / 2, (6 + oy) * K, d.em + " " + d.lugar + " · dia " + (feDia() + 1) + " de " + f.dias);
   return true;
 };

@@ -202,7 +202,7 @@ function openFoguinho39(){
       box.append(el("p", "pct", "🔥 " + n), el("p", null, n ? n + (n === 1 ? " dia seguido" : " dias seguidos") + " em que " + (mor.length > 1 ? "vocês dois entraram" : "você entrou") + " na casinha." : "O foguinho está apagado. Entrem os dois hoje pra acender!"),
         el("p", "muted", "Recorde: " + (s.rec || 0) + (s.rec === 1 ? " dia" : " dias") + ". A cada 7 dias seguidos tem prêmio em dinheiro pra cada um."));
       const l = el("div", "list");
-      for (const id of mor){ const ok = d[id] || id === pid, row = el("div", "rowi" + (ok ? " feita" : "")), tx = el("div", "tx"); tx.append(el("strong", null, (ok ? "✅ " : "⏳ ") + (id === pid ? "Você" : nomeDe(id))), el("small", null, ok ? "Já entrou hoje" : "Ainda não entrou hoje")); row.append(tx); l.append(row); }
+      for (const id of mor){ const ok = d[id] || id === pid, row = el("div", "rowi"), tx = el("div", "tx"); tx.append(el("strong", null, (ok ? "✅ " : "⏳ ") + (id === pid ? "Você" : nomeDe(id))), el("small", null, ok ? "Já entrou hoje" : "Ainda não entrou hoje")); row.append(tx); l.append(row); }
       box.append(el("h3", null, "Hoje"), l);
     };
     upd(); return upd;

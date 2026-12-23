@@ -598,7 +598,8 @@ function carrosAgora(t){
 // ---- cachorros da praça (puro do tempo) ----
 function caesPraca(t){
   const el = tB(t) / 1000, l = [];
-  for (let i = 0; i < 2; i++){ const [x, d] = vai(30 + i * 120, 120 + i * 130, 14 + i * 4, el + i * 37, i * 50), parado = Math.floor(el / 6 + i) % 3 === 0; l.push({ x: parado ? Math.round(80 + i * 120) : x, by: 160 + i * 26, esq: d < 0, pose: parado ? "sit" : "walk" }); }
+  // v59: um corre entre o balanço e o carrinho de pipoca, o outro na grama da frente (antes um atravessava o balanço)
+  for (let i = 0; i < 2; i++){ const [x, d] = vai(i ? 58 : 102, i ? 232 : 198, 14 + i * 4, el + i * 37, i * 50), parado = Math.floor(el / 6 + i) % 3 === 0; l.push({ x: parado ? (i ? 186 : 112) : x, by: i ? 196 : 164, esq: d < 0, pose: parado ? "sit" : "walk" }); }
   return l;
 }
 // ---- pessoas na cena ----
@@ -787,18 +788,19 @@ function textosCena(mctx, c, cam, oy, tm, t){
   // setas das bordas: o que tem pra lá (lugares e gente)
   setas15.length = 0;
   if (c === "rua"){
-    const vw = W * T, esq = [], dir = [];
-    for (const L of LOTES){ if (!L.lugar && !L.nossa) continue; const x = L.porta; if (x < cam + 6) esq.push([cam - x, L]); else if (x > cam + vw - 6) dir.push([x - cam - vw, L]); }
-    const gente = (lado) => Object.entries(jogadores).filter(([id, j]) => id !== pid && j && j.online && cenaDe(j) === "rua" && dispB[id] && (lado < 0 ? dispB[id].x < cam : dispB[id].x > cam + vw)).map(([, j]) => j.nome);
+    // v59: contam só o que aparece no palco (com zoom, um pedaço da cena)
+    const J = janela42(), camV = cam + J.x0 / K, vw = (J.x1 - J.x0) / K, esq = [], dir = [];
+    for (const L of LOTES){ if (!L.lugar && !L.nossa) continue; const x = L.porta; if (x < camV + 6) esq.push([camV - x, L]); else if (x > camV + vw - 6) dir.push([x - camV - vw, L]); }
+    const gente = (lado) => Object.entries(jogadores).filter(([id, j]) => id !== pid && j && j.online && cenaDe(j) === "rua" && dispB[id] && (lado < 0 ? dispB[id].x < camV : dispB[id].x > camV + vw)).map(([, j]) => j.nome);
     const rot = L => L.lugar ? LUGARES[L.lugar].ic + " " + LUGARES[L.lugar].nome.split(" ")[0] : "🏠 Casa";
     for (const [lado, l] of [[-1, esq], [1, dir]]){
       l.sort((a, b) => a[0] - b[0]); const g = gente(lado);
       if (!l.length && !g.length) continue;
       const txt = (lado < 0 ? "◀ " : "") + (l.length ? rot(l[0][1]) : "") + (g.length ? (l.length ? " · " : "") + "👤 " + nomesLista(g) : "") + (lado > 0 ? " ▶" : "");
-      const fpx = Math.round(fs * .82); mctx.font = "700 " + fpx + "px Nunito, sans-serif";
-      const tw = Math.min(mctx.measureText(txt).width, canvas.width * .46), bw = tw + 14, bh = fpx * 1.7, y = (CAL_Y0 - 30 + oy) * K, x = lado < 0 ? 4 : canvas.width - bw - 4;
-      mctx.fillStyle = "rgba(27,21,40,.78)"; mctx.beginPath(); if (mctx.roundRect) mctx.roundRect(x, y, bw, bh, 8); else mctx.rect(x, y, bw, bh); mctx.fill();
-      mctx.fillStyle = "#FFFFFF"; mctx.textAlign = "left"; mctx.fillText(txt, x + 7, y + bh - fpx * .42, tw); mctx.textAlign = "center";
+      const fpx = Math.round(fs * .92), pad = Math.round(fpx * .5); mctx.font = fonteJogo(fpx);
+      const tw = Math.min(mctx.measureText(txt).width, (J.x1 - J.x0) * .5), bw = tw + pad * 2, bh = Math.round(fpx * 2), y = clamp((CAL_Y1 + 12 + oy) * K, J.y0 + 4, J.y1 - bh - 4), x = lado < 0 ? J.x0 + pad : J.x1 - bw - pad;
+      placa47(mctx, x, y, bw, bh, "#3A2D5A", "#17111F"); mctx.fillStyle = "rgba(255,255,255,.12)"; mctx.fillRect(Math.round(x) + 2 * px47(), Math.round(y) + px47(), Math.round(bw) - 4 * px47(), px47());
+      mctx.fillStyle = "#FFF3DC"; mctx.textAlign = "left"; mctx.textBaseline = "middle"; mctx.fillText(txt, x + pad, y + bh * .5, tw); mctx.textAlign = "center"; mctx.textBaseline = "bottom";
       setas15.push({ x, y, w: bw, h: bh, lote: l.length ? l[0][1].id : null, lado });
       mctx.font = fonteJogo(fs);
     }
@@ -1090,7 +1092,7 @@ function openMercado(){
       for (const [k, ing] of Object.entries(INGREDIENTES)){
         const n = carrinho15.itens[k] || 0, row = el("div", "rowi"), tx = el("div", "tx");
         tx.append(el("strong", null, ing.nome + (n ? " · " + n + " no carrinho" : "")), el("small", null, "$" + precoMercado(k) + " (geladeira: $" + ing.preco + ") · em casa: " + (despensa[k] || 0)));
-        const b = el("div", "bb10"); b.append(btn("−", "btn ghost small", () => { if (n) { carrinho15.itens[k] = n - 1; upd(); } }), btn("+", "btn small", () => { carrinho15.itens[k] = n + 1; upd(); }));
+        const b = el("div", "bb10"); b.append(btn("−", "btn ghost small qt47", () => { if (n) { carrinho15.itens[k] = n - 1; upd(); } }), btn("+", "btn small qt47", () => { carrinho15.itens[k] = n + 1; upd(); }));
         b.children[0].setAttribute("aria-label", "Tirar " + ing.nome); b.children[1].setAttribute("aria-label", "Pôr " + ing.nome + " no carrinho");
         row.append(tx, b); l.append(row);
       }
@@ -1155,7 +1157,7 @@ function syncRuaUI(forca){
   ruaCard.append(bb);
 }
 const carrinhoN = () => Object.values(carrinho15.itens).reduce((s, v) => s + v, 0);
-function centroTela(){ const r = canvas.getBoundingClientRect(); return { x: W * T / 2, y: lo.height / 2, sx: r.width / 2, sy: r.height / 2 }; }
+function centroTela(){ const r = canvas.getBoundingClientRect(), s = $("stage").getBoundingClientRect(); return { x: W * T / 2, y: lo.height / 2, sx: s.left - r.left + s.width / 2, sy: s.top - r.top + s.height / 2 }; } // meio do que aparece
 function menuPorta(p){
   const it = [{ nome: "Sair pra rua 🚶", info: "Rua das Acácias", fn: () => sairPraRua() }];
   for (const l of LUG_IDS){ const G = LUGARES[l]; it.push({ nome: "Ir " + (l === "praca" ? "à " : "ao ") + G.nome.split(" ")[0] + " " + G.ic, info: horarioTxt15(l), fn: () => sairPraRua(l) }); }
@@ -1276,7 +1278,7 @@ function openFesta(){
       box.append(el("span", "lbl", "Comida e bebida"));
       for (const [k, c] of Object.entries(COMIDA_FESTA)){
         const row = el("div", "rowi"), tx = el("div", "tx"); tx.append(el("strong", null, c.ic + " " + c.nome + (qtd[k] ? " × " + qtd[k] : "")), el("small", null, "$" + c.preco + " · " + c.porcoes + " porções"));
-        const b = el("div", "bb10"); b.append(btn("−", "btn ghost small", () => { if (qtd[k]) { qtd[k]--; upd(); } }), btn("+", "btn small", () => { if (qtd[k] < 4) { qtd[k]++; upd(); } }));
+        const b = el("div", "bb10"); b.append(btn("−", "btn ghost small qt47", () => { if (qtd[k]) { qtd[k]--; upd(); } }), btn("+", "btn small qt47", () => { if (qtd[k] < 4) { qtd[k]++; upd(); } }));
         b.children[0].setAttribute("aria-label", "Menos " + c.nome); b.children[1].setAttribute("aria-label", "Mais " + c.nome);
         row.append(tx, b); box.append(row);
       }
@@ -1646,7 +1648,7 @@ function drawFerias(now){
   const K = canvas.width / (W * T), dpr = Math.min(window.devicePixelRatio || 1, 3), fs = Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr));
   mctx.font = fonteJogo(fs); mctx.textAlign = "center"; mctx.textBaseline = "bottom"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1);
   for (const [id, [x, y]] of Object.entries(nomes)){ const nm = nomeDe(id); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(nm, x * K, (y + oy) * K); mctx.fillStyle = id === pid ? "#FFFFFF" : "#E6DEFF"; mctx.fillText(nm, x * K, (y + oy) * K); }
-  bolha9(mctx, fs, canvas.width / 2, (12 + oy) * K + fs * 1.6, d.em + " " + d.lugar + " · dia " + (feDia() + 1) + " de " + f.dias);
+  letreiro47(mctx, fs, canvas.width / 2, (6 + oy) * K, d.em + " " + d.lugar + " · dia " + (feDia() + 1) + " de " + f.dias);
   return true;
 }
 const feCard = el("div", "card viagem10 ferias15"); feCard.id = "feriasCard"; feCard.hidden = true; feCard.setAttribute("aria-live", "polite");
@@ -1747,7 +1749,7 @@ const VO15 = { nome: "Vó Zezé", av: { corpo: "ela", roupa: 6, traje: 1, cabelo
     for (const [id, j] of Object.entries(jogadores)){ if (id === pid || !j || !j.online) continue; const c = cenaDe(j); if (c === "casa") continue; (grupos[c] = grupos[c] || []).push(j.nome); }
     const pr = portaRua(); let dy = 0;
     for (const [c, nm] of Object.entries(grupos)){ const L = LUGARES[c], s = nm.length > 1; bolha9(mctx, fs, pr.cx * K, (pr.by - 22) * K - dy, c === "rua" ? "🚶 " + nomesLista(nm) + (s ? " saíram" : " saiu") + " pra rua" : L.ic + " " + nomesLista(nm) + (s ? " estão" : " está") + " no " + L.nome.replace(/^(Praça das Flores)$/, "a praça").replace(/^Café Grão Doce$/, "café").replace(/^Academia Movimento$/, "academia").replace(/^Mercado Bom Preço$/, "mercado")); dy += fs * 1.9; }
-    if (feViajando() && !feVai(pid)){ const d = FERIAS_DEST[ferias15.destino]; bolha9(mctx, fs, (W * T / 2) * K, 18 * K, "🧳 " + nomesLista(feIds().map(nomeDe)) + " de férias " + d.txt + " " + d.em); }
+    if (feViajando() && !feVai(pid)){ const d = FERIAS_DEST[ferias15.destino]; { const J = janela42(); letreiro47(mctx, fs, (J.x0 + J.x1) / 2, J.y0 + 6 * K, "🧳 " + nomesLista(feIds().map(nomeDe)) + " de férias " + d.txt + " " + d.em); } }
     if (capVis && !Object.keys(grupos).length && Math.floor(tm / 4000) % 3 === 0 && !festaRolando()){ mctx.globalAlpha = .85; mctx.fillStyle = "#FFFFFF"; mctx.fillText("🚪", (capVis[0] * T + 8) * K, ((capVis[1] + 1) * T - 8) * K); mctx.globalAlpha = 1; }
   } catch(e){ console.error(e); }
 }; }
