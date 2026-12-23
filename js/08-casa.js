@@ -643,7 +643,7 @@ function addCasaObjs(objs, tm){
     const inf = plantaInfo(jardim[id]); if (!inf) continue;
     const x = m.x * T, y = m.y * T;
     objs.push({ z: (m.y + 1) * T - .5, f: () => {
-      ctx.drawImage(plantaSprite(jardim[id].tipo, inf.estagio, inf.murcha).c, x + 1, y - 12);
+      { const sp = plantaSprite(jardim[id].tipo, inf.estagio, inf.murcha).c; ctx.drawImage(sp, x + 8 - (sp.width >> 1), y + 6 - sp.height); } // v59: plantas de alturas diferentes, sempre com o pé na terra
       if (inf.sede) drawGota(x + 11, y - 9 + Math.round(Math.sin(tm / 300)));
       if (inf.pronta){ const k = Math.floor(tm / 350 + m.x) % 6; if (k < 3){ ctx.globalAlpha = .9; P(x + 3 + k * 4, y - 9 + k * 3, "#FFFFFF"); ctx.globalAlpha = 1; } }
     } });
