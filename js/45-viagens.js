@@ -1,13 +1,16 @@
 "use strict";
-// Casinha · v59: passeio de carro e férias redesenhados, no acabamento da rua nova (43-rua) e com peças do pacote
+// Casinha · v59: passeio de carro e lugares das férias redesenhados, no acabamento da rua nova (43-rua) e com peças do pacote
 //  - CENAS[...]: fundo novo, guardado em canvas por cenaBg e transparente no céu; anim(tm) é o que se mexe atrás das
 //    pessoas, frente(tm) o que passa na frente delas e brilho(tm, k) o que acende depois da luz da noite.
 //  - ceu45: céu, sol e nuvens pela hora da cena (hora45: fixa no passeio de carro, a de verdade nas férias).
 //  - luz45: a mesma conta de fim de tarde e noite da rua.
-//  - bonecosViagem e drawFerias: as mesmas atividades e posições, com os objetos no acabamento novo.
+//  - bonecosViagem: as mesmas atividades e posições, com os objetos no acabamento novo (as das férias estão no 48-ferias).
 const HORA45 = { estrada: 15, praia: 15, cachoeira: 14, cidade: 21.5, girassois: 15, parque: 18.7 };
 const HZ45 = { estrada: 128, praia: 92, cachoeira: 70, cidade: 150, girassois: 108, parque: 160, montanha: 120 }; // altura do horizonte
-const hora45 = d => viagemOn() && HORA45[d] != null ? HORA45[d] : hourNow();
+let luzesFe45 = []; // luzes a mais que a atividade das férias acende (fogueira do luau, lanternas…)
+let semCarro45 = false, semFogo45 = false; // nas férias: rua fechada pros carros, fogueira escondida
+let horaFe45 = null; // hora de cinema da atividade das férias (pôr do sol, fogos…), usada pelo 48-ferias
+const hora45 = d => horaFe45 != null ? horaFe45 : viagemOn() && HORA45[d] != null ? HORA45[d] : hourNow();
 
 // ---- ajudas ----
 // folhinha com contorno na cor escura do próprio desenho (igual às peças do pacote)
@@ -73,11 +76,11 @@ function ceu45(d, h, tm){
 }
 let topo45 = null; // silhueta do fundo atual: a lua e as estrelas ficam atrás dele
 cenaBg = function(d){ // fundo guardado (refeito quando muda a estação, a altura da cena ou chega a arte do pacote); o céu vai por baixo
-  const h = hora45(d), dentro = d.indexOf("quarto") === 0; if (dentro) vista45(d, h); else ceu45(d, h, Date.now());
+  const h = hora45(d), dentro = d.indexOf("quarto") === 0, fechada = !!CENAS[d].fechada; if (dentro) vista45(d, h); else if (!fechada) ceu45(d, h, Date.now());
   const k = [d, lo.height, estacao(), COZY.ok ? 1 : 0, PISOS_CZ.ok ? 1 : 0].join("|"); let c = cenaCache.get(k); if (c){ topo45 = c.topo; return c; }
   c = document.createElement("canvas"); c.width = W * T; c.height = lo.height; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
   withCtx(g, 1, () => { ctx.save(); ctx.translate(0, oyCena()); CENAS[d].bg(); ctx.restore(); });
-  if (!dentro) c.topo = medirTopo43(c); topo45 = c.topo;
+  if (!dentro && !fechada) c.topo = medirTopo43(c); topo45 = c.topo;
   if (cenaCache.size > 12) cenaCache.clear(); cenaCache.set(k, c); return c;
 };
 // ---- luz de fim de tarde e de noite. luzes = [x, y, raio, "r,g,b", força] na coordenada da cena. devolve quanto escureceu (0 a 1) ----
@@ -449,7 +452,7 @@ CENAS.cidade = {
     mapa43(252, 163, [".oooooooo.", "olllllllmo", "oooooooooo", ".ommmmmdo.", ".omdmdmdo.", ".omdmdmdo.", ".omdmdmdo.", ".omdmdmdo.", ".omdmdmdo.", ".omdmdmdo.", ".ommmmmdo.", "..oooooo.."], { o: "#2E3A34", l: "#8FB69A", m: "#4B7F5C", d: "#36604A" });
   },
   anim(){},
-  frente(tm){ const rd = Math.floor(tm / 90) % 2; for (const [x, by, cor, esq] of carrosCid45(tm).reverse()){ R(x + 2, by - 1, 30, 2, "rgba(20,14,34,.45)"); ctx.drawImage(spriteCarro43(cor, esq, rd).c, x, by - 15); } },
+  frente(tm){ if (semCarro45) return; const rd = Math.floor(tm / 90) % 2; for (const [x, by, cor, esq] of carrosCid45(tm).reverse()){ R(x + 2, by - 1, 30, 2, "rgba(20,14,34,.45)"); ctx.drawImage(spriteCarro43(cor, esq, rd).c, x, by - 15); } },
   luzes: () => [[64, 136, 44, "255,214,150", 1], [224, 136, 44, "255,214,150", 1], [18, 152, 30, "255,196,190", .8], [66, 154, 26, "255,214,150", .7], [144, 112, 46, "255,176,190", .7], [144, 156, 34, "255,214,150", .9], [208, 154, 26, "210,220,255", .7], [262, 154, 30, "255,206,140", .8]],
   brilho(tm, k){
     const c = Math.floor(tm / 5200); ctx.globalAlpha = clamp(k * 1.2, 0, 1);
@@ -491,6 +494,10 @@ function chale45(neve){ // 92x84, porta no meio
     for (let x = cx - 35, i = 0; x < cx + 35; i++){ const q = hash(i, 5, 536), w = 5 + q % 4; R(x, 74, Math.min(w, cx + 35 - x), 6, [p.m, p.l, p.d][q % 3]); R(x, 74, Math.min(w, cx + 35 - x), 1, p.ll); x += w + 1; } R(cx - 11, 74, 23, 10, e.o); for (let j = 0; j < 3; j++){ R(cx - 10, 75 + j * 3, 21, 2, e.l); R(cx - 10, 75 + j * 3, 21, 1, e.ll); }
   });
 }
+const FOGO45 = [["....r......", "...rr...r..", "..rYr..rr..", ".rYYrr.rYr.", ".rYWYrrYYr.", "rYYWWYYWYYr", "rYWWWWWWYYr", ".rYWWWWWYr.", "..rYYWWYr..", "...rrYYrr.."], ["......r....", ".r...rr....", ".rr..rYr...", ".rYr.rYYr..", "rYYr.rYWYr.", "rYWYrYYWWYr", ".rYWWWWWYYr", ".rYWWWWWYr.", "..rYWWYYr..", "...rYYrr..."], [".....r.....", "....rr..r..", ".r.rYYr.rr.", ".rrYYYrrYr.", "rYrYWWYrYYr", "rYYYWWWYWYr", "rYWWWWWWWYr", ".rYWWWWWYr.", "..rYWWYYr..", "...rrYrr..."]];
+function fogueira45(x, by, tm){ // lenha, chama e faíscas; x = meio, by = base
+  R(x - 6, by - 3, 13, 3, "#4A3428"); R(x - 4, by - 5, 9, 2, "#6A4934"); mapa43(x - 5, by - 17, FOGO45[Math.floor(tm / 120) % 3], { r: "#E0703A", Y: "#F6B24A", W: "#FFF0B0" }); for (let k = 0; k < 4; k++){ const q = (tm / 1500 + k / 4) % 1; P(Math.round(x + Math.sin(q * 7 + k * 2) * 5), Math.round(by - 17 - q * 22), q < .6 ? "#F6B24A" : "#E0703A"); }
+}
 CENAS.montanha = {
   ceu: "#A8D8EC",
   bg(){
@@ -522,10 +529,10 @@ for (const [y, v, o, w, h, a] of [[116, 95, 0, 74, 4, .3], [119, 95, 34, 50, 3, 
     poe45(chale45(estacao() === "inverno"), 182, 88);
     for (let k = 0; k < 5; k++){ const f = (tm / 3600 + k / 5) % 1; ctx.globalAlpha = .6 * (1 - f); disco(Math.round(255 + Math.sin(f * 5 + k) * 3 + f * 9), Math.round(88 - f * 34), 2 + Math.round(f * 4), "#F1EEF0"); } ctx.globalAlpha = 1;
     // fogueira
-    const f = Math.floor(tm / 120) % 3; R(56, 186, 13, 3, "#4A3428"); R(58, 184, 9, 2, "#6A4934"); mapa43(57, 172, [["....r......", "...rr...r..", "..rYr..rr..", ".rYYrr.rYr.", ".rYWYrrYYr.", "rYYWWYYWYYr", "rYWWWWWWYYr", ".rYWWWWWYr.", "..rYYWWYr..", "...rrYYrr.."], ["......r....", ".r...rr....", ".rr..rYr...", ".rYr.rYYr..", "rYYr.rYWYr.", "rYWYrYYWWYr", ".rYWWWWWYYr", ".rYWWWWWYr.", "..rYWWYYr..", "...rYYrr..."], [".....r.....", "....rr..r..", ".r.rYYr.rr.", ".rrYYYrrYr.", "rYrYWWYrYYr", "rYYYWWWYWYr", "rYWWWWWWWYr", ".rYWWWWWYr.", "..rYWWYYr..", "...rrYrr..."]][f], { r: "#E0703A", Y: "#F6B24A", W: "#FFF0B0" }); for (let k = 0; k < 4; k++){ const q = (tm / 1500 + k / 4) % 1; P(Math.round(62 + Math.sin(q * 7 + k * 2) * 5), Math.round(172 - q * 22), q < .6 ? "#F6B24A" : "#E0703A"); }
+    fogueira45(62, 189, tm);
   },
-  luzes: () => { const n = estacao() === "inverno" ? .52 : 1; return [[62, 178, 54, "255,170,90", n], [228, 152, 46, "255,206,130", .9 * n], [228, 116, 24, "255,206,130", .7]]; },
-  brilho(tm, k){ ctx.globalAlpha = clamp(k * 1.2, 0, 1); for (const [x, y, w, h] of [[201, 143, 6, 4], [208, 143, 5, 4], [201, 148, 6, 5], [208, 148, 5, 5], [245, 143, 6, 4], [252, 143, 5, 4], [245, 148, 6, 5], [252, 148, 5, 5], [225, 113, 3, 2], [229, 113, 3, 2], [225, 116, 3, 2], [229, 116, 3, 2]]){ R(x, y, w, h, "#F0BE62"); R(x, y, w - 1, 2, "#FCE6A8"); } ctx.globalAlpha = 1; halo45(62, 180, 34, "255,170,90", (.4 + Math.sin(tm / 160) * .06) * k); if (k > .6) for (let i = 0; i < 9; i++){ const q = hash(i, 3, 547), a = Math.sin(tm / 700 + i * 2); if (a > .1){ const x = Math.round(20 + q % 250 + Math.sin(tm / 1600 + i) * 9), y = Math.round(150 + (q >>> 8) % 50 + Math.cos(tm / 1300 + i) * 5); P(x, y, "#E9F59A"); halo45(x, y, 6, "210,240,130", a * .5); } } }
+  luzes: () => { const n = estacao() === "inverno" ? .52 : 1; return [[62, 178, 54, "255,170,90", semFogo45 ? 0 : n], [228, 152, 46, "255,206,130", .9 * n], [228, 116, 24, "255,206,130", .7]]; },
+  brilho(tm, k){ ctx.globalAlpha = clamp(k * 1.2, 0, 1); for (const [x, y, w, h] of [[201, 143, 6, 4], [208, 143, 5, 4], [201, 148, 6, 5], [208, 148, 5, 5], [245, 143, 6, 4], [252, 143, 5, 4], [245, 148, 6, 5], [252, 148, 5, 5], [225, 113, 3, 2], [229, 113, 3, 2], [225, 116, 3, 2], [229, 116, 3, 2]]){ R(x, y, w, h, "#F0BE62"); R(x, y, w - 1, 2, "#FCE6A8"); } ctx.globalAlpha = 1; if (!semFogo45) halo45(62, 180, 34, "255,170,90", (.4 + Math.sin(tm / 160) * .06) * k); if (k > .6) for (let i = 0; i < 9; i++){ const q = hash(i, 3, 547), a = Math.sin(tm / 700 + i * 2); if (a > .1){ const x = Math.round(20 + q % 250 + Math.sin(tm / 1600 + i) * 9), y = Math.round(150 + (q >>> 8) % 50 + Math.cos(tm / 1300 + i) * 5); P(x, y, "#E9F59A"); halo45(x, y, 6, "210,240,130", a * .5); } } }
 };
 
 // =====================================================================
@@ -642,12 +649,17 @@ CENAS.quartoCidade = {
 // =====================================================================
 function acabamento45(d, tm){ // o que passa na frente, a luz da hora, o céu da noite e o que acende
   const C = CENAS[d], h = hora45(d), dentro = d.indexOf("quarto") === 0; if (C.frente) C.frente(tm);
-  const k = luz45(h, C.luzes ? C.luzes() : [], dentro ? .42 : 1);
+  if (C.fechada){ if (C.brilho) C.brilho(tm, 1); return; } // lugar com luz própria (aquário, teatro…)
+  const k = luz45(h, (C.luzes ? C.luzes() : []).concat(luzesFe45), dentro ? .42 : 1);
   if (!dentro && topo45){ ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); astros43(topo45, 0, tm, h, null, oyCena() + Math.min(86, HZ45[d])); ctx.restore(); }
   if (C.brilho && k > (dentro ? .12 : .3)) C.brilho(tm, dentro ? Math.min(1, k * 2.4) : k);
 }
 const sorvete45 = (x, y, p) => mapa43(x, y, p ? [".ooo.", "oPpmo", "opWmo", "oppmo", "opmmo", "ommmo", ".ooo.", "..b..", "..b.."] : ["..oo..", ".oPpo.", "oPppmo", "opppmo", "oooooo", ".obco.", ".obco.", "..oo.."], { o: "#6A3A56", P: "#FFE2E6", p: "#F2A9BC", m: "#D9829A", W: "#FFFFFF", b: "#D9B084", c: "#B9875A" });
 function castelo45(x, by){ poe45(peca45("castelo", 27, 25, () => { const t = tons43("#E2C08C"); for (const [a, w, h] of [[0, 7, 13], [20, 7, 13], [9, 9, 19], [3, 21, 9]]){ R(a, 25 - h, w, h, t.m); R(a, 25 - h, 1, h, t.ll); R(a + w - 1, 25 - h, 1, h, t.d); R(a, 25 - h, w, 1, t.l); if (h > 9) for (let i = 0; i < w; i += 3) R(a + i, 24 - h, 2, 1, t.l); } R(11, 19, 5, 6, t.dd); R(12, 18, 3, 1, t.dd); R(12, 10, 3, 3, t.dd); P(3, 16, t.dd); P(23, 16, t.dd); R(13, 0, 1, 6, "#8A5A40"); R(14, 0, 5, 3, "#D2645A"); for (let i = 0; i < 16; i++){ const q = hash(i, 1, 561); P(4 + q % 19, 17 + (q >>> 6) % 7, t.d); } }), x, by - 25); }
+function naRoda45(av, i, n, tm, pose){ // dentro da cabine que sobe e desce; devolve onde vai o nome
+  const a0 = tm / 5000 + Math.PI / 8, gx = Math.round(200 + Math.cos(a0) * 52), gy = Math.round(80 + Math.sin(a0) * 52); if (i === 0) poe45(peca45("cabGf", 25, 22, () => { const c = tons43("#D2645A"); R(12, 0, 1, 3, "#8C8494"); R(8, 2, 9, 1, c.ll); R(4, 3, 17, 1, c.l); R(1, 4, 23, 2, c.m); R(1, 6, 23, 9, "#5F8AA0"); R(1, 6, 23, 2, "#46697E"); R(0, 15, 25, 6, c.m); }), gx - 12, gy - 1); ctx.save(); ctx.beginPath(); ctx.rect(gx - 11, gy + 5, 23, 9); ctx.clip(); blitAvatar(av, gx - 5 + (i % 2) * 11, gy + 24, "down", 0, pose); ctx.restore(); if (i === Math.min(n, 2) - 1){ const c = tons43("#D2645A"); for (const q of [gx - 11, gx, gx + 11]) R(q, gy + 5, 1, 9, c.d); R(gx - 13, gy + 13, 27, 8, c.o); R(gx - 12, gy + 14, 25, 6, c.m); R(gx - 12, gy + 14, 25, 1, c.ll); R(gx - 12, gy + 18, 25, 2, c.d); pixHeart(gx - 2, gy + 15, "#FBF1DA"); }
+  return [gx + (n > 1 ? (i % 2 ? 14 : -14) : 0), gy - 3];
+}
 bonecosViagem = function(d, tm){
   const D = DESTINOS[d], ids = psIds(), n = ids.length, t = srvNow();
   ids.forEach((id, i) => {
@@ -657,8 +669,8 @@ bonecosViagem = function(d, tm){
     const jv = avDe(id, j);
     if (aid === "mergulho"){ const yb = 136 + Math.round(Math.sin(tm / 300 + i) * 1.5), xs = 150 + i * 24; ctx.save(); ctx.beginPath(); ctx.rect(xs - 16, 96, 32, yb - 103); ctx.clip(); blitAvatar(jv, xs, yb, "down", 0, pose); ctx.restore(); const f = (tm / 900 + i * .4) % 1; R(xs - 9, yb - 8, 18, 2, "#E8F9F2"); R(xs - 6, yb - 6, 12, 1, "#5DB4C8"); ctx.globalAlpha = 1 - f; R(Math.round(xs - 11 - f * 6), yb - 7, 4, 1, "#FFFFFF"); R(Math.round(xs + 7 + f * 6), yb - 7, 4, 1, "#FFFFFF"); ctx.globalAlpha = 1; if (Math.floor(tm / 300) % 3 === 0) for (const [p, q] of [[-9, 16], [9, 17], [-7, 19], [7, 20]]) P(xs + p, yb - q, "#FFFFFF"); posNome[id] = [xs, yb - 27]; return; }
     if (aid === "banho"){ const xs = 138 + i * 14, yb = 170; ctx.save(); ctx.beginPath(); ctx.rect(xs - 16, 120, 32, 44); ctx.clip(); blitAvatar(jv, xs, yb, "down", 0, "arms"); ctx.restore(); R(xs - 9, 163, 18, 2, "#F4FBF6"); R(xs - 7, 165, 14, 1, "#AEDFE2"); for (let k = 0; k < 7; k++){ const f = (tm / 420 + k * .27 + i * .4) % 1; P(Math.round(xs + (k - 3) * (1.6 + f * 1.4)), Math.round(144 + f * f * 14), "#FFFFFF"); } posNome[id] = [xs, 143]; return; }
-    if (aid === "roda"){ const a0 = tm / 5000 + Math.PI / 8, gx = Math.round(200 + Math.cos(a0) * 52), gy = Math.round(80 + Math.sin(a0) * 52); if (i === 0) poe45(peca45("cabGf", 25, 22, () => { const c = tons43("#D2645A"); R(12, 0, 1, 3, "#8C8494"); R(8, 2, 9, 1, c.ll); R(4, 3, 17, 1, c.l); R(1, 4, 23, 2, c.m); R(1, 6, 23, 9, "#5F8AA0"); R(1, 6, 23, 2, "#46697E"); R(0, 15, 25, 6, c.m); }), gx - 12, gy - 1); ctx.save(); ctx.beginPath(); ctx.rect(gx - 11, gy + 5, 23, 9); ctx.clip(); blitAvatar(jv, gx - 5 + (i % 2) * 11, gy + 24, "down", 0, pose); ctx.restore(); if (i === Math.min(n, 2) - 1){ const c = tons43("#D2645A"); for (const q of [gx - 11, gx, gx + 11]) R(q, gy + 5, 1, 9, c.d); R(gx - 13, gy + 13, 27, 8, c.o); R(gx - 12, gy + 14, 25, 6, c.m); R(gx - 12, gy + 14, 25, 1, c.ll); R(gx - 12, gy + 18, 25, 2, c.d); pixHeart(gx - 2, gy + 15, "#FBF1DA"); } posNome[id] = [gx + (n > 1 ? (i % 2 ? 14 : -14) : 0), gy - 3]; return; }
-    if (aid === "carrossel"){ const k = i % 4, hx = 26 + k * 20, hy = 136 + Math.round(Math.sin(tm / 300 + k * 1.5) * 3); blitAvatar(jv, hx + 4, hy + 3, "down", 0, "sitblink"); posNome[id] = [hx + 4, hy - 22]; return; }
+    if (aid === "roda"){ posNome[id] = naRoda45(jv, i, n, tm, pose); return; }
+    if (aid === "carrossel"){ const k = i % 4, hx = 36 + k * 20, hy = 148 + Math.round(Math.sin(tm / 300 + k * 1.5) * 2), c = tons43(CORES_PARQUE45[(k + 2) % 4]); R(hx + 3, 129, 2, 33, "#A9793A"); R(hx + 3, 129, 1, 33, "#F6DFA0"); mapa43(hx - 4, hy - 6, CAVALO45, { o: "#4A3448", w: "#FBF5EA", d: "#D3C6CE", M: c.m, T: c.m, s: c.m, S: c.ll, k: "#3A2A30" }); blitAvatar(jv, hx + 4, hy + 3, "down", 0, Math.floor((tm + i * 900) / 1700) % 4 ? "sit" : "sitblink"); posNome[id] = [hx + 4, hy - 20]; return; }
     if (aid === "correr"){ const ph = tm / 600 + i; x = Math.round(144 + Math.sin(ph) * 34 + (i - (n - 1) / 2) * 10); dir = Math.cos(ph) > 0 ? "right" : "left"; frame = Math.floor(tm / 115) % 4; pose = "stand"; }
     if (aid === "pedras"){ const ph = (tm / 260 + i * 1.7) % (Math.PI * 2); by -= Math.round(Math.abs(Math.sin(ph)) * 8); x += Math.round(Math.sin(tm / 520 + i) * 12); dir = "right"; frame = 1; by -= 24; if (i === 0) for (let k = -2; k <= 2; k++){ const px = D.x + k * 17, py = D.chao - 18 + (k & 1) * 3; R(px - 9, py, 18, 1, "#BFE6E6"); pedra45(px - 7, py, 14, 7, k + 4); } }
     if (aid === "piquenique" && i === 0){ const w = 46 + (n - 1) * 8, x0 = Math.round(D.x - w / 2), a = tons43("#D2645A"), b = tons43("#F9EFE0"); R(x0 + 1, by + 5, w, 1, SOMB43); R(x0 - 1, by - 8, w + 2, 13, a.o); for (let q = 0; q < w; q++) for (let k = 0; k < 11; k++){ const u = (q >> 2) % 2, v = (k >> 1) % 2; P(x0 + q, by - 7 + k, u && v ? a.m : u || v ? mix(a.m, b.m, .55) : b.m); } mapa43(x0 + w - 5, by - 15, ["...oooooo...", "..o......o..", ".oooooooooo.", "olllllllllmo", "omdmdmdmdmdo", "odmdmdmdmdmo", "omdmdmdmdmdo", ".oooooooooo."], { o: "#5A3B28", l: "#DDB47C", m: "#B9875A", d: "#94683F" }); mapa43(x0 + 4, by - 6, [".rr.", "rRrr", "rrrd", ".dd."], { r: "#C4504A", R: "#F6A090", d: "#8E3540" }); }
@@ -676,36 +688,4 @@ bonecosViagem = function(d, tm){
   acabamento45(d, tm);
   const fogos = Object.values(passeio.ativ || {}).some(a => a && a.id === "fogos" && t - (a.at || 0) < 6000);
   if (fogos && Math.random() < .07){ const fx = 30 + Math.random() * 228, fy = 14 + Math.random() * 44, c = ["#FF7AB0", "#F6D77A", "#7FD1B2", "#9FD3F2", "#B49CF4"][Math.floor(Math.random() * 5)]; for (let k = 0; k < 14; k++){ const a = k / 14 * Math.PI * 2; particles.push({ x: fx, y: fy, vx: Math.cos(a) * 22, vy: Math.sin(a) * 22 - 6, life: 1.3, kind: "conf", cor: c, ph: k }); } }
-};
-drawFerias = function(now){
-  if (!feriasEu()) return false;
-  const f = ferias15, d = FERIAS_DEST[f.destino], area = feArea(pid), dentro = area === "quarto", cena = dentro ? d.quarto : d.cena;
-  const mctx = canvas.getContext("2d"); ctx = lo.getContext("2d"); S = 1; ctx.imageSmoothingEnabled = false;
-  const tm = Date.now(), oy = lo.height - 208, t = srvNow();
-  ctx.drawImage(cenaBg(cena), 0, 0); ctx.save(); ctx.translate(0, oy); CENAS[cena].anim(tm);
-  const ids = feIds().filter(id => feArea(id) === area && (id === pid || jogadores[id].online)), n = ids.length, nomes = {};
-  const chao = dentro ? 180 : cena === "praia" ? 182 : cena === "cidade" ? 178 : 186;
-  ids.forEach((id, i) => {
-    const j = jogadores[id], a = ((f.ativ || {})[id]), aid = a && t - (a.at || 0) < 9000 ? a.id : "";
-    const ac = id === pid ? me.acao : j.acao, acId = ac && Date.now() - (ac.ini || 0) < (ac.dur || 0) + 2000 ? (ac.id || "") : "";
-    let x = Math.round(144 + (i - (n - 1) / 2) * 26), by = chao, pose = Math.floor((tm + i * 700) / 2200) % 6 === 0 ? "blink" : Math.floor((tm + i * 400) / 800) % 2 ? "breath" : "stand", dir = "down", frame = 0;
-    if (/dormir/.test(acId)){ x = 35 + (i % 2) * 14; by = 129; pose = "lie"; }
-    else if (/cafeManha/.test(acId)){ pose = Math.floor((tm + i * 500) / 650) % 3 === 2 ? "siteat" : "sit"; frame = pose === "siteat" ? 1 : 0; if (i < 2){ x = i ? 250 : 222; by = 172; dir = i ? "left" : "right"; } else { x = 236 + (i - 2) * 16; by = 162; } }
-    else if (/^fe-/.test(acId) || aid){ const k = hash(hashStr(acId || aid), 1, 1) % 4;
-      if (k === 0){ pose = Math.floor(tm / 300) % 2 ? "arms" : "stand"; frame = Math.floor(tm / 260) % 2 ? 1 : 3; }
-      else if (k === 1){ const ph = tm / 700 + i; x = Math.round(144 + Math.sin(ph) * 40 + (i - (n - 1) / 2) * 12); dir = Math.cos(ph) > 0 ? "right" : "left"; frame = Math.floor(tm / 115) % 4; pose = "stand"; }
-      else if (k === 2){ pose = Math.floor((tm + i * 500) / 650) % 3 === 2 ? "siteat" : "sit"; frame = pose === "siteat" ? 1 : 0; by -= 2; }
-      else { pose = "arms"; dir = "up"; } }
-    if (pose !== "lie"){ R(x - 5, by, 10, 1, SOMB43); R(x - 4, by + 1, 8, 1, SOMB43L); }
-    blitAvatar(avDe(id, j), x, by, dir, frame, pose);
-    if (pose === "lie"){ R(x - 7, by - 2, 14, 2, C.cream); R(x - 6, by - 3, 12, 1, "#FFFFFF"); }
-    nomes[id] = [x, pose === "lie" ? by - 12 : by - 27];
-  });
-  acabamento45(cena, tm); particulasCena(tm); ctx.restore();
-  ctx.drawImage(vig, 0, 0); mctx.imageSmoothingEnabled = false; mctx.drawImage(lo, 0, 0, canvas.width, canvas.height);
-  const K = canvas.width / (W * T), dpr = Math.min(window.devicePixelRatio || 1, 3), fs = Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr));
-  mctx.font = fonteJogo(fs); mctx.textAlign = "center"; mctx.textBaseline = "bottom"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1);
-  for (const [id, [x, y]] of Object.entries(nomes)){ const nm = nomeDe(id); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(nm, x * K, (y + oy) * K); mctx.fillStyle = id === pid ? "#FFFFFF" : "#E6DEFF"; mctx.fillText(nm, x * K, (y + oy) * K); }
-  letreiro47(mctx, fs, canvas.width / 2, (6 + oy) * K, d.em + " " + d.lugar + " · dia " + (feDia() + 1) + " de " + f.dias);
-  return true;
 };
