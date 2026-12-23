@@ -219,7 +219,7 @@ const LUGARES = {
     ] },
   mercado: { nome: "Mercado Bom Preço", ic: "🛒", porta: [144, 202], chao: [[12, 100, 276, 202]], faixa: "mercado15",
     vagas: {
-      caixa: { x: 250, y: 160, dir: "left", pose: "stand", atras: 1 },
+      caixa: { x: 250, y: 154, dir: "left", pose: "stand", atras: 1 },
       compras: (el, ph) => { const k = Math.floor((el + ph % 40) / 12) % 3, [x, d] = vai(28, 168, 14, el, ph * 7); return { x, y: [114, 150, 186][k], dir: d > 0 ? "right" : "left", anda: 1, carrinho: 1 }; },
       repor: (el, ph) => { const k = Math.floor(el / 20) % 3, [x, d] = vai(36, 160, 6, el, ph); return { x, y: [114, 150, 186][k], dir: k % 2 ? "up" : d > 0 ? "right" : "left", anda: Math.floor(el / 4) % 3 ? 0 : 1 }; }
     },
@@ -673,7 +673,7 @@ function drawBairro(now){
   labels15.length = 0;
   if (rua || c === "praca") ceu43(rua ? cam : 40, tm, climaAgora(), horaRua()); // v59: o céu é uma camada à parte (43-rua)
   if (rua){ garantirRuaBg(); ctx.drawImage(ruaBg, cam, 0, W * T, lo.height, 0, 0, W * T, lo.height); }
-  else ctx.drawImage(lugarBg(c), 0, 0);
+  else { vistaRua44(c, climaAgora(), horaRua()); ctx.drawImage(lugarBg(c), 0, 0); }
   ctx.save(); ctx.translate(-cam, oy);
   const vis = (x, m) => x > cam - (m || 30) && x < cam + W * T + (m || 30);
   const objs = [];
@@ -685,23 +685,14 @@ function drawBairro(now){
     if (vis(88)) aguaPraca43(88, tm);
     // Lívia: cachorro na coleira; Dona Cida: regador
   } else {
-    if (c === "praca"){
-      for (let i = 0; i < 5; i++){ const ph = (tm / 420 + i / 5) % 1, a = i / 5 * Math.PI * 2; P(Math.round(144 + Math.cos(a) * ph * 18), Math.round(80 + ph * ph * 16 - Math.sin(ph * Math.PI) * 10), "#FFFFFF"); }
-      for (let i = 0; i < 6; i++){ const x = 120 + ((tm / 60 + i * 9) % 48); P(Math.round(x), 97 + Math.round(Math.sin(tm / 300 + i) * 1.5), "#9FD6F2"); }
-      for (const d of caesPraca(t)) objs.push({ z: d.by, f: () => { R(d.x - 5, d.by + 1, 10, 1, "rgba(35,18,40,.25)"); ctx.drawImage(petSprite("cachorro", d.pose, d.pose === "walk" ? Math.floor(tm / 150) % 2 : Math.floor(tm / 650) % 2, d.esq, false).c, Math.round(d.x - 9), d.by - 13); } });
-    }
-    if (c === "cafe"){ // balcão na frente de quem está atrás dele
-      objs.push({ z: 98, f: () => { rbox(166, 84, 110, 16, "#B5814F"); R(168, 84, 106, 3, "#E9D8BE"); R(168, 88, 106, 1, "#8C5E3A"); rbox(196, 70, 36, 16, "#E6F4FB"); for (let i = 0; i < 4; i++) rbox(199 + i * 8, 77, 6, 6, ["#F9C9D6", "#E9C48A", "#F6E3A0", "#C08A5A"][i]); R(196, 70, 36, 1, "#FFFFFF"); } });
-      for (const [x, y] of [[56, 136], [56, 184], [128, 162]]) objs.push({ z: y - .5, f: () => mesaRedonda(x, y) });
-      if (Math.floor(tm / 700) % 2 && aberto("cafe")){ P(266, 66, "#FFFFFF"); P(267, 64, "#FFFFFF"); }
-    }
-    if (c === "academia") objs.push({ z: 128, f: () => { rbox(198, 82, 12, 26, "#C0506E"); R(200, 84, 8, 2, "#E8607A"); R(198, 104, 12, 2, "#8C3A50"); } });
-    if (c === "mercado") objs.push({ z: 166, f: () => { rbox(214, 150, 44, 14, "#7A8BA0"); R(216, 152, 40, 4, "#3A3448"); R(216, 152, ((tm / 40) % 40) | 0, 1, "#5A546C"); } });
+    if (c === "praca") for (const d of caesPraca(t)) objs.push({ z: d.by, f: () => { R(d.x - 5, d.by + 1, 10, 1, "rgba(35,18,40,.25)"); ctx.drawImage(petSprite("cachorro", d.pose, d.pose === "walk" ? Math.floor(tm / 150) % 2 : Math.floor(tm / 650) % 2, d.esq, false).c, Math.round(d.x - 9), d.by - 13); } });
+    objs.push(...objetos44(c, tm, t)); // v59: balcão, mesas, gôndolas, carrinho de pipoca… (44-lugares)
   }
+  ocupa44.length = 0;
   // vizinhos
   for (const o of npcsNaCena(c, t, tm)){
     if (rua && !vis(o.x)) continue;
-    const st = o.st, z = st.atras ? o.y - 20 : o.y;
+    const st = o.st, z = st.atras ? o.y - 20 : o.y; ocupa44.push(o);
     objs.push({ z, f: () => {
       blitNpc(o.id, Math.round(o.x), Math.round(o.y), o.dir, o.frame, o.pose, { mochila: st.s && st.indo === "fora" || (st.s && st.s.onde === "fora") });
       if (st.cao){ const cx = Math.round(o.x + (o.dir === "left" ? -14 : 14)), anda = st.anda; R(cx - 5, o.y + 1, 10, 1, "rgba(35,18,40,.25)"); ctx.drawImage(petSprite("cachorro", anda ? "walk" : "sit", anda ? Math.floor(tm / 150) % 2 : 0, o.dir === "left", false).c, cx - 9, Math.round(o.y) - 12); if (rua) for (let i = 0; i < 5; i++) P(Math.round(o.x + (cx - o.x) * i / 5), Math.round(o.y - 10 + i * 1.5), "#E8445E"); }
@@ -713,6 +704,7 @@ function drawBairro(now){
   }
   // jogadores
   for (const o of jogadoresNaCena(c, tm)){
+    ocupa44.push(o);
     objs.push({ z: o.y + .1, f: () => { desenharPessoa(o, tm); if (o.aid === "b-pesos" && /arms/.test(o.pose)){ R(o.x - 9, o.y - 31, 18, 1, "#7A748C"); rbox(o.x - 11, o.y - 33, 3, 5, "#2E2638"); rbox(o.x + 8, o.y - 33, 3, 5, "#2E2638"); } } });
     labels15.push({ x: o.x - cam, y: o.y + oy, nome: o.j.nome + (o.j.visita ? " · visita" : ""), jog: o.id, sit: !!o.sit, acao: o.id === pid ? me.acao : o.j.acao });
   }
@@ -754,7 +746,7 @@ function luzCena(c, cam, clima, t){
   if (c === "rua"){
     if (k > .3) for (const x of POSTES) lights.push([x + 7, 118 + oy, 46, "255,214,150", 1]);
     if (k > .3) for (const L of LOTES) if (L.jan && casaAcesa(L, t)) { for (const [x, y, w, h] of L.jan) lights.push([x + w / 2, y + h / 2 + oy, 20, "255,206,130", .55]); if (L.jan.length) lights.push([L.x0 + L.w / 2, 98 + oy, 39, "255,206,130", .6]); }
-  } else if (c === "praca"){ if (k > .3) for (const [x, y] of [[20, 110], [268, 110], [144, 70]]) lights.push([x, y + oy, 50, "255,214,150", 1]); }
+  } else if (c === "praca"){ if (k > .3) for (const [x, y, r] of [[20, 96, 56], [268, 96, 56], [144, 92, 46]]) lights.push([x, y + oy, r, "255,214,150", 1]); }
   else for (const x of [60, 144, 228]) lights.push([x, 40 + oy, 70, "255,226,180", .7]);
   const sig = c + base + largura + "x" + lo.height + lights.map(L => L.join(",")).join("|");
   if (!ruaLuz){ ruaLuz = document.createElement("canvas"); }
@@ -775,9 +767,9 @@ const EMOJIS_PAPO = ["☕", "😂", "🌧️", "⚽", "🐶", "🍰", "🎵", "�
 function textosCena(mctx, c, cam, oy, tm, t){
   const K = canvas.width / (W * T), dpr = Math.min(window.devicePixelRatio || 1, 3), fs = Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr));
   mctx.font = fonteJogo(fs); mctx.textAlign = "center"; mctx.textBaseline = "bottom"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1);
-  const nome = (txt, x, y, cor) => { mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(txt, x, y); mctx.fillStyle = cor; mctx.fillText(txt, x, y); };
+  const nome = (txt, x, y, cor) => { y += fs * .3; mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(txt, x, y); mctx.fillStyle = cor; mctx.fillText(txt, x, y); };
   // placas
-  if (c === "rua") letreiros43(mctx, K, fs, cam, oy);
+  if (c === "rua") letreiros43(mctx, K, fs, cam, oy); else textos44(mctx, c, K, oy, fs);
   // conversa entre vizinhos (balões com emoji, iguais em todo aparelho)
   const aqui = VIZ_IDS.filter(id => npcVis[id]), bl = Math.floor(tB(t) / 6000), pares = [];
   for (let i = 0; i < aqui.length; i++) for (let j = i + 1; j < aqui.length; j++){ const a = npcVis[aqui[i]], b = npcVis[aqui[j]]; if (Math.abs(a.x - b.x) < 46 && Math.abs(a.y - b.y) < 30 && !a.st.anda && !b.st.anda) pares.push([aqui[i], aqui[j]]); }
