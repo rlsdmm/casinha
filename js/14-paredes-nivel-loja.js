@@ -226,7 +226,7 @@ function leva6Luzes(lights, ativo, tm){
   }
   for (const [, d] of decorDoAndar()){
     const x = d.x * T + 8, y = d.y * T + 7 + (d.y === 0 ? DY35 : 0);
-    if (d.t === "luzinhas") lights.push([x, y, 30, "255,214,150", .85]);
+    if (d.t === "luzinhas") lights.push([x, y, 26, "255,214,150", .4]); // v59: mais fraquinha, pra várias juntas não apagarem a cor das lâmpadas
     else if (d.t === "neon") lights.push([x, y + 1, 28, "255,110,180", .9]);
     else if (d.t === "letreiro") lights.push([x, y + 2, 16, "255,180,200", .5]);
   }

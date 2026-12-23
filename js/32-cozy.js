@@ -350,8 +350,7 @@ function openFilhoPertinho(fid){
       x.imageSmoothingEnabled = false; x.drawImage(cenaEspelho(), 0, 0);
       x.globalAlpha = .22; x.fillStyle = "#3A2433"; x.beginPath(); x.ellipse(48, 128, 16, 3, 0, 0, 6.29); x.fill(); x.globalAlpha = 1;
       if (bebe){
-        const s = sprite("bbface:" + L.pele + ":" + L.cabelo, 8, 7, (ox, oy) => drawBebe("berco", "acordado", ox, oy, PELES[L.pele], CABELOS[L.cabelo]));
-        x.drawImage(s.c, 0, 0, s.c.width, s.c.height, 48 - s.c.width * 4, 96 - s.c.height * 8, s.c.width * 8, s.c.height * 8);
+        retratoBebe50(x, fid, L, fase, t); // v59: o bebê inteiro, sentadinho (js/50-enfeites.js)
       } else {
         const pisca = Date.now() % 3400 < 150, s = kidSprite(fase === "adolescente", L, VIS[vista][0], 0, pisca ? "blink" : "stand", false), k = 4;
         x.drawImage(s.c, 0, 0, s.c.width, s.c.height, Math.round(48 - s.c.width * k / 2), 130 - s.c.height * k, s.c.width * k, s.c.height * k);
