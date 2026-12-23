@@ -226,14 +226,19 @@ const faixa47 = el("section", "card faixa47"); faixa47.id = "faixa47"; faixa47.s
   lado.querySelector(".toolbar").after(faixa47); $("say").placeholder = "Falar algo…";
 }
 // chamado 4x por segundo pelo renderHudLight: necessidade baixa pisca
-// (e a linha "Livre" muda conforme o lugar: casa, rua, férias)
-let onde47 = "";
+// ao trocar de casa (visita), a conversa da outra não vem junto
+window.addEventListener("hashchange", () => { conversa29.length = 0; });
+// na faixa, a linha de cima é o humor; a de baixo é o que a pessoa está fazendo ou, parada, o que mais pesa no humor agora
+let onde47 = "", linha47 = "";
+const motivo47 = () => { const h = me && meuHumor(); return h && h.lista[0] || null; };
+mood = function(){ if (!me) return ""; const h = meuHumor(); return h.n.em + " " + h.n.nome; };
 function hud47(){
   for (const w of $("needs").children) w.classList.toggle("baixa47", !!me && me.needs[w.dataset.id] < 25);
-  const o = document.body.classList.contains("ferias15on") ? "f" : document.body.classList.contains("fora15") ? "r" : ""; if (o !== onde47){ onde47 = o; $("status").dataset.sig = ""; renderHud(); }
+  onde47 = document.body.classList.contains("ferias15on") ? "f" : document.body.classList.contains("fora15") ? "r" : "";
+  const m = motivo47(), l = onde47 + (m ? m.ic + m.nome : ""); if (l !== linha47){ linha47 = l; $("status").dataset.sig = ""; renderHud(); }
 }
 // a dica some em tela muito estreita, em vez de ficar cortada
-function livre47tx(){ const s = el("span", "muted", onde47 === "f" ? "De férias." : "Livre."); s.append(el("span", "dica47", onde47 === "f" ? " Aproveitem!" : onde47 === "r" ? " Toque pra andar." : " Toque em algo!")); return s; }
+function livre47tx(){ const m = motivo47(); if (m) return el("span", "muted", m.ic + " " + m.nome); const s = el("span", "muted", onde47 === "f" ? "De férias." : "Livre."); s.append(el("span", "dica47", onde47 === "f" ? " Aproveitem!" : onde47 === "r" ? " Toque pra andar." : " Toque em algo!")); return s; }
 
 const obra47 = btn("", "obra47btn", () => setMode(mode === "build" ? "live" : "build")); $("stage").append(obra47);
 function obraBtn47(){

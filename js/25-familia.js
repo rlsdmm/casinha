@@ -1359,7 +1359,7 @@ function openRelacoes(){
   const l = f0(), i = l.findIndex(x => x.ic === "🐱");
   const n = petsOrdem().length, it = { ic: "🐾", t: "Bichinhos", sub: petsOrdem().map(k => pets[k].nome || PET13[pets[k].tipo].nome).join(", ") || "O bichinho da casa", fn: openPets };
   if (i >= 0) l[i] = it; else l.push(it);
-  if (!visitando && (typeof cabeAlgum === "function" ? cabeAlgum() : n < FAMILIA.petsMax)) l.push({ ic: "🏠", t: "Adotar bichinho", sub: "Coelho, peixinho, passarinho… (um casal de coelhos tem filhotes 🐰)", fn: openAdocao });
+  if (!visitando && (typeof cabeAlgum === "function" ? cabeAlgum() : n < FAMILIA.petsMax)) l.push({ ic: "🐶", t: "Adotar bichinho", sub: "Coelho, peixinho, passarinho… (um casal de coelhos tem filhotes 🐰)", fn: openAdocao });
   return l;
 }; }
 // computador: joalheria e adoção (dá pra fazer pelo celular também, nas abas)

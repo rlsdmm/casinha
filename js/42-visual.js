@@ -59,7 +59,8 @@ function alvoCam42(){
   const { w, h, v } = ZOOM42.base, ze = ZOOM42.ze, s = w * ze / (W * T), rua = naRua42();
   const x = rua ? (EU15.x - (EU15.cena === "rua" ? EU15.cam : 0)) * s : ((me.px || 0) + .5) * T * s;
   const y = rua ? (EU15.y - 14 + oyCena()) * s : (((me.py || 0) + 1) * T - 10 + TOPO) * s;
-  return [clamp(x - w / 2, 0, w * ze - w), clamp(y - v / 2, 0, Math.max(0, h * ze - v))];
+  // os botões da foto, da lupa e do Decorar ocupam ~50 px à direita: o boneco fica no meio da parte livre, pra não esconder quem está ali
+  return [clamp(x - (w - 50) / 2, 0, w * ze - w), clamp(y - v / 2, 0, Math.max(0, h * ze - v))];
 }
 // pedaço do canvas que aparece no palco (px do canvas): setas da rua e balões ficam dentro dele
 function janela42(){

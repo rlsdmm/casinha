@@ -793,6 +793,8 @@ input[type=text],input[type=date],textarea,select,.linkbox code,.nomein input,.t
 .sheet-hd h2{display:flex;align-items:center;gap:8px}
 .sheet-hd h2 .e47{width:32px;height:32px;margin-block:-4px}
 
+/* linha com figura: o texto encosta nela, o botão fica na ponta */
+.rowi canvas+.tx{flex:1 1 auto}
 /* antes de entrar na casa sobra lugar pro nome do jogo; e o espelho do criador cabe em tela pequena */
 @media (max-width:560px){header:not(:has(.chip)) .brand h1{position:static;width:auto;height:auto;overflow:visible;clip-path:none}}
 @media (max-height:480px){.creator #cEspelho{width:192px;height:272px}}
