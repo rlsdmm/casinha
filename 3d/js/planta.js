@@ -137,14 +137,14 @@ const MOVEIS = [
   ["poste1", "poste", 5.35, 11.32, S], ["pedras1", "pisantes", 6.5, 10.8, S, { n: 9 }], ["pedras2", "pisantes", 13.92, 7.84, S, { n: 7, r: 1 }], ["arandela1", "arandela", 7.42, 9 + E, S, null, 1.68], ["numero1", "numero", 7.42, 9 + E, S, null, 1.3]
 ];
 // levanta uma casa a partir de uma lista dessas. A parede pega a pintura do cômodo de cada lado
-function ergue(comodos, paredes, vaos, moveis, fachada = FACHADA){ // cômodo sem parede é só piso do lado de fora: um deque
+export function ergue(comodos, paredes, vaos, moveis, fachada = FACHADA){ // cômodo sem parede é só piso do lado de fora: um deque
   Object.assign(P, vazio()); const em = (x, z) => comodos.find(c => x > c.r[0] && x < c.r[2] && z > c.r[1] && z < c.r[3]), est = (x, z) => { const c = em(x, z); return c && c.parede || fachada; };
   for (const [x0, z0, x1, z1] of paredes) if (z0 === z1) for (let x = x0; x < x1 - .01; x += Q) poeH(colI(x), linJ(z0), [est(x + .25, z0 - .2), est(x + .25, z0 + .2)]); else for (let z = z0; z < z1 - .01; z += Q) poeV(colI(x0), linJ(z), [est(x0 - .2, z + .25), est(x0 + .2, z + .25)]);
   for (const c of comodos) for (let x = c.r[0]; x < c.r[2] - .01; x += Q) for (let z = c.r[1]; z < c.r[3] - .01; z += Q) poePiso(colI(x), linJ(z), c.piso);
-  P.vaos = vaos.map(v => Object.assign({}, v)); P.moveis = moveis.map(([id, t, x, z, ry, o, alt]) => { const m = { id, t, x, z, ry }; if (o) m.o = Object.assign({}, o); if (alt) m.alt = alt; return m; }); P.n = 1; deduz(); return P;
+  P.vaos = vaos.map(v => Object.assign({}, v)); P.moveis = moveis.map(([id, t, x, z, ry, o, alt, sobre]) => { const m = { id, t, x, z, ry }; if (o) m.o = Object.assign({}, o); if (alt) m.alt = alt; if (sobre) m.sobre = sobre; return m; }); P.n = 1; deduz(); return P;
 }
 export const casaDoComeco = () => ergue(COMODOS, PAREDES, VAOS0, MOVEIS);
-const deFora = (...ids) => MOVEIS.filter(m => ids.includes(m[0])), RUA = ["correio", "poste1", "arvore1", "arvore2", "arvore3", "pedras1"];
+export const deFora = (...ids) => MOVEIS.filter(m => ids.includes(m[0])), RUA = ["correio", "poste1", "arvore1", "arvore2", "arvore3", "pedras1"];
 export const terrenoVazio = () => ergue([], [], [], deFora(...RUA));
 // a casa do começo só com as paredes, pra quem quer decorar do zero
 const casaSemMoveis = () => ergue(COMODOS, PAREDES, VAOS0, deFora(...RUA, "capacho", "arandela1", "numero1", "banco", "canteiro1", "arbusto1"));
@@ -171,4 +171,7 @@ const casaVaranda = () => ergue(
     ["camacasal", "camacasal2", 11, 2.2, S, { k: { azulE: "flor#ef7f6d", coral: "#fff3dc" } }], ["criado1", "criado", 9.8, 1.36, S, { abajur: true, k: { lilas: "#f59bb0" } }], ["criado2", "criado", 12.2, 1.36, S, { abajur: true, k: { lilas: "#f59bb0" } }], ["guardaroupa", "guardaroupa", 13.06, 3.75, O, { k: { lilas: "#f59bb0" } }], ["penteadeira", "penteadeira", 9.36, 2.7, L], ["tapete3", "tapete", 11, 3.2, S, { w: 2.6, d: 1.5, k: { t0: "#fdeedd", t1: "#ef7f6d", t2: "#f59bb0" } }], ["quadro2", "quadro", 11, 1 + E, S, { a: "coracao", g: 1, k: { mold: "#c98f5c" } }, 1.5],
     ["camasolteiro", "camasolteiro", -.36, 5.66, S], ["criado3", "criado", .5, 4.86, S, { lua: true }], ["casaboneca", "casaboneca", 1.5, 4.9, S], ["estantinha", "estantinha", -.7, 7.75, L], ["cabana", "cabana", 2.65, 8.15, O], ["tapete4", "tapete", 1.05, 7.15, S, { redondo: 1.1, k: { t0: "#bfe3e4", t1: "#ff9d7a", t2: "#fff3dc" } }], ["brinquedos", "brinquedos", 1.05, 7.15, S], ["ursao", "ursao", .15, 8.45, N],
     ["piscina", "piscininha", 12.2, 7.75, S], ["espreguicadeira", "espreguicadeira", 9.95, 7.75, S], ["mesajardim", "mesajardim", 12.35, 6, S], ["cadeirajardim1", "cadeirajardim", 11.52, 6, L], ["cadeirajardim2", "cadeirajardim", 13.2, 6, O], ["varal", "varal", 11.25, 8.85, S], ["churrasqueira", "churrasqueira", 14.6, 6.5, O], ["flamingo", "flamingo", 14.4, 9.6, -.6], ["canteiro1", "canteiro", 2.5, 9.42, S, { w: 2.1 }], ["arbusto1", "arbusto", 8.1, 9.6, S], ["arbusto2", "arbusto", -1.6, 9.2, 1], ["arandela1", "arandela", 7.42, 9 + E, S, null, 1.68], ["numero1", "numero", 7.42, 9 + E, S, null, 1.3], ...deFora(...RUA)], "ripa#ffe6a3|tijolo#d1734f@.3");
+// olha outra planta sem estragar a de agora: faz() monta, le() tira o que precisa e a casa volta como estava
+const DELA = ["h", "v", "piso", "vaos", "moveis", "n", "comodo", "zona", "comodos", "trechos", "portas", "lampadas", "versao"];
+export function deLado(faz, le){ const antes = {}; for (const k of DELA) antes[k] = P[k]; P.comodo = new Int16Array(NI * NJ); P.zona = new Int16Array(NI * NJ); try { faz(); return le ? le(P) : null; } finally { Object.assign(P, antes); } }
 export const CASAS = [["comeco", "Casa do começo", casaDoComeco], ["semmoveis", "Só as paredes", casaSemMoveis], ["pequena", "Casa pequena", casaPequena], ["varanda", "Casa com varanda", casaVaranda], ["terreno", "Terreno vazio", terrenoVazio]].map(([id, nome, faz]) => ({ id, nome, faz }));
