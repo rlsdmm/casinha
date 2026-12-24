@@ -84,14 +84,15 @@ export class Tela {
     } else if (o.abas && o.abas.length) c.append(lista(o.abas[0][2])); else if (!itens.length){ const p = novo("p", "nada"); p.textContent = "Nada pra fazer aqui por enquanto."; c.append(p); }
     // perto do toque, sem sair da tela. Trocando de aba, só sobe se faltar espaço embaixo
     const poe = fica => {
-      const W = innerWidth, H = innerHeight, tel = W <= 700, topo = tel ? 76 : 14, base = H - (tel ? $("tela").querySelector(".familia").offsetHeight + 20 : 14), y0 = parseFloat(M.style.top); if (!fica) M.style.left = M.style.top = "0px"; const w = M.offsetWidth, a = M.offsetHeight; if (fica){ M.style.top = clamp(y0, topo, Math.max(topo, base - a)) + "px"; return; }
+      const W = innerWidth, H = innerHeight, tel = W < 560 || (W <= 700 && H > 500), topo = tel ? 76 : 14, base = H - (tel ? $("tela").querySelector(".familia").offsetHeight + 20 : 14), y0 = parseFloat(M.style.top); if (!fica) M.style.left = M.style.top = "0px"; const w = M.offsetWidth, a = M.offsetHeight; if (fica){ M.style.top = clamp(y0, topo, Math.max(topo, base - a)) + "px"; return; }
       let X = tel ? x - w / 2 : x + 22, Y = tel ? y + 18 : y - a / 2; if (!tel && X + w > W - 76) X = x - w - 22; if (tel && Y + a > base) Y = y - a - 26; M.style.left = clamp(X, 10, W - w - 10) + "px"; M.style.top = clamp(Y, topo, Math.max(topo, base - a)) + "px";
     }; M.setAttribute("aria-label", titulo); M.hidden = false; poe();
   }
   fechaMenu(){ if ($("menu").hidden) return; $("menu").hidden = true; if (this.o.fechou) this.o.fechou(); }
 
-  dica(dedo, fim){
-    const D = $("dica"); D.innerHTML = `<h2>Essa família é de vocês</h2><p>${dedo ? "Toque" : "Clique"} num móvel ou numa pessoa e escolha o que fazer. Os retratos trocam quem você comanda.</p><p>${dedo ? "Arraste com um dedo pra passear. Com dois dedos, gire e aproxime." : "Arraste pra passear. O botão direito gira a casa e a rodinha aproxima."}</p>`; D.append(botao("cheio", "Começar", "", () => { D.hidden = true; fim(); })); D.hidden = false;
+  // a primeira explicação. ja = quem jogava antes de existir vizinho: só o que é novo
+  dica(dedo, fim, ja){
+    const D = $("dica"), rua = `<b class="ali">${I("rua")}Rua</b>`; D.innerHTML = ja ? `<h2>Agora tem gente morando na rua</h2><p>Em ${rua} dá pra ver quem mora em cada casa, fazer uma visita ou convidar.</p><p>Quando tocarem a campainha, deixe entrar. Se vira amizade, namoro ou briga, é com vocês.</p>` : `<h2>Essa família é de vocês</h2><p>${dedo ? "Toque" : "Clique"} num móvel ou numa pessoa e escolha o que fazer. Os retratos trocam quem você comanda.</p><p>${dedo ? "Arraste com um dedo pra passear. Com dois dedos, gire e aproxime." : "Arraste pra passear. O botão direito gira a casa e a rodinha aproxima."}</p><p>Em ${rua} moram os vizinhos: dá pra visitar, convidar, namorar e brigar.</p>`; D.append(botao("cheio", ja ? "Entendi" : "Começar", "", () => { D.hidden = true; fim(); })); D.hidden = false;
   }
   teste(k, t){ const e = $("teste"); if (k == null){ e.hidden = true; document.body.classList.remove("testando"); return; } if (e.hidden){ e.hidden = false; e.innerHTML = "<span></span><i></i>"; document.body.classList.add("testando"); } poe(e.firstChild, t); e.lastChild.style.setProperty("--p", k.toFixed(3)); }
 
