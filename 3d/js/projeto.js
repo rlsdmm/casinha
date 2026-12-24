@@ -1,11 +1,11 @@
 // Casinha 3D · as regras de construir: o que cabe onde, o ímã de parede e de mesa, cômodo, parede, porta, piso e tinta. Só contas, sem desenho,
 // então a mesma regra vale com o dedo na tela e num teste sem tela. Quem muda parede aqui já sai com deduz() feito e com os móveis arrumados.
 import { P, Q, OX, OZ, NI, NJ, LOTE, PORTAO, CERCAS, ESPESSURA, PE_DIREITO, ALT_PORTA, JANELA, FACHADA, PAREDE, PISO, temH, temV, lerH, lerV, poeH, poeV, pisoDe, poePiso, comodoDe, dentroDaGrade, colI, linJ, lugar, temPiso, deduz, paredeDe } from "./planta.js?v=2";
-import { CAT, VAOS, medida, usoDe } from "./catalogo.js?v=2";
+import { CAT, VAOS, medida, usoDe, nomeDe } from "./catalogo.js?v=2";
 import { clamp, difAng, paraMundo, paraLocal } from "./base.js?v=2";
 
 const E = ESPESSURA / 2, G5 = v => Math.round(v * 20) / 20, L = Math.PI / 2, A_MESA = { cadeira: .19, cadeirapc: .33, pufe: .3, poltrona: .42, banco: .27 };
-export const nomeDe = mv => CAT[mv.t].nome;
+export { nomeDe };
 export const filhosDe = id => P.moveis.filter(m => m.sobre === id);
 
 // ---- encosta em quê? Tudo vira retângulo virado ou círculo no chão
@@ -25,7 +25,7 @@ function casaDeixa(mv){
   if (c.redonda ? mv.x - m < LOTE.x0 + .2 || mv.x + m > LOTE.x1 - .2 || mv.z - m < LOTE.z0 + .2 || mv.z + m > z1 : pt.some(([x, z]) => x < LOTE.x0 + .2 || x > LOTE.x1 - .2 || z < LOTE.z0 + .2 || z > z1)) return "Fora do terreno";
   if (!chao && CERCAS.some(r => bate(forma(mv), reta(...r)))) return "A cerca está no caminho";
   if (c.fora && pt.some(([x, z]) => lugar(x, z) >= 0)) return "Só vai no quintal"; const f = forma(mv);
-  if (mv.t === "arvore" || mv.t === "pinheiro"){ const r = { x: mv.x, z: mv.z, r: (mv.t === "arvore" ? .95 : .7) * ((mv.o && mv.o.s) || 1) }; if (P.trechos.some(t => (t.fA || t.fB) && bate(r, retaDaParede(t)))) return "Muito perto da parede: a copa entra na casa"; }
+  if (mv.t === "arvore" || mv.t === "pinheiro"){ const r = { x: mv.x, z: mv.z, r: (mv.t === "arvore" ? .95 : .7) * ((mv.o && mv.o.s) || 1) }; if (P.trechos.some(t => (t.fA || t.fB) && bate(r, retaDaParede(t)))) return "Muito perto da parede: a copa entra na casa"; if (mv.t === "pinheiro" && CERCAS.some(q => bate({ x: mv.x, z: mv.z, r: .9 * ((mv.o && mv.o.s) || 1) }, reta(...q)))) return "Muito perto da cerca"; }
   if (P.trechos.some(t => bate(f, retaDaParede(t)))) return "Tem parede no caminho"; return null;
 }
 // null = cabe; senão, o motivo em uma frase. fora = Set de peças que não contam (as que estão na mão)
@@ -35,12 +35,12 @@ export function cabe(mv, fora){
   for (const m of P.moveis){
     if (m === mv || m.id === mv.id || (fora && fora.has(m.id)) || m.sobre) continue; const k = CAT[m.t]; if (k.parede || !!k.chao !== chao) continue; const v = usoDe(m);
     const entra = (A_MESA[u] && (v === "mesa" || v === "mesapc")) ? [f, forma(m, .29)] : (A_MESA[v] && (u === "mesa" || u === "mesapc")) ? [forma(mv, .29), forma(m)] : [f, forma(m)]; // a cadeira entra um pouco embaixo da mesa
-    if (bate(...entra)) return "Não cabe: tem " + um(k.nome) + " aí";
+    if (bate(...entra)) return "Não cabe: tem " + um(nomeDe(m)) + " aí";
   } return null;
 }
-const FEM = /^(Geladeira|Ilha|Pia|Lixeira|Mesa|Cadeira|Cafeteira|Poltrona|Televisão|Estante|Vitrola|Lareira|Banheira|Cama|Cômoda|Penteadeira|Arara|Escrivaninha|Casinha|Cabaninha|Árvore|Bolinha|Horta|Espreguiçadeira|Churrasqueira|Fonte|Piscininha|Luzinha|Cerquinha|Caixa|Plantinha|Suculenta|Pilha|Fruteira|Luminária|Luz|Prateleira|Plaquinha|Planta|Toalha|Janela|Janelinha|Porta|Passagem)/, PLU = /^(Brinquedos|Livros|Velas|Fotos|Bandeirinhas)/;
+const FEM = /^(Geladeira|Ilha|Pia(?!no)|Lixeira|Mesa|Cadeira|Cafeteira|Poltrona|Televisão|Estante|Vitrola|Lareira|Banheira|Cama|Cômoda|Penteadeira|Arara|Escrivaninha|Casinha|Cabaninha|Árvore|Bolinha|Horta|Espreguiçadeira|Churrasqueira|Fonte|Piscininha|Luzinha|Cerquinha|Caixa|Plantinha|Suculenta|Pilha|Fruteira|Luminária|Luz|Prateleira|Plaquinha|Planta|Mesinha|Laranjeira|Cerejeira|Costela|Espada|Bananeira|Toalha|Janela|Janelinha|Porta(?!-retrato)|Passagem|Passadeira)/, PLU = /^(Brinquedos|Livros|Velas|Fotos|Bandeirinhas|Pedras)/;
 export const um = nome => PLU.test(nome) ? nome.toLowerCase() : (FEM.test(nome) ? "uma " : "um ") + nome[0].toLowerCase() + nome.slice(1);
-export const oa = nome => (PLU.test(nome) ? /^(Velas|Fotos|Bandeirinhas)/.test(nome) ? "as " : "os " : FEM.test(nome) ? "a " : "o ") + nome[0].toLowerCase() + nome.slice(1); // "o sofá", "a pia"
+export const oa = nome => (PLU.test(nome) ? /^(Velas|Fotos|Bandeirinhas|Pedras)/.test(nome) ? "as " : "os " : FEM.test(nome) ? "a " : "o ") + nome[0].toLowerCase() + nome.slice(1); // "o sofá", "a pia"
 
 // ---- em cima de mesa, balcão, criado-mudo
 function cabeEmCima(mv, fora){

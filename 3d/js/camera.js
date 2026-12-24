@@ -1,7 +1,7 @@
 // Casinha 3D · a câmera: gira em volta da casa, aproxima e passeia. Mouse, toque, trackpad e teclado caem todos nos mesmos quatro números.
 //  · um dedo ou botão esquerdo arrasta a casa; dois dedos aproximam, giram e inclinam; botão direito (ou Shift) gira
 //  · rodinha aproxima; no trackpad, dois dedos pro lado giram
-//  · no modo Construir o gesto pode ser da ferramenta: o.agarra devolve true e recebe leva/solta; se vier um segundo dedo, volta a ser câmera
+//  · no modo Construir o gesto pode ser da ferramenta: o.agarra devolve true e recebe leva/solta (o.cheia: tem móvel na mão, aí Shift é "pôr mais um" e não girar); se vier um segundo dedo, volta a ser câmera
 import { PerspectiveCamera, Vector3 } from "./tres.js?v=2";
 import { clamp, perseguir, difAng, TAU } from "./base.js?v=2";
 import { LOTE } from "./planta.js?v=2";
@@ -39,7 +39,7 @@ export class Camera {
     const el = this.tela, D = this.dedos, xy = e => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     el.addEventListener("contextmenu", e => e.preventDefault()); el.addEventListener("touchend", e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // sem o "clique fantasma" no menu que acabou de abrir embaixo do dedo
     el.addEventListener("pointerdown", e => {
-      try { el.setPointerCapture(e.pointerId); } catch (x){} const [x, y] = xy(e); D.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now(), andou: 0, girar: e.pointerType === "mouse" && (e.button === 2 || e.button === 1 || e.shiftKey), botao: e.button }); if (e.button === 1) e.preventDefault(); const d = D.get(e.pointerId); if (D.size > 1) for (const q of D.values()){ q.andou = 99; if (q.meu){ q.meu = 0; this.o.solta(q.x, q.y, { cancela: 1, tipo: e.pointerType }); } } this.dois = null; if (this.o.pega) this.o.pega(); if (D.size === 1 && !d.girar && this.o.agarra && this.o.agarra(x, y, { tipo: e.pointerType, botao: e.button })) d.meu = 1;
+      try { el.setPointerCapture(e.pointerId); } catch (x){} const [x, y] = xy(e); D.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now(), andou: 0, girar: e.pointerType === "mouse" && (e.button === 2 || e.button === 1 || (e.shiftKey && !(this.o.cheia && this.o.cheia()))), botao: e.button }); if (e.button === 1) e.preventDefault(); const d = D.get(e.pointerId); if (D.size > 1) for (const q of D.values()){ q.andou = 99; if (q.meu){ q.meu = 0; this.o.solta(q.x, q.y, { cancela: 1, tipo: e.pointerType }); } } this.dois = null; if (this.o.pega) this.o.pega(); if (D.size === 1 && !d.girar && this.o.agarra && this.o.agarra(x, y, { tipo: e.pointerType, botao: e.button })) d.meu = 1;
     });
     el.addEventListener("pointermove", e => {
       const [x, y] = xy(e), d = D.get(e.pointerId); if (!d){ if (e.pointerType === "mouse" && this.o.paira) this.o.paira(x, y); return; } const dx = x - d.x, dy = y - d.y; d.x = x; d.y = y; if (d.meu){ this.o.leva(x, y, { tipo: e.pointerType, shift: e.shiftKey }); return; }

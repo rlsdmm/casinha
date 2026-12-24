@@ -50,11 +50,11 @@ export class Efeitos {
     this.pronto = false;
   }
   coberta(mv, C, g, v, k0){
-    const casal = C.vagas.length > 1, W = casal ? .87 : 1.0, pal = paleta(mv), cor = pal[C.coberta[0]], cx = casal ? g.x * 1.03 : 0, z0 = -.36, z1 = casal ? .98 : .88;
-    const alt = (x, w, z) => (.272 - .055 * w) * (1 - Math.pow(Math.abs(x), 4.4)) * suave(-.03, .06, w) * (1 - Math.pow(w, 16)) + Math.sin(z * 9 + x * 2) * .007 * (1 - x * x);
+    const casal = C.vagas.length > 1, W = casal ? .87 : 1.0, pal = paleta(mv), cor = pal[C.coberta[0]], cx = casal ? g.x * 1.03 : 0, z0 = -.36, z1 = casal ? .98 : .93, fim = casal ? 16 : 26;
+    const alt = (x, w, z) => (.272 - .055 * w) * (1 - Math.pow(Math.abs(x), 4.4)) * suave(-.03, .06, w) * (1 - Math.pow(w, fim)) + Math.sin(z * 9 + x * 2) * .007 * (1 - x * x);
     const me = this.malha(m => { m.marca = mv.n; m.camada = PAD.tecido; const pano = (za, zb, dy, c, nv) => m.superficie((u, v) => { const x = (u - .5) * 2, z = mist(za, zb, v), w = clamp((z - z0) / (z1 - z0), 0, 1); return [cx + x * W * .5 * (1 + dy * .5), .02 + Math.max(0, alt(x, w, z)) + dy * (1 - Math.pow(Math.abs(x), 6)), z]; }, 18, nv, c, { meio: [cx, -.6, .2], topo: claro(c, .1), ao: 0 });
       pano(z0, z1, 0, cor, 20); pano(z0 - .03, z0 + .17, .016, pal[C.coberta[1]], 5); if (mv.t === "camasolteiro") for (const [x, z, s] of [[-.5, .02, .055], [.42, .2, .07], [-.24, .42, .065], [.5, .6, .05], [-.55, .7, .045]]){ const w = (z - z0) / (z1 - z0); m.cilindro(s, s, .008, x * W / 2, .022 + alt(x, w, z), z, "#ffe08a", { n: 5, r: .002, ry: x * 9, rz: -Math.pow(Math.abs(x), 3.4) * Math.sign(x) * .9, ao: 0 }); } });
-    me.position.set(mv.x, mv.y + g.h - .015, mv.z); me.rotation.y = mv.ry; this.cobertas.push({ me, k: k0, chave: mv.id + ":" + v });
+    me.position.set(mv.x, mv.y + g.h - .015, mv.z); me.rotation.y = mv.ry; this.cobertas.push({ me, k: k0, so: !casal, alta: 1, chave: mv.id + ":" + v });
   }
   solta(tipo, x, y, z, o = {}){ const p = this.parts.find(q => q.t >= q.dur); if (!p) return; Object.assign(p, { t: 0, dur: 1.6, x, y, z, vx: 0, vy: .4, vz: 0, s0: .16, s1: .34, op: .55, g: 0 }, o); p.s.material.map = this.tex[tipo]; p.s.visible = true; }
   aCada(k, cada, dt, fn){ this.rel[k] = (this.rel[k] || 0) + dt; if (this.rel[k] > cada){ this.rel[k] = 0; fn(); } }
@@ -67,7 +67,7 @@ export class Efeitos {
   atualiza(dt, t, vida, sel, bonecos, fator, real = dt){
     const pr = this.pronto ? real : 9; this.pronto = true; // na primeira vez tudo já nasce no lugar
     const p = vida.de.get(sel), b = bonecos.get(sel); this.anel.visible = this.cora.visible = !!p && !this.quieto; if (p && !this.quieto){ const pe = !p.vaga || p.vaga.pose === "pe"; this.anel.visible = pe && !p.desliza; this.anel.position.set(p.x, p.y + .022, p.z); const s = 1 + Math.sin(t * 3) * .04; this.anel.scale.set(s * (p.idade === "crianca" ? .8 : 1), s * (p.idade === "crianca" ? .8 : 1), 1); b.topo(this.v); this.cora.position.set(this.v.x, this.v.y + .1 + Math.sin(t * 2.6) * .025, this.v.z); this.cora.rotation.y = t * 1.4; this.cora.visible = !(p.balao); }
-    for (const c of this.cobertas){ const on = vida.gente.some(q => q.vaga && q.vaga.k === c.chave && q.v && q.v.coberto); c.k = perseguir(c.k, on ? 1 : 0, 5, pr); c.me.visible = c.k > .03; if (c.me.visible) c.me.scale.y = Math.max(.02, c.k * (1 + Math.sin(t * 1.05) * .018)); }
+    for (const c of this.cobertas){ const q = vida.gente.find(q => q.vaga && q.vaga.k === c.chave && q.v && q.v.coberto); if (q) c.alta = c.so && q.idade === "adulto" ? 1.2 : 1; c.k = perseguir(c.k, q ? 1 : 0, 5, pr); c.me.visible = c.k > .03; if (c.me.visible) c.me.scale.y = Math.max(.02, c.k * c.alta * (1 + Math.sin(t * 1.05) * .018)); }
     this.mesaPosta(vida); const r = Math.random, vivo = fator > 0 && dt > 0;
     for (const g of vida.gente){
       const D = this.deles(g), bo = bonecos.get(g.id), no = g.gesto === "banho" && !g.desliza; D.espK = perseguir(D.espK, no ? 1 : 0, 3, pr); if (no && !D.esp) D.esp = this.espuma(); if (D.esp) D.esp.forEach((m, i) => { m.visible = D.espK > .05; if (!m.visible) return; if (no){ const E = bo.E; bo.topo(m.position); m.position.y -= i ? .06 : E.cab - E.pesc + E.cr[1] + .06; m.rotation.y = g.ry; m.scale.setScalar(D.espK * (E.ombro / 1.205 * .5 + .5) * (1 + Math.sin(t * 5 + i) * .014)); } else m.scale.setScalar(D.espK * .9); });

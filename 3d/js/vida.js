@@ -36,7 +36,7 @@ export class Vida {
 
   // ---- a casa de agora
   indexa(){
-    this.moveis = P.moveis; this.mv = new Map(P.moveis.map(m => [m.id, m])); this.postos.clear(); this._as = null; this.porUso = new Map();
+    this.moveis = P.moveis; this.mv = new Map(P.moveis.map(m => [m.id, m])); this.postos.clear(); this._as = null; this._bom = null; this.porUso = new Map();
     for (const m of P.moveis){ const u = usoDe(m), l = this.porUso.get(u); l ? l.push(m) : this.porUso.set(u, [m]); }
   }
   tem(uso){ return this.porUso.has(uso); }
@@ -59,7 +59,7 @@ export class Vida {
   }
   // ninguém dentro de parede nem de móvel, nem preso num canto sem saída; cama pra quem tem, comida num lugar que existe
   acomoda(){
-    const bom = this.pedacoBom(); for (const p of this.gente){ if (p.desliza && !p.vaga && !this.mapa.livre(p.desliza.x1, p.desliza.z1)) p.desliza = null; const fora = bom && this.regiaoDe(p) !== bom; if (fora && (p.vaga || p.desliza)){ this.larga(p); this.emPe(p); } if (!p.vaga && !p.desliza && (fora || !this.mapa.livre(p.x, p.z))){ const k = this.mapa.perto(p.x, p.z, 110, bom); if (k >= 0){ p.x = this.mapa.cx(k % this.mapa.w); p.z = this.mapa.cz(k / this.mapa.w | 0); p.mudou = 1; p.cam = null; } } p.y = p.vaga ? p.vaga.y : nivel(p.x, p.z); }
+    const bom = this.bom(); for (const p of this.gente){ if (p.desliza && !p.vaga && !this.mapa.livre(p.desliza.x1, p.desliza.z1)) p.desliza = null; const fora = bom && this.regiaoDe(p) !== bom; if (fora && (p.vaga || p.desliza)){ this.larga(p); this.emPe(p); } if (!p.vaga && !p.desliza && (fora || !this.mapa.livre(p.x, p.z))){ const k = this.mapa.perto(p.x, p.z, 110, bom); if (k >= 0){ p.x = this.mapa.cx(k % this.mapa.w); p.z = this.mapa.cz(k / this.mapa.w | 0); p.mudou = 1; p.cam = null; } } p.y = p.vaga ? p.vaga.y : nivel(p.x, p.z); }
     this.arrumaCamas(); const c = this.e.comida; if (c && !this.mv.has(c.m)){ c.m = this.ondeServe(null); if (!c.m) this.e.comida = null; }
   }
   emPe(p){ p.vaga = null; p.desliza = null; p.pose = "pe"; p.gesto = null; p.dormindo = false; p.mudou = 1; }
@@ -93,7 +93,8 @@ export class Vida {
   posto(m, v = 0){
     const k = m + ":" + v; let r = this.postos.get(k); if (r !== undefined) return r; const mv = this.mv.get(m), c = mv && CAT[mv.t], g = c && c.vagas[v]; if (!g) return null;
     const t = usoDe(mv); let x, z, ry = mv.ry + (g.ry || 0); if (g.naFrente){ const b = this.beirada(mv); if (!b){ this.postos.set(k, null); return null; } [x, z, ry] = b; } else [x, z] = paraMundo(mv, g.x, g.z);
-    const de = (g.de || []).map(([a, b]) => paraMundo(mv, a, b)), regs = new Set((g.de ? de : [[x, z]]).filter(d => this.mapa.livre(d[0], d[1])).map(d => this.mapa.regiao(d[0], d[1])));
+    const ondes = l => l.map(([a, b]) => paraMundo(mv, a, b)), quais = l => new Set(l.filter(d => this.mapa.livre(d[0], d[1])).map(d => this.mapa.regiao(d[0], d[1]))); let de = ondes(g.de || []), regs = quais(g.de ? de : [[x, z]]);
+    if (g.deita && !regs.size && c.vagas.length > 1){ de = ondes(c.vagas.flatMap(q => q.de || [])); regs = quais(de); } // cama de casal no canto: quem dorme do lado da parede entra pelo outro
     r = { k, m, v, mv, t, g, x, z, ry, y: nivel(mv.x, mv.z), h: g.h || 0, fofo: !!g.fofo, de, regs, dentro: !!g.de, assento: !!g.senta && !["privada", "balanco", "piano"].includes(t), pose: g.banheira ? "banheira" : g.pula ? "pula" : t === "balanco" ? "balanco" : g.senta ? "senta" : g.deita ? "deita" : g.chao ? "chao" : "pe", lugar: lugar(mv.x, mv.z), mesa: null, pc: null };
     if (r.assento) for (const d of [.42, .52, .34]){ const [a, b] = paraMundo(r, 0, d); r.mesa = r.mesa || this.noMovel("mesa", a, b); r.pc = r.pc || this.noMovel("mesapc", a, b); }
     this.postos.set(k, r); return r;
@@ -105,7 +106,9 @@ export class Vida {
     for (const q of [0, .2, -.2, .4, -.4]){ const k = 1 + Math.abs(q) * .5; tenta(paraMundo(b, lx + q, d / 2 + f), k * .85); tenta(paraMundo(b, lx + q, -d / 2 - f), k); tenta(paraMundo(b, w / 2 + f, lz + q), k); tenta(paraMundo(b, -w / 2 - f, lz + q), k); }
     if (!r) for (let i = 0; i < 48; i++){ const a = i * Math.PI / 8, q = .55 + (i >> 4) * .3; tenta([mv.x + Math.sin(a) * q, mv.z + Math.cos(a) * q], 1); } return r;
   }
-  regiaoDe(p){ const o = p.vaga; if (o && o.dentro) for (const r of o.regs) return r; return this.mapa.regiao(p.x, p.z); }
+  // uma piscina encostada em outra coisa pode ter um lado que dá pra casa e outro que dá pra um canto sem saída: quem está dentro conta como do lado da casa
+  regiaoDe(p){ const o = p.vaga; if (o && o.dentro && o.regs.size) return o.regs.has(this.bom()) ? this.bom() : o.regs.values().next().value; return this.mapa.regiao(p.x, p.z); }
+  bom(){ return this._bom == null ? (this._bom = this.pedacoBom()) : this._bom; }
   alcanca(p, mv){ const R = this.regiaoDe(p), n = CAT[mv.t].vagas.length; for (let v = 0; v < n; v++){ const o = this.posto(mv.id, v); if (o && o.regs.has(R)) return true; } return !n; }
   ocupada(o, p){ return this.gente.some(q => q !== p && (q.res.includes(o.k) || q.usa === o.k || (q.vaga && q.vaga.k === o.k) || (CAT[o.mv.t].umaVaga && q.usa && q.usa.startsWith(o.m + ":")))); }
   vagaServe(p, m, v){ const o = this.posto(m, v); return !!o && !this.ocupada(o, p); }
@@ -150,7 +153,7 @@ export class Vida {
   comidaEm(){ return this.e.comida && this.mv.get(this.e.comida.m); }
   // onde a comida vai parar: a mesa com cadeira mais perto de quem cozinhou; sem mesa, um balcão; sem balcão, fica no fogão mesmo
   ondeServe(id, p){
-    const R = p ? this.regiaoDe(p) : this.pedacoBom(), chega = m => this.assentos().some(o => o.mesa === m.id && o.regs.has(R)) || this.pertinho(m, R);
+    const R = p ? this.regiaoDe(p) : this.bom(), chega = m => this.assentos().some(o => o.mesa === m.id && o.regs.has(R)) || this.pertinho(m, R);
     const f = id && this.mv.get(id), cad = {}; for (const o of this.assentos()) if (o.mesa) cad[o.mesa] = (cad[o.mesa] || 0) + 1; let r = null, md = 1e9; const nota = (m, s) => { if (s < md){ md = s; r = m.id; } }, longe = m => f ? dist(f, m) + (lugar(f.x, f.z) === lugar(m.x, m.z) ? 0 : 2) : 0;
     for (const m of this.porUso.get("mesa") || []) if (chega(m)) nota(m, longe(m) + (cad[m.id] ? -Math.min(cad[m.id], 4) * .8 : 14)); if (r) return r; for (const m of this.porUso.get("balcao") || []) if ((!f || dist(f, m) < 6) && chega(m)) nota(m, longe(m)); if (r) return r; if (f) return f.id; const o = this.moveisDe(["fogao", "churrasqueira"])[0]; return o ? o.id : null;
   }
@@ -158,6 +161,9 @@ export class Vida {
   beira(p, M){ // chegar junto de um móvel que não tem vaga (uma mesa)
     if (CAT[M.t].vagas.length){ const l = this.vagaLivre(p, [], { so: M.id }); if (l) return { k: "ir", m: l.m, v: l.v }; } const R = this.regiaoDe(p), [w, d] = medida(M), L = lugar(M.x, M.z); let r = null, md = 1e9;
     for (const [a, b] of [[0, 1], [0, -1], [1, 0], [-1, 0], [.8, .8], [-.8, .8], [.8, -.8], [-.8, -.8]]) for (const f of [.32, .5]){ const [x, z] = paraMundo(M, a * (w / 2 + f), b * (d / 2 + f)); if (!this.mapa.livre(x, z) || lugar(x, z) !== L || this.mapa.regiao(x, z) !== R || this.gente.some(q => q !== p && Math.hypot(q.x - x, q.z - z) < .45)) continue; const l = Math.hypot(x - p.x, z - p.z) + f; if (l < md){ md = l; r = { k: "irx", x, z, olha: [M.x, M.z] }; } } return r;
+  }
+  sombra(p, mv){ // sentar no chão, de costas pro tronco
+    const R = this.regiaoDe(p); let r = null, md = 1e9; for (const M of mv ? [mv] : this.moveisDe(["arvore"])) for (let k = 0; k < 8; k++){ const a = k * Math.PI / 4, s = Math.sin(a), c = Math.cos(a), x = M.x + s * .64, z = M.z + c * .64; if (!this.mapa.livre(x, z) || this.mapa.regiao(x, z) !== R || lugar(x, z) >= 0 || this.gente.some(q => q !== p && Math.hypot(q.x - x, q.z - z) < .6)) continue; const l = Math.hypot(x - p.x, z - p.z); if (l < md){ md = l; r = { k: "irx", x, z, olha: [x + s, z + c] }; } } return r;
   }
   lugarDeComer(p, movel){
     const M = this.comidaEm(), mv = movel && this.mv.get(movel); if (!M) return null; const l = mv && CAT[mv.t].vagas.some(g => g.senta) ? this.vagaLivre(p, SENTAR, { so: mv.id }) : null, mesa = mv && usoDe(mv) === "mesa" ? mv.id : M.id;
@@ -264,7 +270,7 @@ export class Vida {
   entra(p, o, de){ p.vaga = o; p.desliza = { x0: p.x, z0: p.z, ry0: p.ry, x1: o.x, z1: o.z, ry1: o.ry, t: 0, dur: o.pose === "deita" ? 1 : .55 }; p.pose = o.pose; p.gesto = null; p.cam = null; }
   levanta(p, x, z){
     const o = p.vaga; if (!o) return; p.gesto = null; p.dormindo = false; if (!o.dentro){ p.vaga = null; p.pose = "pe"; p.pausa = .45; return; }
-    let m = null, md = 1e9; for (const d of o.de){ if (!this.mapa.livre(d[0], d[1])) continue; const n = this.gente.some(q => q !== p && Math.hypot(q.x - d[0], q.z - d[1]) < .35) ? 3 : 0, l = Math.hypot(d[0] - x, d[1] - z) + n; if (l < md){ md = l; m = d; } }
+    const R = this.regiaoDe(p); let m = null, md = 1e9; for (const d of o.de){ if (!this.mapa.livre(d[0], d[1])) continue; const n = (this.gente.some(q => q !== p && Math.hypot(q.x - d[0], q.z - d[1]) < .35) ? 3 : 0) + (this.mapa.regiao(d[0], d[1]) === R ? 0 : 60), l = Math.hypot(d[0] - x, d[1] - z) + n; if (l < md){ md = l; m = d; } }
     if (!m){ const k = this.mapa.perto(o.x, o.z), w = this.mapa.w; m = [this.mapa.cx(k % w), this.mapa.cz(k / w | 0)]; }
     p.vaga = null; p.pose = "pe"; p.desliza = { x0: p.x, z0: p.z, ry0: p.ry, x1: m[0], z1: m[1], ry1: o.pose === "deita" ? Math.atan2(m[0] - p.x, m[1] - p.z) : p.ry, t: 0, dur: o.pose === "deita" ? 1 : .55 };
   }

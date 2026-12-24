@@ -19,9 +19,14 @@ const BASES = {
   senta(T, t, e){
     const E = e.E, r = E.perna[0], cri = E.quadril < .6, alto = (e.h || .45) + r > E.joelho + .06, f = e.fofo ? 1 : 0; T[Y] = (e.h || .45) + r - .012 - E.quadril; T[Z] = -.05 * f - (cri ? .0 : 0); T[RX] = -.12 * f; T[TX] += -.08 * f; T[cEx] = -1.5 + .1 * f; T[cDx] = -1.5 + .1 * f; T[cEz] = .1; T[cDz] = -.1;
     T[kE] = alto ? 1.25 + sin(t * 2.3) * .22 : 1.46; T[kD] = alto ? 1.25 - sin(t * 2.3) * .22 : 1.46; T[pE] = -(T[cEx] + T[kE] + T[RX]) + (alto ? .25 : 0); T[pD] = -(T[cDx] + T[kD] + T[RX]) + (alto ? .25 : 0); T[bEx] = -.3; T[bDx] = -.3; T[aEx] = -.92; T[aDx] = -.92; T[bEz] = .1; T[bDz] = -.1; T[HX] = .04 + .12 * f; T[HY] = sin(t * .37) * .14;
+    if (cri && f){ T[cEx] = T[cDx] = -1.46; T[kE] = .2 + max(0, sin(t * 2.3)) * .2; T[kD] = .2 + max(0, -sin(t * 2.3)) * .2; T[pE] = T[pD] = -.05; T[cEz] = .14; T[cDz] = -.14; } // no sofá a perna de criança não chega na beirada: fica esticada
   },
   chao(T, t, e){
     const E = e.E, cri = E.quadril < .6; if (cri){ T[Y] = .06 - E.quadril; T[cEx] = -1.5; T[cDx] = -1.5; T[cEz] = .34; T[cDz] = -.34; T[kE] = .16; T[kD] = .16; T[TX] = .1; } else { T[Y] = .185 - E.quadril; T[cEx] = -1.36; T[cDx] = -1.36; T[cEz] = .12; T[cDz] = -.12; T[kE] = 2.72; T[kD] = 2.72; T[pE] = .95; T[pD] = .95; T[TX] = .1; } T[Y] += e.h || 0; T[bEx] = -.45; T[bDx] = -.45; T[aEx] = -.7; T[aDx] = -.7;
+  },
+  sombra(T, t, e){ // no chão, encostado no tronco: uma perna esticada, um joelho dobrado e as mãos atrás da cabeça
+    const E = e.E, b = sin(t * .7) * .02; T[Y] = E.perna[0] + .012 - E.quadril; T[Z] = -.14; T[RX] = -.3 + b; T[TX] = -.03; T[HX] = .2 - b; T[HY] = sin(t * .27) * .16; T[cEx] = -1.24; T[kE] = .06; T[pE] = .16; T[cEz] = .09; T[cDx] = -1.98; T[kD] = 1.4; T[pD] = .05 + max(0, sin(t * 1.6)) * .18; T[cDz] = -.05; T[sorriso] = .8; T[olho] = .72;
+    T[bEx] = T[bDx] = .12; T[bEz] = 1.95; T[bDz] = -1.95; T[aEx] = T[aDx] = -.35; T[aEz] = 1.9; T[aDz] = -1.9;
   },
   banheira(T, t, e){ // recostado na espuma, braços na borda
     const E = e.E, cri = E.quadril < .6; T[Y] = (e.h || .16) + .11 - E.quadril; T[RX] = -.36; T[TX] = -.04; T[HX] = .22; T[cEx] = -1.22; T[cDx] = -1.3; T[cEz] = .06; T[cDz] = -.06; T[kE] = .34 + .1 * sin(t * .5); T[kD] = .5; T[pE] = T[pD] = .3; T[bEz] = cri ? 1.7 : 1.42; T[bDz] = -T[bEz]; T[aEx] = T[aDx] = -1.2;

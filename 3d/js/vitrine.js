@@ -2,7 +2,7 @@
 // As fotos dos móveis saem do próprio jogo: cada peça é desenhada num cantinho da tela antes de o quadro aparecer e copiada pra ficha dela.
 import { PerspectiveCamera, Vector3, Group, Mesh } from "./tres.js?v=2";
 import { I } from "./icones.js?v=2";
-import { ABAS, CAT, VAOS, coresDe, medida, usoDe, lerOp } from "./catalogo.js?v=2";
+import { ABAS, CAT, VAOS, coresDe, medida, usoDe, lerOp, nomeDe } from "./catalogo.js?v=2";
 import { corDe } from "./tintas.js?v=2";
 import { cinzaDe, LADO } from "./padroes.js?v=2";
 import { forma, junta, MAO } from "./moveis.js?v=2";
@@ -118,7 +118,7 @@ export class Vitrine {
   // ---- a peça escolhida: girar, duplicar, guardar e as cores dela
   ficha(s){
     const on = !!s, o = this.ob; if (!on){ if (this.cab.hidden) return; this.cab.hidden = this.fichaE.hidden = true; this.corpo.hidden = false; this.painel.classList.remove("escolhida"); this.fs = null; return; }
-    const mv = s.movel ? o.movel(s.movel) : null, X = s.vao, chave = s.movel || X; if (this.fs !== chave){ this.fs = chave; this.fp = null; } const C = this.cab; C.textContent = ""; const T = X ? VAOS[X.t] : CAT[mv.t], h = novo("div", "nome"), a = novo("h2"), b = novo("p"); a.textContent = T.nome; b.textContent = X ? (T.porta ? "Liga um lado ao outro" : "Deixa a casa clara") : serve(mv); h.append(a); if (b.textContent) h.append(b);
+    const mv = s.movel ? o.movel(s.movel) : null, X = s.vao, chave = s.movel || X; if (this.fs !== chave){ this.fs = chave; this.fp = null; } const C = this.cab; C.textContent = ""; const T = X ? VAOS[X.t] : CAT[mv.t], h = novo("div", "nome"), a = novo("h2"), b = novo("p"); a.textContent = X ? T.nome : nomeDe(mv); b.textContent = X ? (T.porta ? "Liga um lado ao outro" : "Deixa a casa clara") : serve(mv); h.append(a); if (b.textContent) h.append(b);
     const B = novo("div", "acoes"), bt = (ic, n, fn) => B.append(botao("fichinha ic", I(ic) + "<span>" + n + "</span>", "", fn)); if (X ? T.folha : !T.parede) X ? bt("inverter", "Inverter", () => o.gira()) : bt("giraD", "Girar", () => o.gira()); bt("copiar", "Duplicar", () => o.duplica()); bt("guardar", X ? "Tirar" : "Guardar", () => o.guarda()); const ti = novo("div", "titulo"); ti.append(botao("volta", I("volta") + I(this.a.ic), "Voltar pra " + this.a.nome, () => o.escolhe(null)), h); C.append(ti, B); C.hidden = this.fichaE.hidden = false; this.corpo.hidden = true; this.painel.classList.add("escolhida"); this.partes(s, mv);
   }
   partes(s, mv){
