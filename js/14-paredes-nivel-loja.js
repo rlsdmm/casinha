@@ -327,9 +327,9 @@ function renderParedes(){
     b.title = pd.nome + (trava ? " (nível " + pd.nivel + ")" : ""); b.setAttribute("aria-label", pd.nome + (trava ? ", libera no nível " + pd.nivel + " do casal" : ""));
     const cv = el("canvas"); cv.width = 16; cv.height = 16; const x = cv.getContext("2d"); x.imageSmoothingEnabled = false;
     withCtx(x, 1, () => drawPapel(0, 0, { p: pd.id, a: PAPEL_CORES[papelCor][1] }));
-    b.append(cv); if (trava){ b.disabled = true; b.append(el("span", "lk", "🔒")); }
+    b.append(cv); if (trava){ b.classList.add("trava47"); b.setAttribute("aria-disabled", "true"); b.append(el("span", "lk", "🔒")); }
     b.setAttribute("aria-pressed", String(!!(papelOn && tool.p === i)));
-    b.onclick = () => { papelPad = i; tool = { kind: "papel", p: i, c: papelCor }; renderBuild(); };
+    b.onclick = () => { if (trava){ toast("Esse papel libera no nível " + pd.nivel + " do casal."); return; } papelPad = i; tool = { kind: "papel", p: i, c: papelCor }; renderBuild(); };
     pads.append(b);
   });
   box.append(pads, el("p", "sec", "Cor do papel"));
