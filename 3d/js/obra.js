@@ -1,17 +1,17 @@
 // Casinha 3D · o modo Construir: o gesto (dedo ou mouse), o que está na mão, as ferramentas de obra e o desfazer.
 // As regras do que cabe onde estão no projeto.js, a tela na vitrine.js e as linhas-guia no guias.js. Enquanto isso o tempo da família fica parado.
-import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=3";
-import { PRONTAS } from "./casas.js?v=3";
-import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=3";
-import * as R from "./projeto.js?v=3";
-import { situa, MAO } from "./moveis.js?v=3";
-import { U } from "./materiais.js?v=3";
-import { ladoDe } from "./casa.js?v=3";
-import { caixa, noChao, naAltura, naParede } from "./mira.js?v=3";
-import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=3";
-import { Vitrine } from "./vitrine.js?v=3";
-import { conselhos } from "./conselhos.js?v=3";
-import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=3";
+import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=4";
+import { PRONTAS } from "./casas.js?v=4";
+import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=4";
+import * as R from "./projeto.js?v=4";
+import { situa, MAO } from "./moveis.js?v=4";
+import { U } from "./materiais.js?v=4";
+import { ladoDe } from "./casa.js?v=4";
+import { caixa, noChao, naAltura, naParede } from "./mira.js?v=4";
+import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=4";
+import { Vitrine } from "./vitrine.js?v=4";
+import { conselhos } from "./conselhos.js?v=4";
+import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=4";
 
 const L = Math.PI / 2, LONGE = 1e8, copia = o => o ? JSON.parse(JSON.stringify(o)) : undefined, metros = n => String(n * Q).replace(".", ","), junto = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
 const altura = mv => { const b = mv.sobre && P.moveis.find(m => m.id === mv.sobre); return CAT[mv.t].parede ? mv.alt || 0 : b ? nivel(b.x, b.z) + (mv.alt || 0) : nivel(mv.x, mv.z); };

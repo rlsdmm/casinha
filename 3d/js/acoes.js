@@ -2,7 +2,7 @@
 // em = pra que serve o móvel onde a opção aparece · serve = confere se aquele móvel em particular dá · quem = "adulto" ou "crianca" (vazio = todos) · nec = quanto rende
 // passos: ir (até a vaga de um móvel), irx (até um ponto do chão), faz (pose por tantos minutos do jogo), ev (acontece algo na casa)
 // Nenhuma receita sabe onde as coisas ficam: ela pergunta pra vida qual é a geladeira mais perto, a pia perto do fogão, a cadeira na frente do computador.
-import { temFruta, usoDe } from "./catalogo.js?v=3";
+import { temFruta, usoDe } from "./catalogo.js?v=4";
 
 export const NEC = [
   { id: "fome", nome: "Fome", cor: "#ef9f27", hora: -6.4, peso: 1.3 }, { id: "energia", nome: "Energia", cor: "#4a90e2", hora: -5.2, peso: 1.25 }, { id: "banheiro", nome: "Banheiro", cor: "#9b7be0", hora: -9.5, peso: 1.5 },

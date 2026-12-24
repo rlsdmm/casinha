@@ -172,7 +172,7 @@ body.obra .relogio, body.obra .topodir, body.obra .familia, body.obra #baloes, b
 
 /* ---------- a rua: a miniatura em cima e, embaixo, a ficha da casa escolhida */
 #bairro { display: none; } body.rua #bairro { display: block; }
-body.rua .vels, body.rua .topodir, body.rua .lateral, body.rua #baloes, body.rua #campainha { display: none; } body.rua .familia { visibility: hidden; } body.rua .relogio { padding-right: 18px; }
+body.rua .vels, body.rua .topodir, body.rua .lateral, body.rua #baloes, body.rua #campainha { display: none; } body.rua .familia { visibility: hidden; } body.obra #dica, body.rua #dica, body.testando #dica { display: none; } body.rua .relogio { padding-right: 18px; }
 body.indo .bPainel, body.indo .bFecha { visibility: hidden; }
 /* a placa da casa em que vocês estão tem as cores dela: a parede em cima e o telhado na espessura */
 .lugar { background: var(--cp); box-shadow: 0 5px 0 var(--ct), 0 12px 24px -8px rgba(51, 34, 77, .45); border-radius: 11px; padding: 7px 18px 8px; font-weight: 600; font-size: 16px; }

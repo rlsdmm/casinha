@@ -1,9 +1,9 @@
 // Casinha 3D · a tela por cima da casa: relógio, retratos, necessidades, fila, menus, avisos e ajustes. HTML comum, sem desenhar nada em 3D.
-import { I } from "./icones.js?v=3";
-import { NEC } from "./acoes.js?v=3";
-import { VELS, diaDaSemana } from "./vida.js?v=3";
-import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=3";
-import { guardado, clamp } from "./base.js?v=3";
+import { I } from "./icones.js?v=4";
+import { NEC } from "./acoes.js?v=4";
+import { VELS, diaDaSemana } from "./vida.js?v=4";
+import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=4";
+import { guardado, clamp } from "./base.js?v=4";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
@@ -90,9 +90,9 @@ export class Tela {
   }
   fechaMenu(){ if ($("menu").hidden) return; $("menu").hidden = true; if (this.o.fechou) this.o.fechou(); }
 
-  // a primeira explicação. ja = quem jogava antes de existir vizinho: só o que é novo
+  // a primeira explicação. ja = quem jogava antes de existir vizinho: só o que é novo, e abrir a rua já conta como lido (this.leu)
   dica(dedo, fim, ja){
-    const D = $("dica"), rua = `<b class="ali">${I("rua")}Rua</b>`; D.innerHTML = ja ? `<h2>Agora tem gente morando na rua</h2><p>Em ${rua} dá pra ver quem mora em cada casa, fazer uma visita ou convidar.</p><p>Quando tocarem a campainha, deixe entrar. Se vira amizade, namoro ou briga, é com vocês.</p>` : `<h2>Essa família é de vocês</h2><p>${dedo ? "Toque" : "Clique"} num móvel ou numa pessoa e escolha o que fazer. Os retratos trocam quem você comanda.</p><p>${dedo ? "Arraste com um dedo pra passear. Com dois dedos, gire e aproxime." : "Arraste pra passear. O botão direito gira a casa e a rodinha aproxima."}</p><p>Em ${rua} moram os vizinhos: dá pra visitar, convidar, namorar e brigar.</p>`; D.append(botao("cheio", ja ? "Entendi" : "Começar", "", () => { D.hidden = true; fim(); })); D.hidden = false;
+    const D = $("dica"), leu = () => { D.hidden = true; this.leu = null; fim(); }, rua = `<b class="ali">${I("rua")}Rua</b>`; D.innerHTML = ja ? `<h2>Agora tem gente morando na rua</h2><p>Em ${rua} dá pra ver quem mora em cada casa, fazer uma visita ou convidar.</p><p>Quando tocarem a campainha, deixe entrar. Se vira amizade, namoro ou briga, é com vocês.</p>` : `<h2>Essa família é de vocês</h2><p>${dedo ? "Toque" : "Clique"} num móvel ou numa pessoa e escolha o que fazer. Os retratos trocam quem você comanda.</p><p>${dedo ? "Arraste com um dedo pra passear. Com dois dedos, gire e aproxime." : "Arraste pra passear. O botão direito gira a casa e a rodinha aproxima."}</p><p>Em ${rua} moram os vizinhos: dá pra visitar, convidar, namorar e brigar.</p>`; D.append(botao("cheio", ja ? "Entendi" : "Começar", "", leu)); D.hidden = false; this.leu = ja ? leu : null;
   }
   teste(k, t){ const e = $("teste"); if (k == null){ e.hidden = true; document.body.classList.remove("testando"); return; } if (e.hidden){ e.hidden = false; e.innerHTML = "<span></span><i></i>"; document.body.classList.add("testando"); } poe(e.firstChild, t); e.lastChild.style.setProperty("--p", k.toFixed(3)); }
 

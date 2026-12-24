@@ -1,14 +1,14 @@
 // Casinha 3D · o que aparece e some: quem está escolhido, coberta de quem dorme, comida servida, vapor, notas, corações e água.
 // Nada aqui sabe como é a casa: olha quem está fazendo o quê e em que móvel. Quando a casa muda, refaz() troca as cobertas de lugar.
-import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=3";
-import { Molde, claro, mesclar } from "./formas.js?v=3";
-import { material } from "./materiais.js?v=3";
-import { PAD } from "./padroes.js?v=3";
-import { CAT, medida, usoDe } from "./catalogo.js?v=3";
-import { P, nivel, lugar } from "./planta.js?v=3";
-import { BRIGA } from "./acoes.js?v=3";
-import { paleta } from "./tintas.js?v=3";
-import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=3";
+import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=4";
+import { Molde, claro, mesclar } from "./formas.js?v=4";
+import { material } from "./materiais.js?v=4";
+import { PAD } from "./padroes.js?v=4";
+import { CAT, medida, usoDe } from "./catalogo.js?v=4";
+import { P, nivel, lugar } from "./planta.js?v=4";
+import { BRIGA } from "./acoes.js?v=4";
+import { paleta } from "./tintas.js?v=4";
+import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=4";
 
 function figura(fn){ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); fn(g); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
 const FIG_CORA = (g, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(32, 56); g.bezierCurveTo(-4, 32, 8, 4, 32, 20); g.bezierCurveTo(56, 4, 68, 32, 32, 56); g.fill(); };

@@ -1,16 +1,16 @@
 // Casinha 3D · a vitrine do modo Construir: o painel de baixo, com o que dá pra pôr na casa, as ferramentas de obra, as cores e as estampas.
 // As fotos dos móveis saem do próprio jogo: cada peça é desenhada num cantinho da tela antes de o quadro aparecer e copiada pra ficha dela.
-import { PerspectiveCamera, Vector3, Group, Mesh } from "./tres.js?v=3";
-import { I } from "./icones.js?v=3";
-import { ABAS, CAT, VAOS, coresDe, medida, usoDe, lerOp, nomeDe } from "./catalogo.js?v=3";
-import { corDe } from "./tintas.js?v=3";
-import { cinzaDe, LADO } from "./padroes.js?v=3";
-import { forma, junta, MAO } from "./moveis.js?v=3";
-import { P, Q, OX, OZ, NI, NJ, deduz, estilo } from "./planta.js?v=3";
-import { PRONTAS } from "./casas.js?v=3";
-import { ACOES } from "./acoes.js?v=3";
-import { U } from "./materiais.js?v=3";
-import { clamp } from "./base.js?v=3";
+import { PerspectiveCamera, Vector3, Group, Mesh } from "./tres.js?v=4";
+import { I } from "./icones.js?v=4";
+import { ABAS, CAT, VAOS, coresDe, medida, usoDe, lerOp, nomeDe } from "./catalogo.js?v=4";
+import { corDe } from "./tintas.js?v=4";
+import { cinzaDe, LADO } from "./padroes.js?v=4";
+import { forma, junta, MAO } from "./moveis.js?v=4";
+import { P, Q, OX, OZ, NI, NJ, deduz, estilo } from "./planta.js?v=4";
+import { PRONTAS } from "./casas.js?v=4";
+import { ACOES } from "./acoes.js?v=4";
+import { U } from "./materiais.js?v=4";
+import { clamp } from "./base.js?v=4";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };

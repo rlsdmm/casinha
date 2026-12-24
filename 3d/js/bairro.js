@@ -2,18 +2,18 @@
 //  · é por aqui que a família vai e volta: o telhado cai na casa de agora, a câmera anda pela rua e o telhado da outra levanta
 //  · enquanto a rua está aberta (this.on) o tempo da família fica parado e quem é desenhada é a maquete, não a casa
 //  · fases: desce (o telhado caindo na casa de verdade), rua (escolhendo), anda (mudando de casa), chega (a câmera voltando pro lugar) e sobe (o telhado indo embora, com o jogo já andando)
-import { Mesh } from "./tres.js?v=3";
-import { I } from "./icones.js?v=3";
-import { Maquete } from "./maquete.js?v=3";
-import { CASAS_DA_RUA } from "./vizinhos.js?v=3";
-import { casaDaRua } from "./casas.js?v=3";
-import { podeVisitar, quemVai } from "./visita.js?v=3";
-import { dizLaco, lacoDe, par } from "./lacos.js?v=3";
-import { jeito } from "./rua.js?v=3";
-import { serializa } from "./planta.js?v=3";
-import { tira } from "./vitrine.js?v=3";
-import { U } from "./materiais.js?v=3";
-import { difAng } from "./base.js?v=3";
+import { Mesh } from "./tres.js?v=4";
+import { I } from "./icones.js?v=4";
+import { Maquete } from "./maquete.js?v=4";
+import { CASAS_DA_RUA } from "./vizinhos.js?v=4";
+import { casaDaRua } from "./casas.js?v=4";
+import { podeVisitar, quemVai } from "./visita.js?v=4";
+import { dizLaco, lacoDe, par } from "./lacos.js?v=4";
+import { jeito } from "./rua.js?v=4";
+import { serializa } from "./planta.js?v=4";
+import { tira } from "./vitrine.js?v=4";
+import { U } from "./materiais.js?v=4";
+import { difAng } from "./base.js?v=4";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
@@ -39,7 +39,7 @@ export class Bairro {
   nossa(){ return this.G.nossa || serializa(); }
   entra(so){ // so = é só a passagem de uma casa pra outra, sem escolher nada
     const { G } = this; if (this.on) return; this.tiraTampa(); this.on = true; this.casa = this.onde(); this.n = naRua(this.casa); if (!this.maq) this.maq = new Maquete(G); G.tela.fechaMenu(); G.tela.etiqueta(null); G.preso = null; G.mouse = null; U.uSelF.value = 0; const c = this.maq.pronta(this.casa, this.nossa());
-    const B = document.body.classList; B.add("rua"); B.toggle("indo", !!so); if (!so){ this.o.salva(); this.quem = new Set(G.vida.nossos().filter(p => !p.dormindo).map(p => p.id)); if (!this.quem.size) this.quem = new Set(G.vida.nossos().map(p => p.id)); this.lida = G.vida.rua.r.lida; this.mostra("casa", true); this.luzes(); this.pinta(); this.abas[this.n].focus({ preventScroll: true }); }
+    const B = document.body.classList; B.add("rua"); B.toggle("indo", !!so); if (!so){ if (G.tela.leu) G.tela.leu(); this.o.salva(); this.quem = new Set(G.vida.nossos().filter(p => !p.dormindo).map(p => p.id)); if (!this.quem.size) this.quem = new Set(G.vida.nossos().map(p => p.id)); this.lida = G.vida.rua.r.lida; this.mostra("casa", true); this.luzes(); this.pinta(); this.abas[this.n].focus({ preventScroll: true }); }
     this.t = 0; if (quieto() || !c.telhado) return this.vira(); this.poeTampa(c, ALTO); G.casa.modo = "inteiras"; this.fase = "desce";
   }
   vira(){ // o telhado encaixou: daqui pra frente quem aparece é a maquete
