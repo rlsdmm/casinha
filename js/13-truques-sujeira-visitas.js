@@ -429,9 +429,9 @@ function drawVisitaLabels(mctx, K, fs, tm){
   if (!visView || mode !== "live") return;
   const { v, cx, by, fase } = visView, gato = v.tipo === "gato", now = srvNow();
   const knock = !gato && fase === "aqui" && now - v.ini < VIS_ANDA + VIS_TOC;
-  const top = (by - (gato ? 13 : 27)) * K, sx = cx * K;
+  let top = (by - (gato ? 13 : 27)) * K; const sx = cx * K;
   const nm = knock ? "toc toc!" : gato ? (gatoAmigo() ? "Mingau" : "") : visitaNome(v);
-  if (nm){ mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(nm, sx, top); mctx.fillStyle = knock ? "#FFFFFF" : "#FAC775"; mctx.fillText(nm, sx, top); }
+  if (nm) top = nome47(mctx, K, fs, nm, sx, top, knock ? "#FFFFFF" : "#FAC775", "visita").y; T47.gente.push([sx - 7 * K, sx + 7 * K, (by - (gato ? 12 : 24)) * K, by * K]);
   const icon = gato && visView.pose === "sleep" ? "zZ" : !knock && fase === "aqui" && visitaPendente(v) ? "!" : null;
   if (icon){ mctx.fillStyle = icon === "!" ? "#FAC775" : "#CECBF6"; mctx.fillText(icon, sx + 8 * K, top - (nm ? fs * .9 : 0) - Math.abs(Math.sin(tm / 250)) * K * 2); }
 }

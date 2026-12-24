@@ -899,7 +899,7 @@ function drawViagem(now){
   if (d){
     const K = canvas.width / (W * T), dpr = Math.min(window.devicePixelRatio || 1, 3), fs = Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr));
     mctx.font = fonteJogo(fs); mctx.textAlign = "center"; mctx.textBaseline = "bottom"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1);
-    for (const [id, [x, y]] of Object.entries(posNome)){ const nm = nomeDe(id); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(nm, x * K, (y + oy) * K); mctx.fillStyle = id === pid ? "#FFFFFF" : "#E6DEFF"; mctx.fillText(nm, x * K, (y + oy) * K); }
+    comecarTextos47(); nomesViagem47(mctx, K, fs, Object.entries(posNome).map(([id, [x, y]]) => ({ id, x, y: y + oy, nome: nomeDe(id) })));
   }
   return true;
 }
@@ -1167,7 +1167,7 @@ function addLeva10Objs(objs, tm){
 function leva10Luzes(lights, tm){ if (vozNovas().length && Math.floor(tm / 450) % 2 === 0) for (const m of telVis) lights.push([m.x * T + 13, m.y * T - 4, 10, "255,80,110", .9]); }
 function drawLabels10(mctx, K, fs, tm){
   if (mode !== "live") return;
-  for (const p of sdVis){ const j = jogadores[p.id]; if (!j) continue; const nm = "🧸 " + j.nome + " · fora", top = (p.by - 25) * K; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(nm, p.cx * K, top); mctx.fillStyle = "#E6DEFF"; mctx.fillText(nm, p.cx * K, top); }
+  for (const p of sdVis){ const j = jogadores[p.id]; if (!j) continue; nome47(mctx, K, fs, "🧸 " + j.nome + " · fora", p.cx * K, (p.by - 25) * K, "#E6DEFF", p.id); }
   if (passeio && (passeio.estado === "viajando" || (passeio.estado === "fim" && srvNow() < (passeio.fimAt || 0) + PS_SAI)) && !psVai(pid) && andarAtual === 0 && srvNow() > (passeio.ini || 0) + PS_SAI){
     const cp = carroPos(); if (cp){ const d = DESTINOS[passeio.destino]; bolha9(mctx, fs, (cp.x + 15) * K, (cp.by - 4) * K, psNomes() + (d ? vb(" foi ", " foram ") + d.txt + " " + d.em : vb(" saiu", " saíram") + " de carro 🚗")); }
   }

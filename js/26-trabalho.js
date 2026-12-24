@@ -913,9 +913,7 @@ function babaPos(){
 }; }
 // sem luz: a casa fica no escuro (só sobra a luz das pessoas e da janela)
 { const f0 = leva11Luzes; leva11Luzes = function(lights, ativo, tm){ f0(lights, ativo, tm); if (luzCortada()) lights.length = 0; }; }
-function bolhaNome14(mctx, K, nm, cx, by, cor){
-  const top = (by - 27) * K; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(nm, cx * K, top); mctx.fillStyle = cor || "#FAC775"; mctx.fillText(nm, cx * K, top);
-}
+function bolhaNome14(mctx, K, nm, cx, by, cor){ const dpr = Math.min(window.devicePixelRatio || 1, 3); nome47(mctx, K, Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr)), nm, cx * K, (by - 27) * K, cor || "#FAC775", "npc-" + nm, 2.3); T47.gente.push([(cx - 7) * K, (cx + 7) * K, (by - 24) * K, by * K]); }
 { const f0 = drawLabels10; drawLabels10 = function(mctx, K, fs, tm){
   f0(mctx, K, fs, tm);
   if (mode !== "live") return;

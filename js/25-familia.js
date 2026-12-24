@@ -1264,8 +1264,8 @@ function famLabels(mctx, K, fs, tm){
     const f = filhos[v.fid]; if (!f) continue;
     if (v.dorme){ mctx.fillStyle = "#CECBF6"; mctx.font = fonteJogo(fs); mctx.fillText("zZ", (v.cx + 5) * K, (v.by - 6) * K - Math.sin(tm / 400) * K * 1.5); continue; }
     if (v.eng){ if (v.chora) drawLabelBebe(mctx, K, fs, tm, { x: v.cx, y: v.by - 8, chora: 1 }); continue; }
-    const top = (v.by - v.h - 3) * K, nm = f.nome || "";
-    if (nm){ mctx.font = fonteJogo(f2); mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K); mctx.strokeStyle = "rgba(18,14,28,.85)"; mctx.strokeText(nm, v.cx * K, top); mctx.fillStyle = "#FFE6F0"; mctx.fillText(nm, v.cx * K, top); }
+    let top = (v.by - v.h - 3) * K; const nm = f.nome || "";
+    if (nm){ mctx.font = fonteJogo(f2); top = nome47(mctx, K, f2, nm, v.cx * K, top, "#FFE6F0", v.fid).y; T47.gente.push([(v.cx - 6) * K, (v.cx + 6) * K, (v.by - v.h) * K, v.by * K]); }
     const fase = (tm + hashStr(v.fid) % 9000) % 16000;
     if (v.brincaPet || fase < 2200){ mctx.font = Math.round(fs * 1.05) + "px sans-serif"; mctx.fillText(v.brincaPet ? "🐾" : v.humor.em, v.cx * K + 8 * K, top - f2 * .9 + Math.sin(tm / 260) * K * .8); }
   }

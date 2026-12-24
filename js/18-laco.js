@@ -387,48 +387,21 @@ function draw(now){
   mctx.save(); mctx.translate(0, Math.round(TOPO * K)); // v47: nomes e balões acompanham a cena que desceu
   const fs = Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr));
   mctx.font = fonteJogo(fs); mctx.textAlign = "center"; mctx.textBaseline = "bottom";
-  // leva 8: nomes de quem está lado a lado não se encavalam ("AnBeto"): quem esbarra num nome já posto sobe uma linha
-  const postos = [];
+  // nomes de quem está lado a lado não se encavalam: quem esbarra num nome já posto sobe uma linha (v59: a conta mora no 47-interface e vale pra todas as cenas)
+  comecarTextos47(Math.round(TOPO * K));
   for (const L of labels.slice().sort((a, b) => b.by - a.by || a.cx - b.cx)){
-    L.sx = L.cx * K; L.top = (L.by - (L.deitado ? 12 : 27)) * K;
+    L.sx = L.nx = L.cx * K; L.top = (L.by - (L.deitado ? 12 : 27)) * K;
     if (L.some || mode !== "live") continue;
     L.nm = L.j.nome + (L.j.visita ? " · visita" : "") + (L.off ? " · fora" : ""); // leva 10: crachá de visita
-    const w = mctx.measureText(L.nm).width + 6 * dpr, x0 = L.sx - w / 2, x1 = L.sx + w / 2;
-    for (let i = 0; i < 4; i++){
-      const bate = postos.find(r => x0 < r[1] && x1 > r[0] && L.top > r[2] - fs * .95 && L.top - fs * .95 < r[2]);
-      if (!bate) break;
-      L.top = bate[2] - fs * 1.02;
-    }
-    postos.push([x0, x1, L.top, L.id]);
+    const q = lugarNome47(mctx, K, fs, L.nm, L.sx, L.top, L.id); L.nx = q.x; L.top = q.y; T47.gente.push([L.sx - 8 * K, L.sx + 8 * K, (L.by - 26) * K, L.by * K]);
   }
   for (const k in labelTop16) delete labelTop16[k];
   for (const L of labels) labelTop16[L.id] = L.top; // leva 16a: o humor da leva 12 acompanha o nome que subiu
-  // leva 16a: balões de fala também não se encavalam (com outro balão nem com o nome de outra pessoa): quem esbarra sobe
-  const falaOn = L => L.j.fala && L.j.falaAt && tm - L.j.falaAt < 7000 && tm - L.j.falaAt > -60000;
-  const obst = postos.map(r => [r[0], r[1], r[2] - fs * .95, r[2], r[3]]);
-  mctx.font = fonteFala47(fs); const pad = Math.round(fs * .55), J = janela42(); // v59: balões de pixel (47-interface), dentro da parte visível
-  for (const L of labels.slice().sort((a, b) => b.by - a.by || a.cx - b.cx)){
-    L.bal = null; if (L.some || !falaOn(L)) continue;
-    const txt = String(L.j.fala), tw = Math.min(mctx.measureText(txt).width, 80 * K), bh = Math.round(fs * 1.6);
-    const w = tw + pad * 2, xMax = Math.max(J.x0 + 2, J.x1 - w - 2); let bx = clamp(L.sx - w / 2, J.x0 + 2, xMax);
-    const bate = (x, y) => obst.find(r => r[4] !== L.id && x < r[1] && x + w > r[0] && y < r[3] + 2 && y + bh > r[2] - 2);
-    // lugares possíveis, do mais perto pro mais longe: em cima da cabeça (subindo de linha em linha), depois embaixo dos pés;
-    // em cada altura tenta no meio, um pouco pra direita e pra esquerda
-    const base = L.top - fs - bh - 4, pe = (L.by + 3) * K, ys = [], xs = [0, .6, -.6, 1.2, -1.2].map(f => clamp(bx + f * w, J.x0 + 2, xMax));
-    for (let k = 0; k < 4; k++) ys.push(base - k * (bh + 4)); for (let k = 0; k < 3; k++) ys.push(pe + k * (bh + 4));
-    let byy = Math.max(J.y0 + 2, base), achou = false;
-    for (const y of ys){ if (y < J.y0 + 2 || y + bh > J.y1 - 2) continue; for (const x of xs) if (!bate(x, y)){ bx = x; byy = y; achou = true; break; } if (achou) break; }
-    obst.push([bx, bx + w, byy, byy + bh, L.id]);
-    L.bal = { txt, tw, bh, bx, byy };
-  }
-  mctx.font = fonteJogo(fs);
   for (const L of labels){
     if (L.some) continue;
     const sx = L.sx, top = L.top;
     if (mode === "live"){
-      const nm = L.nm;
-      mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(nm, sx, top);
-      mctx.fillStyle = L.id === pid ? "#FFFFFF" : "#E6DEFF"; mctx.fillText(nm, sx, top);
+      escreverNome47(mctx, K, L.nm, L.nx, top, L.id === pid ? "#FFFFFF" : "#E6DEFF");
     }
     let icon = null;
     if (L.off) icon = "zZ";
@@ -439,13 +412,6 @@ function draw(now){
       mctx.fillStyle = "rgba(18,14,28,.85)"; mctx.fillRect(sx - w / 2 - 1, top + 2, w + 2, bh + 2);
       mctx.fillStyle = "#8E7CF0"; mctx.fillRect(sx - w / 2, top + 3, w * pr, bh);
     }
-    if (L.bal){
-      const { txt, tw, bh, bx, byy } = L.bal, embaixo = byy > top, pe = top - fs - 4;
-      if (!embaixo && pe > byy + bh + 8){ const p = px47(); mctx.fillStyle = BAL47.borda; mctx.fillRect(Math.round(clamp(sx, bx + 6, bx + tw + pad)) - p, byy + bh, p * 2, pe - byy - bh); } // balão que subiu: linha até o nome
-      balao47(mctx, bx, byy, tw + pad * 2, bh, sx, embaixo ? -1 : 1);
-      mctx.font = fonteFala47(fs); mctx.fillStyle = BAL47.tinta; mctx.textAlign = "left"; mctx.textBaseline = "middle"; mctx.fillText(txt, bx + pad, byy + bh * .52, 80 * K); mctx.textAlign = "center"; mctx.textBaseline = "bottom";
-      mctx.font = fonteJogo(fs);
-    }
   }
   drawCasaLabels(mctx, K, fs, tm);
   drawVisitaLabels(mctx, K, fs, tm); // leva 5
@@ -453,6 +419,7 @@ function draw(now){
   drawLabels9(mctx, K, fs, tm); // leva 9: balões do jantar, reações do cinema, "!" no presente
   drawLabels10(mctx, K, fs, tm); // leva 10: nome da pelúcia, "foram à praia", telefone com recado
   drawLabels11(mctx, K, fs); // leva 11: nome dos cômodos no modo construir (casa do zero)
+  falas47(mctx, K, fs, labels.filter(L => !L.some && falaViva47(L.j, tm)).sort((a, b) => b.by - a.by || a.cx - b.cx).map(L => ({ x: L.sx, topo: L.top - (mode === "live" ? fs * .95 : 0), pe: L.by * K, txt: falaViva47(L.j, tm), dono: L.id, at: L.j.falaAt }))); // por último: desviam de todos os nomes
   for (const L of labels){ if (L.acao && /^s-(beijo|abracar)/.test(L.acao.id || "") && Math.random() < .04) burst(L.cx / T - .5, L.by / T - 1, "heart"); }
   mctx.restore(); // v47
 }

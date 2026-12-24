@@ -768,8 +768,7 @@ const EMOJIS_PAPO = ["☕", "😂", "🌧️", "⚽", "🐶", "🍰", "🎵", "�
 function textosCena(mctx, c, cam, oy, tm, t){
   const K = canvas.width / (W * T), dpr = Math.min(window.devicePixelRatio || 1, 3), fs = Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr));
   mctx.font = fonteJogo(fs); mctx.textAlign = "center"; mctx.textBaseline = "bottom"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1);
-  // v59: com zoom, o nome fica dentro do pedaço visível (e some junto com quem saiu dele)
-  const JN = janela42(), nome = (txt, x, y, cor) => { const mw = mctx.measureText(txt).width / 2 + 3 * dpr; y = Math.max(y + fs * .3, JN.y0 + fs * 1.15); x = clamp(x, JN.x0 + mw, Math.max(JN.x0 + mw, JN.x1 - mw)); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(txt, x, y); mctx.fillStyle = cor; mctx.fillText(txt, x, y); };
+  comecarTextos47(); const JN = janela42(), falas = [];
   // placas
   if (c === "rua") letreiros43(mctx, K, fs, cam, oy); else textos44(mctx, c, K, oy, fs);
   // conversa entre vizinhos (balões com emoji, iguais em todo aparelho)
@@ -777,13 +776,12 @@ function textosCena(mctx, c, cam, oy, tm, t){
   for (let i = 0; i < aqui.length; i++) for (let j = i + 1; j < aqui.length; j++){ const a = npcVis[aqui[i]], b = npcVis[aqui[j]]; if (Math.abs(a.x - b.x) < 46 && Math.abs(a.y - b.y) < 30 && !a.st.anda && !b.st.anda) pares.push([aqui[i], aqui[j]]); }
   if (pares.length && (tB(t) % 6000) < 3600){ const [a, b] = pares[hash(bl, salaSeed, 61) % pares.length], quem = hash(bl, 3, 62) % 2 ? a : b; if (!npcFalaM[quem] || Date.now() - npcFalaM[quem].at > 4000) npcFalaM[quem] = { txt: EMOJIS_PAPO[hash(bl, 5, 63) % EMOJIS_PAPO.length] + (hash(bl, 6, 64) % 2 ? " " + EMOJIS_PAPO[hash(bl, 7, 65) % EMOJIS_PAPO.length] : ""), at: Date.now() - 600, auto: 1 }; }
   // nomes
-  for (const L of labels15){
+  for (const L of labels15.slice().sort((a, b) => b.y - a.y || a.x - b.x)){
     const sx = L.x * K; if (sx < JN.x0 - 5 * K || sx > JN.x1 + 5 * K) continue;
-    const top = (L.y - (L.teen ? 24 : L.sit ? 25 : 28)) * K;
-    if (L.npc) nome(L.nome, sx, top, "#FAC775"); else nome(L.nome, sx, top, L.jog === pid ? "#FFFFFF" : "#E6DEFF");
-    const f = L.npc ? npcFalaM[L.npc] : null, fj = L.jog && jogadores[L.jog];
-    if (f && Date.now() - f.at < 4200) bolha9(mctx, fs, sx, top - fs * 1.05, f.txt);
-    else if (fj && fj.fala && fj.falaAt && tm - fj.falaAt < 7000 && tm - fj.falaAt > -60000) bolha9(mctx, fs, sx, top - fs * 1.05, String(fj.fala));
+    const top = (L.y - (L.teen ? 24 : L.sit ? 25 : 28)) * K, dono = L.npc || L.jog, q = nome47(mctx, K, fs, L.nome, sx, top + fs * .3, L.npc ? "#FAC775" : L.jog === pid ? "#FFFFFF" : "#E6DEFF", dono);
+    T47.gente.push([sx - 8 * K, sx + 8 * K, (L.y - 26) * K, L.y * K]);
+    const f = L.npc ? npcFalaM[L.npc] : null, txt = L.npc ? f && Date.now() - f.at < (f.auto ? 4200 : Math.max(4200, 3000 + f.txt.length * 60)) ? f.txt : "" : falaViva47(jogadores[L.jog], tm);
+    if (txt) falas.push({ x: sx, topo: q.y - fs * .95, pe: L.y * K, txt, dono, at: L.jog ? jogadores[L.jog].falaAt : 0 });
     if (L.jog === pid && L.acao){ const w = 16 * K, pr = clamp((tm - L.acao.ini) / L.acao.dur, 0, 1), bh = Math.max(4, K * 1.2); mctx.fillStyle = "rgba(18,14,28,.85)"; mctx.fillRect(sx - w / 2 - 1, top + 2, w + 2, bh + 2); mctx.fillStyle = "#8E7CF0"; mctx.fillRect(sx - w / 2, top + 3, w * pr, bh); }
   }
   // setas das bordas: o que tem pra lá (lugares e gente)
@@ -802,10 +800,11 @@ function textosCena(mctx, c, cam, oy, tm, t){
       const tw = Math.min(mctx.measureText(txt).width, (J.x1 - J.x0) * .5), bw = tw + pad * 2, bh = Math.round(fpx * 2), y = clamp((CAL_Y1 + 12 + oy) * K, J.y0 + 4, J.y1 - bh - 4), x = lado < 0 ? J.x0 + pad : J.x1 - bw - pad;
       placa47(mctx, x, y, bw, bh, "#3A2D5A", "#17111F"); mctx.fillStyle = "rgba(255,255,255,.12)"; mctx.fillRect(Math.round(x) + 2 * px47(), Math.round(y) + px47(), Math.round(bw) - 4 * px47(), px47());
       mctx.fillStyle = "#FFF3DC"; mctx.textAlign = "left"; mctx.textBaseline = "middle"; mctx.fillText(txt, x + pad, y + bh * .5, tw); mctx.textAlign = "center"; mctx.textBaseline = "bottom";
-      setas15.push({ x, y, w: bw, h: bh, lote: l.length ? l[0][1].id : null, lado });
+      setas15.push({ x, y, w: bw, h: bh, lote: l.length ? l[0][1].id : null, lado }); T47.nomes.push([x, x + bw, y, y + bh]);
       mctx.font = fonteJogo(fs);
     }
   }
+  falas47(mctx, K, fs, falas); // v59: por último, desviando dos nomes e das setas
 }
 
 // =====================================================================
@@ -1657,8 +1656,8 @@ function drawFerias(now){
   mctx.imageSmoothingEnabled = false; mctx.drawImage(lo, 0, 0, canvas.width, canvas.height);
   const K = canvas.width / (W * T), dpr = Math.min(window.devicePixelRatio || 1, 3), fs = Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr));
   mctx.font = fonteJogo(fs); mctx.textAlign = "center"; mctx.textBaseline = "bottom"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1);
-  for (const [id, [x, y]] of Object.entries(nomes)){ const nm = nomeDe(id); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(nm, x * K, (y + oy) * K); mctx.fillStyle = id === pid ? "#FFFFFF" : "#E6DEFF"; mctx.fillText(nm, x * K, (y + oy) * K); }
-  letreiro47(mctx, fs, canvas.width / 2, (6 + oy) * K, d.em + " " + d.lugar + " · dia " + (feDia() + 1) + " de " + f.dias);
+  comecarTextos47(); letreiro47(mctx, fs, canvas.width / 2, (6 + oy) * K, d.em + " " + d.lugar + " · dia " + (feDia() + 1) + " de " + f.dias); mctx.font = fonteJogo(fs);
+  nomesViagem47(mctx, K, fs, Object.entries(nomes).map(([id, [x, y]]) => ({ id, x, y: y + oy, nome: nomeDe(id) })));
   return true;
 }
 const feCard = el("div", "card viagem10 ferias15"); feCard.id = "feriasCard"; feCard.hidden = true; feCard.setAttribute("aria-live", "polite");

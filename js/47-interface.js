@@ -171,17 +171,111 @@ function balao47(g, x, y, w, h, rabo, sentido){
   g.fillStyle = BAL47.borda; g.fillRect(t - p, y0 + 3 * s, 2 * p, p);
 }
 const fonteFala47 = px => "700 " + Math.round(px) + "px Nunito, sans-serif";
-bolha9 = function(mctx, fs, sx, sy, txt){
-  const f2 = Math.round(fs * 1.02), pad = Math.round(f2 * .55), J = janela42(); mctx.font = fonteFala47(f2);
-  const tw = mctx.measureText(txt).width, bw = tw + pad * 2, bh = Math.round(f2 * 1.6), bx = clamp(sx - bw / 2, J.x0 + 2, Math.max(J.x0 + 2, J.x1 - bw - 2)), by = Math.max(J.y0 + 2, sy - bh);
-  balao47(mctx, bx, by, bw, bh, sx, 1);
-  const al = mctx.textAlign, bl = mctx.textBaseline; mctx.fillStyle = BAL47.tinta; mctx.textAlign = "left"; mctx.textBaseline = "middle"; mctx.fillText(txt, bx + pad, by + bh * .52); mctx.textAlign = al; mctx.textBaseline = bl;
-  mctx.font = fonteJogo(fs);
-};
+
+// ----- nomes e falas em cima da gente: ninguém escreve em cima de ninguém -----
+// o que já foi escrito neste quadro, em pixels do canvas grande: retângulos [x0, x1, y0, y1, de quem]
+const T47 = { dy: 0, nomes: [], falas: [], gente: [], tampas: [], tampasEm: -1e9, lugar: new Map(), falando: new Map(), medidas: new Map() };
+function comecarTextos47(dy){ T47.dy = dy || 0; T47.nomes.length = T47.falas.length = T47.gente.length = 0; }
+const janelaT47 = () => { const J = janela42(); return { x0: J.x0, x1: J.x1, y0: J.y0 - T47.dy, y1: J.y1 - T47.dy }; };
+const cruza47 = (r, x0, x1, y0, y1) => x0 < r[1] && x1 > r[0] && y0 < r[3] && y1 > r[2];
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", () => T47.medidas.clear());
+// botões e avisos que ficam por cima da cena (os balões desviam), contados a partir do canto do pedaço visível
+function tampas47(){
+  const t = performance.now(); if (t - T47.tampasEm < 600) return T47.tampas; T47.tampasEm = t; T47.tampas = [];
+  const s = $("stage").getBoundingClientRect(), k = canvas.width / (canvas.getBoundingClientRect().width || 1);
+  for (const e of document.querySelectorAll("#stage>:is(.fotoBtn,.zoom42btn,.obra47btn,.fila12,.andarUI,.banner,.conversa29)")){ const r = e.getBoundingClientRect(); if (r.width > 3 && r.height > 3) T47.tampas.push([(r.left - s.left) * k - 6, (r.right - s.left) * k + 6, (r.top - s.top) * k - 6, (r.bottom - s.top) * k + 6]); }
+  return T47.tampas;
+}
+// lugar de um nome (x no meio, y embaixo): esbarrou em outro, sobe uma linha; sem espaço em cima, desce. Perto da borda ou dos
+// botões, escorrega pro lado e fica inteiro na tela. Com "max" (vizinhos numa festa cheia), o nome que ia parar longe do dono não aparece
+function lugarNome47(g, K, fs, txt, x, y, dono, max){
+  const J = janelaT47(), m = g.measureText(txt).width / 2 + 3 * Math.min(window.devicePixelRatio || 1, 3), alto = fs * .95, teto = J.y0 + fs * 1.15;
+  const perto = x > J.x0 - 5 * K && x < J.x1 + 5 * K && y + 25 * K > J.y0 && y < J.y1 + 4 * K;
+  const desvia = q => { let c = clamp(x, J.x0 + m, Math.max(J.x0 + m, J.x1 - m)); for (const r of tampas47()) if (cruza47(r, c - m - J.x0, c + m - J.x0, q - alto - J.y0, q - J.y0)){ const n = (r[0] + r[1]) / 2 > (J.x1 - J.x0) / 2 ? J.x0 + r[0] - m : J.x0 + r[1] + m; if (Math.abs(n - x) < m * 1.5) c = n; } return c; };
+  if (perto){ y = Math.max(y, teto); x = desvia(y); }
+  const bate = q => T47.nomes.find(r => cruza47(r, x - m, x + m, q - alto, q));
+  let z = y, r; for (let i = 0; i < 6 && (r = bate(z)); i++) z = r[2] - fs * .07;
+  if (perto && z < teto){ z = y; for (let i = 0; i < 6 && (r = bate(z)); i++) z = r[3] + alto + fs * .07; }
+  if (max && (Math.abs(z - y) > max * fs || bate(z))) return null;
+  T47.nomes.push([x - m, x + m, z - alto, z, dono]); return { x, y: z };
+}
+function escreverNome47(g, K, txt, x, y, cor){ g.lineJoin = "round"; g.lineWidth = Math.max(3, K * 1.1); g.strokeStyle = "rgba(18,14,28,.9)"; g.strokeText(txt, x, y); g.fillStyle = cor; g.fillText(txt, x, y); }
+function nome47(g, K, fs, txt, x, y, cor, dono, max){ const p = lugarNome47(g, K, fs, txt, x, y, dono, max); if (p) escreverNome47(g, K, txt, p.x, p.y, cor); return p || { x, y }; }
+// fala: a frase comprida quebra em linhas parecidas (antes encolhia em casa e atravessava a tela na rua)
+function medeFala47(g, fs, txt){
+  txt = String(txt); const J = janela42(), larg = Math.round(Math.min(fs * 12.5, (J.x1 - J.x0) * .54)), ch = fs + "|" + larg + "|" + txt; let f = T47.medidas.get(ch); if (f) return f;
+  const fb = Math.round(fs * 1.02), pad = Math.round(fb * .6), lh = Math.round(fb * 1.16); g.font = fonteFala47(fb);
+  const mede = s => g.measureText(s).width, quebra = l => {
+    const ls = []; let at = "";
+    for (let w of txt.trim().split(/\s+/)) while (w){
+      const tenta = at ? at + " " + w : w; if (mede(tenta) <= l){ at = tenta; break; }
+      if (at){ ls.push(at); at = ""; continue; }
+      const cs = [...w]; let n = 1; while (n < cs.length && (mede(cs.slice(0, n + 1).join("")) <= l || /^[\u200d\ufe0f\u{1f3fb}-\u{1f3ff}]$/u.test(cs[n]) || cs[n - 1] === "\u200d")) n++; // palavra maior que a linha (kkkkkkk…)
+      if (n >= cs.length){ at = w; break; } ls.push(cs.slice(0, n).join("")); w = cs.slice(n).join("");
+    }
+    if (at) ls.push(at); return ls;
+  };
+  let ls = quebra(larg); for (let l = larg * .95; ls.length > 1 && l > larg * .5; l *= .95){ const q = quebra(l); if (q.length > ls.length) break; ls = q; }
+  f = { ls, fb, lh, w: Math.ceil(Math.max(0, ...ls.map(mede))) + pad * 2, h: Math.round(fb * 1.6) + (ls.length - 1) * lh };
+  if (T47.medidas.size > 80) T47.medidas.clear(); T47.medidas.set(ch, f); return f;
+}
+// lugar do balão, do mais perto pro mais longe: em cima da cabeça (subindo), depois embaixo dos pés; em cada altura no meio, um pouco pra direita e pra esquerda
+const LUGARES47 = []; for (const [s, n] of [[1, 10], [-1, 4]]) for (let k = 0; k < n; k++) for (const d of [0, .36, -.36]) LUGARES47.push([d, k, s]);
+function lugarBalao47(fs, f, x, topo, pe, dono){
+  const J = janelaT47(), vao = 3 * px47() + 3, passo = fs * .7, tam = tampas47(), lim = v => clamp(v, J.x0 + 2, Math.max(J.x0 + 2, J.x1 - f.w - 2)), meio = lim(x - f.w / 2), t = performance.now();
+  const onde = ([d, k, s]) => ({ x: lim(meio + d * f.w), y: s > 0 ? topo - vao - f.h - k * passo : pe + vao + k * passo, s }), cabe = r => (r.s > 0 || pe != null) && r.y >= J.y0 + 2 && r.y + f.h <= J.y1 - 2;
+  const cola = tam.map(r => [r[0] + J.x0, r[1] + J.x0, r[2] + J.y0, r[3] + J.y0]), outros = T47.nomes.filter(r => !(dono != null && r[4] === dono));
+  const acha = (q, corpos) => { const r = onde(q), a = [r.x - 2, r.x + f.w + 2, r.y - 2, r.y + f.h + 2], bate = o => cruza47(o, ...a); return cabe(r) && !outros.some(bate) && !T47.falas.some(bate) && !cola.some(bate) && !(corpos && T47.gente.some(bate)) ? r : null; };
+  const custo = r => { let c = 0; for (const [l, p] of [[outros, 3], [T47.falas, 4], [cola, 5], [T47.gente, 1.5]]) for (const o of l) c += p * Math.max(0, Math.min(o[1], r.x + f.w) - Math.max(o[0], r.x)) * Math.max(0, Math.min(o[3], r.y + f.h) - Math.max(o[2], r.y)); return c; };
+  // não fica pulando: guarda o lugar da mesma fala por um segundo (a não ser que alguém entre na frente)
+  const an = dono != null && T47.lugar.get(dono); let q = null, r = null, em = t;
+  if (an && an.f === f && t - an.em < 1000 && (r = acha(an.q))){ q = an.q; em = an.em; }
+  if (!r) for (q of LUGARES47) if (q[1] < 5 && (r = acha(q, true))) break; // primeiro, sem tampar ninguém
+  if (!r) for (q of LUGARES47) if ((r = acha(q))) break;
+  const ok = !!r; if (!r){ // cena cheia: o lugar que tampa menos
+    let mn = 1e12; r = { x: meio, y: clamp(topo - vao - f.h, J.y0 + 2, Math.max(J.y0 + 2, J.y1 - f.h - 2)), s: 1 }; q = LUGARES47[0];
+    for (const c of LUGARES47){ const o = onde(c); if (!cabe(o)) continue; const v = custo(o) + c[1] * fs * fs * .2; if (v < mn){ mn = v; r = o; q = c; } }
+  }
+  if (dono != null) T47.lugar.set(dono, { q, f, em });
+  r.ok = ok; r.fio = r.s > 0 && topo - r.y - f.h > vao + 6 ? topo - 3 : 0; r.rabo = x; r.f = f; return r;
+}
+const ocupaBalao47 = b => { T47.falas.push([b.x, b.x + b.f.w, b.y, b.y + b.f.h]); return b; };
+// balão que subiu: um fio até o nome, sem riscar os nomes que estão no caminho
+function fioBalao47(g, b){
+  if (!b.fio) return; const p = px47(), x = Math.round(clamp(b.rabo, b.x + 4 * p, b.x + b.f.w - 4 * p)) - p; let y = Math.round(b.y + b.f.h); g.fillStyle = BAL47.borda;
+  for (const r of T47.nomes.filter(r => x + 2 * p > r[0] && x < r[1] && r[2] > y && r[2] < b.fio).sort((a, c) => a[2] - c[2])){ if (r[2] > y) g.fillRect(x, y, p * 2, Math.round(r[2]) - y); y = Math.max(y, Math.round(r[3]) + 2); }
+  if (b.fio > y) g.fillRect(x, y, p * 2, Math.round(b.fio) - y);
+}
+function desenharBalao47(g, b){
+  const f = b.f; balao47(g, b.x, b.y, f.w, f.h, b.rabo, b.s);
+  g.save(); g.font = fonteFala47(f.fb); g.fillStyle = BAL47.tinta; g.textAlign = "center"; g.textBaseline = "middle"; f.ls.forEach((l, i) => g.fillText(l, Math.round(b.x) + f.w / 2, Math.round(b.y) + f.fb * .83 + i * f.lh)); g.restore();
+}
+// balão solto (reações, "buá!", emojis): rabinho em (sx, sy); o que é só emoji não aparece quando não sobra lugar
+bolha9 = function(mctx, fs, sx, sy, txt){ const b = lugarBalao47(fs, medeFala47(mctx, fs, txt), sx, sy + 3 * px47(), null, null); if (b.ok || /\p{L}/u.test(txt)){ ocupaBalao47(b); fioBalao47(mctx, b); desenharBalao47(mctx, b); } mctx.font = fonteJogo(fs); };
+// falas de quem está na cena, depois de todos os nomes: { x, topo (em cima do nome), pe, txt, dono, at }
+function falas47(g, K, fs, lista){
+  const J = janelaT47(), t = performance.now(), bs = []; for (const [id, v] of T47.falando) if (t - v.em > 900) T47.falando.delete(id);
+  for (const L of lista){
+    if (!L.txt || L.x < J.x0 - 5 * K || L.x > J.x1 + 5 * K || L.pe < J.y0 || L.topo > J.y1) continue; // fora do pedaço visível: a fala aparece só no canto (29-conversa)
+    bs.push(ocupaBalao47(lugarBalao47(fs, medeFala47(g, fs, L.txt), clamp(L.x, J.x0, J.x1), L.topo, L.pe, L.dono))); if (L.at) T47.falando.set(L.dono, { at: L.at, em: t });
+  }
+  for (const b of bs) fioBalao47(g, b); for (const b of bs) desenharBalao47(g, b); // os fios passam por trás dos balões
+  g.font = fonteJogo(fs);
+}
+// passeio e férias: { id, x, y (base do nome, em pixels da cena), nome }
+function nomesViagem47(g, K, fs, lista){
+  const tm = Date.now(), falas = []; g.textAlign = "center"; g.textBaseline = "bottom";
+  for (const L of lista.sort((a, b) => b.y - a.y || a.x - b.x)){
+    const q = nome47(g, K, fs, L.nome, L.x * K, L.y * K, L.id === pid ? "#FFFFFF" : "#E6DEFF", L.id), pe = (L.y + 24) * K, txt = falaViva47(jogadores[L.id], tm); T47.gente.push([(L.x - 8) * K, (L.x + 8) * K, L.y * K, pe]);
+    if (txt) falas.push({ x: L.x * K, topo: q.y - fs * .95, pe, txt, dono: L.id, at: jogadores[L.id].falaAt });
+  }
+  falas47(g, K, fs, falas);
+}
+const falaViva47 = (j, tm) => j && j.fala && j.falaAt && tm - j.falaAt < 7000 && tm - j.falaAt > -60000 ? String(j.fala) : "";
 
 // letreiro (nome do hotel, quem está viajando): plaquinha roxa sem rabinho; y = topo
 function letreiro47(g, fs, cx, y, txt){
-  g.font = fonteJogo(fs); const pad = Math.round(fs * .6), tw = g.measureText(txt).width, w = tw + pad * 2, h = Math.round(fs * 1.7), x = cx - w / 2;
+  g.font = fonteJogo(fs); const pad = Math.round(fs * .6), tw = g.measureText(txt).width, w = tw + pad * 2, h = Math.round(fs * 1.7), x = cx - w / 2; T47.nomes.push([x - 4, x + w + 4, y - 4, y + h + 4, "letreiro"]);
   placa47(g, x, y, w, h, "#3A2D5A", "#17111F"); g.fillStyle = "rgba(255,255,255,.12)"; g.fillRect(Math.round(x) + 2 * px47(), Math.round(y) + px47(), Math.round(w) - 4 * px47(), px47());
   const al = g.textAlign, bl = g.textBaseline; g.fillStyle = "#FFF3DC"; g.textAlign = "left"; g.textBaseline = "middle"; g.fillText(txt, x + pad, y + h * .52); g.textAlign = al; g.textBaseline = bl;
 }

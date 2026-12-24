@@ -731,8 +731,8 @@ drawFerias = function(now){
   ctx.drawImage(vig, 0, 0); mctx.imageSmoothingEnabled = false; mctx.drawImage(lo, 0, 0, canvas.width, canvas.height);
   const K = canvas.width / (W * T), dpr = Math.min(window.devicePixelRatio || 1, 3), fs = Math.round(clamp(4.6 * K, 12 * dpr, 17 * dpr));
   mctx.font = fonteJogo(fs); mctx.textAlign = "center"; mctx.textBaseline = "bottom"; mctx.lineJoin = "round"; mctx.lineWidth = Math.max(3, K * 1.1);
-  for (const [id, [x, y]] of Object.entries(nomes)){ const nm = nomeDe(id) + (faz[id] && !grupo.includes(id) ? " " + (emojiDe48(f.destino, faz[id][0]).match(/\S+$/) || [""])[0] : ""), lw = mctx.measureText(nm).width / 2 + 4 * dpr, px = clamp(x * K, lw, canvas.width - lw), py = Math.max((y + oy) * K, fs * (longe.length ? 5.4 : 3.2) + 6 * K); mctx.strokeStyle = "rgba(18,14,28,.9)"; mctx.strokeText(nm, px, py); mctx.fillStyle = id === pid ? "#FFFFFF" : "#E6DEFF"; mctx.fillText(nm, px, py); }
-  letreiro47(mctx, fs, canvas.width / 2, 6 * K, d.em + " " + d.lugar + " · dia " + (feDia() + 1) + " de " + f.dias);
+  comecarTextos47(); letreiro47(mctx, fs, canvas.width / 2, 6 * K, d.em + " " + d.lugar + " · dia " + (feDia() + 1) + " de " + f.dias);
   if (longe.length){ const id = longe.find(q => faz[q]) || longe[0]; letreiro47(mctx, fs, canvas.width / 2, 6 * K + fs * 2.1, nomeDe(id) + ": " + (faz[id] ? emojiDe48(f.destino, faz[id][0]) : "esperando você 💛")); }
+  mctx.font = fonteJogo(fs); nomesViagem47(mctx, K, fs, Object.entries(nomes).map(([id, [x, y]]) => ({ id, x, y: y + oy, nome: nomeDe(id) + (faz[id] && !grupo.includes(id) ? " " + (emojiDe48(f.destino, faz[id][0]).match(/\S+$/) || [""])[0] : "") })));
   return true;
 };
