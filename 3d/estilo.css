@@ -3,6 +3,7 @@
 :root { --papel: #fbf7ff; --papel2: #efe6fa; --tinta: #33224d; --tinta2: #665482; --beira: #d3c5ec; --rosa: #d92d68; --verde: #1f8a5f; --ocre: #a8680a; --ruim: #c8372e;
   --e: env(safe-area-inset-left, 0px); --d: env(safe-area-inset-right, 0px); --c: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px); }
 * { box-sizing: border-box; }
+#ajustes, #menu, #menu ul { scrollbar-width: thin; scrollbar-color: var(--beira) transparent; }
 html, body { height: 100%; margin: 0; overflow: hidden; overscroll-behavior: none; }
 body { background: #92d6cd; color: var(--tinta); font: 400 15px/1.35 Rubik, "Trebuchet MS", sans-serif; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; user-select: none; -webkit-user-select: none; }
 [hidden] { display: none !important; }
