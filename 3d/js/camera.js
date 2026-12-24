@@ -9,13 +9,14 @@ import { LOTE } from "./planta.js?v=2";
 const EL_MIN = .38, EL_MAX = 1.38, FOV = 26;
 export class Camera {
   constructor(tela, o = {}){
-    this.cam = new PerspectiveCamera(FOV, 1, 1, 160); this.tela = tela; this.o = o; this.x = this.gx = 6.4; this.z = this.gz = 5; this.y = .6; this.az = this.gaz = .62; this.el = this.gel = .74; this.d = this.gd = 34; this.seguir = null; this.margem = { l: 0, r: 0, t: 0, b: 0 }; this.w = this.h = 1; this.parada = 0;
+    this.cam = new PerspectiveCamera(FOV, 1, 1, 160); this.tela = tela; this.o = o; this.x = this.gx = 6.4; this.z = this.gz = 5; this.y = .6; this.az = this.gaz = .62; this.el = this.gel = .74; this.d = this.gd = 34; this.seguir = null; this.margem = { l: 0, r: 0, t: 0, b: 0 }; this.mg = [0, 0]; this.w = this.h = 1; this.parada = 0;
     this.dedos = new Map(); this.arr = null; this.mexeu = 0; this.passeio = false; this.liga(); // passeio = dois dedos (ou o botão do meio) também levam a casa
   }
   tamanho(w, h){ this.w = w; this.h = h; this.cam.aspect = w / h; this._margens(); }
   // a parte livre da tela (sem painel em cima) é que manda no meio da imagem
-  margens(m){ this.margem = m; this._margens(); }
-  _margens(){ const m = this.margem, dx = (m.r - m.l) / 2, dy = (m.b - m.t) / 2; this.cam.setViewOffset(this.w, this.h, dx, dy, this.w, this.h); this.cam.updateProjectionMatrix(); }
+  margens(m, ja){ this.margem = m; if (ja) this.mg = this._meio(); this._margens(); }
+  _meio(){ const m = this.margem; return [(m.r - m.l) / 2, (m.b - m.t) / 2]; }
+  _margens(){ this.cam.setViewOffset(this.w, this.h, this.mg[0], this.mg[1], this.w, this.h); this.cam.updateProjectionMatrix(); }
   // distância pra caber uma área do chão na parte livre
   distPara(x0, z0, x1, z1, az = this.gaz, el = this.gel){
     const W = Math.max(this.w - this.margem.l - this.margem.r, 80), H = Math.max(this.h - this.margem.t - this.margem.b, 80), c = Math.cos(az), s = Math.sin(az), t = Math.tan(FOV * Math.PI / 360); let hw = 0, hh = 0; const cx = (x0 + x1) / 2, cz = (z0 + z1) / 2;
@@ -62,10 +63,11 @@ export class Camera {
   // devolve true se ainda está se mexendo
   atualiza(dt){
     if (this.seguir){ const p = this.seguir(); if (p){ this.gx = p.x; this.gz = p.z; } }
+    const M = this._meio(), G = this.mg; let andou = Math.abs(M[0] - G[0]) + Math.abs(M[1] - G[1]) > .3; if (andou){ G[0] = perseguir(G[0], M[0], 11, dt); G[1] = perseguir(G[1], M[1], 11, dt); this._margens(); }
     const v = 10, a = [this.x, this.z, this.az, this.el, this.d]; this.x = perseguir(this.x, this.gx, this.seguir ? 4 : v, dt); this.z = perseguir(this.z, this.gz, this.seguir ? 4 : v, dt); this.az = perseguir(this.az, this.gaz, 8, dt); this.el = perseguir(this.el, this.gel, 9, dt); this.d = perseguir(this.d, this.gd, 8, dt);
     if (Math.abs(this.az) > TAU * 2){ const k = Math.trunc(this.az / TAU) * TAU; this.az -= k; this.gaz -= k; }
     const c = this.cam, ce = Math.cos(this.el); c.position.set(this.x + Math.sin(this.az) * ce * this.d, this.y + Math.sin(this.el) * this.d, this.z + Math.cos(this.az) * ce * this.d); c.lookAt(this.x, this.y, this.z);
     const n = Math.max(this.d * .25, 1), f = this.d + 60; if (Math.abs(c.near - n) > n * .1){ c.near = n; c.far = f; c.updateProjectionMatrix(); } c.updateMatrixWorld();
-    return Math.abs(a[0] - this.x) + Math.abs(a[1] - this.z) + Math.abs(a[2] - this.az) * 5 + Math.abs(a[3] - this.el) * 5 + Math.abs(a[4] - this.d) > .002;
+    return andou || Math.abs(a[0] - this.x) + Math.abs(a[1] - this.z) + Math.abs(a[2] - this.az) * 5 + Math.abs(a[3] - this.el) * 5 + Math.abs(a[4] - this.d) > .002;
   }
 }

@@ -89,8 +89,10 @@ function ruidoFolha(u, v){
   return lam[((v * T) | 0) % T * T + ((u * T) | 0) % T];
 }
 
+let CINZA = null; // os desenhos prontos, em tons de cinza: a vitrine mostra a mesma estampa que vai pra parede
+export const cinzaDe = nome => CINZA && CINZA.subarray(PAD[nome] * T * T, (PAD[nome] + 1) * T * T), LADO = T;
 export function texturaDePadroes(aniso = 4){
-  const nomes = Object.keys(PAD), fs = desenhos(), d = new Uint8Array(T * T * nomes.length);
+  const nomes = Object.keys(PAD), fs = desenhos(), d = CINZA = new Uint8Array(T * T * nomes.length);
   nomes.forEach((nome, k) => { const f = fs[nome]; for (let j = 0, i = k * T * T; j < T; j++) for (let x = 0; x < T; x++, i++) d[i] = clamp(Math.round(f((x + .5) / T, (j + .5) / T) * 127.5), 0, 255); });
   const t = new DataArrayTexture(d, T, T, nomes.length);
   t.format = RedFormat; t.type = UnsignedByteType; t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.unpackAlignment = 1; t.needsUpdate = true;

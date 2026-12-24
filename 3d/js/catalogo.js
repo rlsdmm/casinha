@@ -34,7 +34,7 @@ export const CAT = {
   poltrona2: { uso: "poltrona", nome: "Cadeira de balanço", tam: [.64, .86], h: 1.05, vagas: [senta(0, .06, .45, [[0, .74], [.3, .74], [-.3, .74]])], cores: [MAD, ["Almofada", "coral"]] },
   pufe: { nome: "Pufe", tam: [.6, .6], h: .4, vagas: [senta(0, 0, .37, [[0, .56], [.56, 0], [-.56, 0], [0, -.56]], { fofo: 1 })], cores: [["Tecido", "vio"]] },
   mesinha: { nome: "Mesa de centro", tam: [1.05, .5], h: .4, topo: [.4, .7, .34], vagas: [], cores: [MAD] },
-  mesinha2: { nome: "Mesa de centro quadrada", tam: [.8, .8], h: .38, topo: [.38, .7, .7], vagas: [], cores: [["Tampo", "madC"], ["Pés", "graf"]] },
+  mesinha2: { nome: "Mesinha quadrada", tam: [.8, .8], h: .38, topo: [.38, .7, .7], vagas: [], cores: [["Tampo", "madC"], ["Pés", "graf"]] },
   tv: { nome: "Televisão", tam: [1.75, .44], h: 1.25, enc: 1, vagas: [], tela: [0, .9, .031, 1.17, .65], luz: { tv: 1, raio: 2.8, cor: "#7fb4ff", f: .55, dz: .89 }, cores: [MAD, ["Portas", "creme"], ["Vasinho", "coral"]] },
   tv2: { uso: "tv", nome: "Televisão antiga", tam: [.86, .5], h: 1.2, enc: 1, vagas: [], tela: [-.07, .795, .243, .5, .4], luz: { tv: 1, raio: 2.4, cor: "#7fb4ff", f: .45, dz: .8 }, cores: [["Cor", "coral"], MAD] },
   estante: { nome: "Estante de livros", tam: [1.2, .36], h: 1.9, enc: 1, vagas: [frente(.55, -.25), frente(.55, .25)], cores: [MAD] },
@@ -48,7 +48,7 @@ export const CAT = {
   fliperama: { nome: "Fliperama", tam: [.72, .8], h: 1.75, enc: 1, vagas: [frente(.64)], tela: null, luz: { sempre: 1, y: 1.25, raio: 1.6, cor: "#c69aff", f: .45, dz: .55, halo: [0, 1.25, .1] }, cores: [["Cor", "vio"], ["Detalhe", "most"]] },
   relogiope: { nome: "Relógio de pé", tam: [.44, .32], h: 1.9, enc: 1, vagas: [], cores: [MAD] },
   biombo: { nome: "Biombo", tam: [1.5, .3], h: 1.7, vagas: [], cores: [["Pano", "rosa"], ["Moldura", "madE"]] },
-  tapete: { nome: "Tapete", tam: [3.3, 2.2], h: .02, chao: 1, vagas: [], med: o => o.redondo ? [o.redondo * 2, o.redondo * 2, .02] : [o.w, o.d, .02], cores: TAPETE },
+  tapete: { nome: "Tapete", tam: [3.3, 2.2], h: .02, chao: 1, vagas: [], med: o => o.redondo ? [o.redondo * 2, o.redondo * 2, .02] : [o.w, o.d, .02], cores: TAPETE, ops: [["Tamanho", "tam", [["Pequeno", "p"], ["Médio", "m"], ["Grande", "g"], ["Passadeira", "c"], ["Redondo pequeno", "rp"], ["Redondo", "r"]]], ["Pelo", "felpudo", [["Baixinho", ""], ["Fofinho", true]]]] },
   capacho: { nome: "Capacho", tam: [.86, .46], h: .02, chao: 1, vagas: [], cores: [["Cor", "barro"], ["Coração", "coral"]] },
   // ---- banheiro
   privada: { nome: "Vaso sanitário", tam: [.42, .68], h: .8, enc: 1, vagas: [senta(0, .12, .42, [[0, .68], [-.42, .5], [.42, .5]])], cores: [["Louça", "branco"], ["Tampa", "creme"]] },
@@ -142,6 +142,10 @@ export const medida = mv => { const c = CAT[mv.t]; return c.med ? c.med(mv.o || 
 export const tamanho = mv => medida(mv).slice(0, 2);
 export const luzDe = mv => { const l = CAT[mv.t].luz; return typeof l === "function" ? l(mv.o || {}) : l || null; };
 export const coresDe = mv => { const c = CAT[mv.t].cores || []; return typeof c === "function" ? c(mv.o || {}) : c; };
+// o que dá pra escolher num móvel além da cor. Quem pergunta não precisa saber como cada um guarda
+const TAPETES = { p: { w: 1.4, d: .9 }, m: { w: 2, d: 1.4 }, g: { w: 3.3, d: 2.2 }, c: { w: 2.4, d: .7 }, rp: { redondo: .8 }, r: { redondo: 1.2 } }, NORMAL = { canteiro: { w: 2.1 }, cerquinha: { w: 1.5 }, pisantes: { n: 5 }, bandeirinhas: { n: 12 }, arvore: { s: 1 }, pinheiro: { s: 1 }, quadro: { g: 1 } };
+export function lerOp(mv, k){ const o = mv.o || {}; if (k === "sob") return o.abajur ? "abajur" : o.lua ? "lua" : ""; if (k === "tam") return o.redondo ? o.redondo < 1 ? "rp" : "r" : o.d < .8 ? "c" : ["p", "m", "g"].reduce((a, b) => Math.abs(TAPETES[b].w - o.w) < Math.abs(TAPETES[a].w - o.w) ? b : a); return o[k] != null ? o[k] : (NORMAL[mv.t] || {})[k] != null ? NORMAL[mv.t][k] : ""; }
+export function comOp(mv, k, v){ const o = Object.assign({}, mv.o); if (k === "sob"){ delete o.abajur; delete o.lua; if (v) o[v] = true; } else if (k === "tam"){ delete o.w; delete o.d; delete o.redondo; Object.assign(o, TAPETES[v]); } else if (v === "" || v == null) delete o[k]; else o[k] = v; return Object.keys(o).length ? o : undefined; }
 export const temFruta = mv => mv.t === "arvore" && !(mv.o && (mv.o.flor || mv.o.liso));
 
 // ---- portas e janelas. l = largura, y0/y1 = de onde até onde vai o vão; porta = dá pra passar; folha = tem porta que abre
