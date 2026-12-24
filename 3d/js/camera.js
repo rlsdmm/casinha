@@ -1,6 +1,7 @@
 // Casinha 3D · a câmera: gira em volta da casa, aproxima e passeia. Mouse, toque, trackpad e teclado caem todos nos mesmos quatro números.
 //  · um dedo ou botão esquerdo arrasta a casa; dois dedos aproximam, giram e inclinam; botão direito (ou Shift) gira
 //  · rodinha aproxima; no trackpad, dois dedos pro lado giram
+//  · no modo Construir o gesto pode ser da ferramenta: o.agarra devolve true e recebe leva/solta; se vier um segundo dedo, volta a ser câmera
 import { PerspectiveCamera, Vector3 } from "./tres.js?v=2";
 import { clamp, perseguir, difAng, TAU } from "./base.js?v=2";
 import { LOTE } from "./planta.js?v=2";
@@ -9,7 +10,7 @@ const EL_MIN = .38, EL_MAX = 1.38, FOV = 26;
 export class Camera {
   constructor(tela, o = {}){
     this.cam = new PerspectiveCamera(FOV, 1, 1, 160); this.tela = tela; this.o = o; this.x = this.gx = 6.4; this.z = this.gz = 5; this.y = .6; this.az = this.gaz = .62; this.el = this.gel = .74; this.d = this.gd = 34; this.seguir = null; this.margem = { l: 0, r: 0, t: 0, b: 0 }; this.w = this.h = 1; this.parada = 0;
-    this.dedos = new Map(); this.arr = null; this.mexeu = 0; this.liga();
+    this.dedos = new Map(); this.arr = null; this.mexeu = 0; this.passeio = false; this.liga(); // passeio = dois dedos (ou o botão do meio) também levam a casa
   }
   tamanho(w, h){ this.w = w; this.h = h; this.cam.aspect = w / h; this._margens(); }
   // a parte livre da tela (sem painel em cima) é que manda no meio da imagem
@@ -37,25 +38,27 @@ export class Camera {
     const el = this.tela, D = this.dedos, xy = e => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     el.addEventListener("contextmenu", e => e.preventDefault()); el.addEventListener("touchend", e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // sem o "clique fantasma" no menu que acabou de abrir embaixo do dedo
     el.addEventListener("pointerdown", e => {
-      try { el.setPointerCapture(e.pointerId); } catch (x){} const [x, y] = xy(e); D.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now(), andou: 0, girar: e.pointerType === "mouse" && (e.button === 2 || e.button === 1 || e.shiftKey), botao: e.button }); if (e.button === 1) e.preventDefault(); if (D.size > 1) for (const d of D.values()) d.andou = 99; this.dois = null; if (this.o.pega) this.o.pega();
+      try { el.setPointerCapture(e.pointerId); } catch (x){} const [x, y] = xy(e); D.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now(), andou: 0, girar: e.pointerType === "mouse" && (e.button === 2 || e.button === 1 || e.shiftKey), botao: e.button }); if (e.button === 1) e.preventDefault(); const d = D.get(e.pointerId); if (D.size > 1) for (const q of D.values()){ q.andou = 99; if (q.meu){ q.meu = 0; this.o.solta(q.x, q.y, { cancela: 1, tipo: e.pointerType }); } } this.dois = null; if (this.o.pega) this.o.pega(); if (D.size === 1 && !d.girar && this.o.agarra && this.o.agarra(x, y, { tipo: e.pointerType, botao: e.button })) d.meu = 1;
     });
     el.addEventListener("pointermove", e => {
-      const [x, y] = xy(e), d = D.get(e.pointerId); if (!d){ if (e.pointerType === "mouse" && this.o.paira) this.o.paira(x, y); return; } const dx = x - d.x, dy = y - d.y; d.x = x; d.y = y;
+      const [x, y] = xy(e), d = D.get(e.pointerId); if (!d){ if (e.pointerType === "mouse" && this.o.paira) this.o.paira(x, y); return; } const dx = x - d.x, dy = y - d.y; d.x = x; d.y = y; if (d.meu){ this.o.leva(x, y, { tipo: e.pointerType, shift: e.shiftKey }); return; }
       if (D.size === 1){
         d.andou = Math.max(d.andou, Math.hypot(x - d.x0, y - d.y0)); if (d.andou < (e.pointerType === "mouse" ? 4 : 9)) return;
-        if (d.girar){ this.gira(-dx * .006); this.inclina(dy * .005); } else this.arrasta(dx, dy);
+        if (d.girar && !(this.passeio && d.botao === 1)){ this.gira(-dx * .006); this.inclina(dy * .005); } else this.arrasta(dx, dy);
       } else if (D.size === 2){
         const [a, b] = [...D.values()], vx = b.x - a.x, vy = b.y - a.y, dist = Math.hypot(vx, vy), ang = Math.atan2(vy, vx), my = (a.y + b.y) / 2, mx = (a.x + b.x) / 2, u = this.dois; this.dois = { dist, ang, my, mx };
-        if (u && dist > 20){ this.zoom(u.dist / dist); this.gira(difAng(u.ang, ang)); this.inclina((my - u.my) * .004); }
+        if (u && dist > 20){ this.zoom(u.dist / dist); this.gira(difAng(u.ang, ang)); if (this.passeio) this.arrasta(mx - u.mx, my - u.my); else this.inclina((my - u.my) * .004); }
       }
     });
-    const solta = e => { const d = D.get(e.pointerId); if (!d) return; D.delete(e.pointerId); this.dois = null; if (e.type === "pointerup" && d.andou < (e.pointerType === "mouse" ? 4 : 9) && performance.now() - d.t < 600 && this.o.toque) this.o.toque(d.x, d.y, { tipo: e.pointerType, botao: d.botao }); };
+    const solta = e => { const d = D.get(e.pointerId); if (!d) return; D.delete(e.pointerId); this.dois = null; if (d.meu){ this.o.solta(d.x, d.y, { cancela: e.type !== "pointerup", tipo: e.pointerType, shift: e.shiftKey }); return; } if (e.type === "pointerup" && d.andou < (e.pointerType === "mouse" ? 4 : 9) && performance.now() - d.t < 600 && this.o.toque) this.o.toque(d.x, d.y, { tipo: e.pointerType, botao: d.botao }); };
     el.addEventListener("pointerup", solta); el.addEventListener("pointercancel", solta); el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && this.o.paira) this.o.paira(-1, -1); });
     el.addEventListener("wheel", e => {
       e.preventDefault(); const u = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 200 : 1, dx = e.deltaX * u, dy = e.deltaY * u;
       if (Math.abs(dx) > Math.abs(dy) * 1.2 && !e.ctrlKey){ this.gira(dx * .0032); return; } this.zoom(Math.exp(clamp(dy, -240, 240) * (e.ctrlKey ? .009 : .0014)));
     }, { passive: false });
   }
+  // o dedo ficou parado em cima de um móvel: o gesto passa pra ferramenta, se ele ainda não começou a passear
+  tomaGesto(){ const d = this.dedos.size === 1 && this.dedos.values().next().value; if (!d || d.andou >= 9 || d.girar) return false; d.meu = 1; return true; }
   // devolve true se ainda está se mexendo
   atualiza(dt){
     if (this.seguir){ const p = this.seguir(); if (p){ this.gx = p.x; this.gz = p.z; } }

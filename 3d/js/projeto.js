@@ -40,6 +40,7 @@ export function cabe(mv, fora){
 }
 const FEM = /^(Geladeira|Ilha|Pia|Lixeira|Mesa|Cadeira|Cafeteira|Poltrona|Televisão|Estante|Vitrola|Lareira|Banheira|Cama|Cômoda|Penteadeira|Arara|Escrivaninha|Casinha|Cabaninha|Árvore|Bolinha|Horta|Espreguiçadeira|Churrasqueira|Fonte|Piscininha|Luzinha|Cerquinha|Caixa|Plantinha|Suculenta|Pilha|Fruteira|Luminária|Luz|Prateleira|Plaquinha|Planta|Toalha|Janela|Janelinha|Porta|Passagem)/, PLU = /^(Brinquedos|Livros|Velas|Fotos|Bandeirinhas)/;
 export const um = nome => PLU.test(nome) ? nome.toLowerCase() : (FEM.test(nome) ? "uma " : "um ") + nome[0].toLowerCase() + nome.slice(1);
+export const oa = nome => (PLU.test(nome) ? /^(Velas|Fotos|Bandeirinhas)/.test(nome) ? "as " : "os " : FEM.test(nome) ? "a " : "o ") + nome[0].toLowerCase() + nome.slice(1); // "o sofá", "a pia"
 
 // ---- em cima de mesa, balcão, criado-mudo
 function cabeEmCima(mv, fora){
@@ -49,7 +50,7 @@ function cabeEmCima(mv, fora){
 }
 
 // ---- na parede
-const normal = (t, lado) => t.deitada ? lado ? 0 : Math.PI : lado ? L : -L;
+export const normal = (t, lado) => t.deitada ? lado ? 0 : Math.PI : lado ? L : -L;
 const ponto = (t, lado, s) => { const f = t.fixo + (lado ? E : -E); return t.deitada ? [s, f] : [f, s]; };
 // pedaço de parede sem quina nesse lado, em volta de s
 export function livreEm(t, lado, s, dosDois){
@@ -64,13 +65,13 @@ function cabeNaParede(mv, fora){
 }
 
 // ---- o ímã: do dedo pro lugar certo. onde = { x, z, parede: { t, lado, s, y }, cima: { m, x, z } }
-// o.livre = a pessoa girou na mão, então o giro fica · o.fora = Set do que não conta · o.vale(t, lado) = quais paredes valem (as que dá pra ver)
+// o.livre = a pessoa girou na mão, então o giro fica · o.semi = estava solta no meio do cômodo: só vira de costas se encostar mesmo na parede · o.fora = Set do que não conta · o.vale(t, lado) = quais paredes valem (as que dá pra ver)
 export function ima(mv, onde, o = {}){
   const c = CAT[mv.t], [w, d, h] = medida(mv); delete mv.sobre; if (c.parede) return naParede(mv, onde, w, h, o); delete mv.alt;
   if (c.em && onde.cima){ const b = onde.cima.m, T = CAT[b.t].topo; if (!o.livre) mv.ry = b.ry + (o.giro || 0); const k = Math.abs(Math.sin(mv.ry - b.ry)), q = Math.abs(Math.cos(mv.ry - b.ry)), mx = Math.max(T[1] / 2 - (w * q + d * k) / 2, 0), mz = Math.max(T[2] / 2 - (w * k + d * q) / 2, 0), [x, z] = paraLocal(b, onde.cima.x, onde.cima.z); [mv.x, mv.z] = paraMundo(b, clamp(G5(x), -mx, mx), clamp(G5(z), -mz, mz)); mv.sobre = b.id; mv.alt = T[0]; return mv; }
   mv.x = onde.x; mv.z = onde.z; const u = usoDe(mv); if (A_MESA[u] && !o.livre && naMesa(mv, u, d, o)) return mv; mv.x = G5(mv.x); mv.z = G5(mv.z); if (c.redonda) return mv;
   // de costas pra parede mais perto
-  if (c.enc){ const f = facePerto(onde.x, onde.z, d / 2 + .5, o); if (f){ if (!o.livre) mv.ry = normal(f.t, f.lado); if (Math.abs(difAng(mv.ry, normal(f.t, f.lado))) < .05){ const [x, z] = ponto(f.t, f.lado, G5(f.s)), n = f.lado ? 1 : -1; if (f.t.deitada){ mv.x = x; mv.z = z + n * d / 2; } else { mv.x = x + n * d / 2; mv.z = z; } } } }
+  if (c.enc){ const f = facePerto(onde.x, onde.z, d / 2 + (o.semi ? .12 : .5), o); if (f){ if (!o.livre) mv.ry = normal(f.t, f.lado); if (Math.abs(difAng(mv.ry, normal(f.t, f.lado))) < .05){ const [x, z] = ponto(f.t, f.lado, G5(f.s)), n = f.lado ? 1 : -1; if (f.t.deitada){ mv.x = x; mv.z = z + n * d / 2; } else { mv.x = x + n * d / 2; mv.z = z; } } } }
   if (Math.abs(Math.sin(mv.ry * 2)) > .05) return mv; const virado = Math.abs(Math.sin(mv.ry)) > .5, hx = (virado ? d : w) / 2, hz = (virado ? w : d) / 2; // torto não gruda
   const g = encosta(mv, hx, hz, onde, c.enc ? .17 : .1); if (!c.chao) emFila(mv, virado, hx, hz, o, onde, g); return mv;
 }

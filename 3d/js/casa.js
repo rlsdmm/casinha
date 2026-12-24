@@ -4,8 +4,9 @@ import { Mesh, Group, MeshBasicMaterial, CircleGeometry, BufferGeometry, BufferA
 import { Molde, cor, mesclar, escuro, claro } from "./formas.js?v=2";
 import { material, materialSombraParede, U, GRUPOS } from "./materiais.js?v=2";
 import { PAD } from "./padroes.js?v=2";
-import { LOTE, PORTAO, PE_DIREITO, ALT_PORTA, JANELA, ESPESSURA, CHAO_FORA, P, Q, OX, OZ, NI, NJ, estilo, faceDe, pisoDe, comodoDe, temPiso, temH, temV } from "./planta.js?v=2";
+import { LOTE, PORTAO, PE_DIREITO, ALT_PORTA, ESPESSURA, CHAO_FORA, P, Q, OX, OZ, NI, NJ, estilo, faceDe, pisoDe, comodoDe, temPiso, temH, temV } from "./planta.js?v=2";
 import { VAOS } from "./catalogo.js?v=2";
+import { alturasDoVao } from "./projeto.js?v=2";
 import { TAU, clamp, suave, sorteio, perseguir } from "./base.js?v=2";
 
 const E = ESPESSURA / 2, H = PE_DIREITO, COMPENSADO = ["#e9c592", "#c9955f"], BRANCO = "#fff8ec", RODAPE_FORA = "#8c6a78", BAIXA = .26;
@@ -16,10 +17,26 @@ export function laje(m, x0, z0, x1, z1, r, y0, y1, c, o = {}){
   const N = pts.length; if (!o.soLado){ const pos = [(x0 + x1) / 2, y1, (z0 + z1) / 2], nor = [0, 1, 0], idx = []; for (const p of pts){ pos.push(p[0], y1, p[1]); nor.push(0, 1, 0); } for (let i = 0; i < N; i++) idx.push(0, 1 + i, 1 + (i + 1) % N); m.poe(pos, nor, idx, o.topo || c, { camada: o.camada }); }
   if (y1 - y0 > .001){ const pos = [], nor = [], idx = []; for (let i = 0; i <= N; i++){ const p = pts[i % N]; pos.push(p[0], y0, p[1], p[0], y1, p[1]); nor.push(p[2], 0, p[3], p[2], 0, p[3]); } for (let i = 0; i < N; i++){ const a = i * 2; idx.push(a, a + 1, a + 3, a, a + 3, a + 2); } m.poe(pos, nor, idx, c, { ao: 0 }); }
 }
-// altura do vão: [embaixo, em cima]
-export const alturaDoVao = v => { const c = VAOS[v.t]; return c.porta ? [0, ALT_PORTA] : [v.y0 || c.y0 || JANELA[0], v.y1 || c.y1 || JANELA[1]]; };
 // de que lado da parede o vão "mora" (cortina, porta que abre): 1 = sul ou leste, -1 = norte ou oeste. Rua nunca; entre dois cômodos, o menor
 export function ladoDe(t, v){ if (t.fA !== t.fB) return t.fA ? 1 : -1; if (t.fA) return -1; const k = P.portas.find(p => p.v === v), m = v.em + v.l / 2, d = .3, a = t.deitada ? [m, t.fixo - d, m, t.fixo + d] : [t.fixo - d, m, t.fixo + d, m], q = (x, z) => { const c = comodoDe(Math.floor((x - OX) / Q + 1e-6), Math.floor((z - OZ) / Q + 1e-6)); return c < 0 ? 1e9 : P.comodos[c].area; }, A = q(a[0], a[1]), B = q(a[2], a[3]); return A < B - .1 ? -1 : 1; }
+
+// o lápis de uma parede: s = ao longo dela, y = altura, d = pra fora. Quem desenha não precisa saber se ela é deitada ou em pé
+const lapis = (m, t) => {
+  const L3 = t.deitada ? (s, y, d) => [s, y, t.fixo + d] : (s, y, d) => [t.fixo + d, y, s], Nr = t.deitada ? (s, y, d) => [s, y, d] : (s, y, d) => [d, y, s];
+  return { L3, base: y => m.marca = t.g + y / 10, quad: (q, n, c, o) => { const pos = [], nor = []; for (const v of q) pos.push(...L3(...v)); for (let i = 0; i < 4; i++) nor.push(...Nr(...n)); m.poe(pos, nor, [0, 1, 2, 0, 2, 3], c, Object.assign({ ao: 0 }, o)); },
+    cx: (s0, s1, y0, y1, d0, d1, c, o) => { const w = s1 - s0, dd = d1 - d0, q = L3((s0 + s1) / 2, y0, (d0 + d1) / 2); m.caixa(t.deitada ? w : dd, y1 - y0, t.deitada ? dd : w, q[0], q[1], q[2], c, Object.assign({ r: .012 }, o)); } };
+};
+// as folhas de uma porta, cada uma desenhada a partir da própria dobradiça: { m, g (vidro), s (onde fica na parede), corre, w }
+function folhas(v, marca){
+  const T = VAOS[v.t], h = ALT_PORTA - .03; if (T.vidro){ // duas folhas de vidro que correm pra dentro da parede
+    const w = v.l / 2 - .01, c = v.b || BRANCO; return [0, 1].map(l => { const m = new Molde(), g = new Molde(); m.marca = g.marca = marca; for (const [a, b, ya, yb] of [[0, .07, .02, h], [w - .07, w, .02, h], [0, w, .02, .12], [0, w, h - .08, h]]) m.caixa(b - a, yb - ya, .04, (a + b) / 2, ya, 0, c, { r: .008 }); m.capsula([l ? .035 : w - .035, .92, .04], [l ? .035 : w - .035, 1.16, .04], .012, .012, "#cdd2dc", { nu: 6 }); g.poe([.06, .1, 0, w - .06, .1, 0, w - .06, h - .06, 0, .06, h - .06, 0], [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], [0, 1, 2, 0, 2, 3], "#bfe6f5", { ao: 0 }); return { m, g, s: l ? v.em + v.l / 2 + .005 : v.em + .005, corre: l ? 1 : -1, w: v.l / 2 - .1 }; }); }
+  if (!T.folha) return []; const m = new Molde(), w = v.l - .03, frente = !!T.frente, c = cor(v.p || (frente ? "#2f8f8a" : "#f6e8d2")), e = escuro(c, frente ? .38 : .18), inv = !!v.inv, X = x => inv ? -x : x; m.marca = marca;
+  m.caixa(w, h, .045, X(w / 2), .012, 0, c, { r: .012, camada: PAD.madeira }); for (const d of [-1, 1]){
+    if (frente){ m.caixa(w * .62, .5, .02, X(w / 2), .2, d * .02, e, { r: .012 }); for (const x of [.33, .67]) m.caixa(w * .26, .62, .02, X(w * x), .82, d * .02, e, { r: .012 }); m.caixa(w * .5, .24, .02, X(w / 2), 1.6, d * .021, "#ffe2a0", { r: .01 }); }
+    else for (const [y, a] of [[.18, .7], [1.02, .82]]) m.caixa(w * .66, a, .016, X(w / 2), y, d * .02, e, { r: .01 });
+    m.bola(.035, .035, .035, X(w - .09), .98, d * .06, "#f2b441", { nu: 8, nv: 6 });
+  } return [{ m, s: inv ? v.em + v.l - .015 : v.em + .015 }];
+}
 
 const vazia = () => { const g = new BufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array(9), 3)); return g; };
 
@@ -38,16 +55,13 @@ export class Casa {
     const antes = new Map(this.portas.map(p => [p.chave, p.k])); for (const p of this.portas) p.mesh.geometry.dispose(); this.grupoPortas.clear(); this.portas = []; for (const p of P.portas) this.porta(p, antes); this.triangulos = this.triFixo + m.triangulos + g.triangulos + c.triangulos;
   }
   parede(m, g, t){
-    const { a, b } = t, L3 = t.deitada ? (s, y, d) => [s, y, t.fixo + d] : (s, y, d) => [t.fixo + d, y, s], Nr = t.deitada ? (s, y, d) => [s, y, d] : (s, y, d) => [d, y, s];
-    const quad = (q, n, c, o) => { const pos = [], nor = []; for (const v of q) pos.push(...L3(...v)); for (let i = 0; i < 4; i++) nor.push(...Nr(...n)); m.poe(pos, nor, [0, 1, 2, 0, 2, 3], c, Object.assign({ ao: 0 }, o)); };
-    const base = y => m.marca = t.g + y / 10; base(0); const fora = d => d < 0 ? t.fA : t.fB;
-    const cx = (s0, s1, y0, y1, d0, d1, c, o) => { const w = s1 - s0, dd = d1 - d0, q = L3((s0 + s1) / 2, y0, (d0 + d1) / 2); m.caixa(t.deitada ? w : dd, y1 - y0, t.deitada ? dd : w, q[0], q[1], q[2], c, Object.assign({ r: .012 }, o)); };
+    const { a, b } = t, k = lapis(m, t), { quad, base, cx } = k; base(0); const fora = d => d < 0 ? t.fA : t.fB;
     const faixa = (e, u, w, ya, yb, D, n) => { const f = []; if (e.b && ya < e.b.h){ f.push([ya, Math.min(e.b.h, yb), e.b]); if (yb > e.b.h) f.push([e.b.h, yb, e]); } else f.push([ya, yb, e]); for (const [s, h, k] of f) quad([[u, s, D], [w, s, D], [w, h, D], [u, h, D]], n, k.c, { camada: PAD[k.p] || 0 }); };
     // onde a pintura muda: vãos e emendas de estilo dos dois lados
     const cortes = new Set([a, b]), o0 = t.deitada ? OX : OZ; for (const v of t.vaos){ cortes.add(v.em); cortes.add(v.em + v.l); } for (let k = t.k0 + 1; k < t.k1; k++){ const s = o0 + k * Q; if (faceDe(t, s - .1, 0) !== faceDe(t, s + .1, 0) || faceDe(t, s - .1, 1) !== faceDe(t, s + .1, 1)) cortes.add(s); }
     const L = [...cortes].sort((x, y) => x - y);
     for (let i = 0; i < L.length - 1; i++){
-      const u = L[i], w = L[i + 1], meio = (u + w) / 2, v = t.vaos.find(v => meio > v.em && meio < v.em + v.l), [y0, y1] = v ? alturaDoVao(v) : [0, 0], partes = !v ? [[0, H]] : y0 <= 0 ? [[y1, H]] : [[0, y0], [y1, H]]; if (w - u < 1e-4) continue;
+      const u = L[i], w = L[i + 1], meio = (u + w) / 2, v = t.vaos.find(v => meio > v.em && meio < v.em + v.l), [y0, y1] = v ? alturasDoVao(v) : [0, 0], partes = !v ? [[0, H]] : y0 <= 0 ? [[y1, H]] : [[0, y0], [y1, H]]; if (w - u < 1e-4) continue;
       for (const [ya, yb] of partes){
         base(ya); for (const d of [-1, 1]) faixa(estilo(faceDe(t, meio, d < 0 ? 0 : 1)), u, w, ya, yb, d * E, [0, 0, d]);
         quad([[u, yb, -E], [w, yb, -E], [w, yb, E], [u, yb, E]], [0, 1, 0], COMPENSADO[0], { camada: PAD.madeira }); // o topo cortado mostra o compensado
@@ -61,12 +75,12 @@ export class Casa {
       else quad([[s, 0, -E], [s, H, -E], [s, H, E], [s, 0, E]], [n, 0, 0], p.livre ? BRANCO : COMPENSADO[0], { camada: p.livre ? 0 : PAD.madeira });
       if (p.quina && t.deitada) for (const d of [-1, 1]) if (fora(d) && (d > 0) !== (p.quina > 0)) cx(s - .06 + n * .02, s + .06 + n * .02, 0, H, d * E - .035, d * E + .035, BRANCO, { r: .02 }); // cantoneiras
     }
-    this.vaos(m, g, t, L3, cx, quad, base);
+    this.vaos(m, g, t, k);
   }
-  vaos(m, g, t, L3, cx, quad, base){
+  vaos(m, g, t, { L3, cx, quad, base }){
     const f = .02, L = .075;
     for (const v of t.vaos){
-      const T = VAOS[v.t], u = v.em, w = v.em + v.l, [y0, y1] = alturaDoVao(v), c = v.b || BRANCO, D = E + f;
+      const T = VAOS[v.t], u = v.em, w = v.em + v.l, [y0, y1] = alturasDoVao(v), c = v.b || BRANCO, D = E + f;
       base(y0); quad([[u, y0, -E], [u, y1, -E], [u, y1, E], [u, y0, E]], [1, 0, 0], c); quad([[w, y0, -E], [w, y1, -E], [w, y1, E], [w, y0, E]], [-1, 0, 0], c);
       cx(u - L, u + .012, y0, y1 + L, -D, D, c); cx(w - .012, w + L, y0, y1 + L, -D, D, c); base(y1); cx(u - L, w + L, y1 - .012, y1 + L, -D - .012, D + .012, c);
       if (v.t === "passagem"){ for (const [s, n] of [[u, 1], [w, -1]]) for (let i = 0; i < 3; i++) cx(Math.min(s, s + n * .05 * (3 - i)), Math.max(s, s + n * .05 * (3 - i)), y1 - .05 * (i + 1) - .012, y1 - .05 * i, -D, D, c, { r: .01 }); } // cantinho em degrau: meio arco
@@ -113,19 +127,15 @@ export class Casa {
     const n = 5, y0 = -.62, y1 = F - .1; for (let i = 0; i < n; i++) laje(m, LOTE.x0 - .22, LOTE.z0 - .22, LOTE.x1 + .22, LOTE.z1 + .22, .9, y0 + (y1 - y0) * i / n, y0 + (y1 - y0) * (i + 1) / n, COMPENSADO[(i + 1) % 2], { soLado: i < n - 1, topo: COMPENSADO[0], camada: PAD.madeira });
   }
   porta(p, antes){
-    const { v, t } = p, T = VAOS[v.t]; if (!T.folha && !T.vidro) return; const h = ALT_PORTA - .03, chave = [v.t, t.deitada ? 1 : 0, t.fixo, v.em].join(), rua = p.a < 0 || p.b < 0, faz = (m, s, ry, mat, o) => { const me = new Mesh(m.geo(), mat || this.matParede); if (!mat){ me.customDepthMaterial = this.sombra; me.castShadow = me.receiveShadow = true; } else me.renderOrder = 2; me.frustumCulled = false; me.position.set(t.deitada ? s : t.fixo, 0, t.deitada ? t.fixo : s); me.rotation.y = ry; this.grupoPortas.add(me); this.portas.push(Object.assign({ mesh: me, ry0: ry, s, deitada: t.deitada, x: p.x, z: p.z, a: p.a, b: p.b, v, chave, k: antes.has(chave) ? antes.get(chave) : 0 }, o)); return me; };
-    const girar = t.deitada ? 0 : -Math.PI / 2;
-    if (T.vidro){ // duas folhas de vidro que correm pra dentro da parede
-      const w = v.l / 2 - .01, c = v.b || BRANCO; for (const l of [0, 1]){ const m = new Molde(), g = new Molde(); m.marca = g.marca = t.g; for (const [a, b, ya, yb] of [[0, .07, .02, h], [w - .07, w, .02, h], [0, w, .02, .12], [0, w, h - .08, h]]) m.caixa(b - a, yb - ya, .04, (a + b) / 2, ya, 0, c, { r: .008 }); m.capsula([l ? .035 : w - .035, .92, .04], [l ? .035 : w - .035, 1.16, .04], .012, .012, "#cdd2dc", { nu: 6 }); g.poe([.06, .1, 0, w - .06, .1, 0, w - .06, h - .06, 0, .06, h - .06, 0], [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], [0, 1, 2, 0, 2, 3], "#bfe6f5", { ao: 0 }); const s = l ? v.em + v.l / 2 + .005 : v.em + .005, o = { corre: l ? 1 : -1, w: v.l / 2 - .1 }; faz(m, s, girar, null, o); faz(g, s, girar, this.matVidro, o); } return;
-    }
-    const m = new Molde(), w = v.l - .03, frente = !!T.frente, c = cor(v.p || (frente ? "#2f8f8a" : "#f6e8d2")), e = escuro(c, frente ? .38 : .18), inv = !!v.inv, X = x => inv ? -x : x; m.marca = t.g;
-    m.caixa(w, h, .045, X(w / 2), .012, 0, c, { r: .012, camada: PAD.madeira }); for (const d of [-1, 1]){
-      if (frente){ m.caixa(w * .62, .5, .02, X(w / 2), .2, d * .02, e, { r: .012 }); for (const x of [.33, .67]) m.caixa(w * .26, .62, .02, X(w * x), .82, d * .02, e, { r: .012 }); m.caixa(w * .5, .24, .02, X(w / 2), 1.6, d * .021, "#ffe2a0", { r: .01 }); }
-      else for (const [y, a] of [[.18, .7], [1.02, .82]]) m.caixa(w * .66, a, .016, X(w / 2), y, d * .02, e, { r: .01 });
-      m.bola(.035, .035, .035, X(w - .09), .98, d * .06, "#f2b441", { nu: 8, nv: 6 });
-    }
+    const { v, t } = p, L = folhas(v, t.g); if (!L.length) return; const chave = [v.t, t.deitada ? 1 : 0, t.fixo, v.em].join(), rua = p.a < 0 || p.b < 0, girar = t.deitada ? 0 : -Math.PI / 2;
+    const faz = (m, s, vidro, o) => { const me = new Mesh(m.geo(), vidro ? this.matVidro : this.matParede); if (vidro) me.renderOrder = 2; else { me.customDepthMaterial = this.sombra; me.castShadow = me.receiveShadow = true; } me.frustumCulled = false; me.position.set(t.deitada ? s : t.fixo, 0, t.deitada ? t.fixo : s); me.rotation.y = girar; this.grupoPortas.add(me); this.portas.push(Object.assign({ mesh: me, ry0: girar, s, deitada: t.deitada, x: p.x, z: p.z, a: p.a, b: p.b, v, chave, k: antes.has(chave) ? antes.get(chave) : 0 }, o)); };
     // abre pro cômodo menor, nunca pra rua. A de dentro vive aberta; a que dá pra rua abre quando chega alguém
-    const lado = ladoDe(t, v), sinal = (t.deitada ? -lado : lado) * (inv ? -1 : 1); faz(m, inv ? v.em + v.l - .015 : v.em + .015, girar, null, { abre: sinal * (rua ? 1.45 : 1.5), rua, k: antes.has(chave) ? antes.get(chave) : rua ? 0 : 1 });
+    const lado = ladoDe(t, v), sinal = (t.deitada ? -lado : lado) * (v.inv ? -1 : 1); for (const f of L){ const o = f.corre ? { corre: f.corre, w: f.w } : { abre: sinal * (rua ? 1.45 : 1.5), rua, k: antes.has(chave) ? antes.get(chave) : rua ? 0 : 1 }; faz(f.m, f.s, 0, o); if (f.g) faz(f.g, f.s, 1, o); }
+  }
+  // uma porta ou janela solta, com o meio no zero: vai na mão de quem constrói e na foto da vitrine. lado = pra que lado fica a cortina
+  avulso(v, marca, lado = 1){
+    if (!this.matSolto){ this.matSolto = material(); this.matSoltoV = material({ vidro: .4, dupla: true }); } const q = Object.assign({}, v, { em: -v.l / 2, d: 1, f: 0 }), t = { deitada: true, fixo: 0, g: marca, vaos: [q], fA: lado > 0, fB: lado < 0 }, m = new Molde(), g = new Molde(), G = new Group(), poe = (k, vidro, x) => { if (!k || !k.i.length) return; const me = new Mesh(k.geo(), vidro ? this.matSoltoV : this.matSolto); me.frustumCulled = false; me.position.x = x; if (vidro) me.renderOrder = 2; else me.castShadow = true; G.add(me); };
+    this.vaos(m, g, t, lapis(m, t)); poe(m, 0, 0); poe(g, 1, 0); for (const f of folhas(q, marca)){ poe(f.m, 0, f.s); poe(f.g, 1, f.s); } return G;
   }
   // a mesa em volta da maquete: um fundo sem fim, com a sombra da tábua
   mesaEmbaixo(){

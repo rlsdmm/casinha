@@ -10,7 +10,8 @@ import { Vida } from "./vida.js?v=2";
 import { U } from "./materiais.js?v=2";
 import { texturaDePadroes } from "./padroes.js?v=2";
 import { Luz } from "./luz.js?v=2";
-import { Casa, alturaDoVao } from "./casa.js?v=2";
+import { Casa } from "./casa.js?v=2";
+import { caixa, noChao, tapado } from "./mira.js?v=2";
 import { Moveis, decoraParedes, situa } from "./moveis.js?v=2";
 import { Camera } from "./camera.js?v=2";
 import { Pessoa } from "./gente.js?v=2";
@@ -59,22 +60,13 @@ function escolhe(id, botao){ const p = G.vida.de.get(id), igual = id === G.sel; 
 function manda(c){ const k = G.vida.aplicar(c); G.pintar = 1; G.suja = 5; return k; }
 function salva(){ if (G.vida && !G.semSalvar && !G.teste) guardado.grava("familia", G.vida.salva()); }
 
-// ---- quem está embaixo do dedo: caixas dos móveis, gente e chão (nada de testar triângulo por triângulo)
-function caixa(o, d, c, w, a, p, y0){ // entrada do raio numa caixa virada
-  const [ox, oz] = paraLocal(c, o.x, o.z), k = Math.cos(c.ry), s = Math.sin(c.ry), dx = d.x * k - d.z * s, dz = d.x * s + d.z * k; let t0 = 0, t1 = 1e9; for (const [q, v, m, n] of [[ox, dx, -w / 2, w / 2], [oz, dz, -p / 2, p / 2], [o.y, d.y, y0, y0 + a]]){ if (Math.abs(v) < 1e-9){ if (q < m || q > n) return null; continue; } let a0 = (m - q) / v, a1 = (n - q) / v; if (a0 > a1) [a0, a1] = [a1, a0]; t0 = Math.max(t0, a0); t1 = Math.min(t1, a1); if (t0 > t1) return null; } return t0;
-}
+// ---- quem está embaixo do dedo: gente, móvel ou chão
 function pega(px, py, dedo){
-  const { o, d } = G.cam.raio(px, py), fo = dedo ? .1 : .02; let r = null, t = 1e9;
-  for (const p of G.vida.gente){ const po = p.vaga ? p.vaga.pose : "pe", cr = p.idade === "crianca", h = (cr ? 1.18 : 1.72) * (po === "senta" || po === "balanco" ? .82 : po === "chao" ? .55 : 1), k = po === "deita" ? caixa(o, d, { x: p.x, z: p.z, ry: p.ry }, .75, .5, 1.7, p.y + .45) : caixa(o, d, { x: p.x, z: p.z, ry: p.ry }, .5 + fo, h, .5 + fo, p.y); if (k != null && k - .5 < t){ t = k - .5; r = { pessoa: p.id }; } }
-  for (const m of P.moveis){ const c = CAT[m.t]; if (c.chao || c.parede) continue; const k = m.t === "arvore" ? caixa(o, d, m, 1.9, 2.7, 1.9, m.y + .9) : caixa(o, d, m, m.w + fo, m.h, m.d + fo, m.y); if (k != null && k < t){ t = k; r = { movel: m.id }; } }
-  const [kc, x, z] = noChao(o, d); if (kc < t){ t = kc; r = x > LOTE.x0 && x < LOTE.x1 && z > LOTE.z0 && z < LOTE.z1 ? { chao: [x, z] } : null; }
-  return tapado(o, d, t) ? null : r;
-}
-// onde o raio bate no chão: no piso da casa ou, um degrau abaixo, no quintal
-function noChao(o, d){ let k = -o.y / d.y, x = o.x + d.x * k, z = o.z + d.z * k; if (!temPiso(x, z)){ k = (CHAO_FORA - o.y) / d.y; x = o.x + d.x * k; z = o.z + d.z * k; } return [k, x, z]; }
-// parede de pé na frente esconde o que está atrás (porta e janela deixam passar)
-function tapado(o, d, t){
-  for (const p of P.trechos){ const dt = p.deitada, f = p.fixo, v = dt ? d.z : d.x; if (Math.abs(v) < 1e-6) continue; const k = (f - (dt ? o.z : o.x)) / v; if (k <= 0 || k > t - .12) continue; const s = dt ? o.x + d.x * k : o.z + d.z * k, y = o.y + d.y * k; if (s < p.s0 || s > p.s1 || y < 0 || y > Math.min(G.casa.cortes[p.g], PE_DIREITO)) continue; if (p.vaos.some(q => { const [y0, y1] = alturaDoVao(q); return s > q.em && s < q.em + q.l && y > y0 && y < y1; })) continue; return true; } return false;
+  const ra = G.cam.raio(px, py), fo = dedo ? .1 : .02; let r = null, t = 1e9;
+  for (const p of G.vida.gente){ const po = p.vaga ? p.vaga.pose : "pe", cr = p.idade === "crianca", h = (cr ? 1.18 : 1.72) * (po === "senta" || po === "balanco" ? .82 : po === "chao" ? .55 : 1), k = po === "deita" ? caixa(ra, { x: p.x, z: p.z, ry: p.ry }, .75, .5, 1.7, p.y + .45) : caixa(ra, { x: p.x, z: p.z, ry: p.ry }, .5 + fo, h, .5 + fo, p.y); if (k != null && k - .5 < t){ t = k - .5; r = { pessoa: p.id }; } }
+  for (const m of P.moveis){ const c = CAT[m.t]; if (c.chao || c.parede) continue; const k = m.t === "arvore" ? caixa(ra, m, 1.9, 2.7, 1.9, m.y + .9) : caixa(ra, m, m.w + fo, m.h, m.d + fo, m.y); if (k != null && k < t){ t = k; r = { movel: m.id }; } }
+  const [kc, x, z] = noChao(ra); if (kc < t){ t = kc; r = x > LOTE.x0 && x < LOTE.x1 && z > LOTE.z0 && z < LOTE.z1 ? { chao: [x, z] } : null; }
+  return tapado(ra, t, G.casa.cortes) ? null : r;
 }
 function toque(x, y, e){
   if (G.teste) return; const T = G.tela, V = G.vida, a = pega(x, y, e.tipo !== "mouse"); if (!a) return T.fechaMenu(); const p = V.de.get(G.sel), faz = o => ({ nome: o.nome, ic: o.ic, pode: o.pode, motivo: o.motivo, fn: () => manda({ t: "fazer", p: p.id, a: o.a, m: o.m, com: o.com }) });
