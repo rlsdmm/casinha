@@ -27,7 +27,7 @@ const lapis = (m, t) => {
     cx: (s0, s1, y0, y1, d0, d1, c, o) => { const w = s1 - s0, dd = d1 - d0, q = L3((s0 + s1) / 2, y0, (d0 + d1) / 2); m.caixa(t.deitada ? w : dd, y1 - y0, t.deitada ? dd : w, q[0], q[1], q[2], c, Object.assign({ r: .012 }, o)); } };
 };
 // as folhas de uma porta, cada uma desenhada a partir da própria dobradiça: { m, g (vidro), s (onde fica na parede), corre, w }
-function folhas(v, marca){
+export function folhas(v, marca){
   const T = VAOS[v.t], h = ALT_PORTA - .03; if (T.vidro){ // duas folhas de vidro que correm pra dentro da parede
     const w = v.l / 2 - .01, c = v.b || BRANCO; return [0, 1].map(l => { const m = new Molde(), g = new Molde(); m.marca = g.marca = marca; for (const [a, b, ya, yb] of [[0, .07, .02, h], [w - .07, w, .02, h], [0, w, .02, .12], [0, w, h - .08, h]]) m.caixa(b - a, yb - ya, .04, (a + b) / 2, ya, 0, c, { r: .008 }); m.capsula([l ? .035 : w - .035, .92, .04], [l ? .035 : w - .035, 1.16, .04], .012, .012, "#cdd2dc", { nu: 6 }); g.poe([.06, .1, 0, w - .06, .1, 0, w - .06, h - .06, 0, .06, h - .06, 0], [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1], [0, 1, 2, 0, 2, 3], "#bfe6f5", { ao: 0 }); return { m, g, s: l ? v.em + v.l / 2 + .005 : v.em + .005, corre: l ? 1 : -1, w: v.l / 2 - .1 }; }); }
   if (!T.folha) return []; const m = new Molde(), w = v.l - .03, frente = !!T.frente, c = cor(v.p || (frente ? "#2f8f8a" : "#f6e8d2")), e = escuro(c, frente ? .38 : .18), inv = !!v.inv, X = x => inv ? -x : x; m.marca = marca;

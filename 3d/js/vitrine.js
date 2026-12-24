@@ -6,7 +6,8 @@ import { ABAS, CAT, VAOS, coresDe, medida, usoDe, lerOp, nomeDe } from "./catalo
 import { corDe } from "./tintas.js?v=3";
 import { cinzaDe, LADO } from "./padroes.js?v=3";
 import { forma, junta, MAO } from "./moveis.js?v=3";
-import { P, Q, OX, OZ, NI, NJ, CASAS, deduz, estilo } from "./planta.js?v=3";
+import { P, Q, OX, OZ, NI, NJ, deduz, estilo } from "./planta.js?v=3";
+import { PRONTAS } from "./casas.js?v=3";
 import { ACOES } from "./acoes.js?v=3";
 import { U } from "./materiais.js?v=3";
 import { clamp } from "./base.js?v=3";
@@ -36,7 +37,7 @@ function pinta(cv, p, c){ // 1 m por 1 m da estampa
 const parte = s => { const i = s.indexOf("#"); return [i > 0 ? s.slice(0, i) : "liso", s.slice(i)]; }; // "flor#ef7f6d" = [flor, #ef7f6d]
 
 // uma tira que rola pro lado: com a rodinha, com o dedo ou nas setas
-function tira(cls){
+export function tira(cls){
   const e = novo("div", "tira " + (cls || "")), r = novo("div", "rola"), vai = d => r.scrollBy({ left: d * Math.max(r.clientWidth * .8, 120), behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }), a = botao("seta", I("volta"), "", () => vai(-1)), b = botao("seta dir", I("volta"), "", () => vai(1)); a.tabIndex = b.tabIndex = -1; liga(a, "aria-hidden", true); liga(b, "aria-hidden", true); e.append(a, r, b);
   const ve = () => { const m = r.scrollWidth - r.clientWidth; e.classList.toggle("temE", r.scrollLeft > 4); e.classList.toggle("temD", r.scrollLeft < m - 4); }; r.addEventListener("scroll", ve, { passive: true }); r.addEventListener("wheel", w => { if (Math.abs(w.deltaY) <= Math.abs(w.deltaX) || r.scrollWidth <= r.clientWidth) return; w.preventDefault(); r.scrollLeft += w.deltaY * (w.deltaMode ? 24 : 1); }, { passive: false }); if (typeof ResizeObserver === "function") new ResizeObserver(ve).observe(r); e.ve = ve; e.r = r; return e;
 }
@@ -89,7 +90,7 @@ export class Vitrine {
   }
   faz(a){ // monta a tira de uma aba. As fotos entram na fila e vão saindo aos poucos
     const T = tira("pecas"); if (a.f) for (const [f, nome, ic, diz] of a.f){ const b = botao("peca ferra", I(ic) + "<span></span><small></small>", "", () => { const o = this.ob; o.usa({ t: o.f.t === f ? "mao" : f }); }); b.children[1].textContent = nome; b.lastChild.textContent = diz; b.dataset.f = f; T.r.append(b); }
-    else if (a.casas) for (const c of CASAS){ const b = botao("peca pronta", "<canvas width='216' height='144'></canvas><span></span>", "", () => this.ob.trocaCasa(c.id)); b.lastChild.textContent = c.nome; T.r.append(b); plantinha(b.firstChild, c); }
+    else if (a.casas) for (const c of PRONTAS){ const b = botao("peca pronta", "<canvas width='216' height='144'></canvas><span></span>", "", () => this.ob.trocaCasa(c.id)); b.lastChild.textContent = c.nome; T.r.append(b); plantinha(b.firstChild, c); }
     else for (const it of a.p){ const b = botao("peca", "<canvas width='176' height='132'></canvas><span></span>"); b.lastChild.textContent = it.nome; this.arrasta(b, it); T.r.append(b); this.fila.push({ cv: b.firstChild, it, dono: T }); } return T;
   }
   // clicar põe na mão; puxar pra cima leva direto pra casa. Pro lado, a tira rola

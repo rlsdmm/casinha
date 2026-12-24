@@ -43,7 +43,7 @@ export class Camera {
     });
     el.addEventListener("pointermove", e => {
       const [x, y] = xy(e), d = D.get(e.pointerId); if (!d){ if (e.pointerType === "mouse" && this.o.paira) this.o.paira(x, y); return; } const dx = x - d.x, dy = y - d.y; d.x = x; d.y = y; if (d.meu){ this.o.leva(x, y, { tipo: e.pointerType, shift: e.shiftKey }); return; }
-      if (D.size === 1){
+      if (this.o.presa && this.o.presa()) return; if (D.size === 1){
         d.andou = Math.max(d.andou, Math.hypot(x - d.x0, y - d.y0)); if (d.andou < (e.pointerType === "mouse" ? 4 : 9)) return;
         if (d.girar && !(this.passeio && d.botao === 1)){ this.gira(-dx * .006); this.inclina(dy * .005); } else this.arrasta(dx, dy);
       } else if (D.size === 2){
@@ -54,7 +54,7 @@ export class Camera {
     const solta = e => { const d = D.get(e.pointerId); if (!d) return; D.delete(e.pointerId); this.dois = null; if (d.meu){ this.o.solta(d.x, d.y, { cancela: e.type !== "pointerup", tipo: e.pointerType, shift: e.shiftKey }); return; } if (e.type === "pointerup" && d.andou < (e.pointerType === "mouse" ? 4 : 9) && performance.now() - d.t < 600 && this.o.toque) this.o.toque(d.x, d.y, { tipo: e.pointerType, botao: d.botao }); };
     el.addEventListener("pointerup", solta); el.addEventListener("pointercancel", solta); el.addEventListener("pointerleave", e => { if (e.pointerType === "mouse" && this.o.paira) this.o.paira(-1, -1); });
     el.addEventListener("wheel", e => {
-      e.preventDefault(); const u = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 200 : 1, dx = e.deltaX * u, dy = e.deltaY * u;
+      e.preventDefault(); const u = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 200 : 1, dx = e.deltaX * u, dy = e.deltaY * u; if (this.o.roda && this.o.roda(dx, dy)) return;
       if (Math.abs(dx) > Math.abs(dy) * 1.2 && !e.ctrlKey){ this.gira(dx * .0032); return; } this.zoom(Math.exp(clamp(dy, -240, 240) * (e.ctrlKey ? .009 : .0014)));
     }, { passive: false });
   }

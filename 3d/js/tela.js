@@ -20,8 +20,8 @@ export class Tela {
   constructor(o){ this.o = o; this.vida = o.vida; this.fichas = []; this.assFila = ""; this.baloes = new Map(); this.alvo = null; this.monta(); }
   monta(){
     const { o } = this, vida = this.vida; this.vels = VELS.map((_, i) => { const b = botao("", I(["pausa", "v1", "v2", "v3"][i]), NOMEVEL[i], () => o.manda({ t: "vel", v: i })); $("vels").append(b); return b; });
-    const L = $("lateral"); this.bParede = botao("", "", "", () => o.paredes()); this.bSegue = botao("", I("segue"), "Seguir com a câmera", () => o.segue()); L.append(botao("", I("giraE"), "Girar pra esquerda", () => o.gira(-1)), botao("", I("giraD"), "Girar pra direita", () => o.gira(1)), botao("grande", I("mais"), "Aproximar", () => o.zoom(.78)), botao("grande", I("menos"), "Afastar", () => o.zoom(1.28)), novo("hr"), this.bParede, this.bSegue, this.bCima = botao("soobra", I("decima"), "Ver de cima", () => o.cima()), botao("", I("casa"), "Ver a casa inteira", () => o.centro()), this.bLuz = botao("soobra", "", "", () => o.noite()), botao("sovida", I("ajustes"), "Ajustes", () => this.ajustes())); this.bSegue.classList.add("sovida");
-    $("construir").innerHTML = I("martelo") + "<span>Construir</span>"; $("construir").addEventListener("click", () => o.constroi());
+    const L = $("lateral"); this.bParede = botao("", "", "", () => o.paredes()); this.bSegue = botao("", I("segue"), "Seguir com a câmera", () => o.segue()); L.append(botao("", I("giraE"), "Girar pra esquerda", () => o.gira(-1)), botao("", I("giraD"), "Girar pra direita", () => o.gira(1)), botao("grande", I("mais"), "Aproximar", () => o.zoom(.78)), botao("grande", I("menos"), "Afastar", () => o.zoom(1.28)), novo("hr"), this.bParede, this.bSegue, this.bCima = botao("soobra", I("decima"), "Ver de cima", () => o.cima()), botao("", I("casa"), "Ver a casa inteira", () => o.centro()), this.bLuz = botao("soobra", "", "", () => o.noite()), this.bAjuste = botao("sovida", I("ajustes"), "Ajustes", () => this.ajustes())); this.bSegue.classList.add("sovida");
+    $("construir").addEventListener("click", () => vida.e.onde ? o.volta() : o.constroi()); $("rua").innerHTML = I("rua") + `<span>Rua</span><b class="conta" hidden></b>`; $("rua").addEventListener("click", () => o.rua());
     $("liso").innerHTML = I("medidor") + "<b></b><small></small>"; $("liso").addEventListener("click", () => this.ajustes());
     this.refaz();
     this.necs = NEC.map(N => { const d = novo("div", "", `<span>${N.nome}</span><i role="meter" aria-label="${N.nome}" aria-valuemin="0" aria-valuemax="100"></i>`); d.style.setProperty("--cor", N.cor); $("nec").append(d); return { N, d, i: d.querySelector("i") }; });
@@ -32,6 +32,12 @@ export class Tela {
   refaz(){
     for (const [id, b] of this.baloes) if (!this.vida.de.has(id)){ b.e.remove(); this.baloes.delete(id); } const N = this.vida.nossos(), ids = N.map(p => p.id).join(); if (ids === this.ids) return false; this.ids = ids; const R = $("retratos"); R.textContent = ""; R.parentNode.classList.toggle("muitos", N.length > 3);
     this.fichas = N.map(p => { const b = botao("retrato", PORTINHA + `<span class="faz"></span><span class="n"></span>`, "", () => this.o.escolhe(p.id, true)); b.querySelector(".n").textContent = p.nome; R.append(b); return { p, b, porta: b.querySelector(".porta"), faz: b.querySelector(".faz"), cv: b.querySelector("canvas"), ic: undefined }; }); return true;
+  }
+  // de visita: a placa diz em que casa vocês estão, e no lugar de construir entra o caminho de volta
+  placa(t, cor){ const L = $("lugar"); L.hidden = !t; if (!t) return; poe(L, t); L.style.setProperty("--cp", cor[0]); L.style.setProperty("--ct", cor[1]); }
+  pintaLugar(){
+    const on = this.vida.e.onde, k = on ? on.casa : "", n = this.vida.rua ? this.vida.rua.novas() : 0; if (n !== this.nNovas){ this.nNovas = n; const b = $("rua").lastChild; b.hidden = !n; poe(b, String(n)); liga($("rua"), "aria-label", "Ver a rua" + (n ? ", " + n + (n > 1 ? " novidades" : " novidade") : "")); } if (k === this.lugar) return; this.lugar = k;
+    const c = on && this.vida.rua.casa(on.casa); $("construir").innerHTML = on ? I("casinha") + `<span class="longo">Voltar pra casa</span><span class="curto" aria-hidden="true">Voltar</span>` : I("martelo") + "<span>Construir</span>"; this.placa(c && "Visitando a " + c.nome.charAt(0).toLowerCase() + c.nome.slice(1), c && c.cor);
   }
   // alguém na porta: quem é, o que veio fazer, e a escolha. Se ninguém escolher, a família atende sozinha
   campainha(){
@@ -45,8 +51,8 @@ export class Tela {
     for (const f of this.fichas){ const E = v.estado(f.p), a = f.p.acao || (f.p.par ? { a: f.p.par.tipo, com: f.p.par.a.id } : null), n = a && v.nomeDe(a), on = f.p.id === sel; liga(f.b, "aria-pressed", on); f.porta.dataset.h = faixa(E.h); const ic = f.p.dormindo ? "zzz" : n ? n.ic : null; if (ic !== f.ic){ f.ic = ic; f.faz.innerHTML = ic ? I(ic) : ""; f.faz.style.display = ic ? "" : "none"; } liga(f.b, "aria-label", f.p.nome + ", " + E.nome.toLowerCase() + (n ? ", " + (n.ger || fazendo(n.nome)).toLowerCase() : "")); }
     const p = v.de.get(sel), E = v.estado(p); poe($("quem"), p.nome); const s = p.s.sent[p.s.sent.length - 1], extra = E.por || (s && s.t) || ""; const txt = `<b>${E.nome}</b>${extra ? (E.por ? ". " : ". ") + extra : ""}`; if (this.hum !== txt){ this.hum = txt; $("humor").innerHTML = txt; }
     for (const { N, d, i } of this.necs){ const x = p.nec[N.id], k = (x / 100).toFixed(3); if (d.dataset.k !== k){ d.dataset.k = k; d.style.setProperty("--v", k); liga(i, "aria-valuenow", Math.round(x)); d.classList.toggle("pouco", x < 22); } }
-    this.pintaFila(p); this.campainha(); for (const a of v.avisos.splice(0)) if (a.ic !== "sino") this.aviso(a.ic, a.texto); // quem toca a campainha já ganha um cartão
-    const j = JUIZO[juizo.v], L = $("liso"); if (L.dataset.v !== juizo.v){ L.dataset.v = juizo.v; L.dataset.curto = j.curto; poe(L.querySelector("b"), j.nome); } poe(L.querySelector("small"), juizo.fps ? Math.round(juizo.fps) + " quadros/s" : ""); liga(L, "aria-label", "Desempenho: " + j.nome.toLowerCase() + ". Abrir ajustes");
+    this.pintaFila(p); this.campainha(); this.pintaLugar(); this.avisa();
+    const j = JUIZO[juizo.v], L = $("liso"); if (L.dataset.v !== juizo.v){ L.dataset.v = this.bAjuste.dataset.v = juizo.v; L.dataset.curto = j.curto; poe(L.querySelector("b"), j.nome); } poe(L.querySelector("small"), juizo.fps ? Math.round(juizo.fps) + " quadros/s" : ""); liga(L, "aria-label", "Desempenho: " + j.nome.toLowerCase() + ". Abrir ajustes");
   }
   // a barra do lado: serve pra família e pro modo Construir (obra = { cima, noite })
   pintaLado(parede, obra){
@@ -58,6 +64,7 @@ export class Tela {
       fila.forEach((a, i) => { const n = this.vida.nomeDe(a), ag = a === p.acao, b = botao((ag ? "agora" : "") + (a.auto ? " solto" : ""), I(n.ic) + (ag || fila.length < 2 ? "<span></span>" : "") + `<span class="x">${I("fecha")}</span>` + (ag ? "<em></em>" : ""), "Cancelar: " + n.nome, () => this.o.manda({ t: "cancelar", p: p.id, n: a.n })); const s = b.querySelector("span:not(.x)"); if (s) s.textContent = ag ? n.ger || fazendo(n.nome) : n.nome; F.append(b); }); }
     const em = F.querySelector("em"); if (em) em.style.setProperty("--p", this.vida.andamento(p).toFixed(3));
   }
+  avisa(){ for (const a of this.vida.avisos.splice(0)) if (a.ic !== "sino") this.aviso(a.ic, a.texto); } // quem toca a campainha já ganha um cartão
   aviso(ic, texto){ const d = novo("div", "", I(ic)), s = novo("span"); s.textContent = texto; d.append(s); const A = $("avisos"); A.append(d); while (A.children.length > 3) A.firstChild.remove(); setTimeout(() => { d.classList.add("sai"); setTimeout(() => d.remove(), 320); }, 4600); }
   balao(p, x, y, ve){ let b = this.baloes.get(p.id); const ic = p.balao ? p.balao.ic : p.dormindo ? "zzz" : null, on = ve && !!ic; if (!b){ if (!on) return; const e = novo("div", "pensa"); $("baloes").append(e); this.baloes.set(p.id, b = { e, ic: null, on: false }); } if (ic && ic !== b.ic){ b.ic = ic; b.e.innerHTML = I(ic); } if (on !== b.on){ b.on = on; b.e.classList.toggle("on", on); } if (on) b.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
   etiqueta(t, x, y){ const e = $("nome"); if (!t){ e.hidden = true; return; } poe(e, t); e.hidden = false; const w = e.offsetWidth; e.style.transform = `translate(${clamp(x - w / 2, 6, innerWidth - w - 6)}px,${Math.max(6, y - 42)}px)`; }

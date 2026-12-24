@@ -1,7 +1,8 @@
 // Casinha 3D · a partida: monta tudo, junta a vida (regras) com o desenho e cuida de cada quadro.
 import { WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, PCFShadowMap } from "./tres.js?v=3";
 import { clamp, perseguir, difAng, paraLocal, guardado, TAU } from "./base.js?v=3";
-import { P, CERCAS, LOTE, CHAO_FORA, PE_DIREITO, casaDoComeco, carrega, temPiso, OX, OZ, NI, Q } from "./planta.js?v=3";
+import { P, CERCAS, LOTE, CHAO_FORA, PE_DIREITO, casaDoComeco, carrega, serializa, OX, OZ, NI, Q } from "./planta.js?v=3";
+import { casaDaRua } from "./casas.js?v=3";
 import { CAT, VAOS, nomeDe } from "./catalogo.js?v=3";
 import { corDe } from "./tintas.js?v=3";
 import { FAMILIA, CASAIS } from "./familia.js?v=3";
@@ -22,6 +23,7 @@ import { Efeitos } from "./efeitos.js?v=3";
 import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=3";
 import { Tela, faixa } from "./tela.js?v=3";
 import { Obra } from "./obra.js?v=3";
+import { Bairro } from "./bairro.js?v=3";
 
 const $ = id => document.getElementById(id), respira = () => new Promise(r => setTimeout(r, 0)), G = {}; const cv = $("cena");
 
@@ -39,8 +41,8 @@ async function abre(){
   abreCasa(); const casa = G.casa = new Casa(); cena.add(casa.grupo); await respira(); const moveis = G.moveis = new Moveis(); cena.add(moveis.grupo); G.luz = new Luz(cena); G.efeitos = new Efeitos(cena); G.mapa = new Mapa(P.moveis, CERCAS); monta(); await respira();
   const vida = G.vida = new Vida(FAMILIA, G.mapa, estadoGuardado() || Vida.nova(FAMILIA, CASAIS), Math.random, { rua: 1 }); G.bonecos = new Map(); G.guardados = new Map(); G.fotos = new Map(); for (const p of vida.gente){ corpoDe(p.id); await respira(); } arrumaGente();
   const s = guardado.le("quem"), so = vida.de.get(s); G.sel = so && so.nosso ? s : vida.nossos()[0].id;
-  G.cam = new Camera(cv, { toque: (x, y, e) => emObra() ? G.obra.toque(x, y, e) : toque(x, y, e), paira: (x, y) => { if (emObra()) G.obra.paira(x, y); else G.mouse = x < 0 ? null : [x, y]; }, pega: () => { G.mouse = null; G.tela.etiqueta(null); }, agarra: (x, y, e) => emObra() && G.obra.agarra(x, y, e), cheia: () => emObra() && !!G.obra.mao, leva: (x, y, e) => G.obra.leva(x, y, e), solta: (x, y, e) => G.obra.solta(x, y, e) }); G.des = new Desempenho(aplicaNivel, placa); G.placa = placa;
-  G.tela = new Tela({ vida, manda, escolhe, desempenho: G.des, gira: d => { G.cam.gira(-d * Math.PI / 4); }, zoom: f => G.cam.zoom(f), paredes: () => { const o = ["auto", "baixas", "inteiras"]; casa.modo = G.modoParede = o[(o.indexOf(casa.modo) + 1) % 3]; guardado.grava("paredes", casa.modo); G.suja = 60; }, constroi, cima: () => G.obra.cima(), noite: () => { G.obra.noite = !G.obra.noite; G.luzT = 0; G.suja = 40; }, foto, segue: () => segue(!G.cam.seguir), centro: () => centro(), testa, recomeca: () => { guardado.grava("familia", null); G.semSalvar = true; location.reload(); }, fechou: () => { G.preso = null; } });
+  const dono = () => naRua() ? G.bairro : G.obra; G.cam = new Camera(cv, { toque: (x, y, e) => emObra() ? G.obra.toque(x, y, e) : toque(x, y, e), paira: (x, y) => { if (naRua() || emObra()) dono().paira(x, y); else G.mouse = x < 0 ? null : [x, y]; }, pega: () => { G.mouse = null; G.tela.etiqueta(null); }, agarra: (x, y, e) => (naRua() || emObra()) && dono().agarra(x, y, e), cheia: () => emObra() && !!G.obra.mao, leva: (x, y, e) => dono().leva(x, y, e), solta: (x, y, e) => dono().solta(x, y, e), presa: naRua, roda: (dx, dy) => { if (!naRua()) return false; G.bairro.roda(dx, dy); return true; } }); G.des = new Desempenho(aplicaNivel, placa); G.placa = placa;
+  G.tela = new Tela({ vida, manda, escolhe, desempenho: G.des, gira: d => { G.cam.gira(-d * Math.PI / 4); }, zoom: f => G.cam.zoom(f), paredes: () => { const o = ["auto", "baixas", "inteiras"]; casa.modo = G.modoParede = o[(o.indexOf(casa.modo) + 1) % 3]; guardado.grava("paredes", casa.modo); G.suja = 60; }, constroi, rua, volta: () => manda({ t: "voltar" }), cima: () => G.obra.cima(), noite: () => { G.obra.noite = !G.obra.noite; G.luzT = 0; G.suja = 40; }, foto, segue: () => segue(!G.cam.seguir), centro: () => centro(), testa, recomeca: () => { guardado.grava("familia", null); G.semSalvar = true; location.reload(); }, fechou: () => { G.preso = null; } });
   const pw = guardado.le("paredes"); if (["auto", "baixas", "inteiras"].includes(pw)) casa.modo = pw; G.modoParede = casa.modo; $("tela").hidden = false; tamanho(true); addEventListener("resize", () => tamanho(true)); if (typeof ResizeObserver === "function") G.mede = new ResizeObserver(() => tamanho()); if (G.mede) G.mede.observe(document.querySelector(".familia"));
   centro(true); atualizaCasa(0, true); await respira(); retratos(); teclado(); addEventListener("pagehide", salva); document.addEventListener("visibilitychange", () => { if (document.hidden) salva(); G.ant = 0; G.des.pula(); }); cv.addEventListener("webglcontextlost", e => { e.preventDefault(); salva(); window.casinhaAbriu = false; $("abre").classList.remove("foi"); window.casinhaErro("O vídeo do aparelho deu uma travada. Recarregue a página pra voltar: a família está guardada."); G.morto = true; }); cv.addEventListener("webglcontextrestored", () => location.reload());
   window.casinhaAbriu = true; $("abre").classList.add("foi"); setTimeout(() => $("abre").remove(), 600); if (!guardado.le("viu")) G.tela.dica(matchMedia("(pointer: coarse)").matches, () => guardado.grava("viu", "1")); setTimeout(adianta, 4000); requestAnimationFrame(quadro);
@@ -67,13 +69,19 @@ function arrumaGente(){
   const v = G.vida; G.vv = v.versao; for (const p of v.gente) corpoDe(p.id); for (const [id, b] of G.bonecos) if (!v.de.has(id)){ G.cena.remove(b.grupo); G.bonecos.delete(id); G.guardados.set(id, b); }
   if (!G.tela) return; if (G.tela.refaz()) retratos(); if (!v.de.has(G.sel) || !v.de.get(G.sel).nosso) G.sel = v.nossos()[0].id; G.pintar = 1;
 }
-const emObra = () => !!G.obra && G.obra.on;
-function constroi(){ if (G.teste || G.morto || !G.vida) return; if (!G.obra){ G.obra = new Obra(G, { monta, resto, tamanho, centro }); if (G.mede) G.mede.observe(document.querySelector(".oPainel")); } salva(); G.obra.entra(); }
+const emObra = () => !!G.obra && G.obra.on, naRua = () => !!G.bairro && G.bairro.on;
+// ---- a rua e as visitas. A planta de vocês fica em G.nossa enquanto a família está na casa dos outros
+function bairro(){ return G.bairro || (G.bairro = new Bairro(G, { manda, foto, tamanho, salva, muda })); }
+function rua(){ if (G.teste || G.morto || !G.vida || emObra() || G.vida.pede) return; bairro().entra(); }
+function muda(q){
+  const v = G.vida; if (!G.nossa) G.nossa = serializa(); v.parte(); if (q.casa) casaDaRua(q.casa).faz(); else { carrega(G.nossa); G.nossa = null; } monta(); v.pousa(); arrumaGente(); if (q.casa || !v.e.vel) v.e.vel = 1; G.cam.seguir = null; centro(true); atualizaCasa(0, true); G.tela.pinta(G.sel, G.casa.modo, false, G.des.juizo()); salva();
+}
+function constroi(){ if (G.teste || G.morto || !G.vida || naRua()) return; if (G.vida.e.onde) return G.tela.aviso("martelo", "Pra construir, voltem pra casa primeiro"); if (!G.obra){ G.obra = new Obra(G, { monta, resto, tamanho, centro }); if (G.mede) G.mede.observe(document.querySelector(".oPainel")); } salva(); G.obra.entra(); }
 // o pedaço do terreno que interessa: a casa; sem casa, o terreno
 function area(){ let r = null; P.piso.forEach((s, k) => { if (!s) return; const x = OX + k % NI * Q, z = OZ + (k / NI | 0) * Q; r = r ? [Math.min(r[0], x), Math.min(r[1], z), Math.max(r[2], x + Q), Math.max(r[3], z + Q)] : [x, z, x + Q, z + Q]; }); return r || [LOTE.x0 + 1.5, LOTE.z0 + 1.5, LOTE.x1 - 1.5, LOTE.z1 - 2]; }
 
 // ---- tamanho da tela, qualidade e enquadramento
-function tamanho(ja){ const w = innerWidth, h = innerHeight; G.w = w; G.h = h; if (!G.cam) return; const ob = emObra(), f = document.querySelector(ob ? ".oPainel" : ".familia").getBoundingClientRect(), tel = w <= 700; G.cam.tamanho(w, h); G.cam.margens(tel ? { l: 0, r: 0, t: ob ? 72 : 66, b: Math.max(0, h - f.top) } : { l: 0, r: 60, t: ob ? 40 : 56, b: Math.max(0, h - f.top) * (ob ? 1 : .62) }, ja); resolucao(); G.suja = Math.max(G.suja || 0, 5); }
+function tamanho(ja){ const w = innerWidth, h = innerHeight; G.w = w; G.h = h; if (!G.cam) return; const ob = emObra(), f = document.querySelector(ob ? ".oPainel" : ".familia").getBoundingClientRect(), tel = w <= 700; G.cam.tamanho(w, h); if (naRua()) G.bairro.tamanho(ja); G.cam.margens(tel ? { l: 0, r: 0, t: ob ? 72 : 66, b: Math.max(0, h - f.top) } : { l: 0, r: 60, t: ob ? 40 : 56, b: Math.max(0, h - f.top) * (ob ? 1 : .62) }, ja); resolucao(); G.suja = Math.max(G.suja || 0, 5); }
 function resolucao(){ const N = NIVEIS[G.nivel || "media"], px = Math.min(devicePixelRatio || 1, N.px) * (G.escala || 1); if (Math.abs(px - (G.px || 0)) > .004 || G.rw !== G.w || G.rh !== G.h){ G.px = px; G.rw = G.w; G.rh = G.h; G.r.setPixelRatio(px); G.r.setSize(G.w, G.h, false); } }
 function aplicaNivel(n, e){
   const N = NIVEIS[n], s = G.luz.sol; G.nivel = n; G.escala = e; if (G.w) resolucao(); s.castShadow = !!N.sombra; if (N.sombra && s.shadow.mapSize.x !== N.sombra){ s.shadow.mapSize.set(N.sombra, N.sombra); if (s.shadow.map){ s.shadow.map.dispose(); s.shadow.map = null; } } G.r.shadowMap.autoUpdate = N.viva; G.r.shadowMap.needsUpdate = true; G.sombraT = 0; for (const b of G.bonecos.values()) sombraDe(b); G.suja = 10;
@@ -104,7 +112,7 @@ function quemE(p, q){
   const sabe = !q.nosso && V.rua ? V.rua.sabe(q.id).map(t => jeito(q.f, t)) : []; return { sub: conhece ? laco : "Ainda não se conhecem", diz: sabe.length ? sabe.join(", ").replace(/, ([^,]*)$/, " e $1").toLowerCase().replace(/^./, c => c.toUpperCase()) : "", laco: conhece ? L : null };
 }
 function teclado(){
-  addEventListener("keydown", e => { const T = e.target; if ($("ajustes").open || G.teste || (T.closest && T.closest("input, textarea"))) return; const ob = emObra(); if (ob && G.obra.tecla(e)) return; if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), emBotao = T.closest && T.closest("button"), c = G.cam; if (k === "b") return ob ? G.obra.sai() : constroi(); if (ob && " 0123fn".includes(k)) return; if (k === " " && !emBotao){ e.preventDefault(); manda({ t: "vel", v: G.vida.e.vel ? 0 : G.velAnt || 1 }); } else if (k === "1" || k === "2" || k === "3") manda({ t: "vel", v: +k }); else if (k === "0") manda({ t: "vel", v: 0 }); else if (k === "q") c.gira(-.4); else if (k === "e") c.gira(.4); else if (k === "+" || k === "=") c.zoom(.85); else if (k === "-") c.zoom(1.18); else if (k === "f") segue(!c.seguir); else if (k === "n"){ const g = G.vida.nossos(), i = g.findIndex(p => p.id === G.sel); escolhe(g[(i + 1) % g.length].id); } else if (!emBotao && ["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)){ e.preventDefault(); c.arrasta(k === "arrowleft" ? 60 : k === "arrowright" ? -60 : 0, k === "arrowup" ? 60 : k === "arrowdown" ? -60 : 0); } });
+  addEventListener("keydown", e => { const T = e.target; if ($("ajustes").open || G.teste || (T.closest && T.closest("input, textarea"))) return; if (naRua()) return G.bairro.tecla(e); const ob = emObra(); if (ob && G.obra.tecla(e)) return; if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), emBotao = T.closest && T.closest("button"), c = G.cam; if (k === "b") return ob ? G.obra.sai() : constroi(); if (ob && " 0123fnr".includes(k)) return; if (k === "r") return rua(); if (k === " " && !emBotao){ e.preventDefault(); manda({ t: "vel", v: G.vida.e.vel ? 0 : G.velAnt || 1 }); } else if (k === "1" || k === "2" || k === "3") manda({ t: "vel", v: +k }); else if (k === "0") manda({ t: "vel", v: 0 }); else if (k === "q") c.gira(-.4); else if (k === "e") c.gira(.4); else if (k === "+" || k === "=") c.zoom(.85); else if (k === "-") c.zoom(1.18); else if (k === "f") segue(!c.seguir); else if (k === "n"){ const g = G.vida.nossos(), i = g.findIndex(p => p.id === G.sel); escolhe(g[(i + 1) % g.length].id); } else if (!emBotao && ["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)){ e.preventDefault(); c.arrasta(k === "arrowleft" ? 60 : k === "arrowright" ? -60 : 0, k === "arrowup" ? 60 : k === "arrowdown" ? -60 : 0); } });
 }
 
 // O three só recalcula o esqueleto uma vez por número de quadro, e a sombra do desenho anterior já gastou o número atual: sem somar 1 aqui, a pessoa sai na pose (e no lugar) de antes.
@@ -132,7 +140,7 @@ function atualizaCasa(dt, ja){
 }
 function quadro(agora){
   if (G.morto) return; requestAnimationFrame(quadro); if (document.hidden) return; if (!G.ant){ G.ant = agora; return; } const ms = agora - G.ant; if (ms < 10.5) return; G.ant = agora; const t0 = performance.now(), dt = Math.min(ms / 1000, .1), v = G.vida; G.t = (G.t || 0) + dt; if (v.e.vel) G.velAnt = v.e.vel;
-  if (G.teste) passoTeste(dt, ms); if (emObra()) return quadroObra(dt, ms, t0); const fator = v.fator(); v.passo(dt); if (v.versao !== G.vv) arrumaGente(); const mexe = G.cam.atualiza(dt); if (mexe || fator) G.suja = Math.max(G.suja || 0, 12);
+  if (G.teste) passoTeste(dt, ms); if (emObra()) return quadroObra(dt, ms, t0); if (v.pede && !G.teste) bairro().viaja(); if (naRua() && quadroRua(dt)) return; if (G.bairro && G.bairro.fase === "sobe") G.bairro.sobe(dt); const fator = v.fator(); v.passo(dt); if (v.versao !== G.vv) arrumaGente(); const mexe = G.cam.atualiza(dt); if (mexe || fator) G.suja = Math.max(G.suja || 0, 12);
   // mouse parado em cima de alguma coisa
   if (G.mouse && !G.teste){ const m = G.mouse; G.mouseT = (G.mouseT || 0) - dt; if (G.mouseT <= 0){ G.mouseT = .06; const a = pega(m[0], m[1]); const n = a && a.movel ? v.mv.get(a.movel) : null; G.sobre = n && (CAT[n.t].vagas.length || CAT[n.t].cadeira || v.opcoes(G.sel, { movel: n.id }).length) ? n.n : null; cv.classList.toggle("mira", G.sobre != null || !!(a && a.pessoa)); G.tela.etiqueta($("menu").hidden ? a && a.pessoa ? v.de.get(a.pessoa).nome : G.sobre != null ? CAT[n.t].nome : null : null, m[0], m[1]); } } else G.sobre = null;
   const alvo = G.preso != null ? G.preso : G.sobre; if (alvo != null) U.uSel.value = alvo; const f0 = U.uSelF.value; U.uSelF.value = perseguir(f0, alvo != null ? 1 : 0, 14, dt); if (Math.abs(f0 - U.uSelF.value) > .004) G.suja = Math.max(G.suja || 0, 3);
@@ -147,6 +155,10 @@ function quadro(agora){
   G.efeitos.atualiza(fator ? dt : 0, G.t, v, G.sel, G.bonecos, fator, dt);
   if (!G.r.shadowMap.autoUpdate && G.nivel !== "leve"){ G.sombraT -= dt; if (G.sombraT <= 0){ G.sombraT = .4; G.r.shadowMap.needsUpdate = true; } }
   desenha(G.cam.cam); for (const p of v.gente){ const b = G.bonecos.get(p.id), q = G.cam.naTela(b.topo(G.v3)); G.tela.balao(p, q[0], q[1], q[2] < 1 && q[1] > 40 && p.esc > .6); } G.des.quadro(ms, performance.now() - t0);
+}
+// a rua aberta, ou a família a caminho: o tempo espera. Enquanto o telhado cai ainda é a casa que aparece; depois, só a miniatura
+function quadroRua(dt){
+  const B = G.bairro, mexe = B.passo(dt); G.tela.avisa(); G.des.pula(); if (!B.on) return false; if (mexe) G.suja = Math.max(G.suja || 0, 2); if (!(G.suja > 0)) return true; G.suja--; if (B.fase === "desce"){ G.cam.atualiza(dt); atualizaCasa(dt); desenha(G.cam.cam); } else B.maq.desenha(G.r); return true;
 }
 // construindo: a família espera fora de cena e só a casa é desenhada
 function quadroObra(dt, ms, t0){

@@ -1,6 +1,7 @@
 // Casinha 3D · o modo Construir: o gesto (dedo ou mouse), o que está na mão, as ferramentas de obra e o desfazer.
 // As regras do que cabe onde estão no projeto.js, a tela na vitrine.js e as linhas-guia no guias.js. Enquanto isso o tempo da família fica parado.
-import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo, CASAS } from "./planta.js?v=3";
+import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=3";
+import { PRONTAS } from "./casas.js?v=3";
 import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=3";
 import * as R from "./projeto.js?v=3";
 import { situa, MAO } from "./moveis.js?v=3";
@@ -278,7 +279,7 @@ export class Obra {
   tiraPrevia(){ const s = this.prev; if (!s) return; P.h = s.h; P.v = s.v; P.piso = s.piso; this.prev = null; this.sujo = 2; this.G.suja = Math.max(this.G.suja, 3); }
 
   // ---- casas prontas
-  trocaCasa(id){ this.usa({ t: "mao" }); CASAS.find(c => c.id === id).faz(); this.refaz(); if (this.marca()) this.avisa("casinha", "Casa nova no lugar. Não gostou? É só desfazer"); this.o.centro(); }
+  trocaCasa(id){ this.usa({ t: "mao" }); PRONTAS.find(c => c.id === id).faz(); this.refaz(); if (this.marca()) this.avisa("casinha", "Casa nova no lugar. Não gostou? É só desfazer"); this.o.centro(); }
 
   // ---- a frase de ajuda lá em cima
   dica(){

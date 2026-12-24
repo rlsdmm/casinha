@@ -22,16 +22,19 @@
       <div class="vels" id="vels" role="group" aria-label="Velocidade do tempo"></div>
     </div>
     <div class="topodir">
+      <button type="button" class="ficha construir rua" id="rua"></button>
       <button type="button" class="ficha construir" id="construir"></button>
       <button type="button" class="ficha liso" id="liso" aria-haspopup="dialog"></button>
     </div>
   </header>
   <div class="lateral ficha" id="lateral" role="group" aria-label="Câmera e paredes"></div>
   <div class="alto">
+    <div class="ficha lugar" id="lugar" role="status" hidden></div>
     <section class="ficha campainha" id="campainha" aria-label="Campainha" aria-live="polite" hidden></section>
     <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
   </div>
   <section id="obra"></section>
+  <section id="bairro" aria-label="A rua"></section>
   <section class="familia" aria-label="A família">
     <div class="fila" id="fila" role="group"></div>
     <div class="ficha painel">
