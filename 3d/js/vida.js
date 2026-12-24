@@ -16,7 +16,7 @@ export const VELS = [0, 1, 3, 8]; // pausa, normal, rápido, voando
 const NOITE = 36, PASSO = .1, ANDAR = 1.22, FILA = 8, NECS = Object.fromEntries(NEC.map(n => [n.id, n]));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // enquanto alguém está usando (ou a caminho), ninguém mais pega
-const SO_UM = { fogao: 1, churrasqueira: 1, cavalete: 1, violao: 1, fliperama: 1 }, PRIV = { privada: 1, chuveiro: 1, banheira: 1 }, CAMAS = ["camacasal", "camasolteiro"], SENTAR = ["cadeira", "poltrona", "sofa", "banco", "pufe"];
+const SEM_CORTE = { cumprimentar: 1, convidarentrar: 1, desculpa: 1, verdades: 1, brigar: 1, beijar: 1 }, SO_UM = { fogao: 1, churrasqueira: 1, cavalete: 1, violao: 1, fliperama: 1 }, PRIV = { privada: 1, chuveiro: 1, banheira: 1 }, CAMAS = ["camacasal", "camasolteiro"], SENTAR = ["cadeira", "poltrona", "sofa", "banco", "pufe"];
 const ASSUNTOS = ["sol", "prato", "tv", "livro", "nota", "flor", "estrela", "nuvem", "laranja", "blocos", "balanco", "carta"];
 const CARTAS = ["Uma carta da vó, com cheirinho de café", "Um cartão-postal da praia", "Só propaganda de pizza", "Um convite pra festa junina da rua", "Uma receita de bolo recortada do jornal", "Nada hoje. A caixa está vazia"];
 export const diaDaSemana = min => ["segunda", "terça", "quarta", "quinta", "sexta", "sábado", "domingo"][Math.floor(min / 1440) % 7];
@@ -285,10 +285,10 @@ export class Vida {
 
   // ---- um passo na vida de cada um
   vive(p, h){
-    p.vel = 0; if (p.some) return; if (p.desliza) return this.escorrega(p, h); if (p.pausa > 0){ p.pausa -= h; return; } if (p.par) return;
+    p.vel = 0; if (p.some) return; if (p.desliza) return this.escorrega(p, h); if (p.pausa > 0){ p.pausa -= h; return; } if (p.par){ if (p.par.b === p && p.s.cmd > p.par.ini && p.s.fila.some(a => !a.auto && a !== p.acao)) this.corta(p.par); return; }
     if (!p.acao){ const a = p.s.fila[0]; if (!a) return this.ocioso(p, h); return this.comeca(p, a); }
     const s = p.passos[p.k]; if (!s) return this.termina(p);
-    if (s.k === "ir") this.passoIr(p, s, h); else if (s.k === "irx") this.passoIrx(p, s, h); else if (s.k === "faz") this.passoFaz(p, s, h); else if (s.k === "ev"){ this.evento(p, s); if (p.acao) p.k++; } else if (s.k === "par"){ const q = this.de.get(s.com), o = { tipo: s.tipo, a: p, b: q, fase: "chega", t: 0, espera: 0, rep: 0 }; p.par = o; p.item = null; this.pares.push(o); }
+    if (s.k === "ir") this.passoIr(p, s, h); else if (s.k === "irx") this.passoIrx(p, s, h); else if (s.k === "faz") this.passoFaz(p, s, h); else if (s.k === "ev"){ this.evento(p, s); if (p.acao) p.k++; } else if (s.k === "par"){ const q = this.de.get(s.com), o = { tipo: s.tipo, a: p, b: q, fase: "chega", t: 0, espera: 0, rep: 0, ini: this.e.min }; p.par = o; p.item = null; this.pares.push(o); }
   }
   receita(p, a){
     if (a.a === "ir") return [{ k: "irx", x: a.x, z: a.z }]; const T = JUNTOS[a.a]; if (a.com && !this.de.has(a.com)) return this.nome(a.com) + " já não está aqui"; if (!T && !p.mora && !DE_VISITA.has(a.a) && !(ACOES[a.a] || {}).fora) return "Aqui " + p.nome + " é visita";
@@ -396,8 +396,13 @@ export class Vida {
   diz(o, nao){ // a frase do não
     const { b, tipo } = o; return b.nome + ({ magoa: " ainda está sentindo a briga", raiva: " virou a cara", humor: " não quis agora", comp: " tem compromisso e cortou o papo" }[nao] || { beijar: " desviou do beijo", namorar: " disse que ainda é cedo", pedircasamento: " disse que precisa pensar", morar: " prefere ficar na própria casa", dancarjunto: " não quis dançar", cantada: " achou a cantada péssima", paquerar: " não entrou no clima" }[tipo] || " não quis agora");
   }
+  // ordem de quem joga passa na frente de papo automático: a conversa acaba ali, sem ninguém ficar sentido
+  corta(o){
+    const a = o.a.acao, T = JUNTOS[o.tipo]; if (!a || !a.auto || SEM_CORTE[o.tipo]) return; if (["chega", "senta", "junta", "vira"].includes(o.fase)) return this.fimPar(o, "saiu"); if (o.fase !== "faz" || o.t < 1.6 || T.min - o.t < 2.2) return; if (o.fica || !o.c) this.fimPar(o); else { o.fase = "solta"; o.t = 0; }
+  }
+  cansou(o){ const { a, b } = o, s = b.acao && b.passos && b.passos[b.k]; return a.nome + " cansou de esperar " + b.nome + (b.tranca || (s && s.priv) ? " sair do banheiro" : ""); }
   prende(o){ // dá pra falar com ele agora? 1 = sim, 0 = espera, -1 = não
-    const b = o.b, s = b.acao && b.passos && b.passos[b.k]; if (b.par && b.par !== o) return 0; if (b.desliza) return 0; if (b.dormindo) return -1; if (s && s.k === "faz" && s.priv || b.tranca) return 0; b.par = o; o.preso = true; b.cam = null; if (s && (s.k === "ir" || s.k === "irx")) s.ini = 0; return 1;
+    const b = o.b, s = b.acao && b.passos && b.passos[b.k]; if (b.par && b.par !== o){ if (o.a.acao && !o.a.acao.auto) this.corta(b.par); return 0; } if (b.desliza) return 0; if (b.dormindo) return -1; if (s && s.k === "faz" && s.priv || b.tranca) return 0; b.par = o; o.preso = true; b.cam = null; if (s && (s.k === "ir" || s.k === "irx")) s.ini = 0; return 1;
   }
   arranja(o){
     const { a, b } = o, T = JUNTOS[o.tipo], sb = b.acao && b.passos[b.k]; o.t = 0; o.segue = sb && sb.k === "faz" && sb.soc && T.sentado ? sb : null; o.volta = b.vaga || (b.usa && sb && sb.k === "faz" ? this.posto(...b.usa.split(":").map((x, i) => i ? +x : x)) : null);
@@ -414,15 +419,15 @@ export class Vida {
     if (!d) d = [Math.sin(rumo(c)), Math.cos(rumo(c))]; o.c = c; o.d = d; o.g = g; o.fase = "junta"; if (b.vaga) this.levanta(b, c[0], c[1]); o.rotas = 0;
   }
   parAnda(o, h){
-    const { a, b } = o, T = JUNTOS[o.tipo]; if (a.desliza || a.pausa > 0 || (o.preso && (b.desliza || b.pausa > 0))) return; o.t += h; a.vel = 0; if (o.preso) b.vel = 0;
+    if (o.a.par !== o) return; const { a, b } = o, T = JUNTOS[o.tipo], quer = a.acao && !a.acao.auto; if (a.desliza || a.pausa > 0 || (o.preso && (b.desliza || b.pausa > 0))) return; o.t += h; a.vel = 0; if (o.preso) b.vel = 0;
     const olhar = (p, q) => { p.olha = q.id; };
     if (o.fase === "chega"){
       const d = dist(a, b), junto = lugar(a.x, a.z) === lugar(b.x, b.z); olhar(a, b);
       if (junto && (d < 1.6 || (T.sentado && a.vaga && b.vaga && d < 2.4))){
-        const r = this.prende(o); if (r < 0) return this.fimPar(o, "dormindo"); if (!r){ o.espera += h; a.cam = null; if (!a.vaga) this.vira(a, Math.atan2(b.x - a.x, b.z - a.z), h); if (o.espera > 14) this.fimPar(o, "ocupado"); return; }
+        const r = this.prende(o); if (r < 0) return this.fimPar(o, "dormindo"); if (!r){ o.espera += h; a.cam = null; if (!a.vaga) this.vira(a, Math.atan2(b.x - a.x, b.z - a.z), h); if (o.espera > (quer ? 45 : 14)) this.fimPar(o, this.cansou(o)); return; }
         if ((o.nao = this.aceita(o))){ o.fase = "recusa"; o.t = 0; return; } if (T.sentado && a.vaga && a.vaga.assento && b.vaga){ o.fase = "faz"; o.t = 0; const s = b.acao && b.passos[b.k]; o.segue = s && s.k === "faz" && s.soc ? s : null; o.fica = true; return; } if (a.vaga){ this.levanta(a, b.x, b.z); } return this.arranja(o);
       }
-      if (a.vaga) return this.levanta(a, b.x, b.z); if (b.dormindo) return this.fimPar(o, "dormindo"); if (b.tranca && d < 3.4){ o.espera += h; a.cam = null; if (o.espera > 25) this.fimPar(o, "ocupado"); return; }
+      if (a.vaga) return this.levanta(a, b.x, b.z); if (b.dormindo) return this.fimPar(o, "dormindo"); if (b.tranca && d < 3.4){ o.espera += h; a.cam = null; if (o.espera > (quer ? 45 : 25)) this.fimPar(o, this.cansou(o)); return; }
       o.rep -= h; if (!a.cam || !a.cam.length || o.rep <= 0){ o.rep = 1.4; const r = b.vaga ? this.chegada(a, b.vaga) : { cam: this.rota(a, b.x, b.z) }; if (!r || !r.cam) return this.fimPar(o, "caminho"); a.cam = r.cam; } if (o.t > 70) return this.fimPar(o, "caminho"); this.anda(a, h); return;
     }
     if (o.segue) this.passoFaz(b, o.segue, o.segue.t < o.segue.min - .2 ? h : 0, true); const cara = (p, q) => this.vira(p, Math.atan2(q.x - p.x, q.z - p.z), h);
