@@ -1,35 +1,38 @@
 // Casinha 3D · a partida: monta tudo, junta a vida (regras) com o desenho e cuida de cada quadro.
-import { WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, PCFShadowMap } from "./tres.js?v=1";
-import { clamp, perseguir, difAng, paraLocal, guardado, TAU } from "./base.js?v=1";
-import { MOVEIS, LAMPADAS, CERCAS, PAREDES, LOTE, CHAO_FORA } from "./planta.js?v=1";
-import { CAT } from "./catalogo.js?v=1";
-import { FAMILIA, CASAIS } from "./familia.js?v=1";
-import { Mapa } from "./mapa.js?v=1";
-import { Vida } from "./vida.js?v=1";
-import { U } from "./materiais.js?v=1";
-import { texturaDePadroes } from "./padroes.js?v=1";
-import { Luz } from "./luz.js?v=1";
-import { Casa } from "./casa.js?v=1";
-import { Moveis, decoraParedes } from "./moveis.js?v=1";
-import { Camera } from "./camera.js?v=1";
-import { Pessoa } from "./gente.js?v=1";
-import { Efeitos } from "./efeitos.js?v=1";
-import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=1";
-import { Tela, faixa } from "./tela.js?v=1";
+import { WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, PCFShadowMap } from "./tres.js?v=2";
+import { clamp, perseguir, difAng, paraLocal, guardado, TAU } from "./base.js?v=2";
+import { P, CERCAS, LOTE, CHAO_FORA, PE_DIREITO, casaDoComeco, carrega, temPiso, OX, OZ, NI, Q } from "./planta.js?v=2";
+import { CAT, VAOS } from "./catalogo.js?v=2";
+import { corDe } from "./tintas.js?v=2";
+import { FAMILIA, CASAIS } from "./familia.js?v=2";
+import { Mapa } from "./mapa.js?v=2";
+import { Vida } from "./vida.js?v=2";
+import { U } from "./materiais.js?v=2";
+import { texturaDePadroes } from "./padroes.js?v=2";
+import { Luz } from "./luz.js?v=2";
+import { Casa, alturaDoVao } from "./casa.js?v=2";
+import { Moveis, decoraParedes, situa } from "./moveis.js?v=2";
+import { Camera } from "./camera.js?v=2";
+import { Pessoa } from "./gente.js?v=2";
+import { Efeitos } from "./efeitos.js?v=2";
+import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=2";
+import { Tela, faixa } from "./tela.js?v=2";
 
-const FRENTE = PAREDES.findIndex(p => p.de[1] === 9 && p.ate[1] === 9); // parede da rua: a luzinha da porta some junto com ela
 const $ = id => document.getElementById(id), respira = () => new Promise(r => setTimeout(r, 0)), G = {}; const cv = $("cena");
 
 function veste(ficha, n){ const r = ficha.roupas && ficha.roupas[n || 0]; return Object.assign({}, ficha.ap, r); }
+// na água: camiseta sem manga e short, pé no chão
+function deBanho(ap){ return Object.assign({}, ap, { cima: { t: "regata", c: ap.cima.c }, baixo: { t: "short", c: ap.cima.c2 || (ap.baixo && ap.baixo.c) || "#3f62b0" }, sapato: ap.pele, sola: ap.pele, meia: null }); }
+function abreCasa(){ const t = guardado.le("casa"); if (t) try { return carrega(t); } catch (e){ console.warn("casa guardada não abriu", e); guardado.grava("casa-antes", t); } return casaDoComeco(); }
 function estadoGuardado(){ try { const e = JSON.parse(guardado.le("familia")); if (e && e.v === 1 && FAMILIA.every(f => e.p[f.id] && Number.isFinite(e.p[f.id].x))) return e; } catch (x){} return null; }
 
 async function abre(){
   let r; try { r = new WebGLRenderer({ canvas: cv, antialias: guardado.le("nivel") !== "leve", powerPreference: "high-performance", stencil: false }); } catch (e){ window.casinhaErro("Este aparelho não conseguiu ligar o 3D. Atualize o navegador ou confira se a aceleração de vídeo está ligada nas configurações dele."); return; }
   G.r = r; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; r.setPixelRatio(1); const gl = r.getContext(); let placa = ""; try { const x = gl.getExtension("WEBGL_debug_renderer_info"); placa = String(gl.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : gl.RENDERER)); } catch (e){}
   await respira(); const cena = G.cena = new Scene(); cena.background = new Color("#92d6cd"); U.uPadroes.value = texturaDePadroes(Math.min(4, r.capabilities.getMaxAnisotropy())); await respira();
-  const casa = G.casa = new Casa(decoraParedes); cena.add(casa.grupo); await respira(); const moveis = G.moveis = new Moveis(MOVEIS, LAMPADAS); cena.add(moveis.grupo); await respira(); const luz = G.luz = new Luz(cena); luz.prepara(MOVEIS, LAMPADAS); await respira();
-  const vida = G.vida = new Vida(FAMILIA, MOVEIS, new Mapa(MOVEIS, CERCAS), estadoGuardado() || Vida.nova(FAMILIA, CASAIS)); G.bonecos = new Map(); for (const p of vida.gente){ const b = new Pessoa(Object.assign({}, p.f, { ap: veste(p.f, p.s.roupa) })); b.roupa = p.s.roupa || 0; G.bonecos.set(p.id, b); cena.add(b.grupo); await respira(); }
-  G.efeitos = new Efeitos(cena, MOVEIS, vida); const s = guardado.le("quem"); G.sel = vida.de.has(s) ? s : vida.gente[0].id;
+  abreCasa(); const casa = G.casa = new Casa(); cena.add(casa.grupo); await respira(); const moveis = G.moveis = new Moveis(); cena.add(moveis.grupo); G.luz = new Luz(cena); G.efeitos = new Efeitos(cena); G.mapa = new Mapa(P.moveis, CERCAS); monta(); await respira();
+  const vida = G.vida = new Vida(FAMILIA, G.mapa, estadoGuardado() || Vida.nova(FAMILIA, CASAIS)); G.bonecos = new Map(); for (const p of vida.gente){ const b = new Pessoa(Object.assign({}, p.f, { ap: veste(p.f, p.s.roupa) })); b.roupa = String(p.s.roupa || 0); G.bonecos.set(p.id, b); cena.add(b.grupo); await respira(); }
+  const s = guardado.le("quem"); G.sel = vida.de.has(s) ? s : vida.gente[0].id;
   G.cam = new Camera(cv, { toque, paira: (x, y) => { G.mouse = x < 0 ? null : [x, y]; }, pega: () => { G.mouse = null; G.tela.etiqueta(null); } }); G.des = new Desempenho(aplicaNivel, placa); G.placa = placa;
   G.tela = new Tela({ vida, manda, escolhe, desempenho: G.des, gira: d => { G.cam.gira(-d * Math.PI / 4); }, zoom: f => G.cam.zoom(f), paredes: () => { const o = ["auto", "baixas", "inteiras"]; casa.modo = o[(o.indexOf(casa.modo) + 1) % 3]; guardado.grava("paredes", casa.modo); G.suja = 60; }, segue: () => segue(!G.cam.seguir), centro: () => centro(), testa, recomeca: () => { guardado.grava("familia", null); G.semSalvar = true; location.reload(); }, fechou: () => { G.preso = null; } });
   const pw = guardado.le("paredes"); if (["auto", "baixas", "inteiras"].includes(pw)) casa.modo = pw; $("tela").hidden = false; tamanho(); addEventListener("resize", tamanho); if (typeof ResizeObserver === "function") new ResizeObserver(tamanho).observe(document.querySelector(".familia"));
@@ -37,13 +40,20 @@ async function abre(){
   window.casinhaAbriu = true; $("abre").classList.add("foi"); setTimeout(() => $("abre").remove(), 600); if (!guardado.le("viu")) G.tela.dica(matchMedia("(pointer: coarse)").matches, () => guardado.grava("viu", "1")); requestAnimationFrame(quadro);
 }
 
+// ---- a casa mudou (ou acabou de abrir): refaz tudo que sai da planta. na = Set de peças que estão na mão de quem constrói
+function monta(na){
+  situa(P.moveis); G.casa.refaz(m => decoraParedes(m, na)); G.moveis.refaz(P.moveis, P.lampadas); G.luz.prepara(P.moveis, P.lampadas); G.luzT = 0; G.mapa.refaz(P.moveis, CERCAS); G.efeitos.refaz(); if (G.vida) G.vida.casaMudou(); if (G.r) G.r.shadowMap.needsUpdate = true; G.sombraT = 0; G.suja = 20;
+}
+// o pedaço do terreno que interessa: a casa; sem casa, o terreno
+function area(){ let r = null; P.piso.forEach((s, k) => { if (!s) return; const x = OX + k % NI * Q, z = OZ + (k / NI | 0) * Q; r = r ? [Math.min(r[0], x), Math.min(r[1], z), Math.max(r[2], x + Q), Math.max(r[3], z + Q)] : [x, z, x + Q, z + Q]; }); return r || [LOTE.x0 + 1.5, LOTE.z0 + 1.5, LOTE.x1 - 1.5, LOTE.z1 - 2]; }
+
 // ---- tamanho da tela, qualidade e enquadramento
 function tamanho(){ const w = innerWidth, h = innerHeight; G.w = w; G.h = h; if (!G.cam) return; const f = document.querySelector(".familia").getBoundingClientRect(), tel = w <= 700; G.cam.tamanho(w, h); G.cam.margens(tel ? { l: 0, r: 0, t: 66, b: Math.max(0, h - f.top) } : { l: 0, r: 60, t: 56, b: Math.max(0, h - f.top) * .62 }); resolucao(); G.suja = 5; }
 function resolucao(){ const N = NIVEIS[G.nivel || "media"], px = Math.min(devicePixelRatio || 1, N.px) * (G.escala || 1); if (Math.abs(px - (G.px || 0)) > .004 || G.rw !== G.w || G.rh !== G.h){ G.px = px; G.rw = G.w; G.rh = G.h; G.r.setPixelRatio(px); G.r.setSize(G.w, G.h, false); } }
 function aplicaNivel(n, e){
   const N = NIVEIS[n], s = G.luz.sol; G.nivel = n; G.escala = e; if (G.w) resolucao(); s.castShadow = !!N.sombra; if (N.sombra && s.shadow.mapSize.x !== N.sombra){ s.shadow.mapSize.set(N.sombra, N.sombra); if (s.shadow.map){ s.shadow.map.dispose(); s.shadow.map = null; } } G.r.shadowMap.autoUpdate = N.viva; G.r.shadowMap.needsUpdate = true; G.sombraT = 0; for (const b of G.bonecos.values()){ b.malha.castShadow = N.viva; b.maos.E.castShadow = b.maos.D.castShadow = N.viva; b.sombra.visible = !N.viva; } G.suja = 10;
 }
-function centro(ja){ const tel = G.w <= 700 && G.h > G.w; if (ja){ G.cam.gaz = tel ? 1.12 : .62; G.cam.gel = tel ? .86 : .78; } G.cam.enquadra(tel ? [.2, .2, 12.8, 9.4] : [-.6, -.4, 13.8, 9.8], ja); }
+function centro(ja){ const tel = G.w <= 700 && G.h > G.w; if (ja){ G.cam.gaz = tel ? 1.12 : .62; G.cam.gel = tel ? .86 : .78; } const [a, b, c, d] = area(); G.cam.enquadra(tel ? [a + .2, b + .2, c - .2, d + .4] : [a - .6, b - .4, c + .8, d + .8], ja); }
 function segue(liga){ G.cam.seguir = liga ? () => G.vida.de.get(G.sel) : null; if (liga && G.cam.gd > 20) G.cam.gd = 15; }
 function escolhe(id, botao){ const p = G.vida.de.get(id), igual = id === G.sel; G.sel = id; guardado.grava("quem", id); const v = G.cam.naTela(G.v3.set(p.x, p.y + .8, p.z)); if ((igual && botao) || v[0] < 30 || v[0] > G.w - 30 || v[1] < 60 || v[1] > G.h - G.cam.margem.b){ const s = G.cam.seguir; G.cam.gx = p.x; G.cam.gz = p.z; if (igual && botao) G.cam.gd = Math.min(G.cam.gd, 14); G.cam.seguir = s; } G.pintar = 1; G.suja = 5; }
 function manda(c){ const k = G.vida.aplicar(c); G.pintar = 1; G.suja = 5; return k; }
@@ -56,16 +66,21 @@ function caixa(o, d, c, w, a, p, y0){ // entrada do raio numa caixa virada
 function pega(px, py, dedo){
   const { o, d } = G.cam.raio(px, py), fo = dedo ? .1 : .02; let r = null, t = 1e9;
   for (const p of G.vida.gente){ const po = p.vaga ? p.vaga.pose : "pe", cr = p.idade === "crianca", h = (cr ? 1.18 : 1.72) * (po === "senta" || po === "balanco" ? .82 : po === "chao" ? .55 : 1), k = po === "deita" ? caixa(o, d, { x: p.x, z: p.z, ry: p.ry }, .75, .5, 1.7, p.y + .45) : caixa(o, d, { x: p.x, z: p.z, ry: p.ry }, .5 + fo, h, .5 + fo, p.y); if (k != null && k - .5 < t){ t = k - .5; r = { pessoa: p.id }; } }
-  for (const m of MOVEIS){ const c = CAT[m.t]; if (c.chao) continue; const k = m.t === "arvore" ? caixa(o, d, m, 1.9, 2.7, 1.9, m.y + .9) : caixa(o, d, m, m.w + fo, m.h, m.d + fo, m.y); if (k != null && k < t){ t = k; r = { movel: m.id }; } }
-  let kc = (0 - o.y) / d.y, x = o.x + d.x * kc, z = o.z + d.z * kc; const fora = x < 0 || x > 13 || z < 0 || z > 9; if (fora){ kc = (CHAO_FORA - o.y) / d.y; x = o.x + d.x * kc; z = o.z + d.z * kc; } if (kc < t){ t = kc; r = x > LOTE.x0 && x < LOTE.x1 && z > LOTE.z0 && z < LOTE.z1 ? { chao: [x, z] } : null; }
-  // parede de pé na frente esconde o que está atrás (porta e janela deixam passar)
-  PAREDES.forEach((p, i) => { const dt = p.de[1] === p.ate[1], f = dt ? p.de[1] : p.de[0], v = dt ? d.z : d.x; if (Math.abs(v) < 1e-6) return; const k = (f - (dt ? o.z : o.x)) / v; if (k <= 0 || k > t - .12) return; const s = dt ? o.x + d.x * k : o.z + d.z * k, y = o.y + d.y * k, a = dt ? p.de[0] : p.de[1], b = dt ? p.ate[0] : p.ate[1]; if (s < a || s > b || y < 0 || y > Math.min(G.casa.cortes[i], 2.5)) return; if (p.vaos.some(q => s > q.em && s < q.em + q.l && y > (q.t === "porta" ? 0 : q.y0 || .85) && y < (q.y1 || 2.1))) return; r = null; }); return r;
+  for (const m of P.moveis){ const c = CAT[m.t]; if (c.chao || c.parede) continue; const k = m.t === "arvore" ? caixa(o, d, m, 1.9, 2.7, 1.9, m.y + .9) : caixa(o, d, m, m.w + fo, m.h, m.d + fo, m.y); if (k != null && k < t){ t = k; r = { movel: m.id }; } }
+  const [kc, x, z] = noChao(o, d); if (kc < t){ t = kc; r = x > LOTE.x0 && x < LOTE.x1 && z > LOTE.z0 && z < LOTE.z1 ? { chao: [x, z] } : null; }
+  return tapado(o, d, t) ? null : r;
+}
+// onde o raio bate no chão: no piso da casa ou, um degrau abaixo, no quintal
+function noChao(o, d){ let k = -o.y / d.y, x = o.x + d.x * k, z = o.z + d.z * k; if (!temPiso(x, z)){ k = (CHAO_FORA - o.y) / d.y; x = o.x + d.x * k; z = o.z + d.z * k; } return [k, x, z]; }
+// parede de pé na frente esconde o que está atrás (porta e janela deixam passar)
+function tapado(o, d, t){
+  for (const p of P.trechos){ const dt = p.deitada, f = p.fixo, v = dt ? d.z : d.x; if (Math.abs(v) < 1e-6) continue; const k = (f - (dt ? o.z : o.x)) / v; if (k <= 0 || k > t - .12) continue; const s = dt ? o.x + d.x * k : o.z + d.z * k, y = o.y + d.y * k; if (s < p.s0 || s > p.s1 || y < 0 || y > Math.min(G.casa.cortes[p.g], PE_DIREITO)) continue; if (p.vaos.some(q => { const [y0, y1] = alturaDoVao(q); return s > q.em && s < q.em + q.l && y > y0 && y < y1; })) continue; return true; } return false;
 }
 function toque(x, y, e){
   if (G.teste) return; const T = G.tela, V = G.vida, a = pega(x, y, e.tipo !== "mouse"); if (!a) return T.fechaMenu(); const p = V.de.get(G.sel), faz = o => ({ nome: o.nome, ic: o.ic, pode: o.pode, motivo: o.motivo, fn: () => manda({ t: "fazer", p: p.id, a: o.a, m: o.m, com: o.com }) });
   if (a.chao){ const vai = () => manda({ t: "ir", p: p.id, x: a.chao[0], z: a.chao[1] }); if (e.botao === 2) return vai(); G.preso = null; return T.menu("Chão", [{ nome: p.nome + " vem pra cá", ic: "pes", fn: vai }], x, y); }
   if (a.pessoa){ const q = V.de.get(a.pessoa); if (q === p) return T.menu(p.nome, V.opcoes(p.id, { eu: 1 }).map(faz), x, y); const R = V.rel(p, q), l = [["Amizade", R.am, "#3fb98f"]]; if (R.casal) l.push(["Amor", R.ro, "#e2588a"]); return T.menu(q.nome, [{ nome: "Comandar " + q.nome, ic: "certo", fn: () => escolhe(q.id) }, ...V.opcoes(p.id, { pessoa: q.id }).map(faz)], x, y, l); }
-  const m = MOVEIS.find(v => v.id === a.movel), ops = V.opcoes(p.id, { movel: m.id }), c = CAT[m.t]; G.preso = m.n; T.menu(c.nome, ops.map(faz), x, y);
+  const m = V.mv.get(a.movel), ops = V.opcoes(p.id, { movel: m.id }), c = CAT[m.t]; G.preso = m.n; T.menu(c.nome, ops.map(faz), x, y);
 }
 function teclado(){
   addEventListener("keydown", e => { if (e.ctrlKey || e.metaKey || e.altKey || $("ajustes").open || G.teste) return; const k = e.key.toLowerCase(), emBotao = e.target.closest && e.target.closest("button"); const c = G.cam; if (k === " " && !emBotao){ e.preventDefault(); manda({ t: "vel", v: G.vida.e.vel ? 0 : G.velAnt || 1 }); } else if (k === "1" || k === "2" || k === "3") manda({ t: "vel", v: +k }); else if (k === "0") manda({ t: "vel", v: 0 }); else if (k === "q") c.gira(-.4); else if (k === "e") c.gira(.4); else if (k === "+" || k === "=") c.zoom(.85); else if (k === "-") c.zoom(1.18); else if (k === "f") segue(!c.seguir); else if (k === "n"){ const g = G.vida.gente, i = g.findIndex(p => p.id === G.sel); escolhe(g[(i + 1) % g.length].id); } else if (!emBotao && ["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)){ e.preventDefault(); c.arrasta(k === "arrowleft" ? 60 : k === "arrowright" ? -60 : 0, k === "arrowup" ? 60 : k === "arrowdown" ? -60 : 0); } });
@@ -84,30 +99,35 @@ function retratos(so){
 
 // ---- cada quadro
 function atualizaCasa(dt, ja){
-  const v = G.vida, min = G.teste && G.teste.min != null ? G.teste.min : v.e.min; G.min = min; const E = v.casa(); G.luzT = (G.luzT || 0) - dt; if (G.luzT <= 0 || ja){ G.luzT = .3; G.luz.acende(G.teste && G.teste.min != null ? new Set(LAMPADAS.map(l => l.id)) : v.luzes()); } G.luz.atualiza(min, ja ? 0 : dt); G.cena.background.copy(G.luz.fundo); if (G.casa.fundo) G.casa.fundo.material.color.copy(G.luz.fundo);
-  for (const p of G.casa.portas) if (!p.frente && p.z === 3) p.fechada = E.tranca; G.casa.atualiza(G.cam.az, ja ? 0 : dt, v.gente); G.moveis.frente = G.casa.cortes[FRENTE]; G.moveis.atualiza(dt, G.t || 0, G.luz, E); return E;
+  const v = G.vida, min = G.teste && G.teste.min != null ? G.teste.min : v.e.min; G.min = min; G.luzT = (G.luzT || 0) - dt; if (G.luzT <= 0 || ja){ G.luzT = .3; G.luz.acende(G.teste && G.teste.min != null ? new Set(P.lampadas.map(l => l.id)) : v.luzes()); } G.luz.atualiza(min, ja ? 0 : dt); G.cena.background.copy(G.luz.fundo); if (G.casa.fundo) G.casa.fundo.material.color.copy(G.luz.fundo);
+  const tr = v.trancados(); for (const p of G.casa.portas) p.fechada = tr.size > 0 && (tr.has(p.a) || tr.has(p.b)); G.casa.atualiza(G.cam.az, ja ? 0 : dt, v.gente); G.moveis.atualiza(dt, G.t || 0, G.luz, v, G.casa.cortes);
 }
 function quadro(agora){
   if (G.morto) return; requestAnimationFrame(quadro); if (document.hidden) return; if (!G.ant){ G.ant = agora; return; } const ms = agora - G.ant; if (ms < 10.5) return; G.ant = agora; const t0 = performance.now(), dt = Math.min(ms / 1000, .1), v = G.vida; G.t = (G.t || 0) + dt; if (v.e.vel) G.velAnt = v.e.vel;
   if (G.teste) passoTeste(dt, ms); const fator = v.fator(); v.passo(dt); const mexe = G.cam.atualiza(dt); if (mexe || fator) G.suja = Math.max(G.suja || 0, 12);
   // mouse parado em cima de alguma coisa
-  if (G.mouse && !G.teste){ const m = G.mouse; G.mouseT = (G.mouseT || 0) - dt; if (G.mouseT <= 0){ G.mouseT = .06; const a = pega(m[0], m[1]); const n = a && a.movel ? MOVEIS.find(q => q.id === a.movel) : null; G.sobre = n && (CAT[n.t].vagas.length || CAT[n.t].cadeira || v.opcoes(G.sel, { movel: n.id }).length) ? n.n : null; cv.classList.toggle("mira", G.sobre != null || !!(a && a.pessoa)); G.tela.etiqueta($("menu").hidden ? a && a.pessoa ? v.de.get(a.pessoa).nome : G.sobre != null ? CAT[n.t].nome : null : null, m[0], m[1]); } } else G.sobre = null;
+  if (G.mouse && !G.teste){ const m = G.mouse; G.mouseT = (G.mouseT || 0) - dt; if (G.mouseT <= 0){ G.mouseT = .06; const a = pega(m[0], m[1]); const n = a && a.movel ? v.mv.get(a.movel) : null; G.sobre = n && (CAT[n.t].vagas.length || CAT[n.t].cadeira || v.opcoes(G.sel, { movel: n.id }).length) ? n.n : null; cv.classList.toggle("mira", G.sobre != null || !!(a && a.pessoa)); G.tela.etiqueta($("menu").hidden ? a && a.pessoa ? v.de.get(a.pessoa).nome : G.sobre != null ? CAT[n.t].nome : null : null, m[0], m[1]); } } else G.sobre = null;
   const alvo = G.preso != null ? G.preso : G.sobre; if (alvo != null) U.uSel.value = alvo; const f0 = U.uSelF.value; U.uSelF.value = perseguir(f0, alvo != null ? 1 : 0, 14, dt); if (Math.abs(f0 - U.uSelF.value) > .004) G.suja = Math.max(G.suja || 0, 3);
   G.pintaT = (G.pintaT || 0) - dt; if (G.pintaT <= 0 || G.pintar){ G.pintaT = .16; G.pintar = 0; G.tela.pinta(G.sel, G.casa.modo, !!G.cam.seguir, G.des.juizo()); if (!G.teste && (G.t || 0) - (G.fotoT || 0) > 1) for (const f of G.tela.fichas) if (f.h !== f.porta.dataset.h){ G.fotoT = G.t || 0; retratos(f.p.id); break; } }
   G.salvaT = (G.salvaT || 0) + dt; if (G.salvaT > 8){ G.salvaT = 0; salva(); }
   if (!(G.suja > 0)){ G.des.pula(); return; } G.suja--; // tempo parado e câmera quieta: não gasta bateria redesenhando a mesma coisa
-  const E = atualizaCasa(dt); for (const p of v.gente){ const b = G.bonecos.get(p.id), e = v.visual(p); if ((p.s.roupa || 0) !== b.roupa){ b.roupa = p.s.roupa || 0; b.monta(veste(p.f, b.roupa)); b.malha.castShadow = NIVEIS[G.nivel].viva; retratos(p.id); } e.vel *= fator; if (p.vaga && p.vaga.t === "cadeira" && e.item && !p.desliza) e.item = e.item.startsWith("prato") ? "garfo" : e.item === "sanduba" ? null : e.item; b.atualiza(fator ? dt : 0, e, fator); }
-  G.efeitos.atualiza(fator ? dt : 0, G.t, v, E, G.sel, G.bonecos, fator, dt);
+  atualizaCasa(dt); for (const p of v.gente){
+    const b = G.bonecos.get(p.id), e = v.visual(p), agua = !!p.vaga && !p.desliza && (p.vaga.pose === "banheira" || !!p.vaga.g.agua), k = (p.s.roupa || 0) + (agua ? "~" : ""); if (k !== b.roupa){ const ap = veste(p.f, p.s.roupa), foto = parseInt(b.roupa) !== (p.s.roupa || 0); b.roupa = k; b.monta(agua ? deBanho(ap) : ap); b.malha.castShadow = NIVEIS[G.nivel].viva; if (foto) retratos(p.id); }
+    e.vel *= fator; if (p.vaga && p.vaga.mesa && e.item && !p.desliza) e.item = e.item.startsWith("prato") ? "garfo" : e.item === "sanduba" ? null : e.item; if (e.item === "violao"){ const s = p.passos && p.passos[p.k], m = s && s.liga && v.mv.get(s.liga), c = m && corDe(m, "mad"); if (c) e.item += c.slice(c.indexOf("#")); }
+    b.atualiza(p.mudou ? 1 : fator ? dt : 0, e, fator); p.mudou = 0; // levantou no susto (o móvel saiu do lugar): já aparece na pose nova
+  }
+  G.efeitos.atualiza(fator ? dt : 0, G.t, v, G.sel, G.bonecos, fator, dt);
   if (!G.r.shadowMap.autoUpdate && G.nivel !== "leve"){ G.sombraT -= dt; if (G.sombraT <= 0){ G.sombraT = .4; G.r.shadowMap.needsUpdate = true; } }
   desenha(G.cam.cam); for (const p of v.gente){ const b = G.bonecos.get(p.id), q = G.cam.naTela(b.topo(G.v3)); G.tela.balao(p, q[0], q[1], q[2] < 1 && q[1] > 40); } G.des.quadro(ms, performance.now() - t0);
 }
 G.v3 = new Vector3();
 
 // ---- o teste de 15 segundos: a casa toda girando, um cômodo de perto e a noite com as luzes acesas
-const PARTES = [{ nome: "A casa inteira", seg: 5, d: 1 }, { nome: "De pertinho", seg: 5, d: .34, x: 3.4, z: 6 }, { nome: "De noite, luzes acesas", seg: 5, d: .62, x: 6.5, z: 4.5, min: 21 * 60 }];
+const PARTES = [{ nome: "A casa inteira", seg: 5, d: 1 }, { nome: "De pertinho", seg: 5, d: .34, comodo: 1 }, { nome: "De noite, luzes acesas", seg: 5, d: .62, min: 21 * 60 }];
+function meioDe(p){ const g = p.comodo && P.comodos.reduce((a, c) => !a || c.area > a.area ? c : a, null), [a, b, c, d] = g ? g.r : area(); return [(a + c) / 2, (b + d) / 2]; }
 function testa(){ const c = G.cam; salva(); G.teste = { i: -1, t: 0, q: [], todos: [], partes: [], cam: { x: c.gx, z: c.gz, az: c.gaz, el: c.gel, d: c.gd, s: c.seguir }, vel: G.vida.e.vel, d0: G.w <= 700 ? 44 : 36, tudo: 0 }; if (!G.vida.e.vel) G.vida.e.vel = 1; c.seguir = null; G.des.preso = true; G.tela.teste(0, "Preparando o teste"); }
 function passoTeste(dt, ms){
-  const T = G.teste, c = G.cam, total = PARTES.reduce((s, p) => s + p.seg, 0); G.suja = 20; T.t += dt; T.tudo += dt; const p = PARTES[T.i]; if (p && T.t > .7) T.q.push(ms); if (!p ? T.t > .4 : T.t > p.seg){ if (p){ T.partes.push({ nome: p.nome, c: Desempenho.conta(T.q) }); T.todos.push(...T.q); } T.i++; T.t = 0; T.q = []; const n = PARTES[T.i]; if (!n) return fimTeste(); T.min = n.min; c.gd = c.d = T.d0 * n.d; c.gx = c.x = n.x == null ? 6.5 : n.x; c.gz = c.z = n.z == null ? 5 : n.z; c.gel = c.el = .8; }
+  const T = G.teste, c = G.cam, total = PARTES.reduce((s, p) => s + p.seg, 0); G.suja = 20; T.t += dt; T.tudo += dt; const p = PARTES[T.i]; if (p && T.t > .7) T.q.push(ms); if (!p ? T.t > .4 : T.t > p.seg){ if (p){ T.partes.push({ nome: p.nome, c: Desempenho.conta(T.q) }); T.todos.push(...T.q); } T.i++; T.t = 0; T.q = []; const n = PARTES[T.i]; if (!n) return fimTeste(); T.min = n.min; c.gd = c.d = T.d0 * n.d; [c.gx, c.gz] = meioDe(n); c.x = c.gx; c.z = c.gz; c.gel = c.el = .8; }
   c.gaz = c.az = T.cam.az + T.tudo * .52; const n = PARTES[T.i]; G.tela.teste(clamp((T.tudo - .4) / total, 0, 1), n ? n.nome : "Preparando o teste");
 }
 function fimTeste(){
@@ -116,4 +136,4 @@ function fimTeste(){
 }
 
 abre().catch(e => { console.error(e); window.casinhaErro("Deu um erro ao montar a casa. Recarregue a página; se continuar, me avise com um print desta tela. (" + (e && e.message || e) + ")"); });
-window.casinha = G; // pra testar de fora
+G.monta = monta; window.casinha = G; // pra testar de fora

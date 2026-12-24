@@ -1,9 +1,9 @@
 // Casinha 3D · a tela por cima da casa: relógio, retratos, necessidades, fila, menus, avisos e ajustes. HTML comum, sem desenhar nada em 3D.
-import { I } from "./icones.js?v=1";
-import { NEC } from "./acoes.js?v=1";
-import { VELS, diaDaSemana } from "./vida.js?v=1";
-import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=1";
-import { guardado, clamp } from "./base.js?v=1";
+import { I } from "./icones.js?v=2";
+import { NEC } from "./acoes.js?v=2";
+import { VELS, diaDaSemana } from "./vida.js?v=2";
+import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=2";
+import { guardado, clamp } from "./base.js?v=2";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };

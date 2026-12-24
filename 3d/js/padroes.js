@@ -1,9 +1,9 @@
 // Casinha 3D · estampas feitas na hora (tábua, azulejo, grama, tecido...). Cada uma é um quadrado de 2 m em tons de cinza
 // que multiplica a cor do vértice: cinza médio não muda nada, claro clareia, escuro escurece. Todas moram numa textura só.
-import { DataArrayTexture, RedFormat, UnsignedByteType, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter } from "./tres.js?v=1";
-import { clamp, mist, suave, sorteio, TAU } from "./base.js?v=1";
+import { DataArrayTexture, RedFormat, UnsignedByteType, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter } from "./tres.js?v=2";
+import { clamp, mist, suave, sorteio, TAU } from "./base.js?v=2";
 
-export const PAD = { liso: 0, tabua: 1, azulejo: 2, pastilha: 3, grama: 4, listra: 5, ripa: 6, tijolo: 7, tecido: 8, estrela: 9, madeira: 10, folha: 11, cimento: 12, flor: 13 };
+export const PAD = { liso: 0, tabua: 1, azulejo: 2, pastilha: 3, grama: 4, listra: 5, ripa: 6, tijolo: 7, tecido: 8, estrela: 9, madeira: 10, folha: 11, cimento: 12, flor: 13, xadrez: 14, bolinha: 15, florzinha: 16, coracao: 17, losango: 18, espinha: 19, marmore: 20, pedra: 21, caquinho: 22, ladrilho: 23 };
 const T = 256;
 
 function ruido(per, sem, perY = per){
@@ -15,12 +15,17 @@ function ruido(per, sem, perY = per){
   };
 }
 const borda = (f, larg) => Math.min(f, 1 - f) < larg ? 1 : 0; // perto da emenda?
+// pedaços quebrados: a célula mais perto e a distância até a emenda. n = pedaços por lado (um ponto sorteado em cada quadradinho)
+function cacos(n, sem){
+  const r = sorteio(sem), P = Array.from({ length: n * n }, () => [.15 + r() * .7, .15 + r() * .7, r()]);
+  return (u, v) => { const x = u * n, y = v * n, i = Math.floor(x), j = Math.floor(y); let a = 9, b = 9, t = 0; for (let q = -1; q <= 1; q++) for (let p = -1; p <= 1; p++){ const c = P[((j + q + n) % n) * n + (i + p + n) % n], d = Math.hypot(i + p + c[0] - x, j + q + c[1] - y); if (d < a){ b = a; a = d; t = c[2]; } else if (d < b) b = d; } return [b - a, t]; };
+}
 
 function desenhos(){
   const fino = ruido(128, 1), medio = ruido(24, 2), largo = ruido(6, 3), veio = ruido(5, 4, 90), veio2 = ruido(9, 5, 40), pano = ruido(64, 6), salpico = ruido(90, 7);
   const tom = n => { const r = sorteio(n * 7919 + 13); r(); return r(); };
   // folhas: cada ponto pertence à folha mais perto
-  const rf = sorteio(77), folhas = Array.from({ length: 150 }, () => [rf(), rf(), rf()]);
+  const pedras = cacos(7, 55), quebrados = cacos(13, 56), rf = sorteio(77), folhas = Array.from({ length: 150 }, () => [rf(), rf(), rf()]);
   return {
     liso: (u, v) => 1 + (medio(u, v) - .5) * .05 + (fino(u, v) - .5) * .05,
     tabua: (u, v) => {
@@ -60,7 +65,18 @@ function desenhos(){
     flor: (u, v) => {
       let k = 1 + (fino(u, v) - .5) * .03; const n = 4, i = Math.floor(u * n), j = Math.floor(v * n), x = u * n - i - .5 + ((j % 2) - .5) * .4, y = v * n - j - .5, a = Math.atan2(x, y), r = Math.hypot(x, y);
       if (r < .1 + .05 * Math.cos(a * 5)) k *= r < .045 ? 1.16 : .86; return k;
-    }
+    },
+    xadrez: (u, v) => { const n = 20, a = Math.floor(u * n) % 2, b = Math.floor(v * n) % 2; return (a + b === 2 ? .8 : a + b ? .94 : 1.1) * (1 + (pano(u, v) - .5) * .05); },
+    bolinha: (u, v) => { const n = 16, j = Math.floor(v * n), a = u * n + (j % 2) * .5, x = a - Math.floor(a) - .5, y = v * n - j - .5; return (Math.hypot(x, y) < .23 ? 1.2 : .97) * (1 + (pano(u, v) - .5) * .04); },
+    florzinha: (u, v) => { const n = 12, j = Math.floor(v * n), a = u * n + (j % 2) * .5, x = a - Math.floor(a) - .5, y = v * n - j - .5, g = Math.atan2(x, y), r = Math.hypot(x, y); return (r < .09 ? .8 : r < .24 + .09 * Math.cos(g * 5) ? 1.2 : .97) * (1 + (pano(u, v) - .5) * .04); },
+    coracao: (u, v) => { const n = 9, j = Math.floor(v * n), a = u * n + (j % 2) * .5, x = (a - Math.floor(a) - .5) * 3.3, y = (.5 - (v * n - j)) * -3.3 + .15, q = x * x + y * y - .55; return (q * q * q - x * x * y * y * y < 0 ? 1.18 : .97) * (1 + (fino(u, v) - .5) * .03); },
+    losango: (u, v) => { const n = 8, a = (u + v) * n, b = (u - v) * n, i = Math.floor(a), j = Math.floor(b), f = a - i, g = b - j; return (borda(f, .03) || borda(g, .03) ? 1.14 : ((i + j) % 2 + 2) % 2 ? .93 : 1.04) * (1 + (fino(u, v) - .5) * .03); },
+    // taco em espinha de peixe: tábuas de 1 por 4 deitadas e em pé
+    espinha: (u, v) => { const n = 16, x = u * n, y = v * n, i = Math.floor(x), j = Math.floor(y), k = ((i - j) % 8 + 8) % 8, dt = k < 4, at = dt ? k : k - 4, o = dt ? x - i : y - j, fx = dt ? (at + o) / 4 : (3 - at + o) / 4, fy = dt ? y - j : x - i, t = tom(dt ? ((i - at + 64) % 16) * 7 + j * 13 : i * 11 + ((j - 3 + at + 64) % 16) * 5 + 99); return (borda(fy, .045) || borda(fx, .012) ? .76 : 1) * (1 + (t - .5) * .2 + (dt ? veio(u, v) : veio(v, u)) * .1 - .05); },
+    marmore: (u, v) => { const n = 4, f = u * n % 1, g = v * n % 1; if (borda(f, .008) || borda(g, .008)) return .86; const w = Math.abs(Math.sin((u * 2 + v * 3 + (largo(u, v) - .5) * 1.7 + (medio(u, v) - .5) * .35) * TAU)); return 1.03 - suave(.09, 0, w) * .13 - suave(.5, 0, w) * .03 + (largo(v, u) - .5) * .05; },
+    pedra: (u, v) => { const [d, t] = pedras(u, v); return (d < .07 ? .72 : 1 + suave(.07, .3, d) * .05) * (1 + (t - .5) * .22 + (salpico(u, v) - .5) * .1); },
+    caquinho: (u, v) => { const [d, t] = quebrados(u, v); return d < .09 ? 1.16 : (t < .16 ? .72 : t < .32 ? 1.1 : .97) * (1 + (t * 7 % 1 - .5) * .08); },
+    ladrilho: (u, v) => { const n = 8, x = Math.abs(u * n % 1 - .5) * 2, y = Math.abs(v * n % 1 - .5) * 2, r = Math.hypot(x, y), q = Math.hypot(1 - x, 1 - y), a = Math.atan2(x, y); if (x > .965 || y > .965) return .88; return r < .16 ? 1.18 : r < .5 + .16 * Math.cos(a * 4) ? .8 : q < .34 ? .84 : q < .46 ? 1.16 : 1.05; }
   };
 }
 // lâminas de grama: risquinhos claros e escuros, sorteados uma vez

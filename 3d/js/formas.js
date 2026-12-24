@@ -1,17 +1,20 @@
 // Casinha 3D · massinha de modelar: caixas com quina arredondada, cilindros, bolas, almofadas e cápsulas viram uma malha só.
 // Tudo que aparece no jogo é feito com isto (nenhum modelo de fora). A cor vai em cada vértice, então uma casa inteira
 // de móveis é um desenho só pra placa de vídeo.
-import { BufferGeometry, BufferAttribute, Color, Euler, Matrix4, Quaternion, Vector3 } from "./tres.js?v=1";
-import { TAU, clamp, mist } from "./base.js?v=1";
+import { BufferGeometry, BufferAttribute, Color, Euler, Matrix4, Quaternion, Vector3 } from "./tres.js?v=2";
+import { TAU, clamp, mist } from "./base.js?v=2";
+import { PAD } from "./padroes.js?v=2";
 
 const cores = new Map();
+// cor = "#ef7f6d", ou com estampa junto: "flor#ef7f6d". A estampa vai atrás da cor (em .k) mesmo quando ela clareia ou escurece
 export function cor(c){
   if (Array.isArray(c)) return c;
-  let r = cores.get(c); if (!r){ const k = new Color(c); r = [k.r, k.g, k.b]; cores.set(c, r); }
+  let r = cores.get(c); if (!r){ const i = typeof c === "string" ? c.indexOf("#") : 0, k = new Color(i > 0 ? c.slice(i) : c); r = [k.r, k.g, k.b]; if (i > 0 && PAD[c.slice(0, i)] != null) r.k = PAD[c.slice(0, i)]; cores.set(c, r); }
   return r;
 }
-export const mesclar = (a, b, k) => { a = cor(a); b = cor(b); return [mist(a[0], b[0], k), mist(a[1], b[1], k), mist(a[2], b[2], k)]; };
-export const escuro = (c, k = .2) => { c = cor(c); return [c[0] * (1 - k), c[1] * (1 - k), c[2] * (1 - k)]; };
+const herda = (r, a) => { if (a.k != null) r.k = a.k; return r; };
+export const mesclar = (a, b, k) => { a = cor(a); b = cor(b); return herda([mist(a[0], b[0], k), mist(a[1], b[1], k), mist(a[2], b[2], k)], a); };
+export const escuro = (c, k = .2) => { c = cor(c); return herda([c[0] * (1 - k), c[1] * (1 - k), c[2] * (1 - k)], c); };
 export const claro = (c, k = .25) => mesclar(c, 0xffffff, k);
 export const vivo = (c, k = 1.6) => cor(c).map(v => Math.min(1, v * k + .002 * k)); // mais luz sem desbotar (cabelo, pele)
 
@@ -20,8 +23,9 @@ const V = new Vector3(), N = new Vector3();
 
 export class Molde {
   // marca = número gravado em cada vértice (peça da mobília ou trecho da parede); camada = estampa do padroes.js (0 = lisa)
+  // sel = número da peça presa na parede, escondido na fração da estampa (é como ela acende quando escolhida)
   // osso = função (x, y, z) -> [i, j, pesoDeJ], só pros bonecos
-  constructor(){ this.p = []; this.n = []; this.c = []; this.i = []; this.a = []; this.si = []; this.sw = []; this.marca = 0; this.camada = 0; this.osso = null; this.M = [new Matrix4()]; }
+  constructor(){ this.p = []; this.n = []; this.c = []; this.i = []; this.a = []; this.si = []; this.sw = []; this.marca = 0; this.camada = 0; this.sel = 0; this.osso = null; this.M = [new Matrix4()]; }
   get m(){ return this.M[this.M.length - 1]; }
   em(x, y, z, fn, ry = 0, rx = 0, rz = 0, s = 1){
     const k = new Matrix4().compose(new Vector3(x, y, z), new Quaternion().setFromEuler(new Euler(rx, ry, rz, "YXZ")), new Vector3(s, s, s));
@@ -31,7 +35,7 @@ export class Molde {
   poe(pos, nor, idx, c, o = {}){
     const base = this.p.length / 3, n = pos.length / 3, k = cor(c), topo = o.topo ? cor(o.topo) : null, m = this.m;
     let y0 = Infinity, y1 = -Infinity; for (let i = 0; i < n; i++){ const y = pos[i * 3 + 1]; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    const alt = y1 - y0, ao = alt < .03 ? 0 : o.ao != null ? o.ao : .16, est = o.camada != null ? o.camada : this.camada;
+    const alt = y1 - y0, ao = alt < .03 ? 0 : o.ao != null ? o.ao : .16, est = (k.k != null ? k.k : o.camada != null ? o.camada : this.camada) + this.sel;
     for (let i = 0; i < n; i++){
       V.set(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); N.set(nor[i * 3], nor[i * 3 + 1], nor[i * 3 + 2]);
       const t = alt ? (V.y - y0) / alt : 1, f = 1 - ao * (1 - t) * (1 - t), cc = o.pinta ? cor(o.pinta(V.x, V.y, V.z)) : topo ? mesclar(k, topo, clamp(t, 0, 1)) : k;
@@ -142,6 +146,13 @@ export class Molde {
       const a = u * TAU, b = (v - .5) * Math.PI, k = Math.cos(b), sn = Math.sin(a), hx = sn * sn * sn, hy = (13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a)) / 16;
       return [cx + hx * k * s, cy + hy * k * s, cz + Math.sin(b) * s * .42];
     }, o.nu || 20, o.nv || 6, c, Object.assign({}, o, { meio: [cx, cy, cz] })));
+  }
+  // cópia enxuta do que foi feito até aqui, pra montar muitas vezes sem calcular de novo
+  solta(){ return { p: new Float32Array(this.p), n: new Float32Array(this.n), c: new Float32Array(this.c), e: Float32Array.from({ length: this.a.length / 2 }, (_, i) => this.a[i * 2 + 1]), i: new Uint32Array(this.i) }; }
+  // cola uma dessas cópias aqui, girada em pé
+  cola(g, x, y, z, ry = 0){
+    const base = this.p.length / 3, c = Math.cos(ry), s = Math.sin(ry), { p, n } = g; for (let k = 0, v = 0; k < p.length; k += 3, v++){ const a = p[k], b = p[k + 2], d = n[k], e = n[k + 2]; this.p.push(x + a * c + b * s, y + p[k + 1], z - a * s + b * c); this.n.push(d * c + e * s, n[k + 1], -d * s + e * c); this.c.push(g.c[k], g.c[k + 1], g.c[k + 2]); this.a.push(this.marca, g.e[v] + this.sel); }
+    for (const k of g.i) this.i.push(base + k); return this;
   }
   get triangulos(){ return this.i.length / 3; }
   geo(){

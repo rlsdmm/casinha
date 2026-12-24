@@ -1,10 +1,13 @@
 // Casinha 3D · as pessoas: um corpo de massinha com esqueleto, montado a partir de uma ficha (pele, cabelo, roupa, idade).
 // Nenhuma animação gravada: cada pose é uma conta (poses.js) e o corpo persegue a pose, então toda troca sai macia.
-import { SkinnedMesh, Skeleton, Bone, Group, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture, Vector3 } from "./tres.js?v=1";
-import { Molde, cor, mesclar, escuro, claro, vivo } from "./formas.js?v=1";
-import { material } from "./materiais.js?v=1";
-import { TAU, clamp, mist, suave, perseguir, difAng, girarPara } from "./base.js?v=1";
-import { C as K, N_CANAIS, posar } from "./poses.js?v=1";
+import { SkinnedMesh, Skeleton, Bone, Group, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture, Vector3 } from "./tres.js?v=2";
+import { Molde, cor, mesclar, escuro, claro, vivo } from "./formas.js?v=2";
+import { material } from "./materiais.js?v=2";
+import { TAU, clamp, mist, suave, perseguir, difAng, girarPara } from "./base.js?v=2";
+import { C as K, N_CANAIS, posar } from "./poses.js?v=2";
+import { D } from "./pecas.js?v=2";
+import { BASE, comPaleta } from "./tintas.js?v=2";
+import "./pecas2.js?v=2";
 
 export const O = { quadril: 0, tronco: 1, cabeca: 2, bracoE: 3, anteE: 4, bracoD: 5, anteD: 6, coxaE: 7, canelaE: 8, coxaD: 9, canelaD: 10, peE: 11, peD: 12, olhos: 13, sorriso: 14, boca: 15, sobE: 16, sobD: 17, cabelo: 18 };
 const PAI = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9, 8, 10, 2, 2, 2, 2, 2, 2];
@@ -138,12 +141,17 @@ const ITENS = {
   regador: m => { m.cilindro(.07, .075, .13, 0, -.16, .02, "#2f8f8a", { n: 12 }); m.capsula([0, -.12, .08], [0, -.03, .22], .014, .012, "#2f8f8a", { nu: 6 }); m.cilindro(.014, .034, .03, 0, -.03, .22, "#f2b441", { n: 10, rx: .9 }); m.capsula([0, -.03, .06], [0, .01, .0], .01, .01, "#256f6c", { nu: 5 }); m.capsula([0, .01, .0], [0, -.04, -.05], .01, .01, "#256f6c", { nu: 5 }); },
   pincel: m => { m.capsula([0, -.03, 0], [0, .05, .09], .006, .006, "#c98f5c", { nu: 5 }); m.bola(.011, .02, .011, 0, .06, .1, "#ef7f6d", { nu: 6, nv: 5 }); },
   escova: m => { m.caixa(.012, .012, .13, 0, 0, .04, "#5a8fd6", { r: .005 }); m.caixa(.013, .018, .03, 0, .01, .09, "#fffaf2", { r: .003 }); },
+  pipoca: m => { m.cilindro(.045, .066, .11, 0, -.03, 0, "#fff6ea", { n: 14, r: .004 }); for (let i = 0; i < 7; i++){ const a = i / 7 * TAU; m.caixa(.024, .108, .006, Math.sin(a) * .056, -.028, Math.cos(a) * .056, "#e4513f", { r: 0, ry: a, rx: -.19, ao: 0 }); } for (let i = 0; i < 15; i++){ const a = i * 2.4, r = Math.sqrt(i / 15) * .056; m.bola(.02, .017, .02, Math.sin(a) * r, .086 + (1 - i / 15) * .022, Math.cos(a) * r, i % 3 ? "#fff3cf" : "#ffe08a", { nu: 6, nv: 4 }); } },
+  fatia: m => { m.torno([[0, 0, 0, -1], [.05, 0, 0, -1], [.09, .015, .5, .8], [.05, .008, 0, 1], [0, .008, 0, 1]], 0, 0, 0, "#fffaf2", { n: 12 }); for (const [y, h, c] of [[.012, .02, "#c98f5c"], [.032, .008, "#fff3e0"], [.04, .02, "#c98f5c"], [.06, .012, "#f59bb0"]]) m.caixa(.05, h, .095, 0, y, 0, c, { r: .003 }); m.bola(.013, .013, .013, 0, .08, .02, "#d9402f", { nu: 7, nv: 5 }); },
+  maca: m => { m.bola(.036, .034, .036, 0, -.012, .02, "#d9402f", { nu: 11, nv: 8 }); m.capsula([0, .018, .02], [.006, .036, .02], .003, .003, "#6e4a3a", { nu: 4 }); m.bola(.014, .004, .008, .014, .03, .02, "#6fae5c", { nu: 6, nv: 4 }); },
+  laranja: m => { m.bola(.036, .035, .036, 0, -.012, .02, "#f59a2f", { nu: 11, nv: 8 }); m.bola(.005, .003, .005, 0, .022, .02, "#6fae5c", { nu: 5, nv: 3 }); },
+  violao: (m, c) => comPaleta(Object.assign({}, BASE, { mad: c || BASE.mad }), () => D._violao(m)),
   bloco: m => m.caixa(.07, .07, .07, 0, -.05, .03, "#ef7f6d", { r: .008 }),
   sacola: m => { m.caixa(.2, .26, .1, 0, -.3, 0, "#f2b441", { r: .02 }); m.capsula([-.05, -.05, 0], [0, 0, 0], .006, .006, "#8f5f41", { nu: 4 }); m.capsula([.05, -.05, 0], [0, 0, 0], .006, .006, "#8f5f41", { nu: 4 }); }
 };
-const NA_ESQ = { prato: 1, sanduba: 1, livro: 2 }; // 1 = mão esquerda, 2 = no meio das duas
+const NA_ESQ = { prato: 1, sanduba: 1, pipoca: 1, fatia: 1, livro: 2 }; // 1 = mão esquerda, 2 = no meio das duas
 const geosItem = {}; let matItem = null, texSombra = null;
-const pegaItem = n => geosItem[n] || (geosItem[n] = (() => { const m = new Molde(); ITENS[n](m); return m.geo(); })());
+const pegaItem = n => geosItem[n] || (geosItem[n] = (() => { const m = new Molde(), i = n.indexOf("#"); ITENS[i > 0 ? n.slice(0, i) : n](m, i > 0 ? n.slice(i) : null); return m.geo(); })());
 
 export class Pessoa {
   constructor(ficha){
@@ -158,11 +166,11 @@ export class Pessoa {
     const { m, E } = corpo(ap), crian = ap.idade === "crianca"; this.E = E; this.triangulos = m.triangulos; const P = [[0, E.quadril, 0], [0, E.cintura, 0], [0, E.pesc, 0], [E.ox, E.ombro - (crian ? .03 : .046), 0], [E.ox + .012, E.cotovelo, 0], [-E.ox, E.ombro - (crian ? .03 : .046), 0], [-E.ox - .012, E.cotovelo, 0], [E.qx, E.quadril - .01, 0], [E.qx * 1.02, E.joelho, 0], [-E.qx, E.quadril - .01, 0], [-E.qx * 1.02, E.joelho, 0], [E.qx * 1.02, E.torn, -.008], [-E.qx * 1.02, E.torn, -.008], [0, E.cab + .006, 0], [0, E.cab - .078 * E.cr[0] / .165, E.cr[2] * .8], [0, E.cab - .076 * E.cr[0] / .165, E.cr[2] * .8], [.064 * E.cr[0] / .165, E.cab + .06, E.cr[2] * .85], [-.064 * E.cr[0] / .165, E.cab + .06, E.cr[2] * .85], [0, E.cab + .05, -E.cr[2] * .5]];
     const B = this.ossos = P.map(() => new Bone()); P.forEach((p, i) => { const a = PAI[i] < 0 ? [0, 0, 0] : P[PAI[i]]; B[i].position.set(p[0] - a[0], p[1] - a[1], p[2] - a[2]); B[i].rotation.order = "YXZ"; if (PAI[i] >= 0) B[PAI[i]].add(B[i]); }); this.repouso = P;
     B[0].updateMatrixWorld(true); const s = new SkinnedMesh(m.geo(), this.mat); s.add(B[0]); s.bind(new Skeleton(B)); s.castShadow = true; s.receiveShadow = true; s.frustumCulled = false; this.malha = s; this.grupo.add(s);
-    for (const l of ["E", "D"]){ const g = new Mesh(pegaItem("copo"), matItem); g.visible = false; g.castShadow = true; g.position.set((l === "E" ? 1 : -1) * .004, E.pulso - E.cotovelo - E.mao * 1.1, E.mao * .5); B[l === "E" ? O.anteE : O.anteD].add(g); this.maos[l] = g; }
+    for (const l of ["E", "D"]){ const g = new Mesh(pegaItem("copo"), matItem); g.visible = false; g.castShadow = true; g.position.set((l === "E" ? 1 : -1) * .004, E.pulso - E.cotovelo - E.mao * 1.1, E.mao * .5); B[l === "E" ? O.anteE : O.anteD].add(g); this.maos[l] = g; } const colo = this.maos.C = new Mesh(pegaItem("copo"), matItem); colo.visible = false; colo.castShadow = true; colo.scale.setScalar(crian ? .7 : .92); colo.rotation.set(-.08, .1, -1.2); B[O.tronco].add(colo); // o violão vai no colo, não na mão
     this.item = null;
   }
   segura(item){
-    if (item === this.item) return; this.item = item; const { E: e, D: d } = this.maos; e.visible = d.visible = false; if (!item) return; const [a, b] = item.split("+");
+    if (item === this.item) return; this.item = item; const { E: e, D: d, C: c } = this.maos; e.visible = d.visible = c.visible = false; if (!item) return; if (item.startsWith("violao")){ c.geometry = pegaItem(item); c.visible = true; return; } const [a, b] = item.split("+");
     for (const n of [a, b]) if (n){ const g = NA_ESQ[n] ? e : d; g.geometry = pegaItem(n); g.visible = true; g.rotation.set(0, 0, 0); g.userData.nome = n; }
   }
   // e = { pose, gesto, x, y, z, ry, vel, h, olha: [x, y, z] | null, ... }
@@ -173,7 +181,7 @@ export class Pessoa {
     if (e.olha){ const dx = e.olha[0] - e.x, dz = e.olha[2] - e.z, a = clamp(difAng(e.ry + this.T[K.ry], Math.atan2(dx, dz)), -1.15, 1.15), alt = (e.olha[1] - (e.y || 0)) - (this.E.cab + this.T[K.y]), b = clamp(-Math.atan2(alt, Math.max(Math.hypot(dx, dz), .3)), -.6, .7), k = e.olhaK == null ? .85 : e.olhaK; this.T[K.cay] = mist(this.T[K.cay], a * .85, k); this.T[K.cax] = mist(this.T[K.cax], b * .8, k * .8); }
     const vel = e.pose === "anda" ? 20 : e.rapido || 9, A = this.A, T = this.T; for (let i = 0; i < N_CANAIS; i++) A[i] = perseguir(A[i], T[i], i >= K.boca && i <= K.sob ? 22 : vel, dt * Math.max(1, Math.min(acel, 2.5)));
     this.pisca -= dt; if (this.pisca < 0) this.pisca = 1.6 + Math.random() * 3.6; const fecha = this.pisca < .11 ? 0 : 1; this.olhoK = perseguir(this.olhoK, Math.min(fecha, T[K.olho]), 34, dt);
-    this.velC = perseguir(this.velC, clamp(difAng(this.dirAnt, e.ry) / Math.max(dt, .008), -4, 4), 6, dt); this.dirAnt = e.ry; this.aplica(e.pose === "anda" ? 1 : .3); this.segura(e.item || null); const d = this.maos.D, es = this.maos.E; // prato fica deitado, não importa o braço
+    this.velC = perseguir(this.velC, clamp(difAng(this.dirAnt, e.ry) / Math.max(dt, .008), -4, 4), 6, dt); this.dirAnt = e.ry; this.aplica(e.pose === "anda" ? 1 : .3); this.segura(e.item || null); const d = this.maos.D, es = this.maos.E, co = this.maos.C; if (co.visible){ const k = this.E.quadril / .825; co.position.set(-.235 * k, (e.pose === "senta" ? .035 : -.055) * k, this.E.prof[3] + .05); } // prato fica deitado, não importa o braço
     if (es.visible){ const n = es.userData.nome, q = A[K.bEx] + A[K.aEx] + A[K.trx] + A[K.rx]; es.rotation.set(-q + (n === "livro" ? .75 : 0), 0, 0); es.position.x = n === "livro" ? -.13 : .004; es.position.z = n === "livro" ? .1 : this.E.mao * .5; }
     if (d.visible){ const n = d.userData.nome, q = A[K.bDx] + A[K.aDx] + A[K.trx] + A[K.rx]; d.rotation.set(n === "copo" || n === "caneca" || n === "regador" ? -q * .85 + (e.verte || 0) : n === "celular" ? 1.3 : 0, 0, 0); }
     this.sombra.position.y = (e.chaoY || 0) - (e.y || 0) + .012;

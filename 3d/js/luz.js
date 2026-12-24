@@ -1,10 +1,10 @@
 // Casinha 3D · a luz: sol e céu conforme a hora do jogo, e o mapa de luz visto de cima (abajur que não atravessa parede,
 // sombrinha de contato embaixo dos móveis). O mapa é calculado uma vez e só refeito quando uma lâmpada acende ou apaga.
-import { DirectionalLight, HemisphereLight, Color, DataTexture, RGBAFormat, UnsignedByteType, LinearFilter, ClampToEdgeWrapping, Vector3 } from "./tres.js?v=1";
-import { clamp, mist, suave, perseguir, paraLocal } from "./base.js?v=1";
-import { LOTE, PAREDES, ESPESSURA } from "./planta.js?v=1";
-import { CAT, tamanho } from "./catalogo.js?v=1";
-import { U } from "./materiais.js?v=1";
+import { DirectionalLight, HemisphereLight, Color, DataTexture, RGBAFormat, UnsignedByteType, LinearFilter, ClampToEdgeWrapping, Vector3 } from "./tres.js?v=2";
+import { clamp, mist, suave, perseguir, paraLocal } from "./base.js?v=2";
+import { LOTE, P, ESPESSURA } from "./planta.js?v=2";
+import { CAT, VAOS, medida } from "./catalogo.js?v=2";
+import { U } from "./materiais.js?v=2";
 
 // hora: [cor do sol, força, céu, chão, força do ambiente, fundo, lâmpadas 0..1]
 const HORAS = [
@@ -40,18 +40,16 @@ export class Luz {
   z(j){ return LOTE.z0 + (j + .5) / MH * (LOTE.z1 - LOTE.z0); }
   // paredes que barram a luz (porta e janela deixam passar) e a sombra de contato
   prepara(moveis, lampadas){
-    const px = (LOTE.x1 - LOTE.x0) / MW, barra = this.barra = new Uint8Array(MW * MH), ao = new Float32Array(MW * MH), e = ESPESSURA / 2 + px * .3;
+    const px = (LOTE.x1 - LOTE.x0) / MW, barra = new Uint8Array(MW * MH), ao = new Float32Array(MW * MH), e = ESPESSURA / 2 + px * .3;
     const I = x => clamp(Math.floor((x - LOTE.x0) / px), 0, MW - 1), J = z => clamp(Math.floor((z - LOTE.z0) / px), 0, MH - 1);
     const caixa = (x0, z0, x1, z1, fn) => { for (let j = J(z0); j <= J(z1); j++) for (let i = I(x0); i <= I(x1); i++) fn(j * MW + i, this.x(i), this.z(j)); };
-    for (const p of PAREDES){
-      const dt = p.de[1] === p.ate[1], s0 = dt ? p.de[0] : p.de[1], s1 = dt ? p.ate[0] : p.ate[1], f = dt ? p.de[1] : p.de[0]; let a = s0 - e;
-      const risca = (u, v) => dt ? caixa(u, f - e, v, f + e, k => { barra[k] = 1; ao[k] = 1; }) : caixa(f - e, u, f + e, v, k => { barra[k] = 1; ao[k] = 1; });
-      for (const v of [...p.vaos].sort((m, n) => m.em - n.em)){ risca(a, v.em); a = v.em + v.l; if (v.t === "janela") dt ? caixa(v.em, f - e, a, f + e, k => ao[k] = 1) : caixa(f - e, v.em, f + e, a, k => ao[k] = 1); }
-      risca(a, s1 + e);
+    for (const t of P.trechos){
+      const f = t.fixo, tira = (u, v, fn) => t.deitada ? caixa(u, f - e, v, f + e, fn) : caixa(f - e, u, f + e, v, fn), risca = (u, v) => tira(u, v, k => { barra[k] = 1; ao[k] = 1; }); let a = t.s0 - e;
+      for (const v of t.vaos){ risca(a, v.em); a = v.em + v.l; if (!VAOS[v.t].porta) tira(v.em, a, k => ao[k] = 1); } risca(a, t.s1 + e);
     }
     for (const mv of moveis){
-      const c = CAT[mv.t]; if (c.chao) continue; const [w, d] = tamanho(mv), r = Math.hypot(w, d) / 2 + .1, forca = c.h > .8 ? .95 : .8;
-      caixa(mv.x - r, mv.z - r, mv.x + r, mv.z + r, (k, x, z) => { const [a, b] = paraLocal(mv, x, z); if (Math.abs(a) < w / 2 && Math.abs(b) < d / 2) ao[k] = Math.max(ao[k], forca); });
+      const c = CAT[mv.t]; if (c.chao || c.parede || mv.sobre) continue; const [w, d, h] = medida(mv), r = Math.hypot(w, d) / 2 + .1, forca = h > .8 ? .95 : .8;
+      caixa(mv.x - r, mv.z - r, mv.x + r, mv.z + r, (k, x, z) => { const [a, b] = paraLocal(mv, x, z); if (c.redonda ? Math.hypot(a, b) < w / 2 : Math.abs(a) < w / 2 && Math.abs(b) < d / 2) ao[k] = Math.max(ao[k], forca); });
     }
     let A = ao, B = new Float32Array(MW * MH); const R = 3; // três borrões de caixa = quase um borrão redondo
     for (let v = 0; v < 3; v++){
@@ -61,18 +59,23 @@ export class Luz {
       [A, B] = [B, A];
     }
     for (let k = 0; k < A.length; k++) this.dados[k * 4 + 3] = 255 * (1 - .46 * suave(0, 1, A[k] * 1.15));
-    // cada lâmpada: até onde a luz chega sem parede no meio
-    this.lamps = lampadas.map(l => {
-      const i0 = I(l.x - l.raio), i1 = I(l.x + l.raio), j0 = J(l.z - l.raio), j1 = J(l.z + l.raio), W = i1 - i0 + 1, H = j1 - j0 + 1, luz = new Float32Array(W * H), li = (l.x - LOTE.x0) / px, lj = (l.z - LOTE.z0) / px;
-      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){
-        const dx = this.x(i) - l.x, dz = this.z(j) - l.z, d = Math.hypot(dx, dz) / l.raio; if (d >= 1 || barra[j * MW + i]) continue;
-        const n = Math.ceil(Math.max(Math.abs(i - li), Math.abs(j - lj)) / 1.2); let ok = true;
-        for (let k = 1; k < n; k++){ const t = k / n; if (barra[Math.floor(lj + (j + .5 - lj) * t) * MW + Math.floor(li + (i + .5 - li) * t)]){ ok = false; break; } }
-        if (ok) luz[(j - j0) * W + i - i0] = (1 - d * d) * (1 - d * d) / (1 + d * d * 2.2);
+    // cada lâmpada: até onde a luz chega sem parede no meio. Se as paredes não mudaram, o que já foi calculado continua valendo
+    let h = 7; for (let k = 0; k < barra.length; k++) h = (Math.imul(h, 31) + barra[k]) | 0; if (h !== this.desenhoParede){ this.desenhoParede = h; this.feitas = new Map(); }
+    const antes = new Map(this.lamps.map(l => [l.id, l])), usadas = new Map(); this.lamps = lampadas.map(l => {
+      const chave = [l.x.toFixed(2), l.z.toFixed(2), l.raio].join(); let g = this.feitas.get(chave);
+      if (!g){
+        const i0 = I(l.x - l.raio), i1 = I(l.x + l.raio), j0 = J(l.z - l.raio), j1 = J(l.z + l.raio), W = i1 - i0 + 1, H = j1 - j0 + 1, luz = new Float32Array(W * H), li = (l.x - LOTE.x0) / px, lj = (l.z - LOTE.z0) / px;
+        for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){
+          const dx = this.x(i) - l.x, dz = this.z(j) - l.z, d = Math.hypot(dx, dz) / l.raio; if (d >= 1 || barra[j * MW + i]) continue;
+          const n = Math.ceil(Math.max(Math.abs(i - li), Math.abs(j - lj)) / 1.2); let ok = true;
+          for (let k = 1; k < n; k++){ const t = k / n; if (barra[Math.floor(lj + (j + .5 - lj) * t) * MW + Math.floor(li + (i + .5 - li) * t)]){ ok = false; break; } }
+          if (ok) luz[(j - j0) * W + i - i0] = (1 - d * d) * (1 - d * d) / (1 + d * d * 2.2);
+        }
+        g = { i0, j0, W, H, luz };
       }
-      return Object.assign({ i0, j0, W, H, luz, k: 0, alvo: 0, rgb: new Color(l.cor) }, l);
+      usadas.set(chave, g); const v = antes.get(l.id); return Object.assign({ k: v ? v.k : 0, alvo: v ? v.alvo : 0, rgb: new Color(l.cor) }, l, g);
     });
-    this.pinta(); this.barra = null;
+    this.feitas = usadas; this.pinta();
   }
   // liga e desliga: quem = Set de ids acesos
   acende(quem){ for (const l of this.lamps) l.alvo = quem.has(l.id) ? 1 : 0; }

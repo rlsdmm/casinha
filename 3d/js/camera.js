@@ -1,9 +1,9 @@
 // Casinha 3D · a câmera: gira em volta da casa, aproxima e passeia. Mouse, toque, trackpad e teclado caem todos nos mesmos quatro números.
 //  · um dedo ou botão esquerdo arrasta a casa; dois dedos aproximam, giram e inclinam; botão direito (ou Shift) gira
 //  · rodinha aproxima; no trackpad, dois dedos pro lado giram
-import { PerspectiveCamera, Vector3 } from "./tres.js?v=1";
-import { clamp, perseguir, difAng, TAU } from "./base.js?v=1";
-import { LOTE } from "./planta.js?v=1";
+import { PerspectiveCamera, Vector3 } from "./tres.js?v=2";
+import { clamp, perseguir, difAng, TAU } from "./base.js?v=2";
+import { LOTE } from "./planta.js?v=2";
 
 const EL_MIN = .38, EL_MAX = 1.38, FOV = 26;
 export class Camera {

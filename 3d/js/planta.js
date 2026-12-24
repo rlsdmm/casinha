@@ -1,116 +1,145 @@
-// Casinha 3D · a planta: terreno, cômodos, paredes, portas, janelas e onde cada móvel fica. Só dados, em metros.
+// Casinha 3D · a planta: o terreno, a casa do começo e a casa de agora (a que muda no modo Construir). Só dados e contas, sem desenho. Em metros.
+// O terreno é um papel quadriculado de meio metro: parede mora na linha, piso mora no quadradinho. Cômodo ninguém desenha: é o que ficou cercado de parede.
 // ry é o giro do móvel: 0 olha pro sul (rua), PI/2 pro leste, PI pro norte, -PI/2 pro oeste.
+import { CAT, VAOS, luzDe, usoDe } from "./catalogo.js?v=2";
+import { paraMundo } from "./base.js?v=2";
+
 const N = Math.PI, L = Math.PI / 2, S = 0, O = -Math.PI / 2;
-export const PE_DIREITO = 2.5, ESPESSURA = .16;
+export const PE_DIREITO = 2.5, ESPESSURA = .16, ALT_PORTA = 2.05, JANELA = [.88, 2.05];
 export const LOTE = { x0: -3.6, z0: -2.4, x1: 16.4, z1: 13.4 };
-export const CHAO_FORA = -.07; // o quintal fica um degrauzinho abaixo
-
-export const COMODOS = [
-  { id: "cozinha", nome: "Cozinha", r: [0, 0, 5.5, 4], piso: ["#f3e3cb", "azulejo"], parede: "#ffe9c9", barra: ["#5fb8ad", "pastilha", 1.0] },
-  { id: "sala", nome: "Sala", r: [0, 4, 8, 9], piso: ["#d59a62", "tabua"], parede: "#ffd9bf", barra: null },
-  { id: "corredor", nome: "Corredor", r: [5.5, 3, 8, 4], piso: ["#d59a62", "tabua"], parede: "#ffd9bf", barra: null },
-  { id: "banheiro", nome: "Banheiro", r: [5.5, 0, 8, 3], piso: ["#bfe3e4", "pastilha"], parede: "#e6f5f1", barra: ["#7ccac6", "pastilha", 1.25] },
-  { id: "quarto", nome: "Quarto do casal", r: [8, 0, 13, 4.5], piso: ["#c08455", "tabua"], parede: ["#c9b6e6", "flor"], barra: null },
-  { id: "quartinho", nome: "Quarto da criança", r: [8, 4.5, 13, 9], piso: ["#e2b27a", "tabua"], parede: ["#8cc7ec", "estrela"], barra: null }
-];
-export const comodoEm = (x, z) => COMODOS.find(c => x >= c.r[0] && x < c.r[2] && z >= c.r[1] && z < c.r[3]) || null;
-
-// cada trecho abaixa sozinho. em = começo do vão, medido na coordenada do mundo (x nas deitadas, z nas em pé)
-export const PAREDES = [
-  { de: [0, 0], ate: [13, 0], vaos: [{ t: "janela", em: 2.62, l: 1.45, y0: 1.12, y1: 2.05 }, { t: "janela", em: 6.35, l: .8, y0: 1.45, y1: 2.05 }] },
-  { de: [0, 9], ate: [13, 9], vaos: [{ t: "janela", em: 1.1, l: 1.3 }, { t: "porta", em: 6.0, l: 1.0, frente: true }, { t: "janela", em: 9.5, l: 1.7 }] },
-  { de: [0, 0], ate: [0, 9], vaos: [{ t: "janela", em: 2.0, l: 1.4 }, { t: "janela", em: 6.7, l: 1.5 }] },
-  { de: [13, 0], ate: [13, 9], vaos: [{ t: "janela", em: 2.2, l: 1.4 }, { t: "janela", em: 6.3, l: 1.4 }] },
-  { de: [5.5, 0], ate: [5.5, 3], vaos: [] },
-  { de: [5.5, 3], ate: [8, 3], vaos: [{ t: "porta", em: 5.95, l: .86 }] },
-  { de: [8, 0], ate: [8, 4.5], vaos: [{ t: "porta", em: 3.32, l: .86 }] },
-  { de: [8, 4.5], ate: [8, 9], vaos: [{ t: "porta", em: 4.85, l: .86 }] },
-  { de: [8, 4.5], ate: [13, 4.5], vaos: [] }
-];
-
+export const CHAO_FORA = -.07; // o quintal fica um degrauzinho abaixo do piso
 export const PORTAO = { z: 11.6, x0: 5.8, x1: 7.2 }; // a cerca da frente e o vão do caminho
 export const CERCAS = [[LOTE.x0 + .3, PORTAO.z - .05, PORTAO.x0, PORTAO.z + .05], [PORTAO.x1, PORTAO.z - .05, LOTE.x1 - .3, PORTAO.z + .05]];
 
-export const MOVEIS = [
-  // cozinha
-  { id: "geladeira", t: "geladeira", x: .5, z: .47, ry: S },
-  { id: "balcao1", t: "balcao", x: 1.27, z: .4, ry: S, o: { em: "torradeira" } },
-  { id: "fogao", t: "fogao", x: 1.97, z: .42, ry: S },
-  { id: "balcao2", t: "balcao", x: 2.67, z: .4, ry: S, o: { em: "tabua" } },
-  { id: "pia", t: "pia", x: 3.42, z: .4, ry: S },
-  { id: "balcao3", t: "balcao", x: 4.17, z: .4, ry: S, o: { em: "frutas" } },
-  { id: "lixeira", t: "lixeira", x: 4.8, z: .35, ry: S },
-  { id: "mesa", t: "mesa", x: 2.65, z: 2.72, ry: S },
-  { id: "cadeira1", t: "cadeira", x: 2.2, z: 2.08, ry: S },
-  { id: "cadeira2", t: "cadeira", x: 3.1, z: 2.08, ry: S },
-  { id: "cadeira3", t: "cadeira", x: 2.2, z: 3.36, ry: N },
-  { id: "cadeira4", t: "cadeira", x: 3.1, z: 3.36, ry: N },
-  { id: "vaso1", t: "planta", x: .42, z: 3.75, ry: S, o: { tipo: "costela" } },
-  // sala
-  { id: "tapete1", t: "tapete", x: 3.35, z: 6.95, ry: S, o: { w: 3.3, d: 2.2, c: ["#f7e3c6", "#ef7f6d", "#2f8f8a"] } },
-  { id: "sofa", t: "sofa", x: 3.35, z: 5.5, ry: S },
-  { id: "poltrona", t: "poltrona", x: 1.1, z: 6.75, ry: L - .25 },
-  { id: "mesinha", t: "mesinha", x: 3.35, z: 6.85, ry: S },
-  { id: "tv", t: "tv", x: 3.35, z: 8.64, ry: N },
-  { id: "estante", t: "estante", x: .3, z: 4.95, ry: L },
-  { id: "abajur1", t: "abajurpe", x: 1.85, z: 5.2, ry: S },
-  { id: "som", t: "som", x: 7.66, z: 7.15, ry: O },
-  { id: "vaso2", t: "planta", x: 7.55, z: 8.5, ry: S, o: { tipo: "ficus" } },
-  { id: "vaso3", t: "planta", x: .45, z: 8.5, ry: S, o: { tipo: "espada" } },
-  { id: "capacho", t: "capacho", x: 6.5, z: 9.5, ry: S },
-  // banheiro
-  { id: "vasosanitario", t: "privada", x: 6.42, z: .5, ry: S },
-  { id: "piabanheiro", t: "piabanheiro", x: 5.85, z: 1.75, ry: L },
-  { id: "chuveiro", t: "chuveiro", x: 7.4, z: .6, ry: S },
-  { id: "tapete2", t: "tapete", x: 7.35, z: 1.6, ry: S, o: { w: .9, d: .55, c: ["#fff6ea", "#f59bb0", "#fff6ea"], felpudo: true } },
-  { id: "cesto", t: "cesto", x: 7.68, z: 2.6, ry: S },
-  // quarto do casal
-  { id: "tapete3", t: "tapete", x: 10.5, z: 2.25, ry: S, o: { w: 2.8, d: 1.7, c: ["#fdeedd", "#8d74c4", "#f2b441"] } },
-  { id: "camacasal", t: "camacasal", x: 10.5, z: 1.22, ry: S },
-  { id: "criado1", t: "criado", x: 9.3, z: .36, ry: S, o: { abajur: true } },
-  { id: "criado2", t: "criado", x: 11.7, z: .36, ry: S, o: { abajur: true } },
-  { id: "comoda", t: "comoda", x: 10.25, z: 4.17, ry: N },
-  { id: "guardaroupa", t: "guardaroupa", x: 8.4, z: 1.5, ry: L },
-  { id: "mesapc", t: "mesapc", x: 12.15, z: 4.08, ry: N },
-  { id: "cadeirapc", t: "cadeirapc", x: 12.15, z: 3.42, ry: S },
-  { id: "vaso4", t: "planta", x: 12.6, z: 1.75, ry: S, o: { tipo: "costela" } },
-  // quarto da criança
-  { id: "tapete4", t: "tapete", x: 10.3, z: 7.0, ry: S, o: { redondo: 1.2, c: ["#ffe08a", "#ff9d7a", "#fff3dc"] } },
-  { id: "camasolteiro", t: "camasolteiro", x: 11.88, z: 5.12, ry: O },
-  { id: "criado3", t: "criado", x: 12.66, z: 5.95, ry: O, o: { lua: true } },
-  { id: "brinquedos", t: "brinquedos", x: 10.3, z: 7.0, ry: S },
-  { id: "bau", t: "bau", x: 8.42, z: 7.9, ry: L },
-  { id: "estantinha", t: "estantinha", x: 10.35, z: 8.7, ry: N },
-  { id: "cavalete", t: "cavalete", x: 12.4, z: 8.3, ry: -2.3 },
-  // quintal
-  { id: "arvore1", t: "arvore", x: -2.1, z: 10.9, ry: S, o: { s: 1.15 } },
-  { id: "arvore2", t: "arvore", x: 15.0, z: .1, ry: 1, o: { s: .95, flor: true } },
-  { id: "arvore3", t: "arvore", x: -2.3, z: -.8, ry: 2, o: { s: .85 } },
-  { id: "balanco", t: "balanco", x: -2.0, z: 5.6, ry: L },
-  { id: "horta", t: "horta", x: 14.9, z: 6.6, ry: L },
-  { id: "banco", t: "banco", x: 10.35, z: 9.62, ry: S },
-  { id: "correio", t: "correio", x: 7.75, z: 12.05, ry: S },
-  { id: "canteiro1", t: "canteiro", x: 1.75, z: 9.42, ry: S, o: { w: 2.1 } },
-  { id: "canteiro2", t: "canteiro", x: 13.42, z: 4.6, ry: L, o: { w: 2.0 } },
-  { id: "arbusto1", t: "arbusto", x: 4.6, z: 9.55, ry: S },
-  { id: "arbusto2", t: "arbusto", x: 13.7, z: 9.3, ry: 1 },
-  { id: "arbusto3", t: "arbusto", x: -.65, z: -.5, ry: 2 },
-  { id: "arbusto4", t: "arbusto", x: 13.7, z: -.55, ry: 3 }
-];
+// ---- o papel quadriculado: 38 por 26 quadradinhos
+export const Q = .5, OX = -3, OZ = -2, NI = 38, NJ = 26;
+export const FACHADA = "ripa#ef8a76|tijolo#8c6a78@.3", PAREDE = "liso#fff1dc", PISO = "tabua#d59a62";
+// estilo = "estampa#cor", com uma barra embaixo se quiser: "liso#ffe9c9|pastilha#5fb8ad@1"
+const lidos = new Map();
+export function estilo(s){ let e = lidos.get(s); if (!e){ const [a, b] = s.split("|"), q = t => { const [p, c] = t.split("#"); return { p, c: "#" + c }; }; e = q(a); if (b){ const [t, h] = b.split("@"); e.b = Object.assign(q(t), { h: +h || 1 }); } lidos.set(s, e); } return e; }
 
-// luz de cada cômodo (acende quando escurece e tem alguém acordado ali) e os abajures
-export const LAMPADAS = [
-  { id: "l-cozinha", x: 2.7, z: 1.7, raio: 4.2, cor: "#ffcf8f", f: .8, comodo: "cozinha" },
-  { id: "l-sala", x: 4.9, z: 6.9, raio: 4.8, cor: "#ffc684", f: .62, comodo: "sala" },
-  { id: "l-abajur1", x: 1.85, z: 5.25, raio: 3.4, cor: "#ffb765", f: .85, movel: "abajur1", y: 1.5, comodo: "sala" },
-  { id: "l-corredor", x: 6.8, z: 3.55, raio: 2.6, cor: "#ffcf8f", f: .55, comodo: "corredor" },
-  { id: "l-banheiro", x: 6.7, z: 1.5, raio: 3, cor: "#ffe9c8", f: .85, comodo: "banheiro" },
-  { id: "l-quarto", x: 10.5, z: 2.9, raio: 4, cor: "#ffc684", f: .5, comodo: "quarto" },
-  { id: "l-criado1", x: 9.3, z: .55, raio: 2.5, cor: "#ffb765", f: .8, movel: "criado1", y: .86, comodo: "quarto" },
-  { id: "l-criado2", x: 11.7, z: .55, raio: 2.5, cor: "#ffb765", f: .8, movel: "criado2", y: .86, comodo: "quarto" },
-  { id: "l-quartinho", x: 10.4, z: 6.8, raio: 4, cor: "#ffd28f", f: .66, comodo: "quartinho" },
-  { id: "l-lua", x: 12.5, z: 5.95, raio: 2.2, cor: "#ffd98a", f: .5, movel: "criado3", y: .84, comodo: "quartinho", sempre: true },
-  { id: "l-porta", x: 6.5, z: 9.75, raio: 3.2, cor: "#ffc684", f: .75, fora: true, y: 2.1 },
-  { id: "l-poste", x: 5.35, z: 11.35, raio: 3.4, cor: "#ffd9a0", f: .7, fora: true, y: 2.0 },
-  { id: "l-tv", x: 3.35, z: 7.75, raio: 2.8, cor: "#7fb4ff", f: .55, movel: "tv", tv: true }
+const iH = (i, j) => j * NI + i, iV = (i, j) => j * (NI + 1) + i, iC = (i, j) => j * NI + i;
+const vazio = () => ({ h: new Array(NI * (NJ + 1)).fill(null), v: new Array((NI + 1) * NJ).fill(null), piso: new Array(NI * NJ).fill(null), vaos: [], moveis: [], n: 1 });
+// a casa de agora. h e v = pedacinhos de parede deitados e em pé, cada um com [estilo de um lado, estilo do outro]
+export const P = Object.assign(vazio(), { comodo: new Int16Array(NI * NJ), zona: new Int16Array(NI * NJ), comodos: [], trechos: [], portas: [], lampadas: [], versao: 0 });
+export const temH = (i, j) => i >= 0 && i < NI && j >= 0 && j <= NJ && !!P.h[iH(i, j)], temV = (i, j) => i >= 0 && i <= NI && j >= 0 && j < NJ && !!P.v[iV(i, j)];
+export const lerH = (i, j) => P.h[iH(i, j)], lerV = (i, j) => P.v[iV(i, j)];
+export const poeH = (i, j, e) => { if (i >= 0 && i < NI && j >= 0 && j <= NJ) P.h[iH(i, j)] = e; }, poeV = (i, j, e) => { if (i >= 0 && i <= NI && j >= 0 && j < NJ) P.v[iV(i, j)] = e; };
+export const colI = x => Math.floor((x - OX) / Q + 1e-6), linJ = z => Math.floor((z - OZ) / Q + 1e-6), dentroDaGrade = (i, j) => i >= 0 && j >= 0 && i < NI && j < NJ;
+const cel = (x, z) => { const i = colI(x), j = linJ(z); return dentroDaGrade(i, j) ? iC(i, j) : -1; };
+export const pisoDe = (i, j) => dentroDaGrade(i, j) ? P.piso[iC(i, j)] : null, poePiso = (i, j, s) => { if (dentroDaGrade(i, j)) P.piso[iC(i, j)] = s; };
+export const comodoDe = (i, j) => dentroDaGrade(i, j) ? P.comodo[iC(i, j)] : -1;
+export const comodoEm = (x, z) => { const k = cel(x, z); return k < 0 || P.comodo[k] < 0 ? null : P.comodos[P.comodo[k]]; };
+export const lugar = (x, z) => { const k = cel(x, z); return k < 0 ? -1 : P.comodo[k]; }; // número do cômodo; -1 = na rua ou no quintal
+export const zonaEm = (x, z) => { const k = cel(x, z); return k < 0 ? -1 : P.zona[k]; }; // qual lâmpada de teto alumia aqui
+export const temPiso = (x, z) => { const k = cel(x, z); return k >= 0 && !!P.piso[k]; };
+export const nivel = (x, z) => temPiso(x, z) || temPiso(x - .14, z) || temPiso(x + .14, z) || temPiso(x, z - .14) || temPiso(x, z + .14) ? 0 : CHAO_FORA;
+
+// ---- o que se deduz do desenho: cômodos, trechos de parede, portas e lâmpadas. Chamar depois de qualquer mudança
+export function deduz(){
+  const C = P.comodo; C.fill(-2); const pilha = []; let k = -1;
+  const enche = () => { while (pilha.length){ const c = pilha.pop(), i = c % NI, j = c / NI | 0, vai = (a, b) => { if (!dentroDaGrade(a, b)) return; const d = iC(a, b); if (C[d] === -2){ C[d] = k; pilha.push(d); } }; if (!P.h[iH(i, j)]) vai(i, j - 1); if (!P.h[iH(i, j + 1)]) vai(i, j + 1); if (!P.v[iV(i, j)]) vai(i - 1, j); if (!P.v[iV(i + 1, j)]) vai(i + 1, j); } };
+  const rua = (i, j, fecha) => { const c = iC(i, j); if (!fecha && C[c] === -2){ C[c] = -1; pilha.push(c); } }; for (let i = 0; i < NI; i++){ rua(i, 0, P.h[iH(i, 0)]); rua(i, NJ - 1, P.h[iH(i, NJ)]); } for (let j = 0; j < NJ; j++){ rua(0, j, P.v[iV(0, j)]); rua(NI - 1, j, P.v[iV(NI, j)]); } enche();
+  P.comodos = []; for (let c = 0; c < C.length; c++) if (C[c] === -2){ k = P.comodos.length; C[c] = k; pilha.push(c); enche(); P.comodos.push({ id: k, cel: [], r: [1e9, 1e9, -1e9, -1e9], tipo: "sala", luzes: [] }); }
+  for (let c = 0; c < C.length; c++) if (C[c] >= 0){ const q = P.comodos[C[c]], i = c % NI, j = c / NI | 0, x = OX + i * Q, z = OZ + j * Q; q.cel.push(c); q.r = [Math.min(q.r[0], x), Math.min(q.r[1], z), Math.max(q.r[2], x + Q), Math.max(q.r[3], z + Q)]; if (!P.piso[c]) P.piso[c] = PISO; }
+  for (const q of P.comodos) q.area = q.cel.length * Q * Q;
+  trechos(); for (const m of P.moveis){ const c = comodoEm(m.x, m.z), t = CAT[m.t]; if (!c || t.parede) continue; (c.tem || (c.tem = new Set())).add(usoDe(m)); }
+  for (const q of P.comodos){ const t = q.tem || new Set(), tem = (...a) => a.some(x => t.has(x)); q.tipo = tem("privada", "chuveiro", "banheira") && !tem("fogao", "geladeira", "sofa", "camacasal", "camasolteiro") ? "banheiro" : tem("fogao", "geladeira") ? "cozinha" : tem("camacasal", "camasolteiro") ? "quarto" : "sala"; }
+  lampadas(); P.versao++;
+}
+// trecho = parede reta com o mesmo tipo de vizinho dos dois lados. Só existem 8 grupos (deitada ou em pé × rua ou cômodo de cada lado), e cada grupo abaixa junto
+function trechos(){
+  P.trechos = []; const E = ESPESSURA / 2, usados = new Set();
+  const faz = (deitada, linha, n, tem, viz) => { let r = null; for (let k = 0; k <= n; k++){ const e = k < n && tem(k), a = e && viz(k, 0) < 0, b = e && viz(k, 1) < 0; if (r && (!e || a !== r.fA || b !== r.fB)){ r.k1 = k; P.trechos.push(r); r = null; } if (e && !r) r = { deitada, linha, k0: k, k1: k, fA: a, fB: b, g: (deitada ? 0 : 4) + (a ? 1 : 0) + (b ? 2 : 0) }; } };
+  for (let j = 0; j <= NJ; j++) faz(true, j, NI, i => temH(i, j), (i, l) => comodoDe(i, j - 1 + l)); for (let i = 0; i <= NI; i++) faz(false, i, NJ, j => temV(i, j), (j, l) => comodoDe(i - 1 + l, j));
+  for (const t of P.trechos){
+    const o = t.deitada ? OX : OZ; t.fixo = (t.deitada ? OZ : OX) + t.linha * Q; t.s0 = o + t.k0 * Q; t.s1 = o + t.k1 * Q; t.vaos = P.vaos.filter(v => !!v.d === t.deitada && Math.abs(v.f - t.fixo) < .01 && v.em >= t.s0 - .01 && v.em + v.l <= t.s1 + .01).sort((a, b) => a.em - b.em); for (const v of t.vaos) usados.add(v);
+    // como cada ponta encaixa na vizinha: quem é deitada fica com a quina
+    for (const [q, lado] of [["p0", -1], ["p1", 1]]){ const k = lado < 0 ? t.k0 : t.k1, L0 = t.linha, segue = t.deitada ? temH(lado < 0 ? k - 1 : k, L0) : temV(L0, lado < 0 ? k - 1 : k), a = t.deitada ? temV(k, L0 - 1) : temH(L0 - 1, k), b = t.deitada ? temV(k, L0) : temH(L0, k), quina = !segue && a !== b; t[q] = { e: segue || (!a && !b) ? 0 : quina && t.deitada ? E : -E, livre: !segue && !a && !b, quina: quina ? a ? -1 : 1 : 0, vira: quina && t.deitada ? (a ? lerV(k, L0 - 1) : lerV(k, L0)) : null }; }
+    t.a = t.s0 - t.p0.e; t.b = t.s1 + t.p1.e;
+  }
+  P.vaos = P.vaos.filter(v => usados.has(v));
+  P.portas = []; for (const t of P.trechos) for (const v of t.vaos){ if (!VAOS[v.t].porta) continue; const m = v.em + v.l / 2, x = t.deitada ? m : t.fixo, z = t.deitada ? t.fixo : m, nx = t.deitada ? 0 : 1, nz = t.deitada ? 1 : 0; P.portas.push({ v, t, x, z, nx, nz, a: lugar(x - nx * .3, z - nz * .3), b: lugar(x + nx * .3, z + nz * .3) }); }
+}
+// estilo da parede no ponto s, lado 0 (norte ou oeste) ou 1 (sul ou leste)
+export function faceDe(t, s, lado){ const k = Math.min(Math.max(Math.floor((s - (t.deitada ? OX : OZ)) / Q + 1e-6), t.k0), t.k1 - 1), e = t.deitada ? lerH(k, t.linha) : lerV(t.linha, k); return e[lado]; }
+
+// a parede em que uma peça pendurada está: (x, z) é um ponto da face, ry é pra onde a peça olha
+export function paredeDe(x, z, ry){
+  const nx = Math.round(Math.sin(ry)), nz = Math.round(Math.cos(ry)), deitada = !!nz, f = deitada ? z - nz * ESPESSURA / 2 : x - nx * ESPESSURA / 2, s = deitada ? x : z, t = P.trechos.find(t => t.deitada === deitada && Math.abs(t.fixo - f) < .05 && s >= t.s0 - .01 && s <= t.s1 + .01);
+  return t ? { t, s, lado: (deitada ? nz : nx) > 0 ? 1 : 0 } : null;
+}
+
+// luz de teto: cada cômodo ganha quantas precisar, cada uma cuidando de um pedaço. Abajur, poste e tevê vêm dos móveis
+function lampadas(){
+  P.lampadas = []; P.zona.fill(-1); const X = c => OX + (c % NI + .5) * Q, Z = c => OZ + ((c / NI | 0) + .5) * Q, R = 3.3; let nz = 0;
+  const abaj = new Set(); for (const m of P.moveis){ const l = luzDe(m); if (l && !l.tv && !CAT[m.t].parede) abaj.add(lugar(m.x, m.z)); }
+  for (const q of P.comodos){
+    const falta = new Set(q.cel), pes = q.cel.length > 160 ? 2 : 1; q.luzes = []; const px = [], total = q.cel.length;
+    while (falta.size && px.length < 7){ let m = -1, mv = -1; q.cel.forEach((c, n) => { if (n % pes) return; let s = 0; const x = X(c), z = Z(c); for (const f of falta){ const d = Math.hypot(X(f) - x, Z(f) - z); if (d < R) s += 1 - d / R * .72; } if (s > mv){ mv = s; m = c; } }); px.push(m); for (const f of [...falta]) if (Math.hypot(X(f) - X(m), Z(f) - Z(m)) < R) falta.delete(f); if (falta.size < Math.max(5, total * .06)) break; }
+    px.forEach((c, n) => { const f = q.tipo === "banheiro" ? .85 : abaj.has(q.id) ? .56 : .76; P.lampadas.push({ id: "t" + q.id + "." + n, x: X(c), z: Z(c), raio: q.area < 7 ? 3 : 4.3, cor: q.tipo === "banheiro" ? "#ffe9c8" : "#ffc98a", f, comodo: q.id, zona: nz + n }); q.luzes.push(nz + n); });
+    for (const c of q.cel){ let md = 1e9; px.forEach((m, n) => { const d = Math.hypot(X(c) - X(m), Z(c) - Z(m)); if (d < md){ md = d; P.zona[c] = nz + n; } }); } nz += px.length;
+  }
+  for (const m of P.moveis){ const l = luzDe(m); if (!l) continue; const [x, z] = paraMundo(m, l.dx || 0, l.dz || 0), par = CAT[m.t].parede, q = lugar(x, z); P.lampadas.push(Object.assign({ id: "m" + m.id, movel: m.id }, l, { x, z, y: l.y == null ? null : l.y + (par || m.alt ? m.alt || 0 : 0), comodo: q, fora: q < 0, parede: !!par })); }
+}
+
+// ---- guardar e ler. Parede e piso vão em tirinhas, com os estilos numa lista só
+export function serializa(){
+  const est = [], num = s => { let k = est.indexOf(s); if (k < 0) k = est.push(s) - 1; return k; }, par = [], piso = [];
+  const linha = (n, le, sai) => { let r = null; for (let k = 0; k <= n; k++){ const e = k < n ? le(k) : null, c = e ? Array.isArray(e) ? e[0] + "\n" + e[1] : e : null; if (r && r.c !== c){ sai(r.k, k, r.e); r = null; } if (e && !r) r = { k, c, e }; } };
+  for (let j = 0; j <= NJ; j++) linha(NI, i => P.h[iH(i, j)], (a, b, e) => par.push([1, j, a, b, num(e[0]), num(e[1])])); for (let i = 0; i <= NI; i++) linha(NJ, j => P.v[iV(i, j)], (a, b, e) => par.push([0, i, a, b, num(e[0]), num(e[1])]));
+  for (let j = 0; j < NJ; j++) linha(NI, i => P.piso[iC(i, j)], (a, b, e) => piso.push([j, a, b, num(e)]));
+  const r2 = v => Math.round(v * 1000) / 1000; return JSON.stringify({ v: 1, est, par, piso, vaos: P.vaos.map(v => Object.assign({}, v, { em: r2(v.em) })), moveis: P.moveis.map(m => { const q = { id: m.id, t: m.t, x: r2(m.x), z: r2(m.z), ry: r2(m.ry) }; if (m.alt) q.alt = r2(m.alt); if (m.sobre) q.sobre = m.sobre; if (m.o) q.o = m.o; return q; }), n: P.n });
+}
+export function carrega(txt){
+  const d = typeof txt === "string" ? JSON.parse(txt) : txt; if (!d || d.v !== 1 || !Array.isArray(d.par) || !Array.isArray(d.moveis)) throw new Error("casa desconhecida"); const n = vazio(), E = d.est, bom = s => typeof s === "string" && /^[a-z]+#[0-9a-f]{6}(\|[a-z]+#[0-9a-f]{6}@[\d.]+)?$/i.test(s) ? s : PAREDE;
+  for (const [dt, l, a, b, s, t] of d.par) for (let k = a; k < b; k++){ const e = [bom(E[s]), bom(E[t])]; if (dt){ if (k >= 0 && k < NI && l >= 0 && l <= NJ) n.h[iH(k, l)] = e; } else if (k >= 0 && k < NJ && l >= 0 && l <= NI) n.v[iV(l, k)] = e; } for (const [j, a, b, s] of d.piso || []) for (let i = a; i < b; i++) if (dentroDaGrade(i, j)) n.piso[iC(i, j)] = bom(E[s]);
+  n.vaos = (d.vaos || []).filter(v => VAOS[v.t] && Number.isFinite(v.em + v.f + v.l)); const vistos = new Set(); n.moveis = d.moveis.filter(m => CAT[m.t] && Number.isFinite(m.x + m.z + m.ry) && !vistos.has(m.id) && vistos.add(m.id)).map(m => Object.assign({}, m, { o: m.o ? Object.assign({}, m.o) : undefined })); n.n = d.n || 1; Object.assign(P, n); deduz(); return P;
+}
+export const idNovo = () => "m" + (P.n++).toString(36);
+
+// ---- a casa do começo
+const COMODOS = [
+  { r: [0, 0, 5.5, 4], piso: "azulejo#f3e3cb", parede: "liso#ffe9c9|pastilha#5fb8ad@1" }, { r: [0, 4, 8, 9], piso: "tabua#d59a62", parede: "liso#ffd9bf" }, { r: [5.5, 3, 8, 4], piso: "tabua#d59a62", parede: "liso#ffd9bf" },
+  { r: [5.5, 0, 8, 3], piso: "pastilha#bfe3e4", parede: "liso#e6f5f1|pastilha#7ccac6@1.25" }, { r: [8, 0, 13, 4.5], piso: "tabua#c08455", parede: "flor#c9b6e6" }, { r: [8, 4.5, 13, 9], piso: "tabua#e2b27a", parede: "estrela#8cc7ec" }
 ];
+const PAREDES = [[0, 0, 13, 0], [0, 9, 13, 9], [0, 0, 0, 9], [13, 0, 13, 9], [5.5, 0, 5.5, 3], [5.5, 3, 8, 3], [8, 0, 8, 9], [8, 4.5, 13, 4.5]];
+const VAOS0 = [ // d = 1 parede deitada, 0 em pé · f = a linha dela · em = onde começa · l = largura
+  { t: "janela", d: 1, f: 0, em: 2.62, l: 1.45, y0: 1.12 }, { t: "janelinha", d: 1, f: 0, em: 6.35, l: .8, y0: 1.45 },
+  { t: "janela", d: 1, f: 9, em: 1.1, l: 1.3, c: "#ef7f6d" }, { t: "portafrente", d: 1, f: 9, em: 6, l: 1 }, { t: "janela", d: 1, f: 9, em: 9.5, l: 1.7, c: "#ffcf5c" },
+  { t: "janela", d: 0, f: 0, em: 2, l: 1.4 }, { t: "janela", d: 0, f: 0, em: 6.7, l: 1.5, c: "#ef7f6d" }, { t: "janela", d: 0, f: 13, em: 2.2, l: 1.4, c: "#8d74c4" }, { t: "janela", d: 0, f: 13, em: 6.3, l: 1.4, c: "#ffcf5c" },
+  { t: "porta", d: 1, f: 3, em: 5.95, l: .86 }, { t: "porta", d: 0, f: 8, em: 3.32, l: .86 }, { t: "porta", d: 0, f: 8, em: 4.85, l: .86 }
+];
+const E = ESPESSURA / 2;
+const MOVEIS = [
+  // cozinha
+  ["geladeira", "geladeira", .5, .47, S], ["balcao1", "balcao", 1.27, .4, S, { em: "torradeira" }], ["fogao", "fogao", 1.97, .42, S], ["balcao2", "balcao", 2.67, .4, S, { em: "tabua" }], ["pia", "pia", 3.445, .4, S], ["balcao3", "balcao", 4.22, .4, S, { em: "frutas" }], ["lixeira", "lixeira", 4.8, .35, S],
+  ["mesa", "mesa", 2.65, 2.72, S], ["cadeira1", "cadeira", 2.2, 2.08, S], ["cadeira2", "cadeira", 3.1, 2.08, S], ["cadeira3", "cadeira", 2.2, 3.36, N], ["cadeira4", "cadeira", 3.1, 3.36, N], ["vaso1", "planta", .42, 3.75, S, { tipo: "costela" }],
+  ["armario1", "armarioparede", 1.27, E, S, null, 1.42], ["prat1", "prateleira", 4.55, E, S, null, 1.4], ["relogio1", "relogio", 5, E, S, null, 1.93],
+  // sala
+  ["tapete1", "tapete", 3.35, 6.95, S, { w: 3.3, d: 2.2, k: { t0: "#f7e3c6", t1: "#ef7f6d", t2: "#2f8f8a" } }], ["sofa", "sofa", 3.35, 5.5, S], ["poltrona", "poltrona", 1.1, 6.75, L - .25], ["mesinha", "mesinha", 3.35, 6.85, S], ["tv", "tv", 3.35, 8.64, N], ["estante", "estante", .3, 4.95, L], ["abajur1", "abajurpe", 1.85, 5.2, S],
+  ["som", "som", 7.66, 7.15, O], ["vaso2", "planta", 7.55, 8.5, S, { tipo: "ficus" }], ["vaso3", "planta", .45, 8.5, S, { tipo: "espada" }], ["capacho", "capacho", 6.5, 9.5, S],
+  ["quadro1", "quadro", E, 5.95, L, { a: "sol", g: 2, k: { mold: "#8f5f41" } }, 1.35], ["quadro2", "quadro", 8 - E, 7.15, O, { a: "disco", g: 1, f: "q" }, 1.3], ["fotos1", "fotos", 8 - E, 6.3, O, null, 1.36],
+  // banheiro
+  ["vasosanitario", "privada", 6.42, .5, S], ["piabanheiro", "piabanheiro", 5.85, 1.75, L], ["chuveiro", "chuveiro", 7.4, .6, S], ["tapete2", "tapete", 7.35, 1.6, S, { w: .9, d: .55, felpudo: true, k: { t0: "#fff6ea", t1: "#f59bb0", t2: "#fff6ea" } }], ["cesto", "cesto", 7.68, 2.6, S],
+  ["espelho1", "espelhooval", 5.5 + E, 1.75, L, null, 1.2], ["toalha1", "toalheiro", 8 - E, 2.05, O, null, .88],
+  // quarto do casal
+  ["tapete3", "tapete", 10.5, 2.25, S, { w: 2.8, d: 1.7, k: { t0: "#fdeedd", t1: "#8d74c4", t2: "#f2b441" } }], ["camacasal", "camacasal", 10.5, 1.22, S], ["criado1", "criado", 9.3, .36, S, { abajur: true }], ["criado2", "criado", 11.7, .36, S, { abajur: true }], ["comoda", "comoda", 10.25, 4.17, N], ["guardaroupa", "guardaroupa", 8.4, 1.5, L],
+  ["mesapc", "mesapc", 12.15, 4.08, N], ["cadeirapc", "cadeirapc", 12.15, 3.42, S], ["vaso4", "planta", 12.6, 1.75, S, { tipo: "costela" }], ["quadro3", "quadro", 9.98, E, S, { a: "lua", g: 0 }, 1.5], ["quadro4", "quadro", 10.5, E, S, { a: "coracao", g: 1, k: { mold: "#8f5f41" } }, 1.42], ["quadro5", "quadro", 11.02, E, S, { a: "ramo", g: 0 }, 1.5],
+  // quarto da criança
+  ["tapete4", "tapete", 10.3, 7, S, { redondo: 1.2, k: { t0: "#ffe08a", t1: "#ff9d7a", t2: "#fff3dc" } }], ["camasolteiro", "camasolteiro", 11.88, 5.12, O], ["criado3", "criado", 12.66, 5.95, O, { lua: true }], ["brinquedos", "brinquedos", 10.3, 7, S], ["bau", "bau", 8.42, 7.9, L], ["estantinha", "estantinha", 10.35, 8.7, N], ["cavalete", "cavalete", 12.4, 8.3, -2.3],
+  ["bandeiras1", "bandeirinhas", 10.46, 4.5 + E, S, null, 1.92], ["quadro6", "quadro", 8 + E, 6.9, L, { a: "desenho", g: 0, f: "p", k: { mold: "#f2b441" } }, 1.2],
+  // quintal
+  ["arvore1", "arvore", -2.1, 10.9, S, { s: 1.15 }], ["arvore2", "arvore", 15, .1, 1, { s: .95, flor: true }], ["arvore3", "arvore", -2.3, -.8, 2, { s: .85, liso: true }], ["balanco", "balanco", -2, 5.6, L], ["horta", "horta", 14.9, 6.6, L], ["banco", "banco", 10.35, 9.62, S], ["correio", "correio", 7.75, 12.05, S],
+  ["canteiro1", "canteiro", 1.75, 9.42, S, { w: 2.1 }], ["canteiro2", "canteiro", 13.42, 4.6, L, { w: 2 }], ["arbusto1", "arbusto", 4.6, 9.55, S], ["arbusto2", "arbusto", 13.7, 9.3, 1], ["arbusto3", "arbusto", -.65, -.5, 2], ["arbusto4", "arbusto", 13.7, -.55, 3],
+  ["poste1", "poste", 5.35, 11.32, S], ["pedras1", "pisantes", 6.5, 10.8, S, { n: 9 }], ["pedras2", "pisantes", 13.92, 7.84, S, { n: 7, r: 1 }], ["arandela1", "arandela", 7.42, 9 + E, S, null, 1.68], ["numero1", "numero", 7.42, 9 + E, S, null, 1.3]
+];
+export function casaDoComeco(){
+  const n = vazio(); Object.assign(P, n); const em = (x, z) => COMODOS.find(c => x > c.r[0] && x < c.r[2] && z > c.r[1] && z < c.r[3]), est = (x, z) => { const c = em(x, z); return c ? c.parede : FACHADA; };
+  for (const [x0, z0, x1, z1] of PAREDES) if (z0 === z1) for (let x = x0; x < x1 - .01; x += Q) poeH(colI(x), linJ(z0), [est(x + .25, z0 - .2), est(x + .25, z0 + .2)]); else for (let z = z0; z < z1 - .01; z += Q) poeV(colI(x0), linJ(z), [est(x0 - .2, z + .25), est(x0 + .2, z + .25)]);
+  for (const c of COMODOS) for (let x = c.r[0]; x < c.r[2] - .01; x += Q) for (let z = c.r[1]; z < c.r[3] - .01; z += Q) poePiso(colI(x), linJ(z), c.piso);
+  P.vaos = VAOS0.map(v => Object.assign({}, v)); P.moveis = MOVEIS.map(([id, t, x, z, ry, o, alt]) => { const m = { id, t, x, z, ry }; if (o) m.o = Object.assign({}, o); if (alt) m.alt = alt; return m; }); P.n = 1; deduz(); return P;
+}
+export function terrenoVazio(){
+  const quer = new Set(["correio", "poste1", "arvore1", "arvore2", "arvore3", "pedras1"]); casaDoComeco(); const m = P.moveis.filter(v => quer.has(v.id)); Object.assign(P, vazio()); P.moveis = m; deduz(); return P;
+}
