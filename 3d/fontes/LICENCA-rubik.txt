@@ -1,0 +1,7 @@
+Rubik, de Hubert and Fischer, Meir Sadan, Cyreal e outros
+Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is available with a FAQ at: https://openfontlicense.org
+
+O arquivo rubik.woff2 desta pasta é a versão variável da fonte, só com as letras latinas.
