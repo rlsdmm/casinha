@@ -15,7 +15,7 @@ export const escuro = (c, k = .2) => { c = cor(c); return [c[0] * (1 - k), c[1] 
 export const claro = (c, k = .25) => mesclar(c, 0xffffff, k);
 export const vivo = (c, k = 1.6) => cor(c).map(v => Math.min(1, v * k + .002 * k)); // mais luz sem desbotar (cabelo, pele)
 
-const pot = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
+const pot = (v, e) => Math.abs(v) < 1e-9 ? 0 : Math.sign(v) * Math.pow(Math.abs(v), e);
 const V = new Vector3(), N = new Vector3();
 
 export class Molde {

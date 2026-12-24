@@ -24,7 +24,7 @@ const BASES = {
     const E = e.E, cri = E.quadril < .6; if (cri){ T[Y] = .06 - E.quadril; T[cEx] = -1.5; T[cDx] = -1.5; T[cEz] = .34; T[cDz] = -.34; T[kE] = .16; T[kD] = .16; T[TX] = .1; } else { T[Y] = .185 - E.quadril; T[cEx] = -1.36; T[cDx] = -1.36; T[cEz] = .12; T[cDz] = -.12; T[kE] = 2.72; T[kD] = 2.72; T[pE] = .95; T[pD] = .95; T[TX] = .1; } T[bEx] = -.45; T[bDx] = -.45; T[aEx] = -.7; T[aDx] = -.7;
   },
   deita(T, t, e){
-    const E = e.E, r = sin(t * 1.05); T[RX] = -PI / 2; T[Y] = (e.h || .5) + E.prof[1] * .92 - E.quadril; T[Z] = (e.trav || 0) + (E.cab - E.quadril); T[TX] = .03 + r * .018; T[HX] = .16; T[bEx] = -.12; T[bEz] = .16; T[aEx] = -.35; T[bDx] = -.42; T[aDx] = -1.62; T[aDz] = .42; T[bDz] = -.12; T[cEz] = .07; T[cDz] = -.05; T[kE] = .1; T[pE] = .35; T[pD] = .35;
+    const E = e.E, r = sin(t * 1.05); T[RX] = -PI / 2; T[Y] = (e.h || .5) + E.prof[1] * .92 - E.quadril - (e.coberto ? .055 : 0); T[Z] = (e.trav || 0) + (E.cab - E.quadril); T[TX] = .03 + r * .018; T[HX] = .16; T[bEx] = -.12; T[bEz] = .16; T[aEx] = -.35; T[bDx] = -.42; T[aDx] = -1.62; T[aDz] = .42; T[bDz] = -.12; T[cEz] = .07; T[cDz] = -.05; T[kE] = .1; T[pE] = T[pD] = e.coberto ? .75 : .35;
   },
   balanco(T, t, e){ // e.ang = ângulo da corda
     const E = e.E, a = e.ang || 0, R = 1.62, alt = 2.1; BASES.senta(T, t, { E, h: .46 }); T[Y] = alt - R * cos(a) + E.perna[0] - E.quadril; T[Z] = -R * sin(a); T[RX] = a * .9; T[TX] = -.08 - a * .35; T[kE] = T[kD] = clamp(.95 + a * 1.3, .15, 1.7); T[pE] = T[pD] = .3; T[bEx] = T[bDx] = -.95; T[bEz] = .32; T[bDz] = -.32; T[aEx] = T[aDx] = -1.25; T[HX] = -a * .5; T[sorriso] = 1; T[boca] = max(0, sin(t * .9)) * .6;
@@ -54,7 +54,7 @@ const G = {
     if (n === 0){ T[bEx] = -.5 - .4 * s; T[bDx] = -.5 + .4 * s; T[aEx] = T[aDx] = -1.6; } else if (n === 1){ T[bEz] = 2.35 + .25 * s; T[bDz] = -2.35 + .25 * s; T[aEz] = .5 * s; T[aDz] = .5 * s; T[aEx] = T[aDx] = -.3; } else if (n === 2){ T[bEx] = -1.35; T[bDx] = -1.35; T[aEx] = -.9 + .5 * s; T[aDx] = -.9 - .5 * s; T[bEz] = .2; T[bDz] = -.2; } else { T[bDz] = -2.5; T[aDx] = -.2; T[aDz] = .4 * s; T[bEz] = .75; T[aEz] = -1.5; T[aEx] = -.4; T[RY] = b * .25 % TAU > PI ? .5 * s : -.5 * s; }
   },
   coladinho(T, t){ const s = sin(t * 1.5); T[bEx] = -.95; T[bDx] = -.95; T[bEz] = .1; T[bDz] = -.1; T[aEx] = -.75; T[aDx] = -.75; T[aEz] = -.5; T[aDz] = .5; T[RZ] = .05 * s; T[X] = .03 * s; T[HZ] = .16; T[TX] += .05; T[olho] = .25; T[sorriso] = 1; T[cEx] = -.12 * max(0, s); T[kE] = .22 * max(0, s); T[cDx] = -.12 * max(0, -s); T[kD] = .22 * max(0, -s); },
-  banho(T, t){ const s = sin(t * 7); T[bEx] = -2.35 + .1 * s; T[bDx] = -2.35 - .1 * s; T[aEx] = -1.5; T[aDx] = -1.5; T[bEz] = .35; T[bDz] = -.35; T[aEz] = -.4 + .15 * s; T[aDz] = .4 + .15 * s; T[HX] += .06; T[olho] = .15; T[boca] = max(0, sin(t * 2.2)) * .8; T[sorriso] = 1; T[RY] = .3 * sin(t * .8); },
+  banho(T, t){ const s = sin(t * 5.5); T[bEx] = -.62 + .12 * s; T[bDx] = -.62 - .12 * s; T[aEx] = -2.15 - .15 * s; T[aDx] = -2.15 + .15 * s; T[bEz] = -.05; T[bDz] = .05; T[aEz] = -.35 + .12 * s; T[aDz] = .35 + .12 * s; T[HX] += -.12 + .05 * sin(t * 1.7); T[HZ] = .1 * sin(t * 1.3); T[olho] = .12; T[boca] = max(0, sin(t * 2.2)) * .8; T[sorriso] = 1; T[RY] = .3 * sin(t * .8); },
   abraco(T, t){ T[bEx] = -1.22; T[bDx] = -1.32; T[bEz] = .1; T[bDz] = -.1; T[aEx] = -.5; T[aDx] = -.4; T[aEz] = -.95; T[aDz] = .95; T[HZ] = .24; T[HX] += .06; T[TX] += .09; T[RZ] = .025 * sin(t * 1.3); T[olho] = .08; T[sorriso] = 1; },
   beijo(T, t){ const k = .5 + .5 * sin(t * 1.1); T[bEx] = -.95; T[bDx] = -.85; T[aEx] = -.65; T[aDx] = -.75; T[aEz] = -.55; T[aDz] = .55; T[HZ] = .2; T[HX] += -.02; T[TX] += .12 + .05 * k; T[olho] = .06; T[sorriso] = .9; T[boca] = .0; },
   selinho(T, t, e){ G.beijo(T, t, e); T[TX] += .06; },
@@ -78,6 +78,7 @@ const G = {
 export function posar(T, e){
   T.fill(0); const t = e.t; T[olho] = 1; T[olhoG] = 1; T[sorriso] = .5; T[TX] = .015 + sin(t * 1.7) * .012; T[bEz] = .11; T[bDz] = -.11; T[aEx] = T[aDx] = -.2;
   const b = BASES[e.pose] || BASES.pe; b(T, t, e); const g = e.gesto && G[e.gesto]; if (g) g(T, t, e);
+  if (e.fala){ T[boca] = Math.max(T[boca] * .3, fala(t)); T[HZ] += .05 * sin(t * 3.1); T[sob] = .4 * max(0, sin(t * 2)); }
   if (e.humor != null && !g){ T[sorriso] = mist(-.7, .8, clamp(e.humor, 0, 1)); if (e.humor < .3){ T[triste] = .7; T[HX] += .12; } }
   if (e.item && !g){ const q = e.item; if (/prato|sanduba/.test(q)){ T[bEx] = -.35; T[aEx] = -1.25; T[aEz] = -.2; } if (/regador|caneca|copo/.test(q)){ T[bDx] = -.2; T[aDx] = q.includes("regador") ? -.5 : -1.2; } if (/livro/.test(q)){ T[bEx] = -.2; T[aEx] = -1.0; } }
 }

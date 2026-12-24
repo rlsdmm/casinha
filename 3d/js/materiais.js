@@ -4,6 +4,7 @@
 //  · parede que abaixa: cada trecho tem a sua altura de corte
 //  · brilho na peça que está embaixo do mouse ou do dedo
 import { MeshLambertMaterial, MeshDepthMaterial, Color, Vector4, DoubleSide, FrontSide } from "./tres.js?v=1";
+import { PAD } from "./padroes.js?v=1";
 
 export const MAX_TRECHOS = 24;
 export const U = {
@@ -17,6 +18,7 @@ function remendo(sh, o){
   for (const k in U) sh.uniforms[k] = U[k];
   sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>
 attribute vec2 aInfo; uniform vec4 uOrigem; varying vec3 vLuz;
+#define FOLHA_ ${PAD.folha}.
 ${o.gente ? "" : "varying vec3 vPad; varying float vSel; uniform float uSel;"}
 ${o.parede ? `uniform float uCorte[${MAX_TRECHOS}];` : ""}`)
     .replace("#include <begin_vertex>", `#include <begin_vertex>
@@ -24,7 +26,7 @@ ${o.parede ? CORTE : ""}`)
     .replace("#include <worldpos_vertex>", `#include <worldpos_vertex>
 { vec4 mp_ = modelMatrix * vec4(transformed, 1.); vec3 mn_ = normalize(mat3(modelMatrix) * objectNormal);
   vLuz = vec3((mp_.xz + mn_.xz * .17 - uOrigem.xy) * uOrigem.zw, mp_.y);
-  ${o.gente ? "" : `vec3 an_ = abs(mn_); vPad = vec3((an_.y > .6 ? mp_.xz : an_.x > an_.z ? mp_.zy : mp_.xy) * .5, aInfo.y); vSel = ${o.parede ? "0." : "abs(aInfo.x - uSel) < .5 ? 1. : 0."};`} }`);
+  ${o.gente ? "" : `vec3 an_ = abs(mn_); vPad = vec3((abs(aInfo.y - FOLHA_) < .5 ? mp_.xz + mp_.y * vec2(.62, .78) : an_.y > .6 ? mp_.xz : an_.x > an_.z ? mp_.zy : mp_.xy) * .5, aInfo.y); vSel = ${o.parede ? "0." : "abs(aInfo.x - uSel) < .5 ? 1. : 0."};`} }`);
   sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
 uniform sampler2D uMapa; uniform float uLamp; varying vec3 vLuz; uniform vec3 uAro;
 ${o.gente ? "" : "uniform mediump sampler2DArray uPadroes; varying vec3 vPad; varying float vSel; uniform float uSelF; uniform vec3 uCorSel;"}`)

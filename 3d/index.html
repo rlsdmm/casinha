@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Casinha 3D</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Teste da Casinha em 3D: uma família de personagens numa casa que gira, abre e vive sozinha.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#92d6cd">
+<link rel="preload" href="fontes/rubik.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css?v=1">
+</head>
+<body>
+<canvas id="cena" tabindex="0" aria-label="A casa vista de cima. Arraste pra passear, toque num móvel ou numa pessoa pra dar uma ordem."></canvas>
+<div id="baloes" aria-hidden="true"></div>
+<div id="nome" class="etiqueta" hidden></div>
+
+<div id="tela" hidden>
+  <header class="topo">
+    <div class="ficha relogio">
+      <div class="hora"><strong id="hora">8:05</strong><span id="dia">segunda, dia 1</span></div>
+      <div class="vels" id="vels" role="group" aria-label="Velocidade do tempo"></div>
+    </div>
+    <button type="button" class="ficha liso" id="liso" aria-haspopup="dialog"></button>
+  </header>
+  <div class="lateral ficha" id="lateral" role="group" aria-label="Câmera e paredes"></div>
+  <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
+  <section class="familia" aria-label="A família">
+    <div class="fila" id="fila" role="group"></div>
+    <div class="ficha painel">
+      <div class="retratos" id="retratos" role="group" aria-label="Quem você comanda"></div>
+      <div class="pessoa">
+        <div class="quem"><h1 id="quem"></h1><p id="humor"></p></div>
+        <div class="nec" id="nec"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<div id="menu" class="ficha" role="dialog" aria-label="O que fazer" hidden></div>
+<div id="dica" class="ficha" role="dialog" aria-label="Como jogar" hidden></div>
+<dialog id="ajustes" class="ficha" aria-labelledby="tajustes"></dialog>
+<div id="teste" class="ficha" role="status" hidden></div>
+
+<div id="abre"><div class="abre"><svg viewBox="0 0 64 58" aria-hidden="true"><path d="M32 3 4 27v28h56V27z" fill="#fbf7ff"/><path d="M32 3 1 29h62z" fill="#ef7f6d"/><path d="M32 49C16 38 21 27 32 35c11-8 16 3 0 14z" fill="#d92d68"/></svg><p id="abrindo">Montando a casinha…</p></div></div>
+<noscript><p class="semjs">Este jogo precisa do JavaScript ligado.</p></noscript>
+<script>
+  // navegador velho demais nem lê o jogo: avisa em vez de ficar montando pra sempre
+  window.casinhaErro = function (t) { var p = document.getElementById("abrindo"); if (p && !window.casinhaAbriu) p.textContent = t; };
+  setTimeout(function () { window.casinhaErro("Está demorando mais que o normal. Se não abrir, recarregue a página ou atualize o navegador."); }, 20000);
+</script>
+<script nomodule>window.casinhaErro("Este navegador é antigo demais pro 3D. Atualize ou tente pelo Chrome, Edge, Firefox ou Safari novos.");</script>
+<script type="module" src="js/jogo.js?v=1"></script>
+</body>
+</html>

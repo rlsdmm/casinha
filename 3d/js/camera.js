@@ -35,7 +35,7 @@ export class Camera {
   naTela(v){ const p = this._p || (this._p = new Vector3()); p.copy(v).project(this.cam); return [(p.x + 1) / 2 * this.w, (1 - p.y) / 2 * this.h, p.z]; }
   liga(){
     const el = this.tela, D = this.dedos, xy = e => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
-    el.addEventListener("contextmenu", e => e.preventDefault());
+    el.addEventListener("contextmenu", e => e.preventDefault()); el.addEventListener("touchend", e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // sem o "clique fantasma" no menu que acabou de abrir embaixo do dedo
     el.addEventListener("pointerdown", e => {
       try { el.setPointerCapture(e.pointerId); } catch (x){} const [x, y] = xy(e); D.set(e.pointerId, { x, y, x0: x, y0: y, t: performance.now(), andou: 0, girar: e.pointerType === "mouse" && (e.button === 2 || e.button === 1 || e.shiftKey), botao: e.button }); if (e.button === 1) e.preventDefault(); if (D.size > 1) for (const d of D.values()) d.andou = 99; this.dois = null; if (this.o.pega) this.o.pega();
     });
