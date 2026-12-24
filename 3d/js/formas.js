@@ -100,7 +100,7 @@ export class Molde {
       const a = f(u - E, v), b = f(u + E, v), d = f(u, v0), e = f(u, v1);
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = e[0] - d[0], vy = e[1] - d[1], vz = e[2] - d[2];
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz);
-      const rx = p[0] - m[0], ry = p[1] - m[1], rz = p[2] - m[2];
+      const c0 = m.call ? m(u, v) : m, rx = p[0] - c0[0], ry = p[1] - c0[1], rz = p[2] - c0[2];
       if (l < 1e-9){ l = Math.hypot(rx, ry, rz) || 1; nx = rx; ny = ry; nz = rz; } else if ((nx * rx + ny * ry + nz * rz) * (o.dentro ? -1 : 1) < 0){ nx = -nx; ny = -ny; nz = -nz; }
       pos.push(p[0], p[1], p[2]); nor.push(nx / l, ny / l, nz / l);
     }

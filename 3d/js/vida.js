@@ -3,14 +3,14 @@
 //  · tudo que o jogador manda entra por aplicar(comando), em texto simples. Quando forem dois aparelhos, é só mandar o mesmo comando
 //  · o que precisa ser guardado mora em this.e (dá pra virar JSON); o resto se refaz sozinho
 //  · nenhuma regra sabe como é a casa: ela pergunta onde tem fogão, qual cadeira olha pra tevê, qual porta é a do banheiro. Mudou a casa, casaMudou()
-import { ACOES, JUNTOS, NEC, TRACOS, DE_VISITA } from "./acoes.js?v=3";
+import { ACOES, JUNTOS, NEC, TRACOS, DE_VISITA, BRIGA } from "./acoes.js?v=3";
 import { par, lacoDe, novoLaco, parentesco, quimica, genero } from "./lacos.js?v=3";
 import { VIZINHOS } from "./vizinhos.js?v=3";
 import { Rua } from "./rua.js?v=3";
 import { desfaz, parte, pousa } from "./visita.js?v=3";
 import { CAT, usoDe, medida } from "./catalogo.js?v=3";
 import { P, Q, OX, OZ, NI, lugar, zonaEm, nivel, chao } from "./planta.js?v=3";
-import { TAU, clamp, suave, difAng, girarPara, paraMundo, paraLocal, perseguir } from "./base.js?v=3";
+import { TAU, clamp, mist, suave, difAng, girarPara, paraMundo, paraLocal, perseguir } from "./base.js?v=3";
 
 export const VELS = [0, 1, 3, 8]; // pausa, normal, rápido, voando
 const NOITE = 36, PASSO = .1, ANDAR = 1.22, FILA = 8, NECS = Object.fromEntries(NEC.map(n => [n.id, n]));
@@ -157,7 +157,12 @@ export class Vida {
   saida(p){ const d = this.portaDe(lugar(p.x, p.z), p); if (!d) return null; const s = (p.i % 4 - 1) * .5, c = this.clareira(d.x + d.nx * 1.9 + d.nz * s, d.z + d.nz * 1.9 + d.nx * s, .2, d.fora); return c && this.rota(p, ...c); }
   trancados(){ const r = new Set(); for (const p of this.gente){ const l = p.tranca - 2; if (l >= 0 && lugar(p.x, p.z) === l && P.portas.every(d => (d.a !== l && d.b !== l) || Math.abs((p.x - d.x) * d.nx + (p.z - d.z) * d.nz) > .3 || Math.hypot(p.x - d.x, p.z - d.z) > 1)) r.add(l); } return r; }
   limpo(x, z, r){ if (!this.mapa.livre(x, z)) return false; for (const q of r > .3 ? [r, r * .5] : [r]) for (let i = 0; i < 8; i++) if (!this.mapa.livre(x + Math.sin(i * .785) * q, z + Math.cos(i * .785) * q)) return false; return true; }
-  clareira(x, z, r, onde){ let m = null, md = 1e9; for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++){ const a = x + i * .2, b = z + j * .2, d = Math.hypot(i, j); if (d < md && (onde == null || lugar(a, b) === onde) && this.limpo(a, b, r)){ md = d; m = [a, b]; } } return m; }
+  clareira(x, z, r, onde, serve){ let m = null, md = 1e9; for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++){ const a = x + i * .2, b = z + j * .2, d = Math.hypot(i, j); if (d < md && (onde == null || lugar(a, b) === onde) && (!serve || serve(a, b)) && this.limpo(a, b, r)){ md = d; m = [a, b]; } } return m; }
+  // quem dança, briga ou casa procura um canto com mais chão livre, longe de quem está sentado ou parado ali
+  espaco(o, pe, r, onde){
+    const folga = JUNTOS[o.tipo].folga; if (!folga) return null; const R = this.regiaoDe(o.a), fora = this.gente.filter(q => q !== o.a && q !== o.b && !(q.cam && q.cam.length));
+    for (const k of [1, .5]){ const m = r + folga * k, c = this.clareira(...pe, m, onde, (x, z) => this.mapa.regiao(x, z) === R && fora.every(q => Math.hypot(q.x - x, q.z - z) > m + .24)); if (c) return c; } return null;
+  }
   roda(x, z, r, p, frente){ // ponto livre em volta de alguém, de preferência na frente dele e perto de quem chega
     let m = null, md = 1e9; const l = lugar(x, z); for (let i = 0; i < 20; i++){ const a = i * Math.PI / 10, X = x + Math.sin(a) * r, Z = z + Math.cos(a) * r; if (!this.mapa.livre(X, Z) || lugar(X, Z) !== l) continue; const d = Math.hypot(X - p.x, Z - p.z) + (frente == null ? 0 : Math.abs(difAng(frente, a)) * 1.6); if (d < md){ md = d; m = [X, Z]; } } return m;
   }
@@ -411,7 +416,7 @@ export class Vida {
       if (lado && a.vaga !== lado.o){ const r = !a.vaga && this.chegada(a, lado.o); if (r){ o.senta = lado.o; a.usa = lado.o.k; a.cam = r.cam; o.fase = "senta"; return; } }
       const l = this.roda(b.x, b.z, .95, a, b.ry) || this.roda(b.x, b.z, 1.15, a, b.ry); if (!l) return this.fimPar(o, "caminho"); a.cam = this.rota(a, ...l) || []; o.fase = "junta"; o.fica = true; return;
     }
-    const g = T.perto / 2, pe = b.vaga && b.vaga.de[0] || [b.x, b.z], L = lugar(b.x, b.z), c1 = this.clareira(...pe, g + .24, L), c2 = this.clareira(...pe, Math.max(.2, g + .12), L), longe = q => Math.hypot(q[0] - pe[0], q[1] - pe[1]), c0 = c1 && (!c2 || longe(c1) < longe(c2) + .7) ? c1 : c2 || [b.x, b.z];
+    const g = T.perto / 2, pe = b.vaga && b.vaga.de[0] || [b.x, b.z], L = lugar(b.x, b.z), c1 = this.clareira(...pe, g + .24, L), c2 = this.clareira(...pe, Math.max(.2, g + .12), L), longe = q => Math.hypot(q[0] - pe[0], q[1] - pe[1]), c0 = this.espaco(o, pe, g + .24, L) || (c1 && (!c2 || longe(c1) < longe(c2) + .7) ? c1 : c2 || [b.x, b.z]);
     // cada um pisa num lugar que existe: se o melhor lado cai em cima de alguma coisa, a dupla gira um pouco; se nem assim, quem foi chamado fica onde está e o outro chega por onde dá
     const rumo = q => Math.hypot(a.x - q[0], a.z - q[1]) < .05 ? 0 : Math.atan2(a.x - q[0], a.z - q[1]), pisa = (q, x, z) => this.mapa.livre(q[0] + x * g, q[1] + z * g) && this.mapa.livre(q[0] - x * g, q[1] - z * g); let c = c0, d = null;
     for (const q of [c0, c1, c2]) if (q && !d) for (const k of [0, 1, -1, 2, -2, 3, -3, 4]){ const w = rumo(q) + k * Math.PI / 8, x = Math.sin(w), z = Math.cos(w); if (pisa(q, x, z)){ c = q; d = [x, z]; break; } }
@@ -460,13 +465,13 @@ export class Vida {
     else if (tipo === "namorar"){ ia = k < .55 ? "flores" : null; ib = k >= .55 && k < .76 ? "flores" : null; if (k < .5) F(); else if (k < .76) B = "surpresa"; else A = B = "abraco"; } else if (tipo === "pedircasamento"){ if (k < .62){ F("joelho"); ia = "alianca"; B = k > .28 ? "surpresa" : "ouve"; } else if (k < .74) B = A = "viva"; else A = B = "abraco"; }
     else if (tipo === "casar"){ if (k < .62){ A = B = "maosdadas"; quem = v % 4 === 1 ? a : v % 4 === 3 ? b : null; if (quem) quem.fala = .2; } else if (k < .8) A = B = "beijo"; else A = B = "viva"; } else if (tipo === "terminar"){ if (k < .45) F(); else { B = "chora"; A = "triste"; } }
     else if (tipo === "provocar"){ if (k < .62) F("provoca"); B = k < .3 ? "ouve" : "emburra"; if (k > .8) A = "ri"; } else if (tipo === "reclamar" || tipo === "verdades"){ if (v % 2 && !(tipo === "verdades" && k < .4)){ A = "emburra"; H("bravo"); } else { F("bravo"); B = tipo === "verdades" && k < .4 ? "espanto" : "emburra"; } }
-    else if (tipo === "brigar"){ if (k < .8) A = B = "briga"; else { A = o.ganha === a ? "viva" : "triste"; B = o.ganha === b ? "viva" : "triste"; } }
+    else if (tipo === "brigar"){ if (k < .8) A = B = "briga"; else { A = o.ganha === a ? "viva" : "triste"; B = o.ganha === b ? "viva" : "triste"; } if (t > BRIGA.rola && o.c){ const [x, z] = o.c, [u, w] = o.d, g = o.g = mist(o.g0, o.g1, suave(BRIGA.rola, BRIGA.nuvem, t)); a.x = x + u * g; a.z = z + w * g; b.x = x - u * g; b.z = z - w * g; } }
     else if (tipo === "dancarjunto"){ A = B = "coladinho"; const g = t * .42, c = Math.cos(g), s = Math.sin(g), [x, z] = [o.d[0] * c + o.d[1] * s, -o.d[0] * s + o.d[1] * c]; a.x = o.c[0] + x * o.g; a.z = o.c[1] + z * o.g; b.x = o.c[0] - x * o.g; b.z = o.c[1] - z * o.g; a.ry = Math.atan2(-x, -z); b.ry = Math.atan2(x, z); if (t > T.min - h * 1.5) o.d = [x, z]; }
     a.gesto = A; b.gesto = B; a.item = ia; b.item = ib; if (!a.vaga) a.pose = "pe"; if (!b.vaga) b.pose = "pe";
     if (o.v !== v){ o.v = v; const fixo = { abracar: "coracao", beijar: "beijo", dancarjunto: "nota", reclamar: "raio", desculpa: "coracao", elogiar: "estrela", cafune: "coracao", cumprimentar: "aceno", fofocar: "fofoca", consolar: "consolo", convidarentrar: "porta", pedirembora: "saida", morar: "casinha", paquerar: "coracao", cantada: "cantada", namorar: "flores", pedircasamento: "alianca", casar: "alianca", terminar: "partido", provocar: "lingua", verdades: "raio" }[tipo]; if (fixo){ if (!v || quem) this.pensa(quem || a, fixo, 2.2); } else if (quem) this.pensa(quem, tipo === "piada" ? "riso" : ASSUNTOS[Math.floor(this.sorte() * ASSUNTOS.length)], 2.2); }
   }
   abre(o){ // na hora em que começa: quem vai assistir, quem vai ganhar
-    const { a, b, tipo } = o; if (tipo === "brigar"){ const f = p => (p.f.ap.porte === "forte" ? .4 : 0) + (p.tracos.includes("aventureiro") ? .2 : 0) + this.nec01(p) * .3 + this.sorte(); o.ganha = f(a) > f(b) ? a : b; for (const q of this.gente) if (q !== a && q !== b && !q.dormindo && dist(q, a) < 6) this.pensa(q, "susto", 3); }
+    const { a, b, tipo } = o; if (tipo === "brigar"){ const f = p => (p.f.ap.porte === "forte" ? .4 : 0) + (p.tracos.includes("aventureiro") ? .2 : 0) + this.nec01(p) * .3 + this.sorte(); o.ganha = f(a) > f(b) ? a : b; o.saidas = []; if (o.c){ o.g0 = o.g; o.g1 = [1, -1].every(l => [.38, .5].every(d => this.mapa.livre(o.c[0] + o.d[0] * d * l, o.c[1] + o.d[1] * d * l))) ? .5 : o.g; for (let i = 0; i < 12; i++){ const w = i * Math.PI / 6; if ([.4, .6, .78].every(d => this.mapa.livre(o.c[0] + Math.sin(w) * d, o.c[1] + Math.cos(w) * d))) o.saidas.push(w); } } for (const q of this.gente) if (q !== a && q !== b && !q.dormindo && dist(q, a) < 6) this.pensa(q, "susto", 3); }
     if (tipo === "casar") for (const q of this.gente) if (q !== a && q !== b && !q.dormindo && !q.par && !(q.faz && q.faz.priv) && !this.fora(q) && this.regiaoDe(q) === this.regiaoDe(a)){ this.largaTudo(q); this.poe(q, { a: "assistir", com: a.id, auto: 1 }); q.folga = 0; }
   }
   fora(p){ return !!(p.s.pl && p.s.pl.k !== "visita"); }
@@ -517,8 +522,8 @@ export class Vida {
   }
   // tudo que o boneco precisa pra se mexer, num objeto só
   visual(p){
-    const v = p.v || (p.v = {}), s = p.faz || {}, o = p.vaga, mov = p.vel > .02; v.x = p.x; v.z = p.z; v.y = p.y; if (p.sobe > .004){ v.y += p.sobe; v.x += Math.sin(p.ry) * p.sobe * .47; v.z += Math.cos(p.ry) * p.sobe * .47; } v.ry = p.ry; v.vel = p.vel; v.pose = mov ? "anda" : p.pose; v.gesto = mov ? null : p.gesto; v.item = p.item; v.h = o ? o.h : s.h || 0; v.fofo = o && o.fofo; v.trav = o && o.g.trav || 0; v.ang = o && o.pose === "balanco" ? this.angulo(o.m) : 0; v.sem = p.i; v.curva = p.f.fase === "idoso" ? 1 : 0; v.fala = p.fala > 0; v.humor = p.gesto ? null : this.humor(p) / 100; v.coberto = !!(o && o.pose === "deita" && CAT[o.mv.t].coberta && p.dormindo && !p.desliza); v.olhaK = null; v.chaoY = chao(p.x, p.z);
+    const v = p.v || (p.v = {}), s = p.faz || {}, o = p.vaga, mov = p.vel > .02; v.x = p.x; v.z = p.z; v.y = p.y; if (p.sobe > .004){ v.y += p.sobe; v.x += Math.sin(p.ry) * p.sobe * .47; v.z += Math.cos(p.ry) * p.sobe * .47; } v.ry = p.ry; v.vel = p.vel; v.pose = mov ? "anda" : p.pose; v.gesto = mov ? null : p.gesto; v.item = p.item; v.h = o ? o.h : s.h || 0; v.fofo = o && o.fofo; v.trav = o && o.g.trav || 0; v.ang = o && o.pose === "balanco" ? this.angulo(o.m) : 0; v.sem = p.i; v.curva = p.f.fase === "idoso" ? 1 : 0; v.fala = p.fala > 0; v.humor = p.gesto ? null : this.humor(p) / 100; v.coberto = !!(o && o.pose === "deita" && CAT[o.mv.t].coberta && p.dormindo && !p.desliza); v.olhaK = null; v.chaoY = chao(p.x, p.z); const O = p.par, luta = !!O && p.gesto === "briga" && !!O.saidas && O.t < BRIGA.rola; v.luta = luta ? O.t : null; v.rapido = luta ? 15 : 0; if (luta){ v.lado = p === O.a ? 0 : 1; v.meio = O.g; v.saidas = O.saidas; }
     let q = (p.olha && this.de.get(p.olha)) || (s.olhaPar && this.de.get(s.olhaPar)); if (!q && (p.fala > 0 || p.ouve > this.e.min) && p.com){ q = this.de.get(p.com); v.olhaK = .8; } if (!q && !p.acao && !mov){ let md = 3.2; for (const g of this.gente) if (g !== p && dist(g, p) < md && lugar(g.x, g.z) === lugar(p.x, p.z)){ md = dist(g, p); q = g; } v.olhaK = .5; }
-    if (q){ const oq = q.vaga; v.olha = v._o || (v._o = [0, 0, 0]); v.olha[0] = q.x; v.olha[2] = q.z; v.olha[1] = q.y + (q.idade === "crianca" ? .95 : 1.48) - (oq ? oq.pose === "senta" ? .36 : oq.pose === "chao" ? .62 : 0 : 0); } else if (s.tv && this.mv.has(s.tv)){ const T = this.mv.get(s.tv); v.olha = v._o || (v._o = [0, 0, 0]); v.olha[0] = T.x; v.olha[1] = .95; v.olha[2] = T.z; v.olhaK = .75; } else v.olha = null; return v;
+    if (q){ const oq = q.vaga; v.olha = v._o || (v._o = [0, 0, 0]); v.olha[0] = q.x; v.olha[2] = q.z; v.olha[1] = q.y + (q.idade === "crianca" ? .95 : 1.48) - (oq ? oq.pose === "senta" ? .36 : oq.pose === "chao" ? .62 : 0 : 0); } else if (s.tv && this.mv.has(s.tv)){ const T = this.mv.get(s.tv); v.olha = v._o || (v._o = [0, 0, 0]); v.olha[0] = T.x; v.olha[1] = .95; v.olha[2] = T.z; v.olhaK = .75; } else v.olha = null; if (luta) v.olha = null; return v;
   }
 }

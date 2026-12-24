@@ -1,7 +1,7 @@
 // Casinha 3D · as poses. Cada uma escreve em T os ângulos (radianos) que o corpo deve perseguir; nada aqui é gravado, tudo é conta.
 // base (pé, andando, sentado, chão, deitado, balanço) cuida das pernas e do tronco; o gesto cuida dos braços, da cabeça e da cara.
 // Sinais: perna e braço pra frente = x negativo; joelho dobra com x positivo; abrir o braço esquerdo (lado +x) = z positivo, o direito = z negativo.
-import { clamp, mist, suave } from "./base.js?v=3";
+import { clamp, mist, suave, difAng } from "./base.js?v=3";
 
 const NOMES = "x y z rx ry rz trx try trz cax cay caz bEx bEy bEz aEx aEy aEz bDx bDy bDz aDx aDy aDz cEx cEy cEz kE cDx cDy cDz kD pE pD boca sorriso olho sob triste olhoG".split(" ");
 export const C = Object.fromEntries(NOMES.map((n, i) => [n, i])); export const N_CANAIS = NOMES.length;
@@ -9,6 +9,10 @@ const { sin, cos, abs, max, min, PI } = Math, TAU = PI * 2;
 const { x: X, y: Y, z: Z, rx: RX, ry: RY, rz: RZ, trx: TX, try: TY, trz: TZ, cax: HX, cay: HY, caz: HZ, bEx, bEy, bEz, aEx, aEy, aEz, bDx, bDy, bDz, aDx, aDy, aDz, cEx, cEz, kE, cDx, cDz, kD, pE, pD, boca, sorriso, olho, sob, triste, olhoG } = C;
 const lombo = (t, f) => max(0, sin(t * f)); // de vez em quando
 const fala = t => (sin(t * 12.4) * .5 + .5) * (sin(t * 1.9) + sin(t * 2.7) > -.7 ? .85 : 0);
+
+// o corpo inteiro girado: cabeça apontando pro rumo f, inclinado em d (0 = de pé, PI/2 = deitado) e rolado em r em volta de si mesmo
+const rola = (T, f, d, r) => { const sf = sin(f), cf = cos(f), sd = sin(d), cd = cos(d), sr = sin(r), cr = cos(r); T[RX] = Math.asin(clamp(sd * cr, -1, 1)); T[RY] = Math.atan2(cf * sr + sf * cd * cr, cf * cd * cr - sf * sr); T[RZ] = Math.atan2(sd * sr, cd); };
+const VEZ = ["cpccpcpcpcc", "pccpcpcccpc"]; // quem mostra a cabeça (c) e quem mostra os pés (p) em cada volta da briga
 
 const BASES = {
   pe(T, t){ const s = sin(t * .43); T[RZ] = s * .018; T[X] = s * .012; T[cEz] = .03 - s * .018; T[cDz] = -.03 - s * .018; T[HY] = sin(t * .31) * .22 * (sin(t * .17) > 0 ? 1 : .2); T[bEx] = .03 + sin(t * .9) * .02; T[bDx] = .03 - sin(t * .9) * .02; },
@@ -107,7 +111,16 @@ const G = {
   maosdadas(T, t){ const s = sin(t * 1.2); T[bEx] = T[bDx] = -.72; T[aEx] = T[aDx] = -.72; T[bEz] = .1; T[bDz] = -.1; T[aEz] = -.16; T[aDz] = .16; T[RZ] = .012 * s; T[HZ] = .07 * s; T[HX] += .02; T[sorriso] = 1; T[sob] = .35; T[olho] = .85; },
   chora(T, t){ const s = sin(t * 11) * .035; T[bEx] = T[bDx] = -.98; T[aEx] = T[aDx] = -2.22 + s; T[bEz] = .12; T[bDz] = -.12; T[aEz] = -.34; T[aDz] = .34; T[TX] += .16 + s; T[HX] += .3 + s; T[olho] = .06; T[triste] = 1; T[sorriso] = -1; T[boca] = .25 * max(0, sin(t * 2.4)); },
   provoca(T, t){ const s = sin(t * 9), l = sin(t * 2.6); T[bEx] = T[bDx] = -.32; T[bEz] = 1.72; T[bDz] = -1.72; T[aEx] = T[aDx] = -.4; T[aEz] = 1.72 + .1 * s; T[aDz] = -1.72 + .1 * s; T[HZ] = .16 * l; T[TX] += .16; T[HX] += -.1; T[X] = .025 * l; T[kE] = .16 + .1 * l; T[kD] = .16 - .1 * l; T[olho] = .3; T[boca] = .62; T[sob] = .8; T[sorriso] = 1; },
-  briga(T, t, e){ const a = sin(t * 17 + (e.sem || 0) * 2), b = sin(t * 13 + (e.sem || 0)); T[bEx] = -1.35 - .45 * a; T[bDx] = -1.35 + .45 * a; T[aEx] = -.75 + .6 * a; T[aDx] = -.75 - .6 * a; T[bEz] = .2; T[bDz] = -.2; T[TX] += .2 + .06 * b; T[TY] = .3 * a; T[RY] = .2 * b; T[HX] += .1; T[kE] = .4 + .25 * b; T[kD] = .4 - .25 * b; T[cEx] = -.3 * max(0, b) - .1; T[cDx] = -.3 * max(0, -b) - .1; T[olho] = .1; T[sob] = -1; T[sorriso] = -1; T[boca] = .5 + .3 * a; },
+  // briga de desenho animado: os dois rolam dentro da nuvem de poeira e, a cada instante, escapa uma cabeça de um lado e um par de pernas do outro
+  briga(T, t, e){
+    const a = sin(t * 19 + e.sem * 2), b = sin(t * 14 + e.sem); T[sob] = -1; T[sorriso] = -1; T[boca] = .5 + .3 * a;
+    if (e.luta == null){ T[bEx] = -1.35 - .25 * a; T[bDx] = -1.35 + .25 * a; T[aEx] = -1.2 + .4 * a; T[aDx] = -1.2 - .4 * a; T[bEz] = .2; T[bDz] = -.2; T[TX] += .16; T[HX] += .1; T[kE] = T[kD] = .3; T[cEx] = -.24; T[cDx] = .06; T[olho] = .5; return; }
+    const q = Math.floor(e.luta / .56), L = e.lado, S = e.saidas, n = S.length, w0 = n ? S[(q * 5 + 1) % n] : 0; let w = w0; if (L) for (const x of S) if (abs(difAng(w0, x)) > abs(difAng(w0, w))) w = x;
+    const cab = VEZ[L][q % 11] === "c", cima = !n || (L === 1 && abs(difAng(w0, w)) < 1), sobe = cima ? 1.2 : .3 + .11 * ((q * 3 + L * 2) % 4), f = (cima ? q * 2.4 + L * PI : w - e.ry) + (cab ? 0 : PI), d = PI / 2 + (cab ? -sobe : sobe), k = cab ? .2 : -.04;
+    rola(T, f, d, [PI, PI - .8, .5, PI + .8, -.6][(q * 3 + L) % 5]); T[X] = sin(f) * sin(d) * k; T[Y] = .5 + cos(d) * k - e.E.quadril; T[Z] = e.meio + cos(f) * sin(d) * k; T[TX] = 0;
+    if (cab){ T[bEx] = -2.3 + .5 * a; T[bDx] = -1.7 - .6 * a; T[aEx] = -.9 - .7 * b; T[aDx] = -1.1 + .6 * b; T[bEz] = .35; T[bDz] = -.35; T[cEx] = -1.4; T[cDx] = -1.1; T[kE] = 1.9; T[kD] = 1.7; T[HZ] = .22 * b; T[HX] = .1; T[olho] = q % 3 ? .55 : .08; }
+    else { T[cEx] = -.55 * a - .1; T[cDx] = .55 * a - .1; T[kE] = .4 + .4 * b; T[kD] = .4 - .4 * b; T[cEz] = .26; T[cDz] = -.26; T[pE] = T[pD] = .35; T[bEx] = T[bDx] = -1.2; T[aEx] = T[aDx] = -2; }
+  },
   palmas(T, t){ const a = abs(sin(t * 6.4)); T[bEx] = T[bDx] = -.78; T[aEx] = T[aDx] = -1.28; T[bEz] = .1 + .1 * a; T[bDz] = -.1 - .1 * a; T[aEz] = -.52 + .42 * a; T[aDz] = .52 - .42 * a; T[HZ] = .05 * sin(t * 2.1); T[sorriso] = 1; T[boca] = .4 * max(0, sin(t * 1.7)); T[sob] = .6; T[Y] += .012 * a; }
 };
 
