@@ -1,8 +1,8 @@
 // Casinha 3D · as guias do modo Construir: o papel quadriculado no chão, a moldura da peça escolhida, a parede de mentirinha enquanto a pessoa
 // arrasta e o vermelho do que vai cair. Tudo leve, sem luz nem sombra, e só existe enquanto a obra está aberta.
-import { Group, Mesh, MeshBasicMaterial, ShaderMaterial, PlaneGeometry, BufferGeometry, BufferAttribute, DoubleSide } from "./tres.js?v=2";
-import { Q, OX, OZ, NI, NJ, ESPESSURA, CHAO_FORA } from "./planta.js?v=2";
-import { TAU } from "./base.js?v=2";
+import { Group, Mesh, MeshBasicMaterial, ShaderMaterial, PlaneGeometry, BufferGeometry, BufferAttribute, DoubleSide } from "./tres.js?v=3";
+import { Q, OX, OZ, NI, NJ, ESPESSURA, CHAO_FORA } from "./planta.js?v=3";
+import { TAU } from "./base.js?v=3";
 
 const E = ESPESSURA / 2 + .012, vazia = () => { const g = new BufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array(9), 3)); return g; };
 export const BOM = "#ff3d84", RUIM = "#e8322a", OBRA = "#8d74c4";

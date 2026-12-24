@@ -1,9 +1,9 @@
 // Casinha 3D · massinha de modelar: caixas com quina arredondada, cilindros, bolas, almofadas e cápsulas viram uma malha só.
 // Tudo que aparece no jogo é feito com isto (nenhum modelo de fora). A cor vai em cada vértice, então uma casa inteira
 // de móveis é um desenho só pra placa de vídeo.
-import { BufferGeometry, BufferAttribute, Color, Euler, Matrix4, Quaternion, Vector3 } from "./tres.js?v=2";
-import { TAU, clamp, mist } from "./base.js?v=2";
-import { PAD } from "./padroes.js?v=2";
+import { BufferGeometry, BufferAttribute, Color, Euler, Matrix4, Quaternion, Vector3 } from "./tres.js?v=3";
+import { TAU, clamp, mist } from "./base.js?v=3";
+import { PAD } from "./padroes.js?v=3";
 
 const cores = new Map();
 // cor = "#ef7f6d", ou com estampa junto: "flor#ef7f6d". A estampa vai atrás da cor (em .k) mesmo quando ela clareia ou escurece
@@ -24,7 +24,7 @@ const V = new Vector3(), N = new Vector3();
 export class Molde {
   // marca = número gravado em cada vértice (peça da mobília ou trecho da parede); camada = estampa do padroes.js (0 = lisa)
   // sel = número da peça presa na parede, escondido na fração da estampa (é como ela acende quando escolhida)
-  // osso = função (x, y, z) -> [i, j, pesoDeJ], só pros bonecos
+  // osso = função (x, y, z) -> [i, j, pesoDeJ] ou [i, j, pesoDeJ, k, pesoDeK], só pros bonecos
   constructor(){ this.p = []; this.n = []; this.c = []; this.i = []; this.a = []; this.si = []; this.sw = []; this.marca = 0; this.camada = 0; this.sel = 0; this.osso = null; this.M = [new Matrix4()]; }
   get m(){ return this.M[this.M.length - 1]; }
   em(x, y, z, fn, ry = 0, rx = 0, rz = 0, s = 1){
@@ -42,7 +42,7 @@ export class Molde {
       V.applyMatrix4(m); N.transformDirection(m);
       const b = this.osso && this.osso(V.x, V.y, V.z, o);
       this.p.push(V.x, V.y, V.z); this.n.push(N.x, N.y, N.z); this.c.push(cc[0] * f, cc[1] * f, cc[2] * f); this.a.push(this.marca, est);
-      if (b){ this.si.push(b[0], b[1], 0, 0); this.sw.push(1 - b[2], b[2], 0, 0); }
+      if (b){ const w = b[4] || 0; this.si.push(b[0], b[1], b[3] || 0, 0); this.sw.push(1 - b[2] - w, b[2], w, 0); }
     }
     for (let t = 0; t < idx.length; t += 3){
       const a = idx[t] * 3, b = idx[t + 1] * 3, d = idx[t + 2] * 3;

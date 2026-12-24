@@ -1,8 +1,8 @@
 // Casinha 3D · a planta: o terreno, a casa do começo e a casa de agora (a que muda no modo Construir). Só dados e contas, sem desenho. Em metros.
 // O terreno é um papel quadriculado de meio metro: parede mora na linha, piso mora no quadradinho. Cômodo ninguém desenha: é o que ficou cercado de parede.
 // ry é o giro do móvel: 0 olha pro sul (rua), PI/2 pro leste, PI pro norte, -PI/2 pro oeste.
-import { CAT, VAOS, luzDe, usoDe } from "./catalogo.js?v=2";
-import { paraMundo } from "./base.js?v=2";
+import { CAT, VAOS, luzDe, usoDe } from "./catalogo.js?v=3";
+import { paraMundo } from "./base.js?v=3";
 
 const N = Math.PI, L = Math.PI / 2, S = 0, O = -Math.PI / 2;
 export const PE_DIREITO = 2.5, ESPESSURA = .16, ALT_PORTA = 2.05, JANELA = [.88, 2.05];
@@ -34,6 +34,8 @@ export const lugar = (x, z) => { const k = cel(x, z); return k < 0 ? -1 : P.como
 export const zonaEm = (x, z) => { const k = cel(x, z); return k < 0 ? -1 : P.zona[k]; }; // qual lâmpada de teto alumia aqui
 export const temPiso = (x, z) => { const k = cel(x, z); return k >= 0 && !!P.piso[k]; };
 export const nivel = (x, z) => temPiso(x, z) || temPiso(x - .14, z) || temPiso(x + .14, z) || temPiso(x, z - .14) || temPiso(x, z + .14) ? 0 : CHAO_FORA;
+export const CALCADA = { z0: 11.86, z1: 12.9, alt: .038 }; // um tiquinho mais alta que a grama
+export const chao = (x, z) => nivel(x, z) + (z > CALCADA.z0 && z < CALCADA.z1 && !temPiso(x, z) ? CALCADA.alt : 0); // onde o pé pisa
 
 // ---- o que se deduz do desenho: cômodos, trechos de parede, portas e lâmpadas. Chamar depois de qualquer mudança
 export function deduz(){

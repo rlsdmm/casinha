@@ -45,8 +45,8 @@ svg { display: block; width: 100%; height: 100%; }
 
 /* a família */
 .familia { position: absolute; left: calc(14px + var(--e)); bottom: calc(18px + var(--b)); display: flex; flex-direction: column; align-items: flex-start; gap: 10px; max-width: calc(100% - 28px - var(--e) - var(--d)); }
-.painel { display: flex; gap: 20px; padding: 12px 20px 12px 14px; align-items: flex-end; }
-.retratos { display: flex; gap: 8px; align-items: flex-end; }
+.painel { max-width: 100%; display: flex; gap: 20px; padding: 12px 20px 12px 14px; align-items: flex-end; }
+.retratos { flex: none; display: flex; gap: 8px; align-items: flex-end; }
 /* cada retrato é uma portinha: em cima redondo, embaixo reto */
 .retrato { position: relative; width: 62px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--tinta2); }
 .retrato .porta { position: relative; width: 58px; height: 68px; border-radius: 30px 30px 9px 9px; overflow: hidden; background: #cfe9e4; transition: width .18s, height .18s, background .5s; }
@@ -55,7 +55,7 @@ svg { display: block; width: 100%; height: 100%; }
 .retrato[aria-pressed=true] .porta { width: 82px; height: 96px; border-radius: 42px 42px 11px 11px; box-shadow: 0 0 0 3px var(--papel), 0 0 0 6px var(--rosa); }
 .retrato .faz { position: absolute; right: -3px; bottom: 19px; width: 27px; height: 27px; padding: 4px; border-radius: 9px; background: var(--papel); box-shadow: 0 2px 5px rgba(51, 34, 77, .3); }
 .porta[data-h="4"] { background: #ffd978; } .porta[data-h="3"] { background: #a8e0c0; } .porta[data-h="2"] { background: #bfe0ee; } .porta[data-h="1"] { background: #b7bcd9; } .porta[data-h="0"] { background: #d7a3a6; }
-.pessoa { width: 372px; }
+.pessoa { width: 372px; min-width: 236px; }
 .quem { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; min-height: 27px; }
 .quem h1 { font-size: 21px; font-weight: 700; margin: 0; letter-spacing: -.01em; }
 .quem p { margin: 0; color: var(--tinta2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -78,7 +78,12 @@ svg { display: block; width: 100%; height: 100%; }
 
 /* menu do móvel ou da pessoa */
 #menu { position: fixed; z-index: 5; width: 262px; max-height: min(66vh, 470px); display: flex; flex-direction: column; overflow: hidden; }
-#menu header { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 7px 7px 16px; }
+#menu header { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 7px 7px 16px; } #menu header p { margin: 2px 0 0; font-size: 13.500px; line-height: 1.2; color: var(--tinta2); }
+#menu .corpo { min-height: 0; display: flex; flex-direction: column; } #menu .corpo > * { flex: none; } #menu .corpo > ul:last-child, #menu .folha { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; } #menu .corpo > ul:not(:last-child) { padding-bottom: 6px; }
+#menu .jeito { margin: 0; padding: 0 16px 9px; font-size: 13.500px; line-height: 1.25; color: var(--tinta2); } #menu .certeza { margin: 0; padding: 2px 16px 14px; } #menu .certeza + .linha { padding: 0 14px 18px; } #menu .certeza + .linha .cheio { padding: 0 16px; }
+/* as três conversas possíveis: abas de fichário, presas na lista de baixo */
+#menu .abas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; padding: 0 8px; } #menu .abas button { min-height: 40px; border-radius: 11px 11px 0 0; font-size: 14px; font-weight: 500; color: var(--tinta2); } #menu .abas button:hover { color: var(--tinta); } #menu .abas button[aria-selected=true] { background: var(--papel2); color: var(--tinta); font-weight: 600; }
+#menu .folha { background: var(--papel2); border-radius: 11px 11px 0 0; padding-top: 5px; scrollbar-width: thin; scrollbar-color: var(--beira) transparent; } #menu .folha li button:hover, #menu .folha li button:focus-visible { background: #e2d5f3; }
 #menu h2 { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.2; } #menu .fecha { width: 40px; height: 40px; padding: 12px; color: var(--tinta2); border-radius: 11px; flex: none; } #menu .fecha:hover { background: var(--papel2); }
 #menu ul { list-style: none; margin: 0; padding: 0 6px 8px; overflow-y: auto; overscroll-behavior: contain; }
 #menu li button { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 11px; text-align: left; padding: 5px 10px; border-radius: 11px; line-height: 1.2; }
@@ -86,7 +91,9 @@ svg { display: block; width: 100%; height: 100%; }
 #menu li button[aria-disabled=true] { color: var(--tinta2); cursor: default; } #menu li button[aria-disabled=true] svg { opacity: .4; } #menu li small { display: block; font-size: 13px; color: var(--tinta2); margin-top: 1px; }
 #menu .nada { margin: 0; padding: 2px 16px 16px; color: var(--tinta2); }
 #menu .lacos { padding: 0 16px 9px; display: grid; gap: 5px; font-size: 13px; color: var(--tinta2); } #menu .lacos div { display: grid; grid-template-columns: 62px 1fr; align-items: center; gap: 8px; }
-#menu .lacos i { height: 8px; border-radius: 5px; background: var(--papel2); overflow: hidden; } #menu .lacos i::after { content: ""; display: block; height: 100%; width: calc(var(--v) * 100%); background: var(--cor); border-radius: 5px; }
+#menu .lacos i { position: relative; height: 9px; border-radius: 5px; background: var(--papel2); overflow: hidden; } #menu .lacos i::after { content: ""; position: absolute; left: 0; top: 0; height: 100%; width: calc(var(--v) * 100%); background: var(--cor); border-radius: 5px; }
+/* amizade tem dois lados: do meio pra direita se gostam, do meio pra esquerda não se bicam */
+#menu .lacos .meio::after { left: 50%; width: calc(var(--v) * 50%); border-radius: 0 5px 5px 0; } #menu .lacos .meio[data-ruim]::after { left: auto; right: 50%; border-radius: 5px 0 0 5px; } #menu .lacos .meio::before { content: ""; position: absolute; z-index: 1; left: calc(50% - 1px); top: 0; width: 2px; height: 100%; background: var(--tinta2); }
 
 .etiqueta { position: fixed; left: 0; top: 0; z-index: 3; pointer-events: none; background: var(--tinta); color: var(--papel); font-size: 14px; font-weight: 500; padding: 5px 11px 6px; border-radius: 9px; white-space: nowrap; }
 #baloes { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
@@ -94,7 +101,11 @@ svg { display: block; width: 100%; height: 100%; }
 .pensa::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--beira); border-bottom: 0; }
 .pensa.on { opacity: 1; scale: 1; }
 
-.avisos { position: absolute; left: 50%; top: calc(82px + var(--c)); transform: translateX(-50%); display: grid; gap: 8px; justify-items: center; width: min(430px, calc(100% - 150px)); }
+.alto { position: absolute; left: 50%; top: calc(82px + var(--c)); transform: translateX(-50%); display: grid; gap: 12px; justify-items: center; width: min(430px, calc(100% - 150px)); }
+/* alguém tocou: quem é, e a escolha */
+.campainha { display: grid; grid-template: "foto diz" auto "foto escolhe" auto / auto auto; align-items: center; gap: 8px 14px; padding: 10px 16px 14px 12px; animation: chega .25s ease-out; } .campainha p { grid-area: diz; margin: 0; align-self: end; font-size: 16px; font-weight: 600; line-height: 1.25; } .campainha .linha { grid-area: escolhe; flex-wrap: nowrap; } .campainha .linha button { min-height: 44px; padding: 0 15px; white-space: nowrap; }
+.quemveio { grid-area: foto; display: flex; } .quemveio .porta { display: block; position: relative; width: 66px; height: 78px; border-radius: 34px 34px 10px 10px; overflow: hidden; background: #ffd978; } .quemveio span + span { margin-left: -16px; } .quemveio span + span .porta { background: #a8e0c0; box-shadow: 0 0 0 3px var(--papel); } .quemveio canvas { position: absolute; left: 50%; bottom: 0; height: 100%; transform: translateX(-50%); }
+.avisos { display: grid; gap: 8px; justify-items: center; width: 100%; }
 .avisos div { display: flex; align-items: center; gap: 10px; background: var(--tinta); color: var(--papel); border-radius: 13px; padding: 7px 16px 7px 8px; font-weight: 500; box-shadow: 0 10px 22px -6px rgba(51, 34, 77, .5); animation: chega .25s ease-out; }
 .avisos svg { width: 32px; height: 32px; padding: 4px; background: var(--papel); color: var(--tinta); border-radius: 9px; flex: none; } .avisos .sai { opacity: 0; transition: opacity .3s; }
 @keyframes chega { from { opacity: 0; transform: translateY(-8px); } }
@@ -119,7 +130,7 @@ dialog::backdrop { background: rgba(51, 34, 77, .35); }
 
 /* ---------- construir e decorar: a família sai de cena e o painel de baixo vira a vitrine */
 #obra { display: none; } body.obra #obra { display: block; }
-body.obra .relogio, body.obra .topodir, body.obra .familia, body.obra #baloes, body.obra .lateral .sovida { display: none; } body.obra .lateral .soobra { display: block; }
+body.obra .relogio, body.obra .topodir, body.obra .familia, body.obra #baloes, body.obra .lateral .sovida, body.obra #campainha { display: none; } body.obra .lateral .soobra { display: block; }
 .oDica { position: absolute; left: calc(14px + var(--e)); top: calc(12px + var(--c)); max-width: min(620px, calc(100% - 190px)); min-height: 50px; display: flex; align-items: center; gap: 11px; padding: 8px 18px 8px 12px; } .oDica svg { width: 28px; height: 28px; flex: none; } .oDica p { margin: 0; font-weight: 500; line-height: 1.25; }
 .oPronto { position: absolute; right: calc(14px + var(--d)); top: calc(12px + var(--c)); height: 50px; padding: 0 26px; font-size: 16px; border-radius: 14px; }
 .oPainel { position: absolute; left: calc(14px + var(--e)); right: calc(14px + var(--d)); bottom: calc(16px + var(--b)); height: 186px; padding: 24px 12px 10px; display: flex; flex-direction: column; gap: 10px; border-radius: 6px 6px 16px 16px; }
@@ -173,6 +184,8 @@ body.testando #tela, body.testando #baloes { visibility: hidden; }
   .painel { gap: 12px; padding: 10px 12px 12px; align-items: stretch; flex-direction: column; } .retratos { gap: 10px; } .pessoa { width: auto; }
   .painel { display: grid; grid-template-columns: auto 1fr; } .pessoa { display: contents; } .quem { flex-direction: column; gap: 0; align-self: center; margin: 0; min-width: 0; } .quem p { white-space: normal; font-size: 14px; line-height: 1.25; } .nec { grid-column: 1 / -1; gap: 7px 16px; }
   .retrato { width: 54px; } .retrato .porta { width: 50px; height: 58px; } .retrato[aria-pressed=true] { width: 66px; } .retrato[aria-pressed=true] .porta { width: 62px; height: 72px; border-radius: 32px 32px 10px 10px; box-shadow: 0 0 0 2px var(--papel), 0 0 0 5px var(--rosa); }
+  /* quatro pra cima: os retratos ocupam a linha toda e o nome desce */
+  .muitos { grid-template-columns: 1fr; gap: 8px 12px; } .muitos .retratos { justify-content: space-between; gap: 0; } .muitos .retrato { width: 48px; } .muitos .retrato .porta { width: 46px; height: 53px; } .muitos .retrato[aria-pressed=true] { width: 60px; } .muitos .retrato[aria-pressed=true] .porta { width: 57px; height: 66px; } .muitos .quem { flex-direction: row; gap: 8px; min-height: 0; } .muitos .quem p { white-space: nowrap; }
   .topodir { gap: 0; } .construir { position: absolute; right: 0; top: calc(100% + 11px); height: 62px; width: 74px; flex-direction: column; justify-content: center; gap: 2px; padding: 0; font-size: 13px; line-height: 1; } .construir svg { width: 32px; height: 32px; }
   .lateral { top: calc(150px + var(--c)); } .lateral > [aria-label=Ajustes] { display: none; } body.obra .lateral { top: calc(80px + var(--c)); }
   .oDica { left: calc(10px + var(--e)); top: calc(10px + var(--c)); max-width: none; right: calc(118px + var(--d)); min-height: 52px; padding: 6px 12px 7px 10px; gap: 9px; font-size: 14px; } .oDica svg { width: 25px; height: 25px; } .oPronto { right: calc(10px + var(--d)); top: calc(10px + var(--c)); height: 52px; padding: 0; width: 98px; }
@@ -182,20 +195,20 @@ body.testando #tela, body.testando #baloes { visibility: hidden; }
   .nome h2 { font-size: 16.500px; line-height: 1.1; } .nome p { white-space: normal; font-size: 12.500px; line-height: 1.12; max-height: 28px; }
   .peca.ferra { display: flex; width: 108px; height: 92px; justify-content: center; gap: 4px; padding: 0; margin: 0; font-size: 14px; } .peca.ferra span { align-self: center; } .peca.ferra small { display: none; }
   .cor { width: 40px; height: 40px; } .estampa { width: 44px; height: 44px; }
-  .avisos { top: calc(76px + var(--c)); left: calc(10px + var(--e)); right: 94px; transform: none; width: auto; justify-items: start; } #dica { bottom: calc(236px + var(--b)); }
+  .alto { top: calc(76px + var(--c)); left: calc(10px + var(--e)); right: 94px; transform: none; width: auto; justify-items: start; } .avisos { justify-items: start; } .campainha { width: 100%; grid-template: "foto diz" auto "escolhe escolhe" auto / auto 1fr; gap: 9px 11px; padding: 10px 11px 14px; } .campainha p { align-self: center; font-size: 15px; } .campainha .linha button { flex: 1 1 auto; padding: 0 9px; } .quemveio .porta { width: 50px; height: 58px; } #dica { bottom: calc(236px + var(--b)); }
 }
 @media (max-width: 380px) { .relogio { gap: 6px; padding-left: 10px; } .vels button { width: 35px; padding: 12px 7px; } .topo { gap: 7px; } }
-@media (max-width: 359px) { .topo { left: calc(6px + var(--e)); right: calc(6px + var(--d)); } .hora { min-width: 0; } .hora span { font-size: 13px; letter-spacing: -.02em; } .vels { gap: 0; } .vels button { width: 30px; padding: 13px 5px; } .liso { min-width: 0; padding: 0 5px; } .nec div { grid-template-columns: 62px 1fr; gap: 6px; font-size: 13px; } .retratos { gap: 6px; } }
+@media (max-width: 359px) { .topo { left: calc(6px + var(--e)); right: calc(6px + var(--d)); } .hora { min-width: 0; } .hora span { font-size: 13px; letter-spacing: -.02em; } .vels { gap: 0; } .vels button { width: 30px; padding: 13px 5px; } .liso { min-width: 0; padding: 0 5px; } .nec div { grid-template-columns: 62px 1fr; gap: 6px; font-size: 13px; } .retratos { gap: 6px; } .muitos .retrato { width: 40px; font-size: 12px; } .muitos .retrato .porta { width: 39px; height: 45px; } .muitos .retrato .faz { width: 23px; height: 23px; padding: 3px; } .muitos .retrato[aria-pressed=true] { width: 52px; } .muitos .retrato[aria-pressed=true] .porta { width: 49px; height: 57px; } }
 /* celular deitado: pouca altura */
 @media (max-height: 500px) and (min-width: 560px) {
   .topo { top: calc(8px + var(--c)); } .relogio { padding: 3px 4px 3px 12px; } .hora strong { font-size: 20px; } .vels button { height: 40px; } .liso { height: 46px; flex-direction: row; min-width: 0; padding: 0 12px; }
   .lateral { top: calc(64px + var(--c)); padding: 3px; display: grid; grid-template-columns: 1fr 1fr; } .lateral hr { display: none; } .lateral button { width: 42px; height: 42px; padding: 10px; }
-  .familia { bottom: calc(10px + var(--b)); gap: 6px; } .painel { padding: 8px 14px 8px 10px; gap: 12px; } .retrato { font-size: 0; gap: 0; width: 48px; } .retrato .porta { width: 46px; height: 52px; } .retrato .faz { bottom: -3px; } .retrato[aria-pressed=true] { width: 62px; } .retrato[aria-pressed=true] .porta { width: 58px; height: 68px; } .pessoa { width: 292px; } .quem { margin: 0 0 3px; min-height: 0; } .quem h1 { font-size: 16px; } .quem p { font-size: 13px; }
+  .familia { bottom: calc(10px + var(--b)); gap: 6px; } .painel { padding: 8px 14px 8px 10px; gap: 12px; } .retrato { font-size: 0; gap: 0; width: 48px; } .retrato .porta { width: 46px; height: 52px; } .retrato .faz { bottom: -3px; } .retrato[aria-pressed=true] { width: 62px; } .retrato[aria-pressed=true] .porta { width: 58px; height: 68px; } .pessoa { width: 292px; } .muitos { display: flex; } .muitos .retratos { gap: 5px; } .muitos .pessoa { display: block; min-width: 0; } .quem { margin: 0 0 3px; min-height: 0; } .quem h1 { font-size: 16px; } .quem p { font-size: 13px; }
   .construir { height: 46px; padding: 0 14px 0 10px; } .construir svg { width: 24px; height: 24px; }
   .oDica { top: calc(8px + var(--c)); min-height: 44px; padding: 5px 14px 5px 10px; font-size: 14px; } .oPronto { top: calc(8px + var(--c)); height: 44px; min-height: 0; }
   .oPainel { height: 154px; bottom: calc(10px + var(--b)); padding: 17px 10px 5px; gap: 5px; } .trena, .trena svg { height: 12px; } .oBarra { height: 40px; } .oModos button, .segmento button { min-height: 34px; padding: 0 11px; } .oAbas button[role=tab] { height: 40px; } .oVoltas button { width: 40px; height: 40px; padding: 9px; } .titulo .volta { height: 40px; } .fichinha { min-height: 38px; }
   .peca { width: 92px; height: 86px; padding-top: 1px; font-size: 12.500px; } .peca canvas { width: 72px; height: 54px; } .peca.ferra { height: 74px; margin: 0 4px 0 0; } .peca.ferra svg { width: 48px; height: 48px; } .peca.pronta canvas { width: 78px; height: 52px; } .tintas { grid-template-rows: 40px 40px; gap: 2px 12px; } .cor, .estampa { width: 34px; height: 34px; } body.obra .lateral { top: calc(60px + var(--c)); }
-  .nec { gap: 3px 14px; } .nec div { font-size: 13px; grid-template-columns: 62px 1fr; } .nec i { height: 8px; } .fila button { height: 40px; } .avisos { top: calc(62px + var(--c)); } #dica { bottom: auto; top: 50%; transform: translate(-50%, -50%); }
+  .nec { gap: 3px 14px; } .nec div { font-size: 13px; grid-template-columns: 62px 1fr; } .nec i { height: 8px; } .fila button { height: 40px; } .alto { top: calc(62px + var(--c)); } .quemveio .porta { width: 50px; height: 58px; } .campainha { padding: 7px 12px 11px 9px; } .campainha p { font-size: 15px; } #dica { bottom: auto; top: 50%; transform: translate(-50%, -50%); }
 }
 @media (max-height: 700px) and (min-width: 701px) { body.obra .lateral { display: grid; grid-template-columns: 1fr 1fr; } body.obra .lateral hr { display: none; } }
 @media (max-height: 500px) and (min-width: 560px) and (hover: none) { body.obra .lateral .grande { display: none; } }

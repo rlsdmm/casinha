@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#92d6cd">
 <link rel="preload" href="fontes/rubik.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=2">
+<link rel="stylesheet" href="estilo.css?v=3">
 </head>
 <body>
 <canvas id="cena" tabindex="0" aria-label="A casa vista de cima. Arraste pra passear, toque num móvel ou numa pessoa pra dar uma ordem."></canvas>
@@ -27,7 +27,10 @@
     </div>
   </header>
   <div class="lateral ficha" id="lateral" role="group" aria-label="Câmera e paredes"></div>
-  <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
+  <div class="alto">
+    <section class="ficha campainha" id="campainha" aria-label="Campainha" aria-live="polite" hidden></section>
+    <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
+  </div>
   <section id="obra"></section>
   <section class="familia" aria-label="A família">
     <div class="fila" id="fila" role="group"></div>
@@ -56,6 +59,6 @@
   setTimeout(function () { window.casinhaErro("Está demorando mais que o normal. Se não abrir, recarregue a página ou atualize o navegador."); }, 20000);
 </script>
 <script nomodule>window.casinhaErro("Este navegador é antigo demais pro 3D. Atualize ou tente pelo Chrome, Edge, Firefox ou Safari novos.");</script>
-<script type="module" src="js/jogo.js?v=2"></script>
+<script type="module" src="js/jogo.js?v=3"></script>
 </body>
 </html>

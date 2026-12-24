@@ -1,10 +1,10 @@
 // Casinha 3D · a luz: sol e céu conforme a hora do jogo, e o mapa de luz visto de cima (abajur que não atravessa parede,
 // sombrinha de contato embaixo dos móveis). O mapa é calculado uma vez e só refeito quando uma lâmpada acende ou apaga.
-import { DirectionalLight, HemisphereLight, Color, DataTexture, RGBAFormat, UnsignedByteType, LinearFilter, ClampToEdgeWrapping, Vector3 } from "./tres.js?v=2";
-import { clamp, mist, suave, perseguir, paraLocal } from "./base.js?v=2";
-import { LOTE, P, ESPESSURA } from "./planta.js?v=2";
-import { CAT, VAOS, medida } from "./catalogo.js?v=2";
-import { U } from "./materiais.js?v=2";
+import { DirectionalLight, HemisphereLight, Color, DataTexture, RGBAFormat, UnsignedByteType, LinearFilter, ClampToEdgeWrapping, Vector3 } from "./tres.js?v=3";
+import { clamp, mist, suave, perseguir, paraLocal } from "./base.js?v=3";
+import { LOTE, P, ESPESSURA } from "./planta.js?v=3";
+import { CAT, VAOS, medida } from "./catalogo.js?v=3";
+import { U } from "./materiais.js?v=3";
 
 // hora: [cor do sol, força, céu, chão, força do ambiente, fundo, lâmpadas 0..1]
 const HORAS = [
