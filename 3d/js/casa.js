@@ -134,7 +134,7 @@ export class Casa {
   }
   // uma porta ou janela solta, com o meio no zero: vai na mão de quem constrói e na foto da vitrine. lado = pra que lado fica a cortina
   avulso(v, marca, lado = 1){
-    if (!this.matSolto){ this.matSolto = material(); this.matSoltoV = material({ vidro: .4, dupla: true }); } const q = Object.assign({}, v, { em: -v.l / 2, d: 1, f: 0 }), t = { deitada: true, fixo: 0, g: marca, vaos: [q], fA: lado > 0, fB: lado < 0 }, m = new Molde(), g = new Molde(), G = new Group(), poe = (k, vidro, x) => { if (!k || !k.i.length) return; const me = new Mesh(k.geo(), vidro ? this.matSoltoV : this.matSolto); me.frustumCulled = false; me.position.x = x; if (vidro) me.renderOrder = 2; else me.castShadow = true; G.add(me); };
+    if (!this.matSolto){ this.matSolto = material(); Object.assign(this.matSolto, { polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); this.matSoltoV = material({ vidro: .4, dupla: true }); } const q = Object.assign({}, v, { em: -v.l / 2, d: 1, f: 0 }), t = { deitada: true, fixo: 0, g: marca, vaos: [q], fA: lado > 0, fB: lado < 0 }, m = new Molde(), g = new Molde(), G = new Group(), poe = (k, vidro, x) => { if (!k || !k.i.length) return; const me = new Mesh(k.geo(), vidro ? this.matSoltoV : this.matSolto); me.frustumCulled = false; me.position.x = x; if (vidro) me.renderOrder = 2; else me.castShadow = true; G.add(me); };
     this.vaos(m, g, t, lapis(m, t)); poe(m, 0, 0); poe(g, 1, 0); for (const f of folhas(q, marca)){ poe(f.m, 0, f.s); poe(f.g, 1, f.s); } return G;
   }
   // a mesa em volta da maquete: um fundo sem fim, com a sombra da tábua

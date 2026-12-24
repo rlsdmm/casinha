@@ -37,7 +37,7 @@ export class Obra {
     G.vida.e.vel = this.vel; this.o.monta(); this.grava(); this.o.tamanho(); G.pintar = 1; G.suja = 30; conselhos(G.vida).slice(0, 3).forEach(([ic, t]) => G.tela.aviso(ic, t));
   }
   usa(f){ // troca de ferramenta: larga o que tiver na mão e limpa o que estava aceso
-    this.cancela(); this.tiraPrevia(); this.risco = this.ges = this.segura = null; this.f = f; if (f.t !== "mao") this.escolhe(null); this.g.some(); this.copiar = false; const G = this.G; G.tela.etiqueta(null); this.g.grade.visible = f.t === "comodo" || f.t === "parede" || (f.t === "piso" && this.piso.onde === "area"); G.casa.modo = f.t === "comodo" || f.t === "parede" ? "baixas" : f.t === "tinta" && this.tinta.onde === "fora" ? "inteiras" : G.modoParede; this.moldura(); this.dica(); this.vt.ferramenta(); G.suja = 60;
+    this.firma(); this.cancela(); this.tiraPrevia(); this.risco = this.ges = this.segura = null; this.f = f; if (f.t !== "mao") this.escolhe(null); this.g.some(); this.copiar = false; const G = this.G; G.tela.etiqueta(null); this.g.grade.visible = f.t === "comodo" || f.t === "parede" || (f.t === "piso" && this.piso.onde === "area"); G.casa.modo = f.t === "comodo" || f.t === "parede" ? "baixas" : f.t === "tinta" && this.tinta.onde === "fora" ? "inteiras" : G.modoParede; this.moldura(); this.dica(); this.vt.ferramenta(); G.suja = 60;
   }
   cima(){ const c = this.G.cam; if (this.deCima){ c.gel = this.deCima; this.deCima = 0; } else { this.deCima = c.gel; c.gel = 1.38; } this.G.suja = 10; return !!this.deCima; }
 
@@ -48,7 +48,8 @@ export class Obra {
     const t = serializa(); if (t === this.agora) return false; this.desf.push(this.agora); if (this.desf.length > 80) this.desf.shift(); this.refs.length = 0; this.agora = t; this.gravaT = .5; this.vt.volta(); return true;
   }
   grava(){ if (this.gravaT == null) return; this.gravaT = null; guardado.grava("casa", this.agora); }
-  voltaPra(de, para){ this.cancela(); this.tiraPrevia(); if (!de.length) return; para.push(this.agora); this.agora = de.pop(); carrega(this.agora); this.gravaT = .5; if (this.sel && (this.sel.vao || !this.movel(this.sel.movel))) this.escolhe(null); else if (this.sel) this.vt.ficha(this.sel); this.refaz(); this.vt.volta(); }
+  firma(){ if (this.marcaT != null){ this.marcaT = null; this.marca(); } } // a cor que ainda estava sendo escolhida já conta
+  voltaPra(de, para){ this.firma(); this.cancela(); this.tiraPrevia(); if (!de.length) return; para.push(this.agora); this.agora = de.pop(); carrega(this.agora); this.gravaT = .5; if (this.sel && (this.sel.vao || !this.movel(this.sel.movel))) this.escolhe(null); else if (this.sel) this.vt.ficha(this.sel); this.refaz(); this.vt.volta(); }
   desfaz(){ if (this.mao) return this.cancela(); this.voltaPra(this.desf, this.refs); }
   refazer(){ this.voltaPra(this.refs, this.desf); }
   avisa(ic, t){ this.G.tela.aviso(ic, t); }
@@ -64,12 +65,13 @@ export class Obra {
       const c = CAT[m.t]; if (c.chao || (so && m.id !== so)) continue; let k; if (c.parede){ const q = paredeDe(m.x, m.z, m.ry); if (!q || C[q.t.g] < (m.alt || 0) + .15) continue; const [px, pz] = paraMundo(m, 0, m.d / 2); k = caixa(r, { x: px, z: pz, ry: m.ry }, m.w + fo, m.h + fo, m.d + .02, (m.alt || 0) - fo / 2); }
       else k = m.t === "arvore" || m.t === "pinheiro" ? caixa(r, m, 1.5, 2.6, 1.5, m.y + .7) ?? caixa(r, m, .5, 1, .5, m.y) : caixa(r, m, m.w + fo, m.h, m.d + fo, m.y); if (k != null && k < k0){ k0 = k; a = { movel: m.id }; dono = m; }
     }
+    const fan = !so && this.noFantasma(r); if (fan && fan.k < k0 && !(par && par.vao === fan.v)) return { vao: fan.v };
     if (par && par.k < k0 - (dono && CAT[dono.t].parede ? .02 : .06)) return par.vao && !so ? { vao: par.vao } : null; if (a) return a;
     const [k, wx, wz] = noChao(r); if (k > LONGE || (par && par.k < k)) return null; let mt = 1e9; for (const m of P.moveis){ if (!CAT[m.t].chao || (so && m.id !== so)) continue; const [u, v] = paraLocal(m, wx, wz); if ((CAT[m.t].redonda || (m.o && m.o.redondo) ? Math.hypot(u, v) < m.w / 2 : Math.abs(u) < m.w / 2 && Math.abs(v) < m.d / 2) && m.w * m.d < mt){ mt = m.w * m.d; a = { movel: m.id }; } } return a;
   }
   // com o dedo, a peça já escolhida aceita um toque um pouco fora dela
   tocaSel(x, y){
-    const s = this.sel; if (!s) return null; if (s.vao){ const p = naParede(this.raio(x, y), this.cortes); return p && p.vao === s.vao ? s : null; } const m = this.escolhido; if (!m) return null; const a = this.mira(x, y); if (a && a.movel === m.id) return s; if (CAT[m.t].parede) return this.mira(x, y, m.id) ? s : null; if (a && a.movel && this.movel(a.movel).sobre === m.id) return null;
+    const s = this.sel; if (!s) return null; if (s.vao){ const r = this.raio(x, y), p = naParede(r, this.cortes); return (p && p.vao === s.vao) || this.noFantasma(r) ? s : null; } const m = this.escolhido; if (!m) return null; const a = this.mira(x, y); if (a && a.movel === m.id) return s; if (CAT[m.t].parede) return this.mira(x, y, m.id) ? s : null; if (a && a.movel && this.movel(a.movel).sobre === m.id) return null;
     return caixa(this.raio(x, y), m, Math.max(m.w, .5) + .24, Math.max(m.h, .25) + .1, Math.max(m.d, .5) + .24, m.y) != null ? s : null;
   }
   alvoParede(x, y){ const r = this.raio(x, y), p = naParede(r, this.cortes); if (p) return { w: R.pedacinhoDe(p.t, p.s), t: p.t, s: p.s, lado: p.lado, vao: p.vao }; const [k, wx, wz] = noChao(r), f = k < LONGE && R.facePerto(wx, wz, .3, { osDois: 1 }); return f ? { w: R.pedacinhoDe(f.t, f.s), t: f.t, s: f.s, lado: f.lado, vao: null } : null; }
@@ -83,6 +85,14 @@ export class Obra {
     else { g.moldura(w, d, c.redonda || (mv.o && mv.o.redondo), false); k.position.set(mv.x, altura(mv) + (mv.sobre ? .012 : .024), mv.z); k.rotation.y = mv.ry; }
   }
 
+  // porta ou janela escolhida numa parede rebaixada aparece inteira, senão não dá pra ver o que está sendo pintado
+  fantasma(){
+    const v = !this.mao && this.sel && this.sel.vao, t = v && P.trechos.find(t => t.vaos.includes(v)), q = t && this.cortes[t.g] < PE_DIREITO - .1, l = q ? (l => v.d ? l : -l)(ladoDe(t, v)) : 0, chave = q ? JSON.stringify(v) + l : null; if (chave === (this.fant ? this.fant.chave : null)) return;
+    if (this.fant){ this.fant.g.removeFromParent(); this.fant.g.children.forEach(c => c.geometry.dispose()); this.fant = null; } if (chave){ const g = this.G.casa.avulso(v, MAO, l), m = v.em + v.l / 2; g.position.set(v.d ? m : v.f, 0, v.d ? v.f : m); g.rotation.y = v.d ? 0 : -L; this.g.grupo.add(g); this.fant = { g, chave }; } this.G.suja = Math.max(this.G.suja, 8);
+  }
+
+  noFantasma(r){ const f = this.fant, v = f && this.sel && this.sel.vao; if (!v) return null; const [y0, y1] = R.alturasDoVao(v), m = v.em + v.l / 2, k = caixa(r, { x: v.d ? m : v.f, z: v.d ? v.f : m, ry: v.d ? 0 : L }, v.l + .1, y1 - y0, .2, y0); return k == null ? null : { k, v }; }
+
   // ---- pegar, levar e soltar
   novo(item){ const c = CAT[item.t], mv = { id: idNovo(), t: item.t, x: 0, z: 0, ry: difAng(0, Math.round(this.G.cam.az / L) * L) }; if (item.o) mv.o = copia(item.o); if (c.parede) mv.alt = c.alt; return mv; }
   meio(){ const m = this.G.cam.margem, G = this.G, [k, x, z] = noChao(this.raio((m.l + G.w - m.r) / 2, (m.t + G.h - m.b) / 2)); return k > LONGE ? [G.cam.x, G.cam.z] : [clamp(x, LOTE.x0 + 1, LOTE.x1 - 1), clamp(z, LOTE.z0 + 1, LOTE.z1 - 2)]; }
@@ -90,7 +100,7 @@ export class Obra {
   por(item, solto = this.dedo, base){
     if (this.f.t !== "mao") this.usa({ t: "mao" }); this.cancela(); this.escolhe(null); if (item.v) return this.porVao(item, solto, base); const mv = this.novo(item); if (base){ mv.ry = base.ry; if (base.o) mv.o = copia(base.o); } const [x, z] = base && base.perto || this.meio();
     if (!solto){ mv.x = x; mv.z = z; this.carrega(mv, { novo: item, livre: !!(base && base.livre), semi: 0 }); this.mao.fora = !base; this.dica(); if (base && this.px) this.mexeMao(...this.px); return; }
-    P.moveis.push(mv); if (!this.acha(mv, x, z)){ P.moveis.pop(); return this.avisa("duvida", CAT[mv.t].parede ? "Não achei parede livre por aqui. Gire a casa e tente de novo" : "Não achei lugar livre por aqui"); } deduz(); this.refaz(); this.marca(); this.escolhe({ movel: mv.id }); this.vibra();
+    P.moveis.push(mv); if (!this.acha(mv, x, z)){ P.moveis.pop(); P.n--; return this.avisa("duvida", CAT[mv.t].parede ? "Não achei parede livre por aqui. Gire a casa e tente de novo" : "Não achei lugar livre por aqui"); } deduz(); this.refaz(); this.marca(); this.escolhe({ movel: mv.id }); this.vibra();
   }
   // puxou da vitrine pra dentro da casa
   puxa(item, x, y, dedo){ this.dedo = dedo; if (this.f.t !== "mao") this.usa({ t: "mao" }); this.cancela(); this.escolhe(null); const [a, b] = this.meio(); if (item.v) this.carregaVao(this.vaoNovo(item), { novo: item, arrasto: 1, puxado: 1 }); else { const mv = this.novo(item); mv.x = a; mv.z = b; this.carrega(mv, { novo: item, arrasto: 1, puxado: 1 }); } this.ges = { t: "arrasta", x, y }; this.leva(x, y); }
@@ -98,7 +108,10 @@ export class Obra {
     const { G } = this; if (q.novo) P.moveis.push(mv); situa(P.moveis); const ms = [mv, ...R.filhosDe(mv.id)]; this.mao = Object.assign({ mv, ms, ids: new Set(ms.map(m => m.id)), de: ms.map(m => ({ x: m.x, z: m.z, ry: m.ry, alt: m.alt, sobre: m.sobre })), motivo: null, dx: 0, dz: 0, ds: 0 }, q); this.sobre = null; G.moveis.poeNaMao(ms); this.refaz(!ms.some(m => CAT[m.t].parede)); this.restoT = q.novo ? null : .05; this.vis = { x: mv.x, y: mv.y, z: mv.z, ry: mv.ry }; this.moldura(); G.suja = 12;
   }
   pega(a, x, y){ // tira do lugar uma peça que já está na casa, lembrando por onde o dedo segurou
-    this.sel = a; if (a.vao){ const p = naParede(this.raio(x, y), this.cortes); this.carregaVao(a.vao, { arrasto: 1, ds: p ? a.vao.em + a.vao.l / 2 - p.s : 0 }); return; }
+    this.sel = a; if (a.vao){
+      const v = a.vao, m = v.em + v.l / 2, t = P.trechos.find(t => t.vaos.includes(v)), q = { arrasto: 1, ds: 0 }; // na parede rebaixada quem manda é o pé da porta, mesmo que o dedo esteja lá em cima
+      if (t && this.cortes[t.g] < PE_DIREITO - .1){ const b = this.G.cam.naTela(this.G.v3.set(v.d ? m : v.f, .12, v.d ? v.f : m)); q.off = [b[0] - x, b[1] - y]; } else { const p = naParede(this.raio(x, y), this.cortes); if (p && p.vao === v) q.ds = m - p.s; } this.carregaVao(v, q); return;
+    }
     const mv = this.movel(a.movel), r = this.raio(x, y), q = { arrasto: 1 }, c = CAT[mv.t]; if (c.parede){ const p = paredeDe(mv.x, mv.z, mv.ry), h = naParede(r, this.cortes); if (p && h && h.t === p.t){ q.ds = p.s - h.s; q.dy = h.y - (mv.alt || 0); } } else { const [, wx, wz] = naAltura(r, mv.y); q.dx = mv.x - wx; q.dz = mv.z - wz; if (c.enc){ const f = R.facePerto(mv.x, mv.z, mv.d / 2 + .2); q.semi = !(f && Math.abs(difAng(mv.ry, R.normal(f.t, f.lado))) < .05); } } this.carrega(mv, q); this.vt.ficha(a);
   }
   // do dedo pro mundo, do jeito que o ímã entende
@@ -122,7 +135,7 @@ export class Obra {
   }
   // desiste: volta pra onde estava, ou some se tinha acabado de sair da vitrine
   cancela(){
-    const M = this.mao; if (!M) return; this.mao = this.ges = null; this.G.tela.etiqueta(null); if (M.vao){ this.tiraSolto(M); if (!M.novo){ Object.assign(M.vao, M.de); P.vaos.push(M.vao); } } else { this.G.moveis.vazia(); if (M.novo) R.tira([M.mv.id]); else M.ms.forEach((m, i) => Object.assign(m, M.de[i])); } deduz(); this.refaz(); if (M.novo) this.sel = null; this.escolhe(this.sel); this.dica();
+    const M = this.mao; if (!M) return; this.mao = this.ges = null; this.G.tela.etiqueta(null); if (M.vao){ this.tiraSolto(M); if (!M.novo){ Object.assign(M.vao, M.de); P.vaos.push(M.vao); } } else { this.G.moveis.vazia(); if (M.novo){ R.tira([M.mv.id]); P.n--; } else M.ms.forEach((m, i) => Object.assign(m, M.de[i])); } deduz(); this.refaz(); if (M.novo) this.sel = null; this.escolhe(this.sel); this.dica();
   }
   treme(){ this.tremeT = .3; this.G.suja = 20; }
   vibra(){ try { if (this.dedo && navigator.vibrate) navigator.vibrate(12); } catch (e){} }
@@ -148,7 +161,7 @@ export class Obra {
   tiraSolto(M){ if (!M.g) return; M.g.removeFromParent(); M.g.children.forEach(c => c.geometry.dispose()); M.g = null; M.chave = null; }
   solto(x, z){ const M = this.mao, v = M.vao, m = v.em + v.l / 2; if (x != null){ M.g.position.set(x, nivel(x, z), z); M.g.rotation.y = Math.round(this.G.cam.az / L) * L; } else { M.g.position.set(v.d ? m : v.f, 0, v.d ? v.f : m); M.g.rotation.y = v.d ? 0 : -L; } }
   mexeVao(x, y){
-    const M = this.mao, v = M.vao, r = this.raio(x, y), porta = VAOS[v.t].porta; let p = naParede(r, this.cortes); if (p && !porta && this.cortes[p.t.g] < 1.6) p = null; const [k, wx, wz] = noChao(r); if (!p && k < LONGE) p = R.facePerto(wx, wz, M.preso ? 2.4 : 1.4, { osDois: 1, vale: porta ? null : this.ve });
+    const M = this.mao, v = M.vao, f = M.off || [0, 0], r = this.raio(x + f[0], y + f[1]), porta = VAOS[v.t].porta; let p = naParede(r, this.cortes); if (p && !porta && this.cortes[p.t.g] < 1.6) p = null; const [k, wx, wz] = noChao(r); if (!p && k < LONGE) p = R.facePerto(wx, wz, M.preso ? 2.4 : 1.4, { osDois: 1, vale: porta ? null : this.ve });
     if (p){ M.preso = true; R.imaVao(v, { t: p.t, lado: p.lado, s: p.s + M.ds }); M.motivo = R.cabeVao(v); const l = ladoDe(p.t, v); this.poeSolto(v.d ? l : -l); this.solto(); } else if (k < LONGE){ M.preso = false; M.motivo = "Leve até uma parede"; this.solto(clamp(wx, LOTE.x0, LOTE.x1), clamp(wz, LOTE.z0, LOTE.z1)); } this.mostraMao(x, y);
   }
   largaVao(){
@@ -269,7 +282,7 @@ export class Obra {
 
   // ---- a frase de ajuda lá em cima
   dica(){
-    const d = this.dedo, F = this.f.t, M = this.mao, s = this.sel, m = this.escolhido; let t; if (M && !M.arrasto) t = "Clique pra deixar no lugar, puxe pra virar. R gira, Esc desiste."; else if (F === "comodo") t = "Arraste no chão pra desenhar o cômodo." + (d ? " Com dois dedos você passeia." : ""); else if (F === "parede") t = "Arraste em linha reta pra levantar a parede."; else if (F === "derruba") t = (d ? "Toque" : "Clique") + " numa parede, porta ou janela pra tirar. Arraste pra derrubar só um pedaço.";
+    const d = this.dedo, F = this.f.t, M = this.mao, s = this.sel, m = this.escolhido; let t; if (M && !M.arrasto) t = M.vao || CAT[M.mv.t].parede ? "Leve até uma parede e clique. " + (M.vao && VAOS[M.vao.t].folha ? "R inverte, " : "") + "Esc desiste." : (CAT[M.mv.t].em ? "Clique no chão ou em cima de um móvel. " : "Clique pra deixar no lugar, puxe pra virar. ") + "R gira, Esc desiste."; else if (F === "comodo") t = "Arraste no chão pra desenhar o cômodo." + (d ? " Com dois dedos você passeia." : ""); else if (F === "parede") t = "Arraste em linha reta pra levantar a parede."; else if (F === "derruba") t = (d ? "Toque" : "Clique") + " numa parede, porta ou janela pra tirar. Arraste pra derrubar só um pedaço.";
     else if (F === "piso") t = this.copiar ? "Toque no piso que você quer copiar." : this.piso.onde === "area" ? "Arraste no chão pra cobrir uma área. No quintal vira varanda." : (d ? "Toque" : "Clique") + " num cômodo pra trocar o piso."; else if (F === "tinta") t = this.copiar ? "Toque na parede que você quer copiar." : this.tinta.onde === "fora" ? (d ? "Toque" : "Clique") + " na casa pra pintar por fora." : this.tinta.onde === "comodo" ? (d ? "Toque" : "Clique") + " num cômodo pra pintar as paredes dele." : (d ? "Toque" : "Clique") + " na parede que você quer pintar.";
     else if (s && s.vao) t = "Arraste pela parede pra mudar de lugar." + (VAOS[s.vao.t].folha ? (d ? " Toque" : " Clique") + " de novo pra inverter." : ""); else if (m) t = "Arraste pra mudar de lugar." + (CAT[m.t].parede ? "" : (d ? " Toque" : " Clique") + " de novo pra girar."); else { const q = d ? "Toque" : "Clique", b = this.vt.a && this.vt.a.id; t = b === "paredes" ? "O que você quer fazer? Escolha aqui embaixo." : b === "portas" ? q + " numa porta ou janela pra mexer nela, ou escolha outra aqui embaixo." : b === "casas" ? "Escolha uma casa pra começar dela. Dá pra desfazer." : q + " num móvel pra mexer nele, ou escolha outro aqui embaixo."; } this.vt.dica(t);
   }
@@ -286,7 +299,7 @@ export class Obra {
     if (this.sujo) this.refaz(this.sujo === 1); if (this.marcaT != null && (this.marcaT -= dt) <= 0){ this.marcaT = null; this.marca(); } if (this.restoT != null && (!this.ges || this.mao) && (this.restoT -= dt) <= 0){ this.resto(); G.suja = Math.max(G.suja, 4); } if (this.gravaT != null && (this.gravaT -= dt) <= 0) this.grava();
     let f = 0; if (this.mao){ const M = this.mao; f = M.motivo ? 1 : .22; if (M.mv){ const v = this.vis, b = M.mv, x0 = v.x, z0 = v.z, r0 = v.ry, y0 = v.y; v.x = perseguir(v.x, b.x, 24, dt); v.z = perseguir(v.z, b.z, 24, dt); v.y = perseguir(v.y, b.y, 20, dt); v.ry = girarPara(v.ry, b.ry, 18, dt); if (Math.abs(x0 - v.x) + Math.abs(z0 - v.z) + Math.abs(y0 - v.y) + Math.abs(r0 - v.ry) > .0008) G.suja = Math.max(G.suja, 3); let tx = 0; if (this.tremeT > 0){ this.tremeT -= dt; tx = Math.sin(this.tremeT * 60) * .05 * Math.max(this.tremeT / .3, 0); } G.moveis.move({ x: v.x + tx, y: v.y, z: v.z, ry: v.ry }, CAT[b.t].parede ? 0 : .07); } U.uSel.value = MAO; U.uCorSel.value.set(M.motivo ? RUIM : "#fff4d6"); }
     else { const m = this.escolhido, a = this.sobre != null ? this.sobre : m ? m.n : null; if (a != null){ U.uSel.value = a; f = this.sobre != null ? 1 : .3; U.uCorSel.value.set("#fff4d6"); } } const f0 = U.uSelF.value; U.uSelF.value = perseguir(f0, f, 16, dt); if (Math.abs(f0 - U.uSelF.value) > .004) G.suja = Math.max(G.suja, 3);
-    if (this.vt.fila.length) G.suja = Math.max(G.suja, 2);
+    this.fantasma(); if (this.vt.fila.length) G.suja = Math.max(G.suja, 2);
   }
-  salva(){ this.gravaT = this.gravaT == null ? null : 0; this.grava(); }
+  salva(){ this.firma(); this.gravaT = this.gravaT == null ? null : 0; this.grava(); }
 }

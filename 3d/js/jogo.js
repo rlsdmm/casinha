@@ -98,7 +98,7 @@ function retratos(so){
 // ---- cada quadro
 function atualizaCasa(dt, ja){
   const v = G.vida, ob = emObra(), noite = ob ? G.obra.noite : G.teste && G.teste.min != null, min = ob ? (noite ? 21 : 11) * 60 : noite ? G.teste.min : v.e.min; G.min = min; G.luzT = (G.luzT || 0) - dt; if (G.luzT <= 0 || ja){ G.luzT = .3; G.luz.acende(noite ? new Set(P.lampadas.map(l => l.id)) : ob ? new Set() : v.luzes()); } G.luz.atualiza(min, ja ? 0 : dt); G.cena.background.copy(G.luz.fundo); if (G.casa.fundo) G.casa.fundo.material.color.copy(G.luz.fundo);
-  if (ob){ G.casa.atualiza(G.cam.az, ja ? 0 : dt, []); G.moveis.atualiza(dt, G.t || 0, G.luz, null, G.casa.cortes); return; }
+  if (ob){ const s = G.obra.sel; for (const p of G.casa.portas) p.fechada = !!s && s.vao === p.v; G.casa.atualiza(G.cam.az, ja ? 0 : dt, []); G.moveis.atualiza(dt, G.t || 0, G.luz, null, G.casa.cortes); return; }
   const tr = v.trancados(); for (const p of G.casa.portas) p.fechada = tr.size > 0 && (tr.has(p.a) || tr.has(p.b)); G.casa.atualiza(G.cam.az, ja ? 0 : dt, v.gente); G.moveis.atualiza(dt, G.t || 0, G.luz, v, G.casa.cortes);
 }
 function quadro(agora){
@@ -122,7 +122,7 @@ function quadro(agora){
 // construindo: a família espera fora de cena e só a casa é desenhada
 function quadroObra(dt, ms, t0){
   const o = G.obra; if (G.cam.atualiza(dt)) G.suja = Math.max(G.suja || 0, 8); o.passo(dt); G.tela.pintaLado(G.casa.modo, { cima: !!o.deCima, noite: o.noite }); G.salvaT = (G.salvaT || 0) + dt; if (G.salvaT > 8){ G.salvaT = 0; salva(); }
-  if (!(G.suja > 0)){ G.des.pula(); return; } G.suja--; atualizaCasa(dt); if (!G.r.shadowMap.autoUpdate && G.nivel !== "leve"){ G.sombraT = Math.min(G.sombraT, o.mao ? .12 : .4) - dt; if (G.sombraT <= 0){ G.sombraT = .4; G.r.shadowMap.needsUpdate = true; } } o.vt.fotos(); desenha(G.cam.cam); G.des.quadro(ms, performance.now() - t0);
+  if (!(G.suja > 0)){ G.des.pula(); return; } G.suja--; atualizaCasa(dt); if (!G.r.shadowMap.autoUpdate && G.nivel !== "leve"){ G.sombraT = Math.min(G.sombraT, o.mao ? .12 : .4) - dt; if (G.sombraT <= 0){ G.sombraT = .4; G.r.shadowMap.needsUpdate = true; } } const foto = o.vt.fila.length; o.vt.fotos(); desenha(G.cam.cam); if (foto) G.des.pula(); else G.des.quadro(ms, performance.now() - t0); // tirando foto da vitrine não é hora de medir
 }
 G.v3 = new Vector3();
 

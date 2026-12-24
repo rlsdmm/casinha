@@ -84,12 +84,12 @@ function lampadas(){
 }
 
 // ---- guardar e ler. Parede e piso vão em tirinhas, com os estilos numa lista só
-export function serializa(){
+export function serializa(){ // a mesma casa sai sempre com o mesmo texto: é assim que o desfazer sabe se mudou alguma coisa
   const est = [], num = s => { let k = est.indexOf(s); if (k < 0) k = est.push(s) - 1; return k; }, par = [], piso = [];
   const linha = (n, le, sai) => { let r = null; for (let k = 0; k <= n; k++){ const e = k < n ? le(k) : null, c = e ? Array.isArray(e) ? e[0] + "\n" + e[1] : e : null; if (r && r.c !== c){ sai(r.k, k, r.e); r = null; } if (e && !r) r = { k, c, e }; } };
   for (let j = 0; j <= NJ; j++) linha(NI, i => P.h[iH(i, j)], (a, b, e) => par.push([1, j, a, b, num(e[0]), num(e[1])])); for (let i = 0; i <= NI; i++) linha(NJ, j => P.v[iV(i, j)], (a, b, e) => par.push([0, i, a, b, num(e[0]), num(e[1])]));
   for (let j = 0; j < NJ; j++) linha(NI, i => P.piso[iC(i, j)], (a, b, e) => piso.push([j, a, b, num(e)]));
-  const r2 = v => Math.round(v * 1000) / 1000; return JSON.stringify({ v: 1, est, par, piso, vaos: P.vaos.map(v => Object.assign({}, v, { em: r2(v.em) })), moveis: P.moveis.map(m => { const q = { id: m.id, t: m.t, x: r2(m.x), z: r2(m.z), ry: r2(m.ry) }; if (m.alt) q.alt = r2(m.alt); if (m.sobre) q.sobre = m.sobre; if (m.o) q.o = m.o; return q; }), n: P.n });
+  const r2 = v => Math.round(v * 1000) / 1000; return JSON.stringify({ v: 1, est, par, piso, vaos: P.vaos.map(v => Object.assign({}, v, { em: r2(v.em) })).sort((a, b) => a.d - b.d || a.f - b.f || a.em - b.em), moveis: P.moveis.map(m => { const q = { id: m.id, t: m.t, x: r2(m.x), z: r2(m.z), ry: r2(m.ry) }; if (m.alt) q.alt = r2(m.alt); if (m.sobre) q.sobre = m.sobre; if (m.o) q.o = m.o; return q; }), n: P.n });
 }
 export function carrega(txt){
   const d = typeof txt === "string" ? JSON.parse(txt) : txt; if (!d || d.v !== 1 || !Array.isArray(d.par) || !Array.isArray(d.moveis)) throw new Error("casa desconhecida"); const n = vazio(), E = d.est, bom = s => typeof s === "string" && /^[a-z]+#[0-9a-f]{6}(\|[a-z]+#[0-9a-f]{6}@[\d.]+)?$/i.test(s) ? s : PAREDE;
