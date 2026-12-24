@@ -15,7 +15,7 @@ import { Camera } from "./camera.js?v=1";
 import { Pessoa } from "./gente.js?v=1";
 import { Efeitos } from "./efeitos.js?v=1";
 import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=1";
-import { Tela } from "./tela.js?v=1";
+import { Tela, faixa } from "./tela.js?v=1";
 
 const FRENTE = PAREDES.findIndex(p => p.de[1] === 9 && p.ate[1] === 9); // parede da rua: a luzinha da porta some junto com ela
 const $ = id => document.getElementById(id), respira = () => new Promise(r => setTimeout(r, 0)), G = {}; const cv = $("cena");
@@ -71,11 +71,14 @@ function teclado(){
   addEventListener("keydown", e => { if (e.ctrlKey || e.metaKey || e.altKey || $("ajustes").open || G.teste) return; const k = e.key.toLowerCase(), emBotao = e.target.closest && e.target.closest("button"); const c = G.cam; if (k === " " && !emBotao){ e.preventDefault(); manda({ t: "vel", v: G.vida.e.vel ? 0 : G.velAnt || 1 }); } else if (k === "1" || k === "2" || k === "3") manda({ t: "vel", v: +k }); else if (k === "0") manda({ t: "vel", v: 0 }); else if (k === "q") c.gira(-.4); else if (k === "e") c.gira(.4); else if (k === "+" || k === "=") c.zoom(.85); else if (k === "-") c.zoom(1.18); else if (k === "f") segue(!c.seguir); else if (k === "n"){ const g = G.vida.gente, i = g.findIndex(p => p.id === G.sel); escolhe(g[(i + 1) % g.length].id); } else if (!emBotao && ["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)){ e.preventDefault(); c.arrasta(k === "arrowleft" ? 60 : k === "arrowright" ? -60 : 0, k === "arrowup" ? 60 : k === "arrowdown" ? -60 : 0); } });
 }
 
+// O three só recalcula o esqueleto uma vez por número de quadro, e a sombra do desenho anterior já gastou o número atual: sem somar 1 aqui, a pessoa sai na pose (e no lugar) de antes.
+function desenha(cam){ G.r.info.render.frame++; G.r.render(G.cena, cam); }
+
 // ---- retratos: a própria pessoa fotografada num cantinho da tela, antes do quadro aparecer
 function retratos(so){
   const r = G.r, cena = G.cena, cam = G.camR || (G.camR = new PerspectiveCamera(15, 200 / 236, .5, 30)), vis = cena.children.map(c => c.visible), bg = cena.background, W = 200, H = 236, au = r.shadowMap.autoUpdate, px = r.getPixelRatio(); if (G.w * px < W || G.h * px < H) return; const min = G.min; G.luz.atualiza(10.5 * 60, 0); const lamp = U.uLamp.value; U.uLamp.value = 0; r.shadowMap.autoUpdate = false; cena.background = null; r.setClearColor(0, 0);
-  for (const f of G.tela.fichas){ if (so && f.p.id !== so) continue; const b = G.bonecos.get(f.p.id), h = G.vida.humor(f.p) / 100; cena.children.forEach(c => { c.visible = c.isLight || c === b.grupo; }); const A = b.A.slice(), sv = b.sombra.visible, it = b.item, g = b.grupo, P = [g.position.x, g.position.y, g.position.z, g.rotation.y]; b.sombra.visible = false; b.pose({ pose: "pe", x: 6, y: 5, z: 6, ry: .32, vel: 0, humor: Math.max(.2, h) }); g.updateMatrixWorld(true); const cr = f.p.idade === "crianca", y = 5 + (cr ? .87 : 1.4); cam.position.set(6.1, y + .1, 6 + (cr ? 3.05 : 3.05)); cam.lookAt(6, y, 6); cam.updateMatrixWorld(); r.setViewport(0, 0, W / px, H / px); r.setScissor(0, 0, W / px, H / px); r.setScissorTest(true); r.setClearAlpha(0); r.clear(); r.render(cena, cam);
-    const c = f.cv.getContext("2d"); c.clearRect(0, 0, W, H); try { c.drawImage(r.domElement, 0, r.domElement.height - H, W, H, 0, 0, W, H); } catch (e){} b.A.set(A); b.segura(it); g.position.set(P[0], P[1], P[2]); g.rotation.y = P[3]; b.aplica(1); b.sombra.visible = sv; f.h = f.porta.dataset.h; }
+  for (const f of G.tela.fichas){ if (so && f.p.id !== so) continue; const b = G.bonecos.get(f.p.id), h = G.vida.humor(f.p) / 100; cena.children.forEach(c => { c.visible = c.isLight || c === b.grupo; }); const A = b.A.slice(), sv = b.sombra.visible, it = b.item, g = b.grupo, P = [g.position.x, g.position.y, g.position.z, g.rotation.y]; b.sombra.visible = false; b.pose({ pose: "pe", x: 6, y: 5, z: 6, ry: .32, vel: 0, humor: Math.max(.2, h) }); g.updateMatrixWorld(true); const cr = f.p.idade === "crianca", y = 5 + (cr ? .87 : 1.4); cam.position.set(6.1, y + .1, 6 + (cr ? 3.05 : 3.05)); cam.lookAt(6, y, 6); cam.updateMatrixWorld(); r.setViewport(0, 0, W / px, H / px); r.setScissor(0, 0, W / px, H / px); r.setScissorTest(true); r.setClearAlpha(0); r.clear(); desenha(cam);
+    const c = f.cv.getContext("2d"); c.clearRect(0, 0, W, H); try { c.drawImage(r.domElement, 0, r.domElement.height - H, W, H, 0, 0, W, H); } catch (e){} b.A.set(A); b.segura(it); g.position.set(P[0], P[1], P[2]); g.rotation.y = P[3]; b.aplica(1); b.sombra.visible = sv; f.h = String(faixa(h * 100)); }
   cena.children.forEach((c, i) => { c.visible = vis[i]; }); cena.background = bg; U.uLamp.value = lamp; r.shadowMap.autoUpdate = au; r.setScissorTest(false); r.setViewport(0, 0, G.w, G.h); if (min != null) G.luz.atualiza(min, 0); r.shadowMap.needsUpdate = true; G.suja = 5;
 }
 
@@ -90,13 +93,13 @@ function quadro(agora){
   // mouse parado em cima de alguma coisa
   if (G.mouse && !G.teste){ const m = G.mouse; G.mouseT = (G.mouseT || 0) - dt; if (G.mouseT <= 0){ G.mouseT = .06; const a = pega(m[0], m[1]); const n = a && a.movel ? MOVEIS.find(q => q.id === a.movel) : null; G.sobre = n && (CAT[n.t].vagas.length || CAT[n.t].cadeira || v.opcoes(G.sel, { movel: n.id }).length) ? n.n : null; cv.classList.toggle("mira", G.sobre != null || !!(a && a.pessoa)); G.tela.etiqueta($("menu").hidden ? a && a.pessoa ? v.de.get(a.pessoa).nome : G.sobre != null ? CAT[n.t].nome : null : null, m[0], m[1]); } } else G.sobre = null;
   const alvo = G.preso != null ? G.preso : G.sobre; if (alvo != null) U.uSel.value = alvo; const f0 = U.uSelF.value; U.uSelF.value = perseguir(f0, alvo != null ? 1 : 0, 14, dt); if (Math.abs(f0 - U.uSelF.value) > .004) G.suja = Math.max(G.suja || 0, 3);
-  G.pintaT = (G.pintaT || 0) - dt; if (G.pintaT <= 0 || G.pintar){ G.pintaT = .16; G.pintar = 0; G.tela.pinta(G.sel, G.casa.modo, !!G.cam.seguir, G.des.juizo()); for (const f of G.tela.fichas) if (f.h != null && f.h !== f.porta.dataset.h && !G.teste){ retratos(f.p.id); break; } }
+  G.pintaT = (G.pintaT || 0) - dt; if (G.pintaT <= 0 || G.pintar){ G.pintaT = .16; G.pintar = 0; G.tela.pinta(G.sel, G.casa.modo, !!G.cam.seguir, G.des.juizo()); if (!G.teste && (G.t || 0) - (G.fotoT || 0) > 1) for (const f of G.tela.fichas) if (f.h !== f.porta.dataset.h){ G.fotoT = G.t || 0; retratos(f.p.id); break; } }
   G.salvaT = (G.salvaT || 0) + dt; if (G.salvaT > 8){ G.salvaT = 0; salva(); }
   if (!(G.suja > 0)){ G.des.pula(); return; } G.suja--; // tempo parado e câmera quieta: não gasta bateria redesenhando a mesma coisa
   const E = atualizaCasa(dt); for (const p of v.gente){ const b = G.bonecos.get(p.id), e = v.visual(p); if ((p.s.roupa || 0) !== b.roupa){ b.roupa = p.s.roupa || 0; b.monta(veste(p.f, b.roupa)); b.malha.castShadow = NIVEIS[G.nivel].viva; retratos(p.id); } e.vel *= fator; if (p.vaga && p.vaga.t === "cadeira" && e.item && !p.desliza) e.item = e.item.startsWith("prato") ? "garfo" : e.item === "sanduba" ? null : e.item; b.atualiza(fator ? dt : 0, e, fator); }
   G.efeitos.atualiza(fator ? dt : 0, G.t, v, E, G.sel, G.bonecos, fator, dt);
   if (!G.r.shadowMap.autoUpdate && G.nivel !== "leve"){ G.sombraT -= dt; if (G.sombraT <= 0){ G.sombraT = .4; G.r.shadowMap.needsUpdate = true; } }
-  G.r.render(G.cena, G.cam.cam); for (const p of v.gente){ const b = G.bonecos.get(p.id), q = G.cam.naTela(b.topo(G.v3)); G.tela.balao(p, q[0], q[1], q[2] < 1 && q[1] > 40); } G.des.quadro(ms, performance.now() - t0);
+  desenha(G.cam.cam); for (const p of v.gente){ const b = G.bonecos.get(p.id), q = G.cam.naTela(b.topo(G.v3)); G.tela.balao(p, q[0], q[1], q[2] < 1 && q[1] > 40); } G.des.quadro(ms, performance.now() - t0);
 }
 G.v3 = new Vector3();
 

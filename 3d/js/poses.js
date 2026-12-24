@@ -79,7 +79,7 @@ export function posar(T, e){
   T.fill(0); const t = e.t; T[olho] = 1; T[olhoG] = 1; T[sorriso] = .5; T[TX] = .015 + sin(t * 1.7) * .012; T[bEz] = .11; T[bDz] = -.11; T[aEx] = T[aDx] = -.2;
   const b = BASES[e.pose] || BASES.pe; b(T, t, e); const g = e.gesto && G[e.gesto]; if (g) g(T, t, e);
   if (e.fala){ T[boca] = Math.max(T[boca] * .3, fala(t)); T[HZ] += .05 * sin(t * 3.1); T[sob] = .4 * max(0, sin(t * 2)); }
-  if (e.humor != null && !g){ T[sorriso] = mist(-.7, .8, clamp(e.humor, 0, 1)); if (e.humor < .3){ T[triste] = .7; T[HX] += .12; } }
+  if (e.humor != null && !g){ T[sorriso] = clamp((e.humor - .34) / .32, -.8, 1); if (e.humor < .3){ T[triste] = .7; T[HX] += .12; } }
   if (e.item && !g){ const q = e.item; if (/prato|sanduba/.test(q)){ T[bEx] = -.35; T[aEx] = -1.25; T[aEz] = -.2; } if (/regador|caneca|copo/.test(q)){ T[bDx] = -.2; T[aDx] = q.includes("regador") ? -.5 : -1.2; } if (/livro/.test(q)){ T[bEx] = -.2; T[aEx] = -1.0; } }
 }
 export const GESTOS = Object.keys(G);

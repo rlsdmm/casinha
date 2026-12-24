@@ -12,6 +12,9 @@ const NOMEVEL = ["Pausar", "Tempo normal", "Mais rápido", "Bem rápido"], PARED
 // "Ler um livro" vira "Lendo um livro"
 export const fazendo = nome => nome.replace(/^(Se )?([A-Za-zÀ-ú]*?)(ar|er|ir)\b/, (_, se, r, f) => { const t = r + { ar: "ando", er: "endo", ir: "indo" }[f]; return (se || "") + (se ? t : t[0].toUpperCase() + t.slice(1)); });
 
+// o humor em cinco faixas: a cor do retrato e a hora de refazer a foto
+export const faixa = h => h >= 80 ? 4 : h >= 62 ? 3 : h >= 45 ? 2 : h >= 28 ? 1 : 0;
+
 export class Tela {
   constructor(o){ this.o = o; this.vida = o.vida; this.fichas = []; this.assFila = ""; this.baloes = new Map(); this.alvo = null; this.monta(); }
   monta(){
@@ -27,7 +30,7 @@ export class Tela {
   pinta(sel, parede, segue, juizo){
     const v = this.vida, e = v.e, m = Math.floor(e.min), h = Math.floor(m / 60) % 24; poe($("hora"), h + ":" + String(m % 60).padStart(2, "0")); poe($("dia"), !e.vel ? "Tempo parado" : v.todosDormem() ? "A noite voa…" : diaDaSemana(m) + ", dia " + (Math.floor(m / 1440) + 1)); this.vels.forEach((b, i) => liga(b, "aria-pressed", e.vel === i));
     if (this.par !== parede){ this.par = parede; this.bParede.innerHTML = I(PAREDE[parede][0]); this.bParede.title = PAREDE[parede][1]; liga(this.bParede, "aria-label", PAREDE[parede][1]); } liga(this.bSegue, "aria-pressed", !!segue);
-    for (const f of this.fichas){ const E = v.estado(f.p), a = f.p.acao || (f.p.par ? { a: f.p.par.tipo, com: f.p.par.a.id } : null), n = a && v.nomeDe(a), on = f.p.id === sel; liga(f.b, "aria-pressed", on); f.porta.dataset.h = E.h >= 80 ? 4 : E.h >= 62 ? 3 : E.h >= 45 ? 2 : E.h >= 28 ? 1 : 0; const ic = f.p.dormindo ? "zzz" : n ? n.ic : null; if (ic !== f.ic){ f.ic = ic; f.faz.innerHTML = ic ? I(ic) : ""; f.faz.style.display = ic ? "" : "none"; } liga(f.b, "aria-label", f.p.nome + ", " + E.nome.toLowerCase() + (n ? ", " + (n.ger || fazendo(n.nome)).toLowerCase() : "")); }
+    for (const f of this.fichas){ const E = v.estado(f.p), a = f.p.acao || (f.p.par ? { a: f.p.par.tipo, com: f.p.par.a.id } : null), n = a && v.nomeDe(a), on = f.p.id === sel; liga(f.b, "aria-pressed", on); f.porta.dataset.h = faixa(E.h); const ic = f.p.dormindo ? "zzz" : n ? n.ic : null; if (ic !== f.ic){ f.ic = ic; f.faz.innerHTML = ic ? I(ic) : ""; f.faz.style.display = ic ? "" : "none"; } liga(f.b, "aria-label", f.p.nome + ", " + E.nome.toLowerCase() + (n ? ", " + (n.ger || fazendo(n.nome)).toLowerCase() : "")); }
     const p = v.de.get(sel), E = v.estado(p); poe($("quem"), p.nome); const s = p.s.sent[p.s.sent.length - 1], extra = E.por || (s && s.t) || ""; const txt = `<b>${E.nome}</b>${extra ? (E.por ? ". " : ". ") + extra : ""}`; if (this.hum !== txt){ this.hum = txt; $("humor").innerHTML = txt; }
     for (const { N, d, i } of this.necs){ const x = p.nec[N.id], k = (x / 100).toFixed(3); if (d.dataset.k !== k){ d.dataset.k = k; d.style.setProperty("--v", k); liga(i, "aria-valuenow", Math.round(x)); d.classList.toggle("pouco", x < 22); } }
     this.pintaFila(p); for (const a of v.avisos.splice(0)) this.aviso(a.ic, a.texto);

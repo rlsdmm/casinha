@@ -163,7 +163,7 @@ export class Vida {
     p.vaga = null; p.pose = "pe"; p.desliza = { x0: p.x, z0: p.z, ry0: p.ry, x1: m[0], z1: m[1], ry1: o.pose === "deita" ? Math.atan2(m[0] - p.x, m[1] - p.z) : p.ry, t: 0, dur: o.pose === "deita" ? 1 : .55 };
   }
   espera(p, o, h){ // esperar a vez perto do lugar, sem atrapalhar
-    p.espera += h; if (p.espera > (o.lugar === "banheiro" ? 40 : 22)) return this.falha(p, "ocupado"); if (p.vaga && !p.vaga.assento) return this.levanta(p, o.x, o.z);
+    p.espera += h; if (p.espera > (o.lugar === "banheiro" || (p.acao && !p.acao.auto) ? 45 : 22)) return this.falha(p, "ocupado"); if (p.vaga && !p.vaga.assento) return this.levanta(p, o.x, o.z);
     if (!p.vaga){ const alvo = o.lugar === "banheiro" ? [6.95 + p.i * .42, 3.62] : null; if (p.cam && p.cam.length) return this.anda(p, h); if (alvo && Math.hypot(p.x - alvo[0], p.z - alvo[1]) > .3){ p.cam = this.rota(p, ...alvo); return; } this.vira(p, alvo ? -2.5 : Math.atan2(o.x - p.x, o.z - p.z), h); p.gesto = p.nec.banheiro < 25 ? "aperta" : null; }
   }
   passoIr(p, s, h){
