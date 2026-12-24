@@ -111,7 +111,7 @@ export class Vida {
     if (c.t === "ir"){ if (p.acao && p.acao.a === "ir") this.larga(p); p.s.fila = p.s.fila.filter(a => a.a !== "ir"); this.poe(p, { a: "ir", x: +c.x.toFixed(2), z: +c.z.toFixed(2) }); } else this.poe(p, { a: c.a, m: c.m, com: c.com });
     p.folga = 0; return true;
   }
-  nomeDe(a){ const A = ACOES[a.a] || JUNTOS[a.a], q = a.com && this.de.get(a.com); return a.a === "ir" ? { nome: "Ir até ali", ic: "pes" } : { nome: A.nome + (q ? { abracar: " ", beijar: " ", elogiar: " ", conversar: " com ", dancarjunto: " com ", brincarjunto: " com ", piada: " pra ", desculpa: " pra ", cafune: " em ", reclamar: " com " }[a.a] + q.nome : ""), ic: A.ic }; }
+  nomeDe(a){ const A = ACOES[a.a] || JUNTOS[a.a], q = a.com && this.de.get(a.com); return a.a === "ir" ? { nome: "Ir até ali", ic: "pes" } : { nome: A.nome + (q ? { abracar: " ", beijar: " ", elogiar: " ", conversar: " com ", dancarjunto: " com ", brincarjunto: " com ", piada: " pra ", desculpa: " pra ", cafune: " em ", reclamar: " com " }[a.a] + q.nome : ""), ic: A.ic, ger: A.ger }; }
   opcoes(id, alvo){
     const p = this.de.get(id), r = []; if (!p) return r; const tenta = (A, fn) => { const k = fn ? fn(this, p) : true; return { pode: k === true, motivo: k === true ? "" : k }; };
     if (alvo.pessoa && alvo.pessoa !== id){ const q = this.de.get(alvo.pessoa), R = this.rel(p, q); for (const a in JUNTOS){ const T = JUNTOS[a]; if (!this.cabe(T, p, q) || (T.some && T.some(this, p, q))) continue; let mot = q.dormindo ? q.nome + " está dormindo" : T.minAm && R.am < T.minAm ? "Ainda não têm intimidade pra isso" : ""; r.push({ a, nome: T.nome, ic: T.ic, com: q.id, pode: !mot, motivo: mot }); } return r; }

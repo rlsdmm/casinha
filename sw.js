@@ -70,6 +70,7 @@ self.addEventListener("fetch", ev => {
   if (url.origin === "https://www.gstatic.com" && url.pathname.startsWith("/firebasejs/")){ ev.respondWith(cachePrimeiro(req, CACHE_SDK)); return; }
   if (url.origin !== self.location.origin || !url.href.startsWith(BASE)) return; // Firebase, fontes etc.: direto pra rede
   const caminho = url.href.slice(BASE.length).split("?")[0];
+  if (caminho === "3d" || caminho.startsWith("3d/")) return; // Casinha 3D é outra página: não entra no cache deste jogo nem ocupa a cópia do index
   if (req.mode === "navigate" || caminho === "" || caminho === "index.html"){ ev.respondWith(redePrimeiro(req, INDEX, 3500)); return; }
   if (caminho === "version.txt"){ ev.respondWith(redePrimeiro(req, new URL("version.txt", BASE).href, 0)); return; }
   if (caminho === "sw.js") return;

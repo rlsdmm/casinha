@@ -47,6 +47,8 @@
 <script>
   // navegador velho demais nem lê o jogo: avisa em vez de ficar montando pra sempre
   window.casinhaErro = function (t) { var p = document.getElementById("abrindo"); if (p && !window.casinhaAbriu) p.textContent = t; };
+  // aparelho que já guarda o jogo de vocês dois pra abrir sem internet: refaz a cópia dele, pra esta página nunca ficar no lugar
+  if (navigator.serviceWorker && navigator.serviceWorker.controller) setTimeout(function () { fetch("../", { cache: "no-cache" }).catch(function () {}); }, 2500);
   setTimeout(function () { window.casinhaErro("Está demorando mais que o normal. Se não abrir, recarregue a página ou atualize o navegador."); }, 20000);
 </script>
 <script nomodule>window.casinhaErro("Este navegador é antigo demais pro 3D. Atualize ou tente pelo Chrome, Edge, Firefox ou Safari novos.");</script>

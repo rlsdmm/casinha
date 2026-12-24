@@ -17,6 +17,7 @@ import { Efeitos } from "./efeitos.js?v=1";
 import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=1";
 import { Tela } from "./tela.js?v=1";
 
+const FRENTE = PAREDES.findIndex(p => p.de[1] === 9 && p.ate[1] === 9); // parede da rua: a luzinha da porta some junto com ela
 const $ = id => document.getElementById(id), respira = () => new Promise(r => setTimeout(r, 0)), G = {}; const cv = $("cena");
 
 function veste(ficha, n){ const r = ficha.roupas && ficha.roupas[n || 0]; return Object.assign({}, ficha.ap, r); }
@@ -42,7 +43,7 @@ function resolucao(){ const N = NIVEIS[G.nivel || "media"], px = Math.min(device
 function aplicaNivel(n, e){
   const N = NIVEIS[n], s = G.luz.sol; G.nivel = n; G.escala = e; if (G.w) resolucao(); s.castShadow = !!N.sombra; if (N.sombra && s.shadow.mapSize.x !== N.sombra){ s.shadow.mapSize.set(N.sombra, N.sombra); if (s.shadow.map){ s.shadow.map.dispose(); s.shadow.map = null; } } G.r.shadowMap.autoUpdate = N.viva; G.r.shadowMap.needsUpdate = true; G.sombraT = 0; for (const b of G.bonecos.values()){ b.malha.castShadow = N.viva; b.maos.E.castShadow = b.maos.D.castShadow = N.viva; b.sombra.visible = !N.viva; } G.suja = 10;
 }
-function centro(ja){ const tel = G.w <= 700 && G.h > G.w; if (ja){ G.cam.gaz = tel ? 1.12 : .62; G.cam.gel = tel ? .86 : .78; } G.cam.enquadra(tel ? [.2, .2, 12.8, 9.4] : [-1.2, -1, 14.2, 11], ja); }
+function centro(ja){ const tel = G.w <= 700 && G.h > G.w; if (ja){ G.cam.gaz = tel ? 1.12 : .62; G.cam.gel = tel ? .86 : .78; } G.cam.enquadra(tel ? [.2, .2, 12.8, 9.4] : [-.6, -.4, 13.8, 9.8], ja); }
 function segue(liga){ G.cam.seguir = liga ? () => G.vida.de.get(G.sel) : null; if (liga && G.cam.gd > 20) G.cam.gd = 15; }
 function escolhe(id, botao){ const p = G.vida.de.get(id), igual = id === G.sel; G.sel = id; guardado.grava("quem", id); const v = G.cam.naTela(G.v3.set(p.x, p.y + .8, p.z)); if ((igual && botao) || v[0] < 30 || v[0] > G.w - 30 || v[1] < 60 || v[1] > G.h - G.cam.margem.b){ const s = G.cam.seguir; G.cam.gx = p.x; G.cam.gz = p.z; if (igual && botao) G.cam.gd = Math.min(G.cam.gd, 14); G.cam.seguir = s; } G.pintar = 1; G.suja = 5; }
 function manda(c){ const k = G.vida.aplicar(c); G.pintar = 1; G.suja = 5; return k; }
@@ -81,7 +82,7 @@ function retratos(so){
 // ---- cada quadro
 function atualizaCasa(dt, ja){
   const v = G.vida, min = G.teste && G.teste.min != null ? G.teste.min : v.e.min; G.min = min; const E = v.casa(); G.luzT = (G.luzT || 0) - dt; if (G.luzT <= 0 || ja){ G.luzT = .3; G.luz.acende(G.teste && G.teste.min != null ? new Set(LAMPADAS.map(l => l.id)) : v.luzes()); } G.luz.atualiza(min, ja ? 0 : dt); G.cena.background.copy(G.luz.fundo); if (G.casa.fundo) G.casa.fundo.material.color.copy(G.luz.fundo);
-  for (const p of G.casa.portas) if (!p.frente && p.z === 3) p.fechada = E.tranca; G.casa.atualiza(G.cam.az, ja ? 0 : dt, v.gente); G.moveis.atualiza(dt, G.t || 0, G.luz, E); return E;
+  for (const p of G.casa.portas) if (!p.frente && p.z === 3) p.fechada = E.tranca; G.casa.atualiza(G.cam.az, ja ? 0 : dt, v.gente); G.moveis.frente = G.casa.cortes[FRENTE]; G.moveis.atualiza(dt, G.t || 0, G.luz, E); return E;
 }
 function quadro(agora){
   if (G.morto) return; requestAnimationFrame(quadro); if (document.hidden) return; if (!G.ant){ G.ant = agora; return; } const ms = agora - G.ant; if (ms < 10.5) return; G.ant = agora; const t0 = performance.now(), dt = Math.min(ms / 1000, .1), v = G.vida; G.t = (G.t || 0) + dt; if (v.e.vel) G.velAnt = v.e.vel;

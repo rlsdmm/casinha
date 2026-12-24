@@ -6,7 +6,7 @@ import { material, U } from "./materiais.js?v=1";
 import { PAD } from "./padroes.js?v=1";
 import { CAT, tamanho } from "./catalogo.js?v=1";
 import { CHAO_FORA, comodoEm } from "./planta.js?v=1";
-import { TAU, clamp, mist, sorteio, hash, perseguir, paraMundo } from "./base.js?v=1";
+import { TAU, clamp, mist, suave, sorteio, hash, perseguir, paraMundo } from "./base.js?v=1";
 
 const C = {
   mad: "#c98f5c", madE: "#8f5f41", madC: "#e6bd8c", creme: "#fff3e0", branco: "#fffaf2", coral: "#ef7f6d", rosa: "#f59bb0", most: "#f2b441", teal: "#2f8f8a", tealC: "#57b3aa", menta: "#a5dfcf",
@@ -245,7 +245,7 @@ export class Moveis {
     const tex = halo(); this.halos = lampadas.filter(l => l.y && !l.tv).map(l => { const s = new Sprite(new SpriteMaterial({ map: tex, color: new Color(l.cor), blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 })); s.position.set(l.x, l.y, l.movel ? (lista.find(v => v.id === l.movel) || l).z : l.id === "l-porta" ? 9.2 : l.z); if (l.movel){ const mv = lista.find(v => v.id === l.movel); s.position.x = mv.x; } if (l.id === "l-porta") s.position.set(7.42, 1.78, 9.22); if (l.id === "l-poste") s.position.set(5.35, 1.8, 11.32); s.scale.setScalar(l.fora ? 1.5 : 1.15); this.grupo.add(s); return { s, l }; });
   }
   atualiza(dt, t, luz, vida){
-    for (const { s, l } of this.halos){ const k = (luz.lamps.find(a => a.id === l.id) || l).k || 0; s.material.opacity = k * (.12 + .5 * luz.lamp); s.visible = k > .02; }
+    for (const { s, l } of this.halos){ const k = (luz.lamps.find(a => a.id === l.id) || l).k || 0; const f = l.id === "l-porta" ? suave(1.3, 2, this.frente == null ? 9 : this.frente) : 1; s.material.opacity = f * k * (.12 + .5 * luz.lamp); s.visible = k * f > .02; }
     if (this.tela){ const u = this.tela.material.uniforms, lig = vida && vida.tvLigada ? 1 : 0; u.lig.value = perseguir(u.lig.value, lig, 9, dt); if (lig) u.t.value += dt; }
     if (this.cort){ const a = vida && vida.banho ? 1 : 0; this.cortK = perseguir(this.cortK, a, 5, dt); this.cort[0].scale.x = -mist(.16, .94, this.cortK); this.cort[1].scale.x = mist(.16, .94, this.cortK); }
     if (this.partes.assento) this.partes.assento.rotation.x = vida ? vida.balanco || 0 : 0;
