@@ -1,7 +1,7 @@
 // Casinha 3D · as tintas: a paleta da casa e as cores que cada móvel trocou no modo Construir.
-import { cor, claro, escuro } from "./formas.js?v=10";
-import { coresDe } from "./catalogo.js?v=10";
-import { clamp } from "./base.js?v=10";
+import { cor, claro, escuro } from "./formas.js?v=11";
+import { coresDe } from "./catalogo.js?v=11";
+import { clamp } from "./base.js?v=11";
 
 export const BASE = {
   mad: "#c98f5c", madE: "#8f5f41", madC: "#e6bd8c", creme: "#fff3e0", branco: "#fffaf2", coral: "#ef7f6d", rosa: "#f59bb0", most: "#f2b441", teal: "#2f8f8a", tealC: "#57b3aa", menta: "#a5dfcf",

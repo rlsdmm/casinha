@@ -1,9 +1,9 @@
 // Casinha 3D · a janela do dinheiro e do trabalho: quanto a família tem, o emprego de cada adulto e as vagas.
-import { I } from "./icones.js?v=10";
-import { reais } from "./precos.js?v=10";
-import { PROFISSOES, profissao, cargo, salario, horario, podeEmprego, falta, ondeEsta } from "./empregos.js?v=10";
-import { clamp } from "./base.js?v=10";
-import { pensao } from "./idades.js?v=10";
+import { I } from "./icones.js?v=11";
+import { reais } from "./precos.js?v=11";
+import { PROFISSOES, profissao, cargo, salario, horario, podeEmprego, falta, ondeEsta } from "./empregos.js?v=11";
+import { clamp } from "./base.js?v=11";
+import { pensao } from "./idades.js?v=11";
 
 export const novo = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 export const botao = (cls, txt, fn) => { const b = novo("button", cls, txt); b.type = "button"; b.addEventListener("click", fn); return b; };

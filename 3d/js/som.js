@@ -1,9 +1,9 @@
 // Casinha 3D · o diretor do som: olha a cena e decide o que toca, de onde vem e com que força. Vale igual pra quem simula e pra quem só assiste (jogando a dois), porque só olha o que está acontecendo.
 //  · nada toca antes do primeiro toque na tela (o navegador não deixa) · tempo parado cala a casa · na velocidade máxima ninguém fala
-import { guardado, hash, clamp } from "./base.js?v=10";
-import { genero } from "./lacos.js?v=10";
-import { lugar } from "./planta.js?v=10";
-import { Oficina, VOZES, COISAS, TOQUES, continuo, Musica } from "./sons.js?v=10";
+import { guardado, hash, clamp } from "./base.js?v=11";
+import { genero } from "./lacos.js?v=11";
+import { lugar } from "./planta.js?v=11";
+import { Oficina, VOZES, COISAS, TOQUES, continuo, Musica } from "./sons.js?v=11";
 
 const PADRAO = { on: 1, casa: .8, vozes: .7, musica: .6 }, NADA = {}, MAX = 9;
 // recados: o desenho do recado já diz o clima dele
@@ -39,7 +39,8 @@ class Som {
   coisa(n, x, z, a = NADA, v = 1){ const s = this.saida(x, z, "casa", v); if (s) COISAS[n](this.o, s, this.c.currentTime + .01, a); }
   voz(n, p, a, v = 1){ const s = this.saida(p.x, p.z, "vozes", v); return s ? VOZES[n](this.o, s, this.c.currentTime + .01, Object.assign({}, this.garganta(p), a)) || .3 : .5; }
   // cada pessoa tem a própria voz, sempre a mesma
-  garganta(p){ const f = p.f, h = hash(p.id) % 100 / 100, cr = f.idade === "crianca", ela = genero(f) === "a", k = f.fase === "idoso" ? .9 : 1; return { tom: (cr ? 285 + h * 60 : ela ? 188 + h * 52 : 104 + h * 38) * k, boca: cr ? 1.28 : ela ? 1.12 + h * .06 : .94 + h * .08 }; }
+  dizOi(f){ this.acorda(); if (!this.pronto) return; VOZES.oi(this.o, this.bus.vozes, this.c.currentTime + .03, Object.assign({ jeito: "alegre" }, this.garganta({ id: f.id, f }))); }
+  garganta(p){ const f = p.f, h = hash(p.id) % 100 / 100, cr = f.idade === "crianca", ela = genero(f) === "a", k = (f.fase === "idoso" ? .9 : 1) * [.84, 1, 1.2][(f.voz || 0) + 1]; return { tom: (cr ? 285 + h * 60 : ela ? 188 + h * 52 : 104 + h * 38) * k, boca: cr ? 1.28 : ela ? 1.12 + h * .06 : .94 + h * .08 }; }
   cada(k, seg, dt){ const t = this.falta[k] = (this.falta[k] === undefined ? 0 : this.falta[k]) - dt; if (t > 0) return false; this.falta[k] = seg * (.88 + Math.random() * .24); return true; }
 
   // ---- cada quadro

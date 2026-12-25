@@ -3,19 +3,20 @@
 //  · tudo que o jogador manda entra por aplicar(comando), em texto simples. Quando forem dois aparelhos, é só mandar o mesmo comando
 //  · o que precisa ser guardado mora em this.e (dá pra virar JSON); o resto se refaz sozinho
 //  · nenhuma regra sabe como é a casa: ela pergunta onde tem fogão, qual cadeira olha pra tevê, qual porta é a do banheiro. Mudou a casa, casaMudou()
-import { ACOES, JUNTOS, NEC, TRACOS, DE_VISITA, BRIGA } from "./acoes.js?v=10";
-import { par, lacoDe, novoLaco, parentesco, viuCrescer, quimica, genero } from "./lacos.js?v=10";
-import { VIZINHOS } from "./vizinhos.js?v=10";
-import { Rua } from "./rua.js?v=10";
-import { desfaz, parte, pousa } from "./visita.js?v=10";
-import { melhora } from "./precos.js?v=10";
-import * as TR from "./empregos.js?v=10";
-import * as AP from "./apuros.js?v=10";
-import * as ID from "./idades.js?v=10";
-import * as SN from "./sonhos.js?v=10";
-import { CAT, usoDe, medida } from "./catalogo.js?v=10";
-import { P, Q, OX, OZ, NI, lugar, zonaEm, nivel, chao } from "./planta.js?v=10";
-import { TAU, clamp, mist, suave, difAng, girarPara, paraMundo, paraLocal, perseguir } from "./base.js?v=10";
+import { ACOES, JUNTOS, NEC, TRACOS, DE_VISITA, BRIGA } from "./acoes.js?v=11";
+import * as FI from "./fichas.js?v=11";
+import { par, lacoDe, novoLaco, parentesco, viuCrescer, quimica, genero } from "./lacos.js?v=11";
+import { VIZINHOS } from "./vizinhos.js?v=11";
+import { Rua } from "./rua.js?v=11";
+import { desfaz, parte, pousa } from "./visita.js?v=11";
+import { melhora } from "./precos.js?v=11";
+import * as TR from "./empregos.js?v=11";
+import * as AP from "./apuros.js?v=11";
+import * as ID from "./idades.js?v=11";
+import * as SN from "./sonhos.js?v=11";
+import { CAT, usoDe, medida } from "./catalogo.js?v=11";
+import { P, Q, OX, OZ, NI, lugar, zonaEm, nivel, chao } from "./planta.js?v=11";
+import { TAU, clamp, mist, suave, difAng, girarPara, paraMundo, paraLocal, perseguir } from "./base.js?v=11";
 
 export const VELS = [0, 1, 3, 8]; // pausa, normal, rápido, voando
 const NOITE = 36, PASSO = .1, ANDAR = 1.22, FILA = 8, NECS = Object.fromEntries(NEC.map(n => [n.id, n]));
@@ -284,7 +285,7 @@ export class Vida {
   }
   aplicar(c){
     if (this.longe) return this.longe.manda(c);
-    if (c.t === "vel"){ this.e.vel = clamp(c.v | 0, 0, 3); return true; } if (c.t === "auto"){ this.e.auto = !!c.v; return true; } if (c.t === "apuros") return AP.calma(this, !c.v); if (c.t === "ritmo" || c.t === "jeito") return ID.aplicar(this, c); if (c.t === "sonho" || c.t === "presente") return SN.aplicar(this, c);
+    if (c.t === "vel"){ this.e.vel = clamp(c.v | 0, 0, 3); return true; } if (c.t === "auto"){ this.e.auto = !!c.v; return true; } if (c.t === "apuros") return AP.calma(this, !c.v); if (c.t === "ritmo" || c.t === "jeito") return ID.aplicar(this, c); if (c.t === "sonho" || c.t === "presente") return SN.aplicar(this, c); if (c.t === "ficha" || c.t === "chega") return FI.aplicar(this, c);
     if (this.rua && ["porta", "convidar", "visitar", "voltar"].includes(c.t)) return this.rua.aplicar(c); if (this.rua && ["emprego", "faltar", "dinheiro"].includes(c.t)) return TR.aplicar(this, c);
     const p = this.de.get(c.p); if (!p || !p.nosso) return false; if (p.s.pl && c.t !== "cancelar"){ if (p.s.pl.k === "trab"){ this.avisa("relogio", p.nome + (p.idade === "crianca" ? " está indo pra escola" : " está indo pro trabalho"), p); return false; } delete p.s.pl; p.esc = 1; p.cam = null; }
     if (c.t === "cancelar"){ if (p.acao && p.acao.n === c.n) this.larga(p); else p.s.fila = p.s.fila.filter(a => a.n !== c.n); p.s.cmd = this.e.min; return true; }

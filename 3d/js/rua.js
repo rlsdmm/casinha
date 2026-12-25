@@ -2,16 +2,16 @@
 //  · vizinho só tem corpo enquanto está no terreno: entra por uma ponta da calçada e some pela outra. Fora daí ele é um nome na lista de moradores
 //  · s.pl = o plano de quem é de fora: passa (atravessa a calçada), vem (a caminho da porta), toca (esperando abrirem), visita (dentro de casa, decide sozinho) e sai
 //  · tudo que precisa ser guardado mora em vida.e.rua, sem função nem referência: dá pra virar JSON
-import { amanhece, nova } from "./novidades.js?v=10";
-import { emVisita, podeVisitar, quemVai } from "./visita.js?v=10";
-import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=10";
-import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=10";
-import { TRACOS } from "./acoes.js?v=10";
-import * as TR from "./empregos.js?v=10";
-import { trabalha } from "./apuros.js?v=10";
-import { P, LOTE, lugar } from "./planta.js?v=10";
-import { CAT } from "./catalogo.js?v=10";
-import { clamp, hash } from "./base.js?v=10";
+import { amanhece, nova } from "./novidades.js?v=11";
+import { emVisita, podeVisitar, quemVai } from "./visita.js?v=11";
+import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=11";
+import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=11";
+import { TRACOS } from "./acoes.js?v=11";
+import * as TR from "./empregos.js?v=11";
+import { trabalha } from "./apuros.js?v=11";
+import { P, LOTE, lugar } from "./planta.js?v=11";
+import { CAT } from "./catalogo.js?v=11";
+import { clamp, hash } from "./base.js?v=11";
 
 export const CABEM = 6; // quanta gente mora numa casa só
 const DE_FORA = 4, NOS = CASAS_DA_RUA.findIndex(c => c.id === "nos"), DIA = 1440;
@@ -166,9 +166,12 @@ export class Rua {
     const v = this.v, e = v.e, camas = v.todosDe(["camacasal", "camasolteiro"]).reduce((s, m) => s + CAT[m.t].vagas.length, 0); if (e.onde) return "Só na casa de vocês"; if (e.fam.length >= CABEM) return "Não cabe mais gente nessa casa"; if (p.f.fase === "idoso" || q.f.fase === "idoso") return "Agora a vez é dos mais novos"; if (camas <= e.fam.length) return "Falta uma cama pra ela"; if (e.fogo) return "Agora não: tem fogo em casa";
     if (this.r.adotou != null && e.min - this.r.adotou < 3 * DIA) return "Deem uns dias pra quem acabou de chegar"; return this.aberto() ? "" : "Tem alguma coisa tapando o portão";
   }
+  vemMorar(f, por){
+    const v = this.v, e = v.e, id = f.id, c = this.ponta(1), d = this.entrada(0) || [6.5, 10.9, Math.PI]; if (!c) return null; if (e.ida && f.fase !== "idoso") e.ida.f[id] = por || 0; e.p[id] = this.corpo(id, c[0], c[1], -Math.PI / 2); e.p[id].pl = { k: "vem", x: d[0], z: d[1], ry: d[2], por: "casa" }; e.fam.push(id); const p = v.poeGente(id); p.esc = 0; v.versao++; return p;
+  }
   adota(a, b){
-    const v = this.v, e = v.e; if (this.travaAdotar(a, b)) return; const f = nova(this, { idade: "crianca", pais: [a.f, b.f] }), id = f.id, c = this.ponta(1), d = this.entrada(0) || [6.5, 10.9, Math.PI]; this.r.adotou = Math.round(e.min); if (e.ida) e.ida.f[id] = 0; e.p[id] = this.corpo(id, c[0], c[1], -Math.PI / 2); e.p[id].pl = { k: "vem", x: d[0], z: d[1], ry: d[2], por: "casa" }; e.fam.push(id);
-    for (const q of e.fam) if (q !== id) Object.assign(v.rel(id, q), { con: 1, am: q === a.id || q === b.id ? 66 : 45 }); const p = v.poeGente(id); p.esc = 0; v.versao++; v.avisa("casinha", f.nome + " está chegando pra morar com vocês!", p); this.noticia("casinha", a.nome + " e " + b.nome + " adotaram " + f.nome, [id, a.id, b.id]);
+    const v = this.v, e = v.e; if (this.travaAdotar(a, b)) return; const f = nova(this, { idade: "crianca", pais: [a.f, b.f] }), id = f.id, p = this.vemMorar(f); if (!p) return; this.r.adotou = Math.round(e.min); for (const q of e.fam) if (q !== id) Object.assign(v.rel(id, q), { con: 1, am: q === a.id || q === b.id ? 66 : 45 });
+    v.avisa("casinha", f.nome + " está chegando pra morar com vocês!", p); this.noticia("casinha", a.nome + " e " + b.nome + " adotaram " + f.nome, [id, a.id, b.id]);
   }
 
   // ---- o relógio da rua

@@ -1,10 +1,10 @@
 // Casinha 3D · o começo de uma família: terreno vazio com o dinheiro todo, casinha simples com menos, ou casa pronta sem dinheiro nenhum.
 //  · só aparece quando este aparelho não tem família guardada. A escolha fica em "comeco": se a página fechar antes da primeira gravação, não pergunta de novo
-import { guardado } from "./base.js?v=10";
-import { I } from "./icones.js?v=10";
-import { CASAS, serializa } from "./planta.js?v=10";
-import { plantinha } from "./vitrine.js?v=10";
-import { COMECO, reais } from "./precos.js?v=10";
+import { guardado } from "./base.js?v=11";
+import { I } from "./icones.js?v=11";
+import { CASAS, serializa } from "./planta.js?v=11";
+import { plantinha } from "./vitrine.js?v=11";
+import { COMECO, reais } from "./precos.js?v=11";
 
 const novo = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }, casa = id => CASAS.find(c => c.id === id);
 const OPCOES = [
@@ -13,7 +13,7 @@ const OPCOES = [
   { id: "livre", casa: "comeco", nome: "Sem dinheiro", din: 0, diz: "Casa pronta, e no Construir tudo é de graça. Ninguém precisa trabalhar." }
 ];
 // onde cada um está na primeira manhã
-const LUGAR = { terreno: [[6.6, 7.4, 0], [5.3, 6.9, .6], [7.7, 6.6, -.5]], casinha: [[6.2, 7.6, -.6], [5.2, 6.2, .8], [7.4, 6.9, -1.6]] };
+const LUGAR = { terreno: [[6.6, 7.4, 0], [5.3, 6.9, .6], [7.7, 6.6, -.5], [4.3, 7.6, .8], [8.8, 7.4, -.8], [6.4, 6, 0]], casinha: [[6.2, 7.6, -.6], [5.2, 6.2, .8], [7.4, 6.9, -1.6], [6.5, 10.4, 0], [5.4, 10.6, .4], [7.6, 10.6, -.4]] };
 
 export function escolheComeco(){
   const ja = guardado.le("comeco"); if (OPCOES.some(o => o.id === ja)) return Promise.resolve(ja); const tinha = !!guardado.le("casa");
@@ -25,7 +25,21 @@ export function escolheComeco(){
     d.oncancel = e => e.preventDefault(); try { d.showModal(); } catch (e){ d.setAttribute("open", ""); }
   });
 }
+// ---- antes da casa, as pessoas. Devolve { L, lacos } ou nada (a família pronta)
+const le = k => { try { const q = JSON.parse(guardado.le(k)); return q && Array.isArray(q.L) && q.L.length && Array.isArray(q.lacos) ? q : null; } catch (e){ return null; } };
+export async function escolheGente(){
+  const ja = guardado.le("comeco"); if (OPCOES.some(o => o.id === ja)) return le("personagens"); const antes = le("personagens-antes"); let feita = le("personagens");
+  for (;;){
+    const r = feita ? "continua" : await new Promise(ok => {
+      const d = document.getElementById("comeco"), h = novo("header"), t = novo("h2", "", "Quem vai morar na casinha?"), c = novo("section"); d.textContent = ""; t.id = "tcomeco"; h.append(t); d.append(h, c);
+      for (const [id, ic, nome, diz] of [["cria", "camiseta", "Criar a família", "Rosto, cabelo, roupa, jeito de ser e o que cada um é do outro. Até 6 pessoas."], ["pronta", "dois", "Lia, Bento e Cacá", "Um casal e uma criança, já prontos pra jogar."], ...(antes ? [["antes", "desfazer", "A última família", antes.L.map(f => f.nome).join(", ").replace(/, ([^,]*)$/, " e $1") + ", começando a vida de novo."]] : [])]){ const b = novo("button", "jeitocasa gentenova"), i = novo("i"), x = novo("span"); b.type = "button"; i.innerHTML = I(ic); x.append(novo("b", "", nome), novo("small", "", diz)); b.append(i, x); b.addEventListener("click", () => { d.close(); ok(id); }); c.append(b); }
+      d.oncancel = e => e.preventDefault(); try { d.showModal(); } catch (e){ d.setAttribute("open", ""); }
+    });
+    if (r === "pronta"){ guardado.grava("personagens", null); return null; } if (r === "continua") return feita;
+    const { criaFamilia } = await import("./criador.js?v=11"), q = await criaFamilia(r === "antes" ? antes : null); if (q){ guardado.grava("personagens", JSON.stringify(q)); return q; } feita = null;
+  }
+}
 // a família acabou de nascer: põe cada um no lugar e o dinheiro no bolso
 export function comeca(estado, id){
-  const o = OPCOES.find(q => q.id === id); if (!o || !o.din) return estado; estado.din = { g: o.din }; estado.trab = {}; estado.fam.forEach((q, i) => { const [x, z, ry] = LUGAR[id][i % 3]; Object.assign(estado.p[q], { x, z, ry }); }); return estado;
+  const o = OPCOES.find(q => q.id === id); if (!o || !o.din) return estado; estado.din = { g: o.din }; estado.trab = {}; estado.fam.forEach((q, i) => { const [x, z, ry] = LUGAR[id][i % 6]; Object.assign(estado.p[q], { x, z, ry }); }); return estado;
 }

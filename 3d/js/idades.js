@@ -2,12 +2,12 @@
 //  · e.ida = { r: ritmo (0 parado, 1 devagar, 2 normal, 3 rápido), d: último dia contado, f: { id: quanto da fase já passou, de 0 a 1 }, hoje: { id: dia } = quem faz aniversário e ainda não comemorou, jeito: { id: [três jeitos] } = quem cresceu e espera o jogador escolher, pen: { id: aposentadoria por dia } }
 //  · quem muda de fase ganha uma ficha nova em e.fic, que vale mais que a original. O que a pessoa viveu (laços, nome, roupas) continua
 //  · f.viu = os adultos que conheceram essa pessoa criança: com eles nunca tem romance · f.turma = quem era criança junto
-import { geraPessoa, mix, JEITOS, NAO_JUNTO } from "./vizinhos.js?v=10";
-import { genero } from "./lacos.js?v=10";
-import { salario, profissao } from "./empregos.js?v=10";
-import { reais } from "./precos.js?v=10";
-import { hash } from "./base.js?v=10";
-import { cresceu } from "./sonhos.js?v=10";
+import { geraPessoa, mix, JEITOS, NAO_JUNTO } from "./vizinhos.js?v=11";
+import { genero } from "./lacos.js?v=11";
+import { salario, profissao } from "./empregos.js?v=11";
+import { reais } from "./precos.js?v=11";
+import { hash } from "./base.js?v=11";
+import { cresceu } from "./sonhos.js?v=11";
 
 const DIA = 1440, DURA = [null, [28, 84], [14, 42], [7, 21]], PISO = 90; // dias de criança e de adulto em cada ritmo
 export const RITMOS = [[0, "Parado"], [1, "Devagar"], [2, "Normal"], [3, "Rápido"]];
@@ -39,7 +39,7 @@ function idosa(f){
   const n = Object.assign({}, f, { fase: "idoso", ap, trab: null, prof: (f.prof ? f.prof + " aposentad" : "Aposentad") + genero(f) }); delete n.sono; return n;
 }
 // a ficha mudou: quem está em cena passa a ser essa pessoa sem parar o que está fazendo
-export function troca(v, id){ const p = v.de.get(id), f = v.ficha(id); if (p && p.f !== f){ p.f = f; p.idade = f.idade; p.tracos = f.tracos; } v.versao++; }
+export function troca(v, id){ const p = v.de.get(id), f = v.ficha(id); if (p && p.f !== f){ p.f = f; p.nome = f.nome; p.idade = f.idade; p.tracos = f.tracos; } v.versao++; }
 export function cresce(v, id, quieto){
   const e = v.e, I = e.ida, f = v.ficha(id), era = fase(f), nosso = e.fam.includes(id), p = v.de.get(id); if (era === "idoso") return; e.fic[id] = era === "crianca" ? adulta(v, f) : idosa(f); delete I.hoje[id]; const a = genero(f), n = f.nome; if (era === "crianca") I.f[id] = 0; else delete I.f[id];
   if (era === "crianca"){

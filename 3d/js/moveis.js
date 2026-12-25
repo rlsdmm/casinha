@@ -1,15 +1,15 @@
 // Casinha 3D · a mobília inteira numa malha só. Cada móvel é modelado uma vez (forma) e colado no lugar dele, então pôr, girar ou mudar de cor
 // custa quase nada. O que mexe (cortina do chuveiro, balanço, tela da tevê, fogo, peixes) fica em peças soltas; a peça que está na mão também.
-import { Mesh, Group, MeshBasicMaterial, ShaderMaterial, PlaneGeometry, BufferGeometry, BufferAttribute, CanvasTexture, SpriteMaterial, Sprite, AdditiveBlending, Color } from "./tres.js?v=10";
-import { Molde, claro } from "./formas.js?v=10";
-import { material } from "./materiais.js?v=10";
-import { PAD } from "./padroes.js?v=10";
-import { CAT, medida } from "./catalogo.js?v=10";
-import { comPaleta, paleta, BASE } from "./tintas.js?v=10";
-import { D } from "./pecas.js?v=10";
-import "./pecas2.js?v=10";
-import { P, nivel, paredeDe } from "./planta.js?v=10";
-import { TAU, clamp, mist, suave, perseguir, paraMundo } from "./base.js?v=10";
+import { Mesh, Group, MeshBasicMaterial, ShaderMaterial, PlaneGeometry, BufferGeometry, BufferAttribute, CanvasTexture, SpriteMaterial, Sprite, AdditiveBlending, Color } from "./tres.js?v=11";
+import { Molde, claro } from "./formas.js?v=11";
+import { material } from "./materiais.js?v=11";
+import { PAD } from "./padroes.js?v=11";
+import { CAT, medida } from "./catalogo.js?v=11";
+import { comPaleta, paleta, BASE } from "./tintas.js?v=11";
+import { D } from "./pecas.js?v=11";
+import "./pecas2.js?v=11";
+import { P, nivel, paredeDe } from "./planta.js?v=11";
+import { TAU, clamp, mist, suave, perseguir, paraMundo } from "./base.js?v=11";
 
 const TELA = { vs: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
   fs: `varying vec2 v; uniform float t; uniform float lig;

@@ -1,14 +1,14 @@
 // Casinha 3D · a tela por cima da casa: relógio, retratos, necessidades, fila, menus, avisos e ajustes. HTML comum, sem desenhar nada em 3D.
-import { I } from "./icones.js?v=10";
-import { NEC } from "./acoes.js?v=10";
-import { VELS, diaDaSemana } from "./vida.js?v=10";
-import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=10";
-import { reais } from "./precos.js?v=10";
-import { som } from "./som.js?v=10";
-import { RITMOS } from "./idades.js?v=10";
-import { atual, conta, pode, PRESENTES } from "./sonhos.js?v=10";
-import { jeito } from "./rua.js?v=10";
-import { guardado, clamp } from "./base.js?v=10";
+import { I } from "./icones.js?v=11";
+import { NEC } from "./acoes.js?v=11";
+import { VELS, diaDaSemana } from "./vida.js?v=11";
+import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=11";
+import { reais } from "./precos.js?v=11";
+import { som } from "./som.js?v=11";
+import { RITMOS } from "./idades.js?v=11";
+import { atual, conta, pode, PRESENTES } from "./sonhos.js?v=11";
+import { jeito } from "./rua.js?v=11";
+import { guardado, clamp } from "./base.js?v=11";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
@@ -36,7 +36,7 @@ export class Tela {
   }
   // um retrato pra cada um que mora aqui. Devolve se mudou (alguém veio morar junto)
   refaz(){
-    for (const [id, b] of this.baloes) if (!this.vida.de.has(id)){ b.e.remove(); this.baloes.delete(id); } const N = this.vida.daqui(), ids = N.map(p => p.id + (p.longe ? "-" : "") + p.idade[0] + (p.f.fase || "")).join(); if (ids === this.ids) return false; this.ids = ids; const R = $("retratos"); R.textContent = ""; R.parentNode.classList.toggle("muitos", N.length > 3);
+    for (const [id, b] of this.baloes) if (!this.vida.de.has(id)){ b.e.remove(); this.baloes.delete(id); } const N = this.vida.daqui(), ids = N.map(p => p.id + (p.longe ? "-" : "") + p.idade[0] + (p.f.fase || "") + (p.f.rv || "")).join(); if (ids === this.ids) return false; this.ids = ids; const R = $("retratos"); R.textContent = ""; R.parentNode.classList.toggle("muitos", N.length > 3);
     this.fichas = N.map(p => { const b = botao("retrato", PORTINHA + `<span class="faz"></span><span class="n"></span>`, "", () => this.o.escolhe(p.id, true)); b.querySelector(".n").textContent = p.nome; b.classList.toggle("longe", !!p.longe); R.append(b); return { p, b, porta: b.querySelector(".porta"), faz: b.querySelector(".faz"), cv: b.querySelector("canvas"), ic: undefined }; }); if (this.o.sala) this.pintaDois(); return true;
   }
   // jogando a dois: quem está aqui, e em qual retrato a outra pessoa está
@@ -139,7 +139,7 @@ export class Tela {
     const cd = botao("chave", "<span>Jogar com dinheiro<small></small></span><i></i>", "", () => { o.manda({ t: "dinheiro", v: !this.vida.e.din, g: 2000 }); setTimeout(pd, 40); setTimeout(pd, 900); }), pd = () => { liga(cd, "aria-checked", !!this.vida.e.din); poe(cd.querySelector("small"), this.vida.e.din ? "Tudo no Construir tem preço e os adultos podem trabalhar." : "Tudo é de graça. Ligando, vocês ficam com a casa e R$ 2.000 pra começar."); }; cd.setAttribute("role", "switch"); pd(); A.querySelector(".mais").append(cd);
     const ci = botao("chave", "<span>Imprevistos<small>De vez em quando algo quebra, vaza ou pega fogo. Ninguém se machuca.</small></span><i></i>", "", () => { o.manda({ t: "apuros", v: !!this.vida.e.calmo }); setTimeout(pi, 40); setTimeout(pi, 900); }), pi = () => liga(ci, "aria-checked", !this.vida.e.calmo); ci.setAttribute("role", "switch"); pi(); A.querySelector(".mais").append(ci);
     const an = novo("div", "anos"), ga = novo("div", "grupo"), na = novo("p", "miudo"), DIZ = ["Ninguém envelhece.", "Criança cresce em 28 dias do jogo e adulto fica idoso em 84.", "Criança cresce em 14 dias do jogo e adulto fica idoso em 42.", "Criança cresce em 7 dias do jogo e adulto fica idoso em 21."], pa = () => { const r = this.vida.e.ida ? this.vida.e.ida.r : 2; for (const b of ga.children) liga(b, "aria-pressed", +b.dataset.r === r); na.textContent = DIZ[r] + (r ? " Ninguém morre." : ""); }; ga.setAttribute("role", "group"); liga(ga, "aria-label", "Passar dos anos"); for (const [r, nome] of RITMOS){ const b = botao("", nome, "", () => { o.manda({ t: "ritmo", v: r }); setTimeout(pa, 40); setTimeout(pa, 900); }); b.dataset.r = r; ga.append(b); } const ha = novo("h3"); ha.textContent = "Passar dos anos"; an.append(ha, ga, na); pa(); A.querySelector(".mais").append(an);
-    const f = A.querySelector(".fim"), re = () => { f.textContent = ""; if (!(o.sala && o.sala())) f.append(botao("leve", "Começar a família de novo", "", () => { f.textContent = ""; const p = novo("p"); p.textContent = "Isso apaga o que essa família viveu neste aparelho. A casa fica guardada. O jogo de vocês dois não muda em nada."; const n = novo("div", "linha"); n.append(botao("cheio", "Apagar e recomeçar", "", () => o.recomeca()), botao("leve", "Deixa assim", "", re)); f.append(p, n); })); const c = novo("p", "miudo"); c.style.marginTop = "12px"; c.textContent = "Tudo desenhado pra esse jogo. Usa a biblioteca three.js (licença MIT) e a letra Rubik (licença OFL)."; f.append(c); }; re();
+    const f = A.querySelector(".fim"), re = () => { f.textContent = ""; f.append(botao("leve", "Mudar a família", "", () => { A.close(); o.familia(); })); if (!(o.sala && o.sala())) f.append(botao("leve", "Começar a família de novo", "", () => { f.textContent = ""; const p = novo("p"); p.textContent = "Isso apaga o que essa família viveu neste aparelho. A casa fica guardada, e a aparência de todos também. O jogo de vocês dois não muda em nada."; const n = novo("div", "linha"); n.append(botao("cheio", "Apagar e recomeçar", "", () => o.recomeca()), botao("leve", "Deixa assim", "", re)); f.append(p, n); })); const c = novo("p", "miudo"); c.style.marginTop = "12px"; c.textContent = "Tudo desenhado pra esse jogo. Usa a biblioteca three.js (licença MIT) e a letra Rubik (licença OFL)."; f.append(c); }; re();
     if (!A.open){ try { A.showModal(); } catch (e){ A.setAttribute("open", ""); } } A.scrollTop = 0;
   }
 }
