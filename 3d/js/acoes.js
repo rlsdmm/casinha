@@ -2,7 +2,9 @@
 // em = pra que serve o móvel onde a opção aparece · serve = confere se aquele móvel em particular dá · quem = "adulto" ou "crianca" (vazio = todos) · nec = quanto rende
 // passos: ir (até a vaga de um móvel), irx (até um ponto do chão), faz (pose por tantos minutos do jogo), ev (acontece algo na casa)
 // Nenhuma receita sabe onde as coisas ficam: ela pergunta pra vida qual é a geladeira mais perto, a pia perto do fogão, a cadeira na frente do computador.
-import { temFruta, usoDe } from "./catalogo.js?v=6";
+import { temFruta, usoDe } from "./catalogo.js?v=7";
+import * as AP from "./apuros.js?v=7";
+import { reais } from "./precos.js?v=7";
 
 export const NEC = [
   { id: "fome", nome: "Fome", cor: "#ef9f27", hora: -6.4, peso: 1.3 }, { id: "energia", nome: "Energia", cor: "#4a90e2", hora: -5.2, peso: 1.25 }, { id: "banheiro", nome: "Banheiro", cor: "#9b7be0", hora: -9.5, peso: 1.5 },
@@ -11,9 +13,9 @@ export const NEC = [
 // jeitos de ser: os mesmos nomes do jogo de vocês. queda = quanto a necessidade cai; pref = o que faz mais por conta própria
 export const TRACOS = {
   romantico: { nome: "Romântico(a)", pref: { beijar: 1.7, abracar: 1.6, dancarjunto: 1.7, banheira: 1.3, lareira: 1.4 } }, preguicoso: { nome: "Preguiçoso(a)", queda: { energia: 1.1 }, pref: { cochilar: 1.7, tv: 1.5, sentar: 1.6, sol: 1.8, pipoca: 1.4, dancar: .6, cozinhar: .7 } },
-  cozinheiro: { nome: "Cozinheiro(a) de mão cheia", pref: { cozinhar: 1.9, churrasco: 1.7 } }, organizado: { nome: "Organizado(a)", queda: { higiene: .9 }, pref: { regar: 1.8, regarhorta: 1.7, arrumar: 1.4, peixes: 1.4 } }, bagunceiro: { nome: "Bagunceiro(a)", queda: { higiene: 1.2 } },
+  cozinheiro: { nome: "Cozinheiro(a) de mão cheia", pref: { cozinhar: 1.9, churrasco: 1.7 } }, organizado: { nome: "Organizado(a)", queda: { higiene: .9 }, pref: { consertar: 2, secar: 2.2, regar: 1.8, regarhorta: 1.7, arrumar: 1.4, peixes: 1.4 } }, bagunceiro: { nome: "Bagunceiro(a)", queda: { higiene: 1.2 } },
   brincalhao: { nome: "Brincalhão(ona)", queda: { diversao: 1.1 }, pref: { jogar: 1.8, fliper: 1.8, piada: 1.9, brincar: 1.5, pulacama: 1.5 } }, caseiro: { nome: "Caseiro(a)", queda: { diversao: .85 }, pref: { tv: 1.5, ler: 1.3, lareira: 1.6, banheira: 1.4 } }, aventureiro: { nome: "Aventureiro(a)", queda: { diversao: 1.15 }, pref: { dancar: 1.5, balancar: 1.7, laranja: 1.6, pulacama: 1.8, piscina: 1.6 } },
-  artista: { nome: "Artista", pref: { pintar: 2.2, piano: 1.9, violao: 1.9 } }, nerd: { nome: "Nerd", queda: { social: .9 }, pref: { ler: 1.8, videos: 1.6, jogar: 1.4, fliper: 1.7, estrelas: 1.5 } }, dorminhoco: { nome: "Dorminhoco(a)", queda: { energia: 1.2 }, pref: { cochilar: 1.8, dormir: 1.3 } }, comilao: { nome: "Comilão(ona)", queda: { fome: 1.25 }, pref: { lanche: 1.5, laranja: 1.6, fruta: 1.3, bolo: 1.9, pipoca: 1.6 } },
+  artista: { nome: "Artista", pref: { pintar: 2.2, piano: 1.9, violao: 1.9 } }, nerd: { nome: "Nerd", queda: { social: .9 }, pref: { consertar: 2.2, ler: 1.8, videos: 1.6, jogar: 1.4, fliper: 1.7, estrelas: 1.5 } }, dorminhoco: { nome: "Dorminhoco(a)", queda: { energia: 1.2 }, pref: { cochilar: 1.8, dormir: 1.3 } }, comilao: { nome: "Comilão(ona)", queda: { fome: 1.25 }, pref: { lanche: 1.5, laranja: 1.6, fruta: 1.3, bolo: 1.9, pipoca: 1.6 } },
   sociavel: { nome: "Sociável", queda: { social: 1.2 }, pref: { conversar: 1.9, elogiar: 1.5, churrasco: 1.4 } }, timido: { nome: "Tímido(a)", queda: { social: .75 }, pref: { conversar: .5, ler: 1.3, violao: 1.3, peixes: 1.4 } }, jardineiro: { nome: "Jardineiro(a)", pref: { regarhorta: 2.4, regar: 2, cheirar: 1.6 } },
   fofoqueiro: { nome: "Fofoqueiro(a)", queda: { social: 1.15 }, pref: { fofocar: 3.2, conversar: 1.4 } }, rabugento: { nome: "Rabugento(a)", queda: { social: .8 }, pref: { provocar: 1.8, reclamar: 1.6, verdades: 1.5, sentar: 1.5, piada: .4 } }, paquerador: { nome: "Paquerador(a)", pref: { paquerar: 2.4, cantada: 2.6, dancar: 1.3, dancarjunto: 1.4 } }, ciumento: { nome: "Ciumento(a)", pref: { abracar: 1.3 } }
 };
@@ -27,7 +29,22 @@ const nele = (v, p, a, tipos, o) => (a && a.movel && v.serveDe(a.movel, tipos) &
 const FILA = { espera: 1 }, SENTAR = ["cadeira", "sofa", "poltrona", "pufe", "banco"], MACIO = ["sofa", "poltrona", "pufe"], com = (s, o) => Object.assign(s, o);
 const lavaPrato = (v, p, perto) => { const s = vai(v, p, ["pia"], { perto, raio: 7 }); return s ? [s, faz("pe", "lava", 3, null, { som: "agua" })] : []; };
 
+const ate = (v, p, m, item, o, d) => { const g = AP.perto(v, p, m, d); return g && Object.assign(g, { item }, o); }, poca = (v, m) => m && v.e.pocas[m.id] && Object.assign({ ry: 0 }, v.e.pocas[m.id]);
+const urgente = (h, v) => (h < 7 || h > 21.5 ? .25 : 1) * (v.tem("privada") ? 1 : 4), preco = (v, m, f) => v.e.din && m ? " (" + reais(f(v, m)) + ")" : "";
+
 export const ACOES = {
+  // ---- o que deu errado (apuros.js)
+  apagarfogo: { nome: "Apagar o fogo", ger: "Apagando o fogo", ic: "extintor", em: ["fogo"], quem: "adulto", nec: {}, onde: (v, p, m) => AP.perto(v, p, m, [.7, .95, .5, 1.3]), passos(v, p, a){ const m = AP.alvo(v, p, "fogo", a && v.mv.get(a.movel)), g = m && ate(v, p, m, "extintor", { corre: 1 }, [.7, .95, .5, 1.3]); return g ? [g, faz("pe", "apaga", 60, null, { item: "extintor", apaga: m.id })] : "Não dá pra chegar perto do fogo"; } },
+  bombeiros: { nome: "Chamar os bombeiros", ic: "capacete", em: ["fogo"], nec: {}, onde: () => ({ d: 0 }), pode: v => v.e.fogo && v.e.fogo.bomb ? "Os bombeiros já estão vindo" : true, passos: () => [faz("pe", "celular", 2, null, { item: "celular" }), { k: "ev", ev: "bombeiros" }] },
+  fugir: { nome: "Esperar lá fora", ger: "Fugindo do fogo", ic: "susto", em: ["fogo"], nec: {}, onde: () => ({ d: 0 }), passos(v, p){ const g = AP.praFora(v, p); return [...(g && Math.hypot(g.x - p.x, g.z - p.z) > 1.4 ? [g] : []), faz("pe", "espanto", 5)]; } },
+  consertar: { base: .09, nome: "Consertar", ger: "Consertando", ic: "chave", em: ["quebrado"], quem: "adulto", nec: {}, hora: urgente, onde: (v, p, m) => AP.perto(v, p, AP.alvo(v, p, "quebrado", m)), pode: (v, p, m) => AP.mexendo(v, p, m || AP.alvo(v, p, "quebrado")) ? "Já tem gente mexendo nisso" : true,
+    passos(v, p, a){ const m = AP.alvo(v, p, "quebrado", a && v.mv.get(a.movel)), g = m && ate(v, p, m, "chave"); return g && [g, faz("pe", "conserta", AP.tempo(p, "quebrado"), null, { item: "chave", conserta: m.id }), { k: "ev", ev: "consertou", m: m.id }]; } },
+  restaurar: { nome: "Recuperar", rotulo: (v, m) => "Recuperar" + preco(v, m, (v, m) => AP.pecas(m)), ger: "Recuperando o móvel", ic: "chave", em: ["queimado"], quem: "adulto", nec: {}, onde: (v, p, m) => AP.perto(v, p, m), pode: (v, p, m) => m ? AP.podeRestaurar(v, m) : true,
+    passos(v, p, a){ const m = AP.alvo(v, p, "queimado", a && v.mv.get(a.movel)), g = m && ate(v, p, m, "chave"); return g && [g, faz("pe", "conserta", AP.tempo(p, "queimado"), null, { item: "chave", conserta: m.id }), { k: "ev", ev: "consertou", m: m.id }]; } },
+  tecnico: { nome: "Chamar o técnico", rotulo: (v, m) => "Chamar o técnico" + preco(v, m, AP.visita), ic: "celular", em: ["quebrado", "queimado"], quem: "adulto", nec: {}, onde: () => ({ d: 0 }), pode: (v, p, m) => m ? AP.podeTecnico(v, m) : true, passos: (v, p, a) => [faz("pe", "celular", 3, null, { item: "celular" }), { k: "ev", ev: "tecnico", m: a && a.movel }] },
+  secar: { base: .12, nome: "Secar o chão", ger: "Secando o chão", ic: "rodo", em: ["poca"], nec: {}, hora: h => h < 7 || h > 21.5 ? .3 : 1, onde: (v, p, m) => AP.perto(v, p, poca(v, AP.alvo(v, p, "poca", m)), [.35, .55, .75]), pode: (v, p, m) => { m = m || AP.alvo(v, p, "poca"); return m && v.gente.some(q => q !== p && q.acao && q.acao.a === "secar") ? "Já tem gente secando" : true; },
+    passos(v, p, a){ const m = AP.alvo(v, p, "poca", a && v.mv.get(a.movel)), g = ate(v, p, poca(v, m), "rodo", null, [.35, .55, .75]); return g && [g, faz("pe", "esfrega", 9, null, { item: "rodo" }), { k: "ev", ev: "secou", m: m.id }]; } },
+  choque: { nome: "Levou um choque", ic: "raio", em: [], fora: 1, nec: {}, passos: () => [faz("pe", "choque", 2.4), faz("pe", "espanto", 2)], sente: ["Levei um choque", -4, 160] },
   // ---- comida
   lanche: { nome: "Fazer um lanche", ic: "sanduba", em: ["geladeira"], nec: { fome: 48 }, passos(v, p, a){ const g = nele(v, p, a, ["geladeira"], FILA); if (!g) return null; const G = v.mv.get(g.m), c = vai(v, p, SENTAR, { perto: G }), b = p.idade === "adulto" && vai(v, p, ["balcao"], { perto: G, raio: 4.5 }); return [g, faz("pe", "pega", 2.5), ...(b ? [b, faz("pe", "corta", 4, null, { item: "faca" })] : []), ...(c ? [com(c, { item: "sanduba" })] : []), faz(c ? "" : "pe", "come", 15, { fome: 48, diversao: 3 }, { item: "sanduba", soc: 1 }), ...lavaPrato(v, p, G)]; } },
   cozinhar: { nome: "Cozinhar pra família", ic: "panela", em: ["fogao", "geladeira"], quem: "adulto", nec: { fome: 62, diversao: 8, social: 10 }, hora: (h, v) => jantar(v) ? 0 : noite(h, 11, 13.2) || noite(h, 17.4, 20.3) ? 2.1 : noite(h, 6.5, 9) ? 1.1 : .25, pode: (v, p) => jantar(v) ? "Já tem comida pronta" : v.vagaLivre(p, ["fogao"]) ? true : v.tem("fogao") ? "O fogão está ocupado" : "Falta um fogão",

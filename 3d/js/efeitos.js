@@ -1,14 +1,15 @@
 // Casinha 3D · o que aparece e some: quem está escolhido, coberta de quem dorme, comida servida, vapor, notas, corações e água.
 // Nada aqui sabe como é a casa: olha quem está fazendo o quê e em que móvel. Quando a casa muda, refaz() troca as cobertas de lugar.
-import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=6";
-import { Molde, claro, mesclar } from "./formas.js?v=6";
-import { material } from "./materiais.js?v=6";
-import { PAD } from "./padroes.js?v=6";
-import { CAT, medida, usoDe } from "./catalogo.js?v=6";
-import { P, nivel, lugar } from "./planta.js?v=6";
-import { BRIGA } from "./acoes.js?v=6";
-import { paleta } from "./tintas.js?v=6";
-import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=6";
+import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=7";
+import { Molde, claro, mesclar } from "./formas.js?v=7";
+import { material } from "./materiais.js?v=7";
+import { PAD } from "./padroes.js?v=7";
+import { CAT, medida, usoDe } from "./catalogo.js?v=7";
+import { P, nivel, lugar } from "./planta.js?v=7";
+import { BRIGA } from "./acoes.js?v=7";
+import { Desastres } from "./desastres.js?v=7";
+import { paleta } from "./tintas.js?v=7";
+import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=7";
 
 function figura(fn){ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); fn(g); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
 const FIG_CORA = (g, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(32, 56); g.bezierCurveTo(-4, 32, 8, 4, 32, 20); g.bezierCurveTo(56, 4, 68, 32, 32, 56); g.fill(); };
@@ -21,6 +22,11 @@ const FIG = {
   petala: g => { g.fillStyle = "#ff9dbb"; g.beginPath(); g.ellipse(32, 32, 22, 12, .6, 0, 7); g.fill(); },
   espiral: g => { g.lineCap = "round"; for (const [c, w] of [["#ffffff", 15], ["#6b4fa0", 7]]){ g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let i = 0; i <= 44; i++) g.lineTo(32 + Math.cos(i * .32) * (1 + i * .5), 32 + Math.sin(i * .32) * (1 + i * .5)); g.stroke(); } },
   raio: g => { g.fillStyle = "#ff5a3c"; g.strokeStyle = "#ffffff"; g.lineWidth = 6; g.lineJoin = "round"; g.beginPath(); for (const [x, y] of [[36, 5], [14, 36], [29, 36], [24, 59], [50, 25], [35, 25]]) g.lineTo(x, y); g.closePath(); g.stroke(); g.fill(); },
+  fumaca: g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 30); r.addColorStop(0, "rgba(74,62,78,.9)"); r.addColorStop(.6, "rgba(92,78,94,.5)"); r.addColorStop(1, "rgba(92,78,94,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); },
+  brasa: g => { g.fillStyle = "#ffb03c"; g.beginPath(); g.arc(32, 32, 24, 0, 7); g.fill(); }, espuma: g => { const r = g.createRadialGradient(32, 32, 8, 32, 32, 30); r.addColorStop(0, "#ffffff"); r.addColorStop(.7, "rgba(240,246,252,.85)"); r.addColorStop(1, "rgba(240,246,252,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); },
+  faisca: g => { g.fillStyle = "#ffd84a"; g.strokeStyle = "#fff8dc"; g.lineWidth = 4; g.lineJoin = "round"; g.beginPath(); for (let i = 0; i < 8; i++){ const a = i * Math.PI / 4, r = i % 2 ? 8 : 27; g.lineTo(32 + Math.sin(a) * r, 32 - Math.cos(a) * r); } g.closePath(); g.stroke(); g.fill(); },
+  // plaquinha de papel com uma chave: tem coisa pra consertar aqui
+  placa: g => { g.fillStyle = "#fffaf2"; g.strokeStyle = "#ef7f6d"; g.lineWidth = 5; g.beginPath(); g.arc(32, 32, 27, 0, 7); g.fill(); g.stroke(); g.save(); g.translate(32, 32); g.rotate(.78); g.fillStyle = g.strokeStyle = "#3d2a5c"; g.fillRect(-4, -8, 8, 27); g.beginPath(); g.arc(0, -12, 11, 0, 7); g.fill(); g.beginPath(); g.arc(0, 18, 4, 0, 7); g.fill(); g.fillStyle = "#fffaf2"; g.fillRect(-4, -25, 8, 13); g.restore(); },
   poeira: g => { g.fillStyle = "#efe2d0"; g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fill(); },
   vapor: g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 30); r.addColorStop(0, "rgba(255,255,255,.75)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); },
   coracao: g => FIG_CORA(g, "#f0447c"),
@@ -53,7 +59,7 @@ export class Efeitos {
     this.anel = new Mesh(new RingGeometry(.275, .325, 44), new MeshBasicMaterial({ color: "#f0447c", transparent: true, opacity: .85, depthWrite: false })); this.anel.rotation.x = -Math.PI / 2; this.anel.renderOrder = 2; this.grupo.add(this.anel); this.anel2 = new Mesh(new RingGeometry(.355, .4, 44), new MeshBasicMaterial({ color: "#3f7fd8", transparent: true, opacity: .85, depthWrite: false })); this.anel2.rotation.x = -Math.PI / 2; this.anel2.renderOrder = 2; this.anel2.visible = false; this.outro = null; this.grupo.add(this.anel2);
     const k = new Molde(); k.coracao(.085, 0, 0, 0, "#f0447c", { nv: 6 }); this.cora = new Mesh(k.geo(), material({ gente: true })); this.cora.material.emissive.set("#a81648"); this.grupo.add(this.cora);
     this.nuvens = []; this.cobertas = []; this.jantar = { jantar: this.solto("jantar"), churras: this.solto("churras") }; this.gente = new Map(); this.versao = -1; // gente = o que é de cada pessoa: espuma do banho e pratos na mesa
-    this.parts = Array.from({ length: 34 }, () => { const s = new Sprite(new SpriteMaterial({ map: this.tex.vapor, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; this.grupo.add(s); return { s, t: 9, dur: 0 }; }); this.rel = {}; this.v = new Vector3();
+    this.parts = Array.from({ length: 72 }, () => { const s = new Sprite(new SpriteMaterial({ map: this.tex.vapor, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; this.grupo.add(s); return { s, t: 9, dur: 0 }; }); this.rel = {}; this.v = new Vector3(); this.des = new Desastres(this);
   }
   malha(fn){ const m = new Molde(); m.marca = -1; fn(m); const me = new Mesh(m.geo(), this.mat); me.castShadow = me.receiveShadow = true; me.visible = false; this.grupo.add(me); return me; }
   solto(tipo){ return this.malha(COMIDA[tipo]); }
@@ -121,7 +127,7 @@ export class Efeitos {
       if (g.gesto === "rega" && g.item === "regador") this.aCada("a" + k, .07, dt, () => { const a = g.ry + Math.sin(t * .9) * .14, d = g.idade === "crianca" ? .42 : .52; this.solta("gota", g.x + Math.sin(a) * d + (r() - .5) * .08, g.y + (g.idade === "crianca" ? .4 : .66), g.z + Math.cos(a) * d + (r() - .5) * .08, { s0: .055, s1: .045, op: .95, vy: .2, g: 5, dur: .42, vx: Math.sin(a) * .5, vz: Math.cos(a) * .5 }); });
     }
     for (let i = 0; i < Math.max(lutas.length, this.nuvens.length); i++){ const o = lutas[i]; if (!this.nuvens[i]) this.nuvens[i] = this.poeira(); this.nuvens[i].forEach((m, w) => { m.visible = !!o; if (!o) return; const k = suave(0, .45, o.t) * (1 - .45 * suave(BRIGA.rola + .2, BRIGA.nuvem, o.t)), q = Math.floor(t * 8 + w * .5) + w * 7; m.position.set(o.c[0], nivel(o.c[0], o.c[1]), o.c[1]); m.rotation.y = q * 2.1; m.scale.set(k * (1 + .09 * Math.sin(q * 1.7)), k * (1 + .08 * Math.cos(q * 2.3)), k * (1 + .09 * Math.cos(q * 1.3))); }); }
-    this.sinais(vida, bonecos);
+    this.sinais(vida, bonecos); this.des.atualiza(dt, t, vida, vivo, pr);
     if (vivo){
       for (const o of lutas){ const [x, z] = o.c, h = nivel(x, z), de = (n, cada, raio, fn) => this.aCada(n + o.a.id, cada, dt, () => { const a = r() * TAU; fn(Math.sin(a), Math.cos(a), x + Math.sin(a) * raio, z + Math.cos(a) * raio); });
         de("lu", .16, .55, (s, c, X, Z) => this.solta("poeira", X, h + .1 + r() * .5, Z, { vx: s * .7, vz: c * .7, vy: .2, s0: .24, s1: .08, op: .9, dur: .7 })); de("le", .3, .5, (s, c, X, Z) => this.solta("estrela", X, h + .6 + r() * .4, Z, { vx: s * 1.1, vz: c * 1.1, vy: 1.6, g: 3.6, s0: .19, s1: .14, op: 1, dur: .95 }));
@@ -129,7 +135,7 @@ export class Efeitos {
       for (const o of vida.pares) if (o.tipo === "brigar" && o.fase === "faz" && o.t > BRIGA.nuvem - .12 && o.ganha){
         if (!o.pufe){ o.pufe = 1; const [x, z] = o.c, h = nivel(x, z); for (let i = 0; i < 12; i++){ const a = i * TAU / 12 + r() * .4, s = Math.sin(a), c = Math.cos(a), d = .16 + (i % 3) * .1; this.solta("poeira", x + s * d, h + .12 + (i % 4) * .13, z + c * d, { vx: s * (.5 + r() * .5), vz: c * (.5 + r() * .5), vy: .15 + r() * .3, s0: .34, s1: .06, op: .95, dur: .55 + r() * .4 }); } } // a nuvem se desmancha em pó
         if (o.t < BRIGA.nuvem + .1) continue; const p = o.ganha === o.a ? o.b : o.a, q = bonecos.get(p.id); if (q) this.aCada("lt" + p.id, .2, dt, () => { q.topo(this.v); const a = t * 6; this.solta("estrela", this.v.x + Math.sin(a) * .2, this.v.y + .03, this.v.z + Math.cos(a) * .2, { vx: Math.cos(a) * .5, vz: -Math.sin(a) * .5, vy: 0, s0: .11, s1: .09, op: 1, dur: .7 }); }); } // quem levou a pior vê estrelinha
-      if (this.quente && vida.e.comida && vida.e.comida.ate - vida.e.min > 270) this.aCada("c", .5, dt, () => this.solta("vapor", this.quente[0] + (r() - .5) * .2, this.quente[1], this.quente[2], { s0: .1, s1: .24, op: .4 }));
+      if (this.quente && vida.e.comida && vida.e.comida.ate - vida.e.min > 270) this.aCada("c", .5, dt, () => this.solta(vida.e.comida.torrada ? "fumaca" : "vapor", this.quente[0] + (r() - .5) * .2, this.quente[1], this.quente[2], { s0: .1, s1: .24, op: .4 }));
       for (const o of vida.pares) if (o.fase === "faz"){ const x = (o.a.x + o.b.x) / 2, z = (o.a.z + o.b.z) / 2; if (o.tipo === "casar") this.aCada("pt", .09, dt, () => this.solta("petala", x + (r() - .5) * 1.7, o.a.y + 2.3 + r() * .3, z + (r() - .5) * 1.7, { vy: -.62, vx: (r() - .5) * .3, vz: (r() - .5) * .3, s0: .07, s1: .075, op: 1, dur: 2.9 })); if (["beijar", "abracar", "dancarjunto", "cafune", "namorar", "pedircasamento", "casar"].includes(o.tipo) || (["paquerar", "cantada"].includes(o.tipo) && o.t > 3)) this.aCada("h", .7, dt, () => this.solta("coracao", x + (r() - .5) * .3, o.a.y + 1.62, z + (r() - .5) * .3, { vy: .38, s0: .08, s1: .17, op: .95, dur: 1.7 })); if (o.tipo === "dancarjunto"){ const l = lugar(x, z), s = (vida.porUso.get("som") || []).find(m => lugar(m.x, m.z) === l); if (s) this.aCada("nd", .62, dt, () => this.nota(s.x, s.y + 1.12, s.z)); } }
     }
     for (const q of this.parts){ if (q.t >= q.dur){ if (q.s.visible) q.s.visible = false; continue; } if (q.esp > 0){ q.esp -= dt; q.s.visible = q.esp <= 0; continue; } q.t += dt; const k = clamp(q.t / q.dur, 0, 1); q.vy -= q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.s.position.set(q.x, q.y, q.z); q.s.scale.setScalar(q.s0 + (q.s1 - q.s0) * k); q.s.material.opacity = q.op * Math.min(1, k * 6) * (1 - suave(.55, 1, k)); }

@@ -2,8 +2,8 @@
 //  · Retrato (lado de quem simula) junta só o que mudou desde o último; tudo = o retrato inteiro, pra quem acabou de chegar
 //  · aplica (lado de quem olha) põe o que chegou na Vida de lá. Entre um retrato e outro, anda() leva cada um devagar até o lugar
 //  · o que é ligação vira nome: pessoa {$p}, lugar de um móvel {$o}, par {$r}. Função não viaja. Contador (t, ini) vai junto quando algo muda, mas sozinho não conta como mudança
-import { difAng, clamp } from "./base.js?v=6";
-import { chao } from "./planta.js?v=6";
+import { difAng, clamp } from "./base.js?v=7";
+import { chao } from "./planta.js?v=7";
 
 const LISO = ["x", "z", "ry", "y"], CAMPOS = ["vel", "k", "tranca", "pose", "gesto", "item", "olha", "com", "dormindo", "sobe", "some", "esc", "mora", "usa", "para", "vaga", "desliza", "balao", "faz", "acao", "passos", "par", "i"];
 const CONTA = new Set(["t", "ini", "ate"]), num = v => Math.round(v * 100) / 100;

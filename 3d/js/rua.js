@@ -2,14 +2,15 @@
 //  · vizinho só tem corpo enquanto está no terreno: entra por uma ponta da calçada e some pela outra. Fora daí ele é um nome na lista de moradores
 //  · s.pl = o plano de quem é de fora: passa (atravessa a calçada), vem (a caminho da porta), toca (esperando abrirem), visita (dentro de casa, decide sozinho) e sai
 //  · tudo que precisa ser guardado mora em vida.e.rua, sem função nem referência: dá pra virar JSON
-import { amanhece } from "./novidades.js?v=6";
-import { emVisita, podeVisitar, quemVai } from "./visita.js?v=6";
-import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=6";
-import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=6";
-import { TRACOS } from "./acoes.js?v=6";
-import * as TR from "./empregos.js?v=6";
-import { P, LOTE, lugar } from "./planta.js?v=6";
-import { clamp, hash } from "./base.js?v=6";
+import { amanhece } from "./novidades.js?v=7";
+import { emVisita, podeVisitar, quemVai } from "./visita.js?v=7";
+import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=7";
+import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=7";
+import { TRACOS } from "./acoes.js?v=7";
+import * as TR from "./empregos.js?v=7";
+import { trabalha } from "./apuros.js?v=7";
+import { P, LOTE, lugar } from "./planta.js?v=7";
+import { clamp, hash } from "./base.js?v=7";
 
 export const CABEM = 6; // quanta gente mora numa casa só
 const DE_FORA = 4, NOS = CASAS_DA_RUA.findIndex(c => c.id === "nos"), DIA = 1440;
@@ -92,7 +93,7 @@ export class Rua {
   segue(p, x, z, h){ const v = this.v; if (!p.cam){ p.cam = v.rota(p, x, z); if (!p.cam) return true; } return v.anda(p, h); }
   // o que faz quem está na calçada ou na porta
   vive(p, h){
-    const v = this.v, pl = p.s.pl; if (p.vaga) return v.levanta(p, p.x, p.z + 1); p.pose = "pe"; p.gesto = null; p.item = pl.bolo ? "bolo" : null; const mira = q => v.vira(p, Math.atan2(q.x - p.x, q.z - p.z), h);
+    const v = this.v, pl = p.s.pl; if (p.vaga) return v.levanta(p, p.x, p.z + 1); p.pose = "pe"; p.gesto = null; p.item = pl.bolo ? "bolo" : null; if (pl.k === "servico") return trabalha(v, p, h); const mira = q => v.vira(p, Math.atan2(q.x - p.x, q.z - p.z), h);
     const q = v.gente.find(q => q.par && q.par.a === q && q.par.b === p && q.par.fase === "chega"); if (q && dist(p, q) < 9 && (pl.esp = (pl.esp || 0) + h) < 45){ p.cam = null; p.olha = q.id; mira(q); return; } p.olha = null; // alguém vem falar comigo: paro e espero
     if (p.acena > 0){ p.acena -= h; const g = v.de.get(p.viu); if (g){ mira(g); p.olha = g.id; } p.gesto = p.cara || "aceno"; if (p.acena <= 0) p.cam = null; return; }
     if (pl.k === "passa"){
@@ -167,7 +168,7 @@ export class Rua {
       else if (pl.k === "toca" && !pl.n) this.esperaPorta(p, H, dorme); }
     if (e.onde) emVisita(this);
     if (e.min >= r.prox){ r.prox = Math.round(e.min + 20 + v.sorte() * 34); if (H > 6.4 && H < 22.3 && !dorme && this.livres() > 0 && this.fora().length < 3) this.passa(); }
-    if (e.min >= r.sino){ if (e.onde || H < 9.2 || H > 20.2 || dorme || this.livres() < 1 || this.naPorta().length || this.fora().some(p => p.s.pl && p.s.pl.k === "vem")) r.sino = Math.round(e.min + 25); else if (!this.aberto()){ r.sino = Math.round(e.min + 720); v.avisa("porta", "Tem alguma coisa tapando o portão: as visitas não conseguem entrar", null); } else r.sino = Math.round(e.min + (this.visita() ? 300 + v.sorte() * 620 : 60)); }
+    if (e.min >= r.sino){ if (e.onde || e.fogo || H < 9.2 || H > 20.2 || dorme || this.livres() < 1 || this.naPorta().length || this.fora().some(p => p.s.pl && p.s.pl.k === "vem")) r.sino = Math.round(e.min + 25); else if (!this.aberto()){ r.sino = Math.round(e.min + 720); v.avisa("porta", "Tem alguma coisa tapando o portão: as visitas não conseguem entrar", null); } else r.sino = Math.round(e.min + (this.visita() ? 300 + v.sorte() * 620 : 60)); }
     const d = Math.floor((e.min - 300) / DIA); if (d > r.dia && !e.onde){ r.dia = d; amanhece(this, d); }
   }
   // ninguém mandou abrir: no automático alguém da casa vai atender; se não der, a visita cansa

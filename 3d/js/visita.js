@@ -2,8 +2,8 @@
 //  · e.onde = a visita de agora: em que casa, quem foi, onde cada um estava antes de sair e a comida que ficou na mesa de casa
 //  · quem fica em casa sai de cena e se vira sozinho; quem mora na casa visitada entra em cena e segue a própria vida (cozinha, dorme, sai pro trabalho)
 //  · a troca de casa é em duas partes, com o desenho no meio: parte (antes de trocar a planta) e pousa (depois). Quem pede é v.pede = { casa, quem, por }
-import { quemSai } from "./empregos.js?v=6";
-import { P, OX, OZ, NI, Q, lugar } from "./planta.js?v=6";
+import { quemSai } from "./empregos.js?v=7";
+import { P, OX, OZ, NI, Q, lugar } from "./planta.js?v=7";
 
 const DIA = 1440, junta = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1], valido = (c, min) => c && c.ate > min && c.n > 0 ? c : null;
 
@@ -26,7 +26,7 @@ export function quemVai(R, ids){
 // "" = pode; senão, o porquê
 export function podeVisitar(R, casa, quem){
   const v = R.v, H = v.hora(), mora = R.r.mora[casa] || [], N = id => v.nome(id), adulto = id => v.ficha(id).idade === "adulto", ad = mora.filter(adulto), em = k => ad.filter(id => R.onde(id) === k);
-  if (v.e.onde && v.e.onde.casa === casa) return "Vocês já estão aí"; if (!mora.length) return "Ninguém mora aí por enquanto"; const ta = em("casa");
+  if (v.e.onde && v.e.onde.casa === casa) return "Vocês já estão aí"; if (v.e.fogo) return "Agora não: tem fogo em casa"; if (!mora.length) return "Ninguém mora aí por enquanto"; const ta = em("casa");
   if (!ta.length){ const a = em("aqui").filter(id => { const p = v.de.get(id); return p.mora || (p.s.pl && !["passa", "sai"].includes(p.s.pl.k)); }), d = em("dorme"), um = l => junta(l.map(N)) + (l.length > 1 ? " estão " : " está "); return a.length ? um(a) + "na casa de vocês" : d.length ? um(d) + "dormindo" : mora.some(id => R.onde(id) === "casa") ? "Só tem criança em casa agora" : "Não tem ninguém em casa agora"; }
   if (H < 8) return "É cedo demais pra bater na porta dos outros"; if (H >= 21.5) return "É tarde demais pra bater na porta dos outros";
   const { ids, junto } = quemVai(R, quem); if (!ids.length) return "Escolha quem vai"; const tr = quemSai(v, 70); if (tr) return "Daqui a pouco " + N(tr) + (adulto(tr) ? " sai pro trabalho" : " vai pra escola"); const zz = ids.find(id => v.de.has(id) && v.de.get(id).dormindo); if (zz) return N(zz) + " está dormindo" + (junto.includes(zz) ? " e não pode ficar sem um adulto" : "");

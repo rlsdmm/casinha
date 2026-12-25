@@ -1,13 +1,13 @@
 // Casinha 3D · ao sair do modo Construir: o que ainda falta pra dar pra morar ali. São conselhos, nada impede de jogar assim.
-import { P } from "./planta.js?v=6";
-import { CAT, usoDe } from "./catalogo.js?v=6";
-import { oa, nomeDe } from "./projeto.js?v=6";
+import { P } from "./planta.js?v=7";
+import { CAT, usoDe } from "./catalogo.js?v=7";
+import { oa, nomeDe } from "./projeto.js?v=7";
 
 const junto = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1], CAMAS = ["camacasal", "camasolteiro"];
 export function conselhos(v){ // v = a vida, com a casa nova já lida
-  const r = [], N = v.e.onde ? v.nossos() : v.e.fam, p = v.nossos()[0], tem = (...us) => v.moveisDe(us).length > 0, falta = [];
+  const r = [], N = v.e.onde ? v.nossos() : v.e.fam, p = v.nossos()[0], tem = (...us) => v.todosDe(us).length > 0, falta = [];
   const sem = P.comodos.filter(c => !P.portas.some(q => q.a === c.id || q.b === c.id)).length; if (sem) r.push(["porta", sem > 1 ? "Tem " + sem + " cômodos sem porta" : "Tem um cômodo sem porta"]);
-  const lugares = CAMAS.flatMap(u => v.moveisDe([u])).reduce((s, m) => s + CAT[m.t].vagas.length, 0), sobra = N.length - lugares;
+  const lugares = CAMAS.flatMap(u => v.todosDe([u])).reduce((s, m) => s + CAT[m.t].vagas.length, 0), sobra = N.length - lugares;
   if (!tem("geladeira")) falta.push("geladeira"); if (!tem("privada")) falta.push("vaso sanitário"); if (!tem("chuveiro", "banheira")) falta.push("chuveiro"); if (sobra > 0) falta.push(sobra === N.length ? "cama" : "cama pra mais " + (sobra > 1 ? sobra + " pessoas" : "uma pessoa")); if (falta.length) r.push(["casinha", "Pra família viver bem, falta " + junto(falta)]);
   const longe = new Map(); if (p) for (const m of P.moveis) if (CAT[m.t].vagas.length && usoDe(m) !== "planta" && !v.alcanca(p, m)) longe.set(nomeDe(m), 1); const n = [...longe.keys()]; if (n.length) r.push(["pes", "Ninguém consegue chegar " + (n.length > 3 ? "em " + n.length + " móveis" : "até " + junto(n.map(oa)))]);
   return r;

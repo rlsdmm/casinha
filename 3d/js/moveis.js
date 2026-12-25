@@ -1,15 +1,15 @@
 // Casinha 3D · a mobília inteira numa malha só. Cada móvel é modelado uma vez (forma) e colado no lugar dele, então pôr, girar ou mudar de cor
 // custa quase nada. O que mexe (cortina do chuveiro, balanço, tela da tevê, fogo, peixes) fica em peças soltas; a peça que está na mão também.
-import { Mesh, Group, MeshBasicMaterial, ShaderMaterial, PlaneGeometry, BufferGeometry, BufferAttribute, CanvasTexture, SpriteMaterial, Sprite, AdditiveBlending, Color } from "./tres.js?v=6";
-import { Molde, claro } from "./formas.js?v=6";
-import { material } from "./materiais.js?v=6";
-import { PAD } from "./padroes.js?v=6";
-import { CAT, medida } from "./catalogo.js?v=6";
-import { comPaleta, paleta, BASE } from "./tintas.js?v=6";
-import { D } from "./pecas.js?v=6";
-import "./pecas2.js?v=6";
-import { P, nivel, paredeDe } from "./planta.js?v=6";
-import { TAU, clamp, mist, suave, perseguir, paraMundo } from "./base.js?v=6";
+import { Mesh, Group, MeshBasicMaterial, ShaderMaterial, PlaneGeometry, BufferGeometry, BufferAttribute, CanvasTexture, SpriteMaterial, Sprite, AdditiveBlending, Color } from "./tres.js?v=7";
+import { Molde, claro } from "./formas.js?v=7";
+import { material } from "./materiais.js?v=7";
+import { PAD } from "./padroes.js?v=7";
+import { CAT, medida } from "./catalogo.js?v=7";
+import { comPaleta, paleta, BASE } from "./tintas.js?v=7";
+import { D } from "./pecas.js?v=7";
+import "./pecas2.js?v=7";
+import { P, nivel, paredeDe } from "./planta.js?v=7";
+import { TAU, clamp, mist, suave, perseguir, paraMundo } from "./base.js?v=7";
 
 const TELA = { vs: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
   fs: `varying vec2 v; uniform float t; uniform float lig;
@@ -30,6 +30,12 @@ function halo(){
 const formas = new Map(); export const MAO = 5000;
 export function forma(mv){
   const chave = mv.t + JSON.stringify(mv.o || 0); let g = formas.get(chave); if (!g){ const m = new Molde(); comPaleta(paleta(mv), () => D[mv.t](m, mv.o || {})); g = m.solta(); if (formas.size > 260) formas.delete(formas.keys().next().value); formas.set(chave, g); } return g;
+}
+// o que pegou fogo fica tostado até alguém recuperar: a mesma forma, com a cor quase carvão. TORRADOS = os móveis assim agora (quem preenche é o jogo.js)
+export const TORRADOS = new Set(), carvao = new Map();
+function formaDe(mv){
+  const f = forma(mv); if (!TORRADOS.has(mv.id)) return f; let g = carvao.get(f); if (g) return g; const c = new Float32Array(f.c.length); for (let i = 0; i < c.length; i += 3){ const x = f.p[i], y = f.p[i + 1], z = f.p[i + 2], q = Math.sin(x * 6.1 + y * 4.3 + 1) * Math.cos(z * 7 - y * 5.2 + x), k = clamp(.8 + .45 * q + (y - .5) * .2, .3, .97), cinza = q > .55 ? .1 : 0, l = cinza + (f.c[i] * .3 + f.c[i + 1] * .59 + f.c[i + 2] * .11) * .1; c[i] = mist(f.c[i], .026 + l, k); c[i + 1] = mist(f.c[i + 1], .021 + l, k); c[i + 2] = mist(f.c[i + 2], .026 + l, k); }
+  g = Object.assign({}, f, { c }); if (carvao.size > 20) carvao.clear(); carvao.set(f, g); return g;
 }
 // altura, tamanho e número de cada peça. Quem está em cima de outra acompanha a de baixo
 export function situa(lista){
@@ -77,7 +83,7 @@ export class Moveis {
   }
   // lista = P.moveis. Quem está na mão fica de fora da malha grande
   refaz(lista, lampadas){
-    this.lista = lista; situa(lista); const na = this.mao ? new Set(this.mao.ids) : null, itens = lista.filter(mv => !CAT[mv.t].parede && !(na && na.has(mv.id))).map(mv => [mv, forma(mv), mv.n]);
+    this.lista = lista; situa(lista); const na = this.mao ? new Set(this.mao.ids) : null, itens = lista.filter(mv => !CAT[mv.t].parede && !(na && na.has(mv.id))).map(mv => [mv, formaDe(mv), mv.n]);
     this.malha.geometry.dispose(); this.malha.visible = itens.length > 0; this.malha.geometry = itens.length ? junta(itens) : vazia(); this.triangulos = itens.reduce((s, [, f]) => s + f.i.length / 3, 0);
     for (const s of this.soltas) this.larga(s); this.soltas = []; for (const mv of lista) if (!(na && na.has(mv.id))){ const s = this.solta(mv, mv.n); if (s){ s.obj.position.set(mv.x, mv.y, mv.z); s.obj.rotation.y = mv.ry; this.grupo.add(s.obj); this.soltas.push(s); } }
     if (lampadas) this.claroes(lampadas);
@@ -96,7 +102,7 @@ export class Moveis {
   pega(ids){ this.poeNaMao(ids.map(id => this.lista.find(m => m.id === id)).filter(Boolean)); }
   poeNaMao(ms){
     this.vazia(); if (!ms.length) return; const b = ms[0], c = Math.cos(b.ry), s = Math.sin(b.ry), g = new Group(), rel = ms.map(m => { const dx = m.x - b.x, dz = m.z - b.z; return { t: m.t, o: m.o, x: dx * c - dz * s, y: m === b ? 0 : (m.alt || 0), z: dx * s + dz * c, ry: m.ry - b.ry }; });
-    const me = new Mesh(junta(rel.map(r => [r, forma(r), MAO])), this.mat); me.castShadow = me.receiveShadow = true; me.frustumCulled = false; g.add(me); const soltas = []; ms.forEach((m, i) => { const q = this.solta(m, MAO); if (q){ q.obj.position.set(rel[i].x, rel[i].y, rel[i].z); q.obj.rotation.y = rel[i].ry; g.add(q.obj); soltas.push(q); } });
+    const me = new Mesh(junta(rel.map(r => [r, formaDe(r), MAO])), this.mat); me.castShadow = me.receiveShadow = true; me.frustumCulled = false; g.add(me); const soltas = []; ms.forEach((m, i) => { const q = this.solta(m, MAO); if (q){ q.obj.position.set(rel[i].x, rel[i].y, rel[i].z); q.obj.rotation.y = rel[i].ry; g.add(q.obj); soltas.push(q); } });
     this.mao = { ids: ms.map(m => m.id), g, me, soltas }; this.grupo.add(g); this.move(b);
   }
   move(b, ergue = 0){ if (!this.mao) return; const { g } = this.mao; g.position.set(b.x, b.y + ergue, b.z); g.rotation.y = b.ry; }

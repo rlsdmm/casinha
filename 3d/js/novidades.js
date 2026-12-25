@@ -1,8 +1,8 @@
 // Casinha 3D · a vida que segue na rua sem ninguém mandar: quem começa a namorar, casa, briga, se separa, muda de casa, ganha um filho.
 // Roda uma vez por dia, quando amanhece. Quem está de namoro (ou quase) com alguém da casa de vocês fica de fora: esse romance é de vocês.
-import { clamp } from "./base.js?v=6";
-import { geraPessoa } from "./vizinhos.js?v=6";
-import { par, genero, quimica, novoLaco, lacoDe } from "./lacos.js?v=6";
+import { clamp } from "./base.js?v=7";
+import { geraPessoa } from "./vizinhos.js?v=7";
+import { par, genero, quimica, novoLaco, lacoDe } from "./lacos.js?v=7";
 
 const CHEIA = 16; // quanta gente cabe na rua inteira
 const junta = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1], umdos = (r, l) => l[Math.floor(r() * l.length)];

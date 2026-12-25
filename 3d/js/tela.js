@@ -1,10 +1,10 @@
 // Casinha 3D · a tela por cima da casa: relógio, retratos, necessidades, fila, menus, avisos e ajustes. HTML comum, sem desenhar nada em 3D.
-import { I } from "./icones.js?v=6";
-import { NEC } from "./acoes.js?v=6";
-import { VELS, diaDaSemana } from "./vida.js?v=6";
-import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=6";
-import { reais } from "./precos.js?v=6";
-import { guardado, clamp } from "./base.js?v=6";
+import { I } from "./icones.js?v=7";
+import { NEC } from "./acoes.js?v=7";
+import { VELS, diaDaSemana } from "./vida.js?v=7";
+import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=7";
+import { reais } from "./precos.js?v=7";
+import { guardado, clamp } from "./base.js?v=7";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
@@ -47,12 +47,16 @@ export class Tela {
   }
   // alguém na porta: quem é, o que veio fazer, e a escolha. Se ninguém escolher, a família atende sozinha
   campainha(){
-    const R = this.vida.rua, L = R ? R.naPorta() : [], C = $("campainha"), k = L.map(p => p.id).join(); if (k === (this.tocou || "")) return; this.tocou = k; C.hidden = !L.length; if (!L.length) return; C.textContent = ""; const p = L[0], f = novo("div", "quemveio"); for (const q of L.slice(0, 2)){ const s = novo("span", "", PORTINHA); this.o.foto(q.id, s.querySelector("canvas")); f.append(s); }
+    const R = this.vida.rua, F = this.vida.e.fogo, L = R && !F ? R.naPorta() : [], C = $("campainha"), k = F ? "fogo" + (F.bomb ? 1 : 0) + (this.vida.de.has("bombeira") ? 1 : 0) : L.map(p => p.id).join(); if (k === (this.tocou || "")) return; this.tocou = k; C.hidden = !k; C.classList.toggle("alerta", !!F); if (F) return this.incendio(C, F); if (!L.length) return; C.textContent = ""; const p = L[0], f = novo("div", "quemveio"); for (const q of L.slice(0, 2)){ const s = novo("span", "", PORTINHA); this.o.foto(q.id, s.querySelector("canvas")); f.append(s); }
     const t = novo("p"); t.textContent = junta(L.map(q => q.nome)) + R.motivo(p); const l = novo("div", "linha"); l.append(botao("cheio", "Mandar entrar", "", () => this.o.manda({ t: "porta", quem: p.id, abre: true })), botao("leve", "Agora não", "", () => this.o.manda({ t: "porta", quem: p.id, abre: false }))); C.append(f, t, l);
+  }
+  incendio(C, F){
+    C.textContent = ""; const f = novo("div", "quemveio", I(F.bomb ? "capacete" : "fogo")), t = novo("p"), quem = () => this.vida.de.get(this.sel) || this.vida.nossos()[0]; t.textContent = this.vida.de.has("bombeira") ? "Os bombeiros chegaram e vão apagar tudo" : F.bomb ? "Os bombeiros já estão vindo" : "Tem fogo em casa!"; C.append(f, t); if (F.bomb) return;
+    const l = novo("div", "linha"); l.append(botao("cheio", "Chamar os bombeiros", "", () => { const p = quem(); if (p) this.o.manda({ t: "fazer", p: p.id, a: "bombeiros" }); })); C.append(l);
   }
   // ---- o que muda o tempo todo (umas 6 vezes por segundo)
   pinta(sel, parede, segue, juizo){
-    const v = this.vida, e = v.e, m = Math.floor(e.min), h = Math.floor(m / 60) % 24; poe($("hora"), h + ":" + String(m % 60).padStart(2, "0")); const D = this.o.sala && this.o.sala(); poe($("dia"), !e.vel || (D && D.parado()) ? "Tempo parado" : v.vazia() ? "Casa vazia" : v.todosDormem() ? "A noite voa…" : diaDaSemana(m) + ", dia " + (Math.floor(m / 1440) + 1)); this.vels.forEach((b, i) => liga(b, "aria-pressed", e.vel === i));
+    this.sel = sel; const v = this.vida, e = v.e, m = Math.floor(e.min), h = Math.floor(m / 60) % 24; poe($("hora"), h + ":" + String(m % 60).padStart(2, "0")); const D = this.o.sala && this.o.sala(); poe($("dia"), !e.vel || (D && D.parado()) ? "Tempo parado" : v.vazia() ? "Casa vazia" : v.todosDormem() ? "A noite voa…" : diaDaSemana(m) + ", dia " + (Math.floor(m / 1440) + 1)); this.vels.forEach((b, i) => liga(b, "aria-pressed", e.vel === i));
     const DI = $("din"); if (DI.hidden !== !e.din) DI.hidden = !e.din; if (e.din){ const t = reais(v.saldo); if (this.sal !== t){ this.sal = t; poe(DI.lastChild, t); liga(DI, "aria-label", "Dinheiro e trabalho: " + t); } }
     this.pintaLado(parede); liga(this.bSegue, "aria-pressed", !!segue);
     for (const f of this.fichas){ const E = v.estado(f.p), a = f.p.acao || (f.p.par ? { a: f.p.par.tipo, com: f.p.par.a.id } : null), n = a && v.nomeDe(a), on = f.p.id === sel; liga(f.b, "aria-pressed", on); f.porta.dataset.h = faixa(E.h); const lg = f.p.longe && v.onde(f.p.id), ic = lg ? (f.p.idade === "crianca" ? "livro" : "carta") : f.p.dormindo ? "zzz" : n ? n.ic : null; if (ic !== f.ic){ f.ic = ic; f.faz.innerHTML = ic ? I(ic) : ""; f.faz.style.display = ic ? "" : "none"; } liga(f.b, "aria-label", f.p.nome + ", " + (lg ? lg.nome.toLowerCase() + ", " : "") + E.nome.toLowerCase() + (n ? ", " + (n.ger || fazendo(n.nome)).toLowerCase() : "")); }
@@ -71,7 +75,7 @@ export class Tela {
       fila.forEach((a, i) => { const n = this.vida.nomeDe(a), ag = a === p.acao, b = botao((ag ? "agora" : "") + (a.auto ? " solto" : ""), I(n.ic) + (ag || fila.length < 2 ? "<span></span>" : "") + `<span class="x">${I("fecha")}</span>` + (ag ? "<em></em>" : ""), "Cancelar: " + n.nome, () => this.o.manda({ t: "cancelar", p: p.id, n: a.n })); const s = b.querySelector("span:not(.x)"); if (s) s.textContent = ag ? n.ger || fazendo(n.nome) : n.nome; F.append(b); }); }
     const em = F.querySelector("em"); if (em) em.style.setProperty("--p", this.vida.andamento(p).toFixed(3));
   }
-  avisa(){ for (const a of this.vida.avisos.splice(0)) if (a.ic !== "sino") this.aviso(a.ic, a.texto); } // quem toca a campainha já ganha um cartão
+  avisa(){ for (const a of this.vida.avisos.splice(0)) if (a.ic !== "sino" && a.ic !== "capacete") this.aviso(a.ic, a.texto); } // quem toca a campainha já ganha um cartão, e os bombeiros também
   aviso(ic, texto){ const d = novo("div", "", I(ic)), s = novo("span"); s.textContent = texto; d.append(s); const A = $("avisos"); A.append(d); while (A.children.length > 3) A.firstChild.remove(); setTimeout(() => { d.classList.add("sai"); setTimeout(() => d.remove(), 320); }, 4600); }
   balao(p, x, y, ve){ let b = this.baloes.get(p.id); const ic = p.balao ? p.balao.ic : p.dormindo ? "zzz" : null, on = ve && !!ic; if (!b){ if (!on) return; const e = novo("div", "pensa"); $("baloes").append(e); this.baloes.set(p.id, b = { e, ic: null, on: false }); } if (ic && ic !== b.ic){ b.ic = ic; b.e.innerHTML = I(ic); } if (on !== b.on){ b.on = on; b.e.classList.toggle("on", on); } if (on) b.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
   etiqueta(t, x, y){ const e = $("nome"); if (!t){ e.hidden = true; return; } poe(e, t); e.hidden = false; const w = e.offsetWidth; e.style.transform = `translate(${clamp(x - w / 2, 6, innerWidth - w - 6)}px,${Math.max(6, y - 42)}px)`; }
@@ -113,6 +117,7 @@ export class Tela {
     const g = A.querySelector(".grupo"), nota = novo("p", "miudo"), pinta = () => { nota.textContent = d.modo === "auto" ? "O jogo alivia o desenho quando sente o aparelho pesado. Agora está na " + NIVEIS[d.nivel].nome.toLowerCase() + "." : "A escolha fica guardada neste aparelho."; [...g.children].forEach(b => { liga(b, "aria-pressed", b.dataset.q === d.modo); }); }; for (const q of ["auto", "leve", "media", "alta"]){ const b = botao("", q === "auto" ? "Automática" : NIVEIS[q].nome, "", () => { d.escolhe(q); pinta(); }); b.dataset.q = q; g.append(b); } nota.style.marginTop = "8px"; g.after(nota); pinta(); 
     const ch = botao("chave", "<span>Eles decidem sozinhos<small>Quando ninguém manda, cada um segue a própria vontade.</small></span><i></i>", "", () => { o.manda({ t: "auto", v: !this.vida.e.auto }); liga(ch, "aria-checked", this.vida.e.auto); }); ch.setAttribute("role", "switch"); liga(ch, "aria-checked", this.vida.e.auto); A.querySelector(".mais").append(ch);
     const cd = botao("chave", "<span>Jogar com dinheiro<small></small></span><i></i>", "", () => { o.manda({ t: "dinheiro", v: !this.vida.e.din, g: 2000 }); setTimeout(pd, 40); setTimeout(pd, 900); }), pd = () => { liga(cd, "aria-checked", !!this.vida.e.din); poe(cd.querySelector("small"), this.vida.e.din ? "Tudo no Construir tem preço e os adultos podem trabalhar." : "Tudo é de graça. Ligando, vocês ficam com a casa e R$ 2.000 pra começar."); }; cd.setAttribute("role", "switch"); pd(); A.querySelector(".mais").append(cd);
+    const ci = botao("chave", "<span>Imprevistos<small>De vez em quando algo quebra, vaza ou pega fogo. Ninguém se machuca.</small></span><i></i>", "", () => { o.manda({ t: "apuros", v: !!this.vida.e.calmo }); setTimeout(pi, 40); setTimeout(pi, 900); }), pi = () => liga(ci, "aria-checked", !this.vida.e.calmo); ci.setAttribute("role", "switch"); pi(); A.querySelector(".mais").append(ci);
     const f = A.querySelector(".fim"), re = () => { f.textContent = ""; if (!(o.sala && o.sala())) f.append(botao("leve", "Começar a família de novo", "", () => { f.textContent = ""; const p = novo("p"); p.textContent = "Isso apaga o que essa família viveu neste aparelho. A casa fica guardada. O jogo de vocês dois não muda em nada."; const n = novo("div", "linha"); n.append(botao("cheio", "Apagar e recomeçar", "", () => o.recomeca()), botao("leve", "Deixa assim", "", re)); f.append(p, n); })); const c = novo("p", "miudo"); c.style.marginTop = "12px"; c.textContent = "Tudo desenhado pra esse jogo. Usa a biblioteca three.js (licença MIT) e a letra Rubik (licença OFL)."; f.append(c); }; re();
     if (!A.open){ try { A.showModal(); } catch (e){ A.setAttribute("open", ""); } } A.scrollTop = 0;
   }

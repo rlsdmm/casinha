@@ -1,33 +1,34 @@
 // Casinha 3D · a partida: monta tudo, junta a vida (regras) com o desenho e cuida de cada quadro.
-import { WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, PCFShadowMap } from "./tres.js?v=6";
-import { clamp, perseguir, difAng, paraLocal, guardado, TAU } from "./base.js?v=6";
-import { P, CERCAS, LOTE, CHAO_FORA, PE_DIREITO, casaDoComeco, carrega, serializa, OX, OZ, NI, Q } from "./planta.js?v=6";
-import { casaDaRua } from "./casas.js?v=6";
-import { CAT, VAOS, nomeDe } from "./catalogo.js?v=6";
-import { corDe } from "./tintas.js?v=6";
-import { FAMILIA, CASAIS } from "./familia.js?v=6";
-import { Mapa } from "./mapa.js?v=6";
-import { Vida } from "./vida.js?v=6";
-import { ABAS } from "./acoes.js?v=6";
-import { falta } from "./empregos.js?v=6";
-import { dizLaco } from "./lacos.js?v=6";
-import { jeito } from "./rua.js?v=6";
-import { U } from "./materiais.js?v=6";
-import { texturaDePadroes } from "./padroes.js?v=6";
-import { Luz } from "./luz.js?v=6";
-import { Casa } from "./casa.js?v=6";
-import { caixa, noChao, tapado } from "./mira.js?v=6";
-import { Moveis, decoraParedes, situa } from "./moveis.js?v=6";
-import { Camera } from "./camera.js?v=6";
-import { Pessoa } from "./gente.js?v=6";
-import { Efeitos } from "./efeitos.js?v=6";
-import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=6";
-import { Tela, faixa } from "./tela.js?v=6";
-import { Obra } from "./obra.js?v=6";
-import { escolheComeco, comeca } from "./comeco.js?v=6";
-import { abreCarteira, pintaCarteira } from "./carteira.js?v=6";
-import { Bairro } from "./bairro.js?v=6";
-import { abreDois, abreJanela } from "./dois.js?v=6";
+import { WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, PCFShadowMap } from "./tres.js?v=7";
+import { clamp, perseguir, difAng, paraLocal, guardado, TAU } from "./base.js?v=7";
+import { P, CERCAS, LOTE, CHAO_FORA, PE_DIREITO, casaDoComeco, carrega, serializa, OX, OZ, NI, Q } from "./planta.js?v=7";
+import { casaDaRua } from "./casas.js?v=7";
+import { CAT, VAOS, nomeDe } from "./catalogo.js?v=7";
+import { corDe } from "./tintas.js?v=7";
+import { FAMILIA, CASAIS } from "./familia.js?v=7";
+import { Mapa } from "./mapa.js?v=7";
+import { Vida } from "./vida.js?v=7";
+import { ABAS } from "./acoes.js?v=7";
+import { falta } from "./empregos.js?v=7";
+import { dizLaco } from "./lacos.js?v=7";
+import { jeito } from "./rua.js?v=7";
+import { U } from "./materiais.js?v=7";
+import { texturaDePadroes } from "./padroes.js?v=7";
+import { Luz } from "./luz.js?v=7";
+import { Casa } from "./casa.js?v=7";
+import { caixa, noChao, tapado } from "./mira.js?v=7";
+import { Moveis, TORRADOS, decoraParedes, situa } from "./moveis.js?v=7";
+import { em, queimados } from "./apuros.js?v=7";
+import { Camera } from "./camera.js?v=7";
+import { Pessoa } from "./gente.js?v=7";
+import { Efeitos } from "./efeitos.js?v=7";
+import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=7";
+import { Tela, faixa } from "./tela.js?v=7";
+import { Obra } from "./obra.js?v=7";
+import { escolheComeco, comeca } from "./comeco.js?v=7";
+import { abreCarteira, pintaCarteira } from "./carteira.js?v=7";
+import { Bairro } from "./bairro.js?v=7";
+import { abreDois, abreJanela } from "./dois.js?v=7";
 
 const $ = id => document.getElementById(id), respira = () => new Promise(r => setTimeout(r, 0)), G = {}; const cv = $("cena");
 
@@ -54,8 +55,9 @@ async function abre(){
 
 // ---- a casa mudou (ou acabou de abrir): refaz tudo que sai da planta. na = Set de peças que estão na mão de quem constrói
 // obra = no meio da construção: só o desenho, que a luz vem logo depois (resto) e a família só volta no fim
+function torra(){ const q = G.vida ? queimados(G.vida) : ""; if (q === (G.torra || "")) return false; G.torra = q; TORRADOS.clear(); for (const id of q.split(",")) if (id) TORRADOS.add(id); return true; }
 function monta(na, obra, soMoveis){
-  situa(P.moveis); if (!soMoveis) G.casa.refaz(m => decoraParedes(m, na)); G.moveis.refaz(P.moveis, obra ? null : P.lampadas); if (G.r) G.r.shadowMap.needsUpdate = true; G.sombraT = 0; G.suja = Math.max(G.suja || 0, 20); if (obra) return;
+  torra(); situa(P.moveis); if (!soMoveis) G.casa.refaz(m => decoraParedes(m, na)); G.moveis.refaz(P.moveis, obra ? null : P.lampadas); if (G.r) G.r.shadowMap.needsUpdate = true; G.sombraT = 0; G.suja = Math.max(G.suja || 0, 20); if (obra) return;
   G.luz.prepara(P.moveis, P.lampadas); G.luzT = 0; G.mapa.refaz(P.moveis, CERCAS); G.efeitos.refaz(); if (G.vida) G.vida.casaMudou();
 }
 function resto(){ const M = G.obra && G.obra.mao, na = M && M.ids, sem = l => na ? l.filter(q => !na.has(q.id)) : l, ls = sem(P.lampadas); G.luz.prepara(sem(P.moveis), ls); G.moveis.claroes(ls); G.luzT = 0; G.r.shadowMap.needsUpdate = true; G.suja = Math.max(G.suja || 0, 4); }
@@ -80,7 +82,7 @@ function rua(){ if (G.teste || G.morto || !G.vida || emObra() || G.vida.pede) re
 function muda(q){
   const v = G.vida, longe = !!v.longe; if (!G.nossa) G.nossa = serializa(); if (!longe) v.parte(); if (q.casa) casaDaRua(q.casa).faz(); else { carrega(G.nossa); G.nossa = null; } monta(); if (!longe) v.pousa(); if (G.dois) G.dois.chegou(q); arrumaGente(); if (!longe && (q.casa || !v.e.vel)) v.e.vel = 1; G.cam.seguir = null; centro(true); atualizaCasa(0, true); G.tela.pinta(G.sel, G.casa.modo, false, G.des.juizo()); salva();
 }
-function constroi(){ if (G.teste || G.morto || !G.vida || naRua()) return; if (G.vida.e.onde) return G.tela.aviso("martelo", "Pra construir, voltem pra casa primeiro"); if (G.dois && !G.dois.minhaObra) return G.dois.pedeObra(constroi); if (!G.obra){ G.obra = new Obra(G, { monta, resto, tamanho, centro, gravou: t => G.dois && G.dois.gravou(t), saiu: () => G.dois && G.dois.largaObra() }); if (G.mede) G.mede.observe(document.querySelector(".oPainel")); } salva(); G.obra.entra(); }
+function constroi(){ if (G.teste || G.morto || !G.vida || naRua()) return; if (G.vida.e.onde) return G.tela.aviso("martelo", "Pra construir, voltem pra casa primeiro"); if (G.vida.e.fogo) return G.tela.aviso("fogo", "Primeiro apaguem o fogo"); if (G.dois && !G.dois.minhaObra) return G.dois.pedeObra(constroi); if (!G.obra){ G.obra = new Obra(G, { monta, resto, tamanho, centro, gravou: t => G.dois && G.dois.gravou(t), saiu: () => G.dois && G.dois.largaObra() }); if (G.mede) G.mede.observe(document.querySelector(".oPainel")); } salva(); G.obra.entra(); }
 // o pedaço do terreno que interessa: a casa; sem casa, o terreno
 function area(){ let r = null; P.piso.forEach((s, k) => { if (!s) return; const x = OX + k % NI * Q, z = OZ + (k / NI | 0) * Q; r = r ? [Math.min(r[0], x), Math.min(r[1], z), Math.max(r[2], x + Q), Math.max(r[3], z + Q)] : [x, z, x + Q, z + Q]; }); return r || [LOTE.x0 + 1.5, LOTE.z0 + 1.5, LOTE.x1 - 1.5, LOTE.z1 - 2]; }
 
@@ -109,7 +111,7 @@ function toque(x, y, e){
   if (!p){ const w = V.onde(G.sel); return T.menu(V.nome(G.sel), V.nossos().map(q => ({ nome: "Comandar " + q.nome, ic: "certo", fn: () => escolhe(q.id) })), x, y, { so: 1, sub: w ? w.nome + ". " + w.volta : "", diz: V.vazia() ? "Todo mundo saiu. O tempo corre até alguém voltar." : "" }); }
   if (a.chao){ const vai = () => manda({ t: "ir", p: p.id, x: a.chao[0], z: a.chao[1] }); if (e.botao === 2) return vai(); G.preso = null; return T.menu("Chão", [{ nome: p.nome + " vem pra cá", ic: "pes", fn: vai }], x, y); }
   if (a.pessoa){ const q = V.de.get(a.pessoa); if (q === p) return T.menu(p.nome, [...trabalho(p), ...V.opcoes(p.id, { eu: 1 }).map(faz)], x, y); const ops = V.opcoes(p.id, { pessoa: q.id }); return T.menu(q.nome, q.nosso ? [{ nome: "Comandar " + q.nome, ic: "certo", fn: () => escolhe(q.id) }] : [], x, y, Object.assign(quemE(p, q), { abas: ABAS.map(([id, nome]) => [id, nome, ops.filter(o => o.cat === id).map(faz)]).filter(a => a[2].length) })); }
-  const m = V.mv.get(a.movel), ops = V.opcoes(p.id, { movel: m.id }); G.preso = m.n; T.menu(nomeDe(m), ops.map(faz), x, y);
+  const m = V.mv.get(a.movel), ops = V.opcoes(p.id, { movel: m.id }); G.preso = m.n; T.menu(nomeDe(m), ops.map(faz), x, y, { sub: { quebrado: "Precisa de conserto", queimado: "Queimou", fogo: "Pegando fogo!" }[em(V, m.id)] || "" });
 }
 function trabalho(p){
   const V = G.vida; if (!V.e.din || p.idade !== "adulto" || p.f.fase === "idoso") return []; const m = falta(V, p.id), t = V.e.trab[p.id], L = [{ nome: t ? "Ver o emprego" : "Procurar emprego", ic: "carta", fn: () => abreCarteira({ vida: V, manda, foto }, t ? null : p.id) }]; if (t && m != null && m < 240) L.push({ nome: "Faltar ao trabalho hoje", ic: "cama", fn: () => manda({ t: "faltar", p: p.id }) }); return L;
@@ -142,7 +144,7 @@ function foto(id, cv){ let c = G.fotos.get(id); if (!c){ c = document.createElem
 
 // ---- cada quadro
 function atualizaCasa(dt, ja){
-  const v = G.vida, ob = emObra(), noite = ob ? G.obra.noite : G.teste && G.teste.min != null, min = ob ? (noite ? 21 : 11) * 60 : noite ? G.teste.min : v.e.min; G.min = min; G.luzT = (G.luzT || 0) - dt; if (G.luzT <= 0 || ja){ G.luzT = .3; G.luz.acende(noite ? new Set(P.lampadas.map(l => l.id)) : ob ? new Set() : v.luzes()); } G.luz.atualiza(min, ja ? 0 : dt); G.cena.background.copy(G.luz.fundo); if (G.casa.fundo) G.casa.fundo.material.color.copy(G.luz.fundo);
+  if (torra()){ G.moveis.refaz(P.moveis, P.lampadas); G.r.shadowMap.needsUpdate = true; G.luzT = 0; } const v = G.vida, ob = emObra(), noite = ob ? G.obra.noite : G.teste && G.teste.min != null, min = ob ? (noite ? 21 : 11) * 60 : noite ? G.teste.min : v.e.min; G.min = min; G.luzT = (G.luzT || 0) - dt; if (G.luzT <= 0 || ja){ G.luzT = .3; G.luz.acende(noite ? new Set(P.lampadas.map(l => l.id)) : ob ? new Set() : v.luzes()); } G.luz.atualiza(min, ja ? 0 : dt); G.cena.background.copy(G.luz.fundo); if (G.casa.fundo) G.casa.fundo.material.color.copy(G.luz.fundo);
   if (ob){ const s = G.obra.sel; for (const p of G.casa.portas) p.fechada = !!s && s.vao === p.v; G.casa.atualiza(G.cam.az, ja ? 0 : dt, []); G.moveis.atualiza(dt, G.t || 0, G.luz, null, G.casa.cortes); return; }
   const tr = v.trancados(); for (const p of G.casa.portas) p.fechada = tr.size > 0 && (tr.has(p.a) || tr.has(p.b)); G.casa.atualiza(G.cam.az, ja ? 0 : dt, v.gente); G.moveis.atualiza(dt, G.t || 0, G.luz, v, G.casa.cortes);
 }
