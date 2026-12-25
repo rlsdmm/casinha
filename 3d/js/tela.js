@@ -1,12 +1,13 @@
 // Casinha 3D · a tela por cima da casa: relógio, retratos, necessidades, fila, menus, avisos e ajustes. HTML comum, sem desenhar nada em 3D.
-import { I } from "./icones.js?v=8";
-import { NEC } from "./acoes.js?v=8";
-import { VELS, diaDaSemana } from "./vida.js?v=8";
-import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=8";
-import { reais } from "./precos.js?v=8";
-import { RITMOS } from "./idades.js?v=8";
-import { jeito } from "./rua.js?v=8";
-import { guardado, clamp } from "./base.js?v=8";
+import { I } from "./icones.js?v=9";
+import { NEC } from "./acoes.js?v=9";
+import { VELS, diaDaSemana } from "./vida.js?v=9";
+import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=9";
+import { reais } from "./precos.js?v=9";
+import { RITMOS } from "./idades.js?v=9";
+import { atual, conta, pode, PRESENTES } from "./sonhos.js?v=9";
+import { jeito } from "./rua.js?v=9";
+import { guardado, clamp } from "./base.js?v=9";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
@@ -25,7 +26,7 @@ export class Tela {
     const { o } = this, vida = this.vida; this.vels = VELS.map((_, i) => { const b = botao("", I(["pausa", "v1", "v2", "v3"][i]), NOMEVEL[i], () => o.manda({ t: "vel", v: i })); $("vels").append(b); return b; });
     const L = $("lateral"); this.bParede = botao("", "", "", () => o.paredes()); this.bSegue = botao("", I("segue"), "Seguir com a câmera", () => o.segue()); L.append(botao("", I("giraE"), "Girar pra esquerda", () => o.gira(-1)), botao("", I("giraD"), "Girar pra direita", () => o.gira(1)), botao("grande", I("mais"), "Aproximar", () => o.zoom(.78)), botao("grande", I("menos"), "Afastar", () => o.zoom(1.28)), novo("hr"), this.bParede, this.bSegue, this.bCima = botao("soobra", I("decima"), "Ver de cima", () => o.cima()), botao("", I("casa"), "Ver a casa inteira", () => o.centro()), this.bLuz = botao("soobra", "", "", () => o.noite()), this.bAjuste = botao("sovida", I("ajustes"), "Ajustes", () => this.ajustes())); this.bSegue.classList.add("sovida");
     $("construir").addEventListener("click", () => vida.e.onde ? o.volta() : o.constroi()); $("rua").innerHTML = I("rua") + `<span>Rua</span><b class="conta" hidden></b>`; $("rua").addEventListener("click", () => o.rua()); $("dois").innerHTML = I("dois") + "<span></span>"; $("dois").addEventListener("click", () => o.dois());
-    $("din").innerHTML = I("moeda") + "<b></b>"; $("din").addEventListener("click", () => o.din());
+    $("sonho").innerHTML = `<span>${I("estrela")}</span>`; $("sonho").addEventListener("click", () => o.sonho()); $("din").innerHTML = I("moeda") + "<b></b>"; $("din").addEventListener("click", () => o.din());
     $("liso").innerHTML = I("medidor") + "<b></b><small></small>"; $("liso").addEventListener("click", () => this.ajustes());
     this.refaz();
     this.necs = NEC.map(N => { const d = novo("div", "", `<span>${N.nome}</span><i role="meter" aria-label="${N.nome}" aria-valuemin="0" aria-valuemax="100"></i>`); d.style.setProperty("--cor", N.cor); $("nec").append(d); return { N, d, i: d.querySelector("i") }; });
@@ -49,12 +50,19 @@ export class Tela {
   }
   // alguém na porta: quem é, o que veio fazer, e a escolha. Se ninguém escolher, a família atende sozinha
   campainha(){
-    const R = this.vida.rua, F = this.vida.e.fogo, L = R && !F ? R.naPorta() : [], C = $("campainha"), J = !F && !L.length && this.vida.e.ida && this.vida.e.ida.jeito, Q = J && Object.keys(J).find(id => this.vida.e.fam.includes(id)), k = Q ? "jeito" + Q : F ? "fogo" + (F.bomb ? 1 : 0) + (this.vida.de.has("bombeira") ? 1 : 0) : L.map(p => p.id).join(); if (k === (this.tocou || "")) return; this.tocou = k; C.hidden = !k; C.classList.toggle("alerta", !!F); C.classList.toggle("cresceu", !!Q); if (F) return this.incendio(C, F); if (Q) return this.cresceu(C, Q, J[Q]); if (!L.length) return; C.textContent = ""; const p = L[0], f = novo("div", "quemveio"); for (const q of L.slice(0, 2)){ const s = novo("span", "", PORTINHA); this.o.foto(q.id, s.querySelector("canvas")); f.append(s); }
+    const R = this.vida.rua, F = this.vida.e.fogo, L = R && !F ? R.naPorta() : [], C = $("campainha"), J = !F && !L.length && this.vida.e.ida && this.vida.e.ida.jeito, Q = J && Object.keys(J).find(id => this.vida.e.fam.includes(id)), S = !Q && !F && !L.length && this.vida.e.son && this.vida.e.son.pres, fez = id => { const p = this.vida.de.get(id); return !!(p && p.acao && p.acao.a === "realizou"); }, Z = S && Object.keys(S).find(id => this.vida.e.fam.includes(id) && !fez(id)), k = Q ? "jeito" + Q : Z ? "pres" + Z : F ? "fogo" + (F.bomb ? 1 : 0) + (this.vida.de.has("bombeira") ? 1 : 0) : L.map(p => p.id).join(); if (k === (this.tocou || "")) return; this.tocou = k; C.hidden = !k; C.classList.toggle("alerta", !!F); C.classList.toggle("cresceu", !!(Q || Z)); if (F) return this.incendio(C, F); if (Q) return this.cresceu(C, Q, J[Q]); if (Z) return this.presente(C, Z, S[Z]); if (!L.length) return; C.textContent = ""; const p = L[0], f = novo("div", "quemveio"); for (const q of L.slice(0, 2)){ const s = novo("span", "", PORTINHA); this.o.foto(q.id, s.querySelector("canvas")); f.append(s); }
     const t = novo("p"); t.textContent = junta(L.map(q => q.nome)) + R.motivo(p); const l = novo("div", "linha"); l.append(botao("cheio", "Mandar entrar", "", () => this.o.manda({ t: "porta", quem: p.id, abre: true })), botao("leve", "Agora não", "", () => this.o.manda({ t: "porta", quem: p.id, abre: false }))); C.append(f, t, l);
   }
   // quem cresceu ganha mais um jeito, e quem escolhe é o jogador. O cartão espera
   cresceu(C, id, L){
     C.textContent = ""; const f = novo("div", "quemveio"), s = novo("span", "", PORTINHA), t = novo("p"), l = novo("div", "linha"), F = this.vida.ficha(id); this.o.foto(id, s.querySelector("canvas")); f.append(s); t.textContent = F.nome + " cresceu! Que jeito pegou com a idade?"; for (const j of L) l.append(botao("leve", jeito(F, j), "", () => this.o.manda({ t: "jeito", p: id, v: j }))); C.append(f, t, l);
+  }
+  presente(C, id, L){
+    C.textContent = ""; const f = novo("div", "quemveio"), s = novo("span", "", PORTINHA), t = novo("p"), l = novo("div", "linha"); this.o.foto(id, s.querySelector("canvas")); f.append(s); t.textContent = this.vida.nome(id) + " realizou um sonho! Que presente fica pra sempre?"; for (const k of L){ const b = botao("leve", PRESENTES[k][0], "", () => this.o.manda({ t: "presente", p: id, v: k })), m = novo("small"); m.textContent = PRESENTES[k][1]; b.append(m); l.append(b); } C.append(f, t, l);
+  }
+  // a estrela do lado do nome: vazia sem sonho, enchendo com ele
+  pintaSonho(id){
+    const v = this.vida, b = $("sonho"), on = pode(v, id), a = on && atual(v, id), c = a && conta(v, id, a.s, a.alvo), k = on ? c ? c.nome + "|" + c.txt + "|" + c.q.toFixed(2) : "vazio" + id : ""; if (k === this.son) return; this.son = k; b.hidden = !on; if (!on) return; b.classList.toggle("vazio", !c); b.style.setProperty("--q", c ? c.q.toFixed(3) : 0); const t = c ? "Sonho: " + c.nome + ". " + c.txt : "Escolher um sonho de vida pra " + v.nome(id); b.title = t; liga(b, "aria-label", t);
   }
   incendio(C, F){
     C.textContent = ""; const f = novo("div", "quemveio", I(F.bomb ? "capacete" : "fogo")), t = novo("p"), quem = () => this.vida.de.get(this.sel) || this.vida.nossos()[0]; t.textContent = this.vida.de.has("bombeira") ? "Os bombeiros chegaram e vão apagar tudo" : F.bomb ? "Os bombeiros já estão vindo" : "Tem fogo em casa!"; C.append(f, t); if (F.bomb) return;
@@ -68,7 +76,7 @@ export class Tela {
     for (const f of this.fichas){ const E = v.estado(f.p), a = f.p.acao || (f.p.par ? { a: f.p.par.tipo, com: f.p.par.a.id } : null), n = a && v.nomeDe(a), on = f.p.id === sel; liga(f.b, "aria-pressed", on); f.porta.dataset.h = faixa(E.h); const lg = f.p.longe && v.onde(f.p.id), ic = lg ? (f.p.idade === "crianca" ? "livro" : "carta") : f.p.dormindo ? "zzz" : n ? n.ic : null; if (ic !== f.ic){ f.ic = ic; f.faz.innerHTML = ic ? I(ic) : ""; f.faz.style.display = ic ? "" : "none"; } liga(f.b, "aria-label", f.p.nome + ", " + (lg ? lg.nome.toLowerCase() + ", " : "") + E.nome.toLowerCase() + (n ? ", " + (n.ger || fazendo(n.nome)).toLowerCase() : "")); }
     const p = v.quem(sel); if (!p) return this.avisa(); const E = v.estado(p), lg = p.longe && v.onde(sel); poe($("quem"), p.nome); const s = p.s.sent[p.s.sent.length - 1], extra = E.por || (s && s.t) || ""; const txt = lg ? `<b>${lg.nome}</b>. ${lg.volta}` : `<b>${E.nome}</b>${extra ? (E.por ? ". " : ". ") + extra : ""}`; if (this.hum !== txt){ this.hum = txt; $("humor").innerHTML = txt; }
     for (const { N, d, i } of this.necs){ const x = p.nec[N.id], k = (x / 100).toFixed(3); if (d.dataset.k !== k){ d.dataset.k = k; d.style.setProperty("--v", k); liga(i, "aria-valuenow", Math.round(x)); d.classList.toggle("pouco", x < 22); } }
-    this.pintaFila(p); this.campainha(); this.pintaLugar(); this.avisa();
+    this.pintaSonho(sel); this.pintaFila(p); this.campainha(); this.pintaLugar(); this.avisa();
     const j = JUIZO[juizo.v], L = $("liso"); if (L.dataset.v !== juizo.v){ L.dataset.v = this.bAjuste.dataset.v = juizo.v; L.dataset.curto = j.curto; poe(L.querySelector("b"), j.nome); } poe(L.querySelector("small"), juizo.fps ? Math.round(juizo.fps) + " quadros/s" : ""); liga(L, "aria-label", "Desempenho: " + j.nome.toLowerCase() + ". Abrir ajustes");
   }
   // a barra do lado: serve pra família e pro modo Construir (obra = { cima, noite })

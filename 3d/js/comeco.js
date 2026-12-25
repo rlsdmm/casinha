@@ -1,10 +1,10 @@
 // Casinha 3D · o começo de uma família: terreno vazio com o dinheiro todo, casinha simples com menos, ou casa pronta sem dinheiro nenhum.
 //  · só aparece quando este aparelho não tem família guardada. A escolha fica em "comeco": se a página fechar antes da primeira gravação, não pergunta de novo
-import { guardado } from "./base.js?v=8";
-import { I } from "./icones.js?v=8";
-import { CASAS, serializa } from "./planta.js?v=8";
-import { plantinha } from "./vitrine.js?v=8";
-import { COMECO, reais } from "./precos.js?v=8";
+import { guardado } from "./base.js?v=9";
+import { I } from "./icones.js?v=9";
+import { CASAS, serializa } from "./planta.js?v=9";
+import { plantinha } from "./vitrine.js?v=9";
+import { COMECO, reais } from "./precos.js?v=9";
 
 const novo = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }, casa = id => CASAS.find(c => c.id === id);
 const OPCOES = [

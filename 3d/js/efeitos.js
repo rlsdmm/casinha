@@ -1,15 +1,15 @@
 // Casinha 3D · o que aparece e some: quem está escolhido, coberta de quem dorme, comida servida, vapor, notas, corações e água.
 // Nada aqui sabe como é a casa: olha quem está fazendo o quê e em que móvel. Quando a casa muda, refaz() troca as cobertas de lugar.
-import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=8";
-import { Molde, claro, mesclar } from "./formas.js?v=8";
-import { material } from "./materiais.js?v=8";
-import { PAD } from "./padroes.js?v=8";
-import { CAT, medida, usoDe } from "./catalogo.js?v=8";
-import { P, nivel, lugar } from "./planta.js?v=8";
-import { BRIGA } from "./acoes.js?v=8";
-import { Desastres } from "./desastres.js?v=8";
-import { paleta } from "./tintas.js?v=8";
-import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=8";
+import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=9";
+import { Molde, claro, mesclar } from "./formas.js?v=9";
+import { material } from "./materiais.js?v=9";
+import { PAD } from "./padroes.js?v=9";
+import { CAT, medida, usoDe } from "./catalogo.js?v=9";
+import { P, nivel, lugar } from "./planta.js?v=9";
+import { BRIGA } from "./acoes.js?v=9";
+import { Desastres } from "./desastres.js?v=9";
+import { paleta } from "./tintas.js?v=9";
+import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=9";
 
 function figura(fn){ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); fn(g); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
 const FIG_CORA = (g, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(32, 56); g.bezierCurveTo(-4, 32, 8, 4, 32, 20); g.bezierCurveTo(56, 4, 68, 32, 32, 56); g.fill(); };
@@ -128,6 +128,7 @@ export class Efeitos {
       if (f.fumaca && mv) this.aCada("f" + k, .32, dt, () => this.solta("vapor", mv.x + (r() - .5) * .2, mv.y + 1.12, mv.z, { vy: .42, vx: (r() - .5) * .1 }));
       if (f.banho && mv) this.aCada("b" + k, .26, dt, () => this.solta("vapor", mv.x + (r() - .5) * .6, mv.y + 1.45, mv.z + (r() - .5) * .5, { s0: .25, s1: .6, dur: 2, vy: .3 }));
       if (f.vapor && mv) this.aCada("v" + k, .5, dt, () => { const [x, z] = paraMundo(mv, (r() - .5) * 1.1, (r() - .5) * .4); this.solta("vapor", x, mv.y + .72, z, { s0: .16, s1: .42, dur: 2.2, vy: .22, op: .4 }); });
+      if (f.festa && !D.fes && g.acao && g.acao.a === "realizou") this.festa(g); D.fes = !!f.festa;
       if (f.festa) this.aCada("pp" + k, .07, dt, () => this.papel(g.x + (r() - .5) * 1.7, g.y + 2.4 + r() * .3, g.z + (r() - .5) * 1.7, { vx: (r() - .5) * .3, vz: (r() - .5) * .3, vy: -.3, g: .5, dur: 2.2 }));
       if (f.musica) this.aCada("n" + k, .62, dt, () => { const m = f.musica === "eu" ? null : vida.mv.get(f.musica); this.nota(m ? m.x : g.x, m ? m.y + (usoDe(m) === "piano" ? 1.3 : 1.12) : g.y + 1.15, m ? m.z : g.z); });
       if (f.respinga) this.aCada("r" + k, .11, dt, () => { const a = r() * TAU; this.solta("gota", g.x + Math.sin(a) * .34, g.y + .34, g.z + Math.cos(a) * .34, { s0: .05, s1: .04, op: .95, vy: 1.3 + r() * .7, g: 6, dur: .55, vx: Math.sin(a) * .7, vz: Math.cos(a) * .7 }); });

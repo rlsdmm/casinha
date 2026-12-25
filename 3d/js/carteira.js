@@ -1,14 +1,15 @@
 // Casinha 3D · a janela do dinheiro e do trabalho: quanto a família tem, o emprego de cada adulto e as vagas.
-import { I } from "./icones.js?v=8";
-import { reais } from "./precos.js?v=8";
-import { PROFISSOES, profissao, cargo, salario, horario, podeEmprego, falta, ondeEsta } from "./empregos.js?v=8";
-import { clamp } from "./base.js?v=8";
-import { pensao } from "./idades.js?v=8";
+import { I } from "./icones.js?v=9";
+import { reais } from "./precos.js?v=9";
+import { PROFISSOES, profissao, cargo, salario, horario, podeEmprego, falta, ondeEsta } from "./empregos.js?v=9";
+import { clamp } from "./base.js?v=9";
+import { pensao } from "./idades.js?v=9";
 
-const novo = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-const botao = (cls, txt, fn) => { const b = novo("button", cls, txt); b.type = "button"; b.addEventListener("click", fn); return b; }, D = () => document.getElementById("trabalho");
+export const novo = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+export const botao = (cls, txt, fn) => { const b = novo("button", cls, txt); b.type = "button"; b.addEventListener("click", fn); return b; };
+const D = () => document.getElementById("trabalho");
 let o = null, tela = null; // tela = [qual, pessoa]
-function base(titulo, volta){
+export function base(titulo, volta){
   const d = D(); d.textContent = ""; const h = novo("header"), t = novo("h2", "", titulo), x = botao("fecha", "", () => volta ? volta() : d.close()); t.id = "ttrabalho"; x.innerHTML = I(volta ? "volta" : "fecha"); x.setAttribute("aria-label", volta ? "Voltar" : "Fechar"); if (volta) h.append(x, t); else h.append(t, x); h.classList.toggle("comvolta", !!volta); d.append(h);
   d.onclick = e => { if (e.target === d) d.close(); }; d.onclose = () => { tela = null; }; if (!d.open){ try { d.showModal(); } catch (e){ d.setAttribute("open", ""); } } d.scrollTop = 0; return d;
 }

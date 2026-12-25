@@ -1,7 +1,7 @@
 // Casinha 3D · estampas feitas na hora (tábua, azulejo, grama, tecido...). Cada uma é um quadrado de 2 m em tons de cinza
 // que multiplica a cor do vértice: cinza médio não muda nada, claro clareia, escuro escurece. Todas moram numa textura só.
-import { DataArrayTexture, RedFormat, UnsignedByteType, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter } from "./tres.js?v=8";
-import { clamp, mist, suave, sorteio, TAU } from "./base.js?v=8";
+import { DataArrayTexture, RedFormat, UnsignedByteType, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter } from "./tres.js?v=9";
+import { clamp, mist, suave, sorteio, TAU } from "./base.js?v=9";
 
 export const PAD = { liso: 0, tabua: 1, azulejo: 2, pastilha: 3, grama: 4, listra: 5, ripa: 6, tijolo: 7, tecido: 8, estrela: 9, madeira: 10, folha: 11, cimento: 12, flor: 13, xadrez: 14, bolinha: 15, florzinha: 16, coracao: 17, losango: 18, espinha: 19, marmore: 20, pedra: 21, caquinho: 22, ladrilho: 23 };
 const T = 256;

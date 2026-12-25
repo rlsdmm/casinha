@@ -1,6 +1,6 @@
 // Casinha 3D · o que uma pessoa é da outra: parentesco, química e o nome que o laço ganha. Só contas, sem desenho e sem mexer em nada.
-import { hash, clamp } from "./base.js?v=8";
-import { DE_FORA } from "./vizinhos.js?v=8";
+import { hash, clamp } from "./base.js?v=9";
+import { DE_FORA } from "./vizinhos.js?v=9";
 
 export const par = (a, b) => a < b ? a + "|" + b : b + "|" + a;
 export const genero = f => f.g || (f.ap && f.ap.corpo === "m" ? "o" : "a"); // só pra concordar as palavras

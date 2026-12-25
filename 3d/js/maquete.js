@@ -1,18 +1,18 @@
 // Casinha 3D · a rua em miniatura: oito tábuas lado a lado, cada uma com a casa inteira, de telhado e quintal.
 // Cada casa sai da mesma planta que o jogo usa por dentro: se vocês reformarem a de vocês, a miniatura muda junto.
 // De noite só acende a janela de quem está em casa e acordado.
-import { Scene, Group, Mesh, Sprite, SpriteMaterial, PerspectiveCamera, DirectionalLight, HemisphereLight, MeshBasicMaterial, MeshLambertMaterial, CustomBlending, MinEquation, OneFactor, BufferGeometry, BufferAttribute, DataTexture, AdditiveBlending, Color, Vector3 } from "./tres.js?v=8";
-import { Molde, cor, escuro, claro, mesclar } from "./formas.js?v=8";
-import { material, U } from "./materiais.js?v=8";
-import { PAD } from "./padroes.js?v=8";
-import { P, Q, OX, OZ, NI, NJ, LOTE, CHAO_FORA, PE_DIREITO, deLado, carrega, comodoDe, lugar } from "./planta.js?v=8";
-import { CAT } from "./catalogo.js?v=8";
-import { forma, situa } from "./moveis.js?v=8";
-import { folhas } from "./casa.js?v=8";
-import { casaDaRua } from "./casas.js?v=8";
-import { CASAS_DA_RUA } from "./vizinhos.js?v=8";
-import { NIVEIS } from "./desempenho.js?v=8";
-import { clamp, mist, perseguir, suave, paraMundo, hash, difAng, TAU } from "./base.js?v=8";
+import { Scene, Group, Mesh, Sprite, SpriteMaterial, PerspectiveCamera, DirectionalLight, HemisphereLight, MeshBasicMaterial, MeshLambertMaterial, CustomBlending, MinEquation, OneFactor, BufferGeometry, BufferAttribute, DataTexture, AdditiveBlending, Color, Vector3 } from "./tres.js?v=9";
+import { Molde, cor, escuro, claro, mesclar } from "./formas.js?v=9";
+import { material, U } from "./materiais.js?v=9";
+import { PAD } from "./padroes.js?v=9";
+import { P, Q, OX, OZ, NI, NJ, LOTE, CHAO_FORA, PE_DIREITO, deLado, carrega, comodoDe, lugar } from "./planta.js?v=9";
+import { CAT } from "./catalogo.js?v=9";
+import { forma, situa } from "./moveis.js?v=9";
+import { folhas } from "./casa.js?v=9";
+import { casaDaRua } from "./casas.js?v=9";
+import { CASAS_DA_RUA } from "./vizinhos.js?v=9";
+import { NIVEIS } from "./desempenho.js?v=9";
+import { clamp, mist, perseguir, suave, paraMundo, hash, difAng, TAU } from "./base.js?v=9";
 
 const PASSO = LOTE.x1 - LOTE.x0 + .64, NOS = CASAS_DA_RUA.findIndex(c => c.id === "nos"), MX = (LOTE.x0 + LOTE.x1) / 2, MZ = (LOTE.z0 + LOTE.z1) / 2, FOV = 26, MARCA = 10, BRANCO = "#fff8ec", TIJOLO = "#b0614c";
 const ultima = CASAS_DA_RUA.length - 1, oeste = -NOS * PASSO + LOTE.x0, leste = (ultima - NOS) * PASSO + LOTE.x1;

@@ -1,18 +1,18 @@
 // Casinha 3D · o modo Construir: o gesto (dedo ou mouse), o que está na mão, as ferramentas de obra e o desfazer.
 // As regras do que cabe onde estão no projeto.js, a tela na vitrine.js e as linhas-guia no guias.js. Enquanto isso o tempo da família fica parado.
-import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=8";
-import { prontas } from "./casas.js?v=8";
-import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=8";
-import * as R from "./projeto.js?v=8";
-import { situa, MAO } from "./moveis.js?v=8";
-import { U } from "./materiais.js?v=8";
-import { ladoDe } from "./casa.js?v=8";
-import { caixa, noChao, naAltura, naParede } from "./mira.js?v=8";
-import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=8";
-import { Vitrine } from "./vitrine.js?v=8";
-import { custo, lista, reais, revenda, precoItem, precoMuro, precoChao, precoDe, precoVao, precoTinta } from "./precos.js?v=8";
-import { conselhos } from "./conselhos.js?v=8";
-import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=8";
+import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=9";
+import { prontas } from "./casas.js?v=9";
+import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=9";
+import * as R from "./projeto.js?v=9";
+import { situa, MAO } from "./moveis.js?v=9";
+import { U } from "./materiais.js?v=9";
+import { ladoDe } from "./casa.js?v=9";
+import { caixa, noChao, naAltura, naParede } from "./mira.js?v=9";
+import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=9";
+import { Vitrine } from "./vitrine.js?v=9";
+import { custo, lista, reais, revenda, precoItem, precoMuro, precoChao, precoDe, precoVao, precoTinta } from "./precos.js?v=9";
+import { conselhos } from "./conselhos.js?v=9";
+import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=9";
 
 const L = Math.PI / 2, LONGE = 1e8, copia = o => o ? JSON.parse(JSON.stringify(o)) : undefined, metros = n => String(n * Q).replace(".", ","), junto = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
 const altura = mv => { const b = mv.sobre && P.moveis.find(m => m.id === mv.sobre); return CAT[mv.t].parede ? mv.alt || 0 : b ? nivel(b.x, b.z) + (mv.alt || 0) : nivel(mv.x, mv.z); };

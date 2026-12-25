@@ -1,11 +1,11 @@
 // Casinha 3D · o desenho do que deu errado: chama, fumaça, poça, faísca e a plaquinha em cima do que está quebrado. As regras moram em apuros.js.
 // Mora dentro dos efeitos (usa as mesmas figurinhas) e só olha pra vida.e: não decide nada.
-import { Group, Mesh, MeshBasicMaterial, Sprite, SpriteMaterial, AdditiveBlending } from "./tres.js?v=8";
-import { Molde, mesclar } from "./formas.js?v=8";
-import { medida } from "./catalogo.js?v=8";
-import { nivel } from "./planta.js?v=8";
-import { em, tipoDe, mexendo } from "./apuros.js?v=8";
-import { TAU, clamp, paraMundo, perseguir } from "./base.js?v=8";
+import { Group, Mesh, MeshBasicMaterial, Sprite, SpriteMaterial, AdditiveBlending } from "./tres.js?v=9";
+import { Molde, mesclar } from "./formas.js?v=9";
+import { medida } from "./catalogo.js?v=9";
+import { nivel } from "./planta.js?v=9";
+import { em, tipoDe, mexendo } from "./apuros.js?v=9";
+import { TAU, clamp, paraMundo, perseguir } from "./base.js?v=9";
 
 const CHAMAS = 12, NADA = {};
 // chama de papel: amarela embaixo, vermelha na ponta

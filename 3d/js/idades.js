@@ -2,11 +2,12 @@
 //  · e.ida = { r: ritmo (0 parado, 1 devagar, 2 normal, 3 rápido), d: último dia contado, f: { id: quanto da fase já passou, de 0 a 1 }, hoje: { id: dia } = quem faz aniversário e ainda não comemorou, jeito: { id: [três jeitos] } = quem cresceu e espera o jogador escolher, pen: { id: aposentadoria por dia } }
 //  · quem muda de fase ganha uma ficha nova em e.fic, que vale mais que a original. O que a pessoa viveu (laços, nome, roupas) continua
 //  · f.viu = os adultos que conheceram essa pessoa criança: com eles nunca tem romance · f.turma = quem era criança junto
-import { geraPessoa, mix, JEITOS, NAO_JUNTO } from "./vizinhos.js?v=8";
-import { genero } from "./lacos.js?v=8";
-import { salario, profissao } from "./empregos.js?v=8";
-import { reais } from "./precos.js?v=8";
-import { hash } from "./base.js?v=8";
+import { geraPessoa, mix, JEITOS, NAO_JUNTO } from "./vizinhos.js?v=9";
+import { genero } from "./lacos.js?v=9";
+import { salario, profissao } from "./empregos.js?v=9";
+import { reais } from "./precos.js?v=9";
+import { hash } from "./base.js?v=9";
+import { cresceu } from "./sonhos.js?v=9";
 
 const DIA = 1440, DURA = [null, [28, 84], [14, 42], [7, 21]], PISO = 90; // dias de criança e de adulto em cada ritmo
 export const RITMOS = [[0, "Parado"], [1, "Devagar"], [2, "Normal"], [3, "Rápido"]];
@@ -42,7 +43,7 @@ export function troca(v, id){ const p = v.de.get(id), f = v.ficha(id); if (p && 
 export function cresce(v, id, quieto){
   const e = v.e, I = e.ida, f = v.ficha(id), era = fase(f), nosso = e.fam.includes(id), p = v.de.get(id); if (era === "idoso") return; e.fic[id] = era === "crianca" ? adulta(v, f) : idosa(f); delete I.hoje[id]; const a = genero(f), n = f.nome; if (era === "crianca") I.f[id] = 0; else delete I.f[id];
   if (era === "crianca"){
-    if (nosso){ I.jeito[id] = opcoes(v, id); v.avisa("estrela", n + " cresceu! Agora é adult" + a + (e.din ? " e já pode trabalhar" : ""), p); } if (v.rua) v.rua.noticia("bolo", n + " fez aniversário e já é adult" + a, [id]);
+    if (nosso){ cresceu(v, f); I.jeito[id] = opcoes(v, id); v.avisa("estrela", n + " cresceu! Agora é adult" + a + (e.din ? " e já pode trabalhar" : ""), p); } if (v.rua) v.rua.noticia("bolo", n + " fez aniversário e já é adult" + a, [id]);
   } else {
     const T = e.trab && e.trab[id], C = e.cofre && e.cofre.trab, t = T || C && C[id]; if (t && profissao(t.c)) I.pen[id] = Math.max(PISO, Math.round(salario(t) * .45 / 5) * 5); if (T){ e.trab = Object.assign({}, e.trab); delete e.trab[id]; if (p && p.s.pl && p.s.pl.k === "trab"){ delete p.s.pl; p.some = 0; p.esc = 1; p.cam = null; } } if (C && C[id]){ e.cofre = Object.assign({}, e.cofre, { trab: Object.assign({}, C) }); delete e.cofre.trab[id]; }
     if (nosso) v.avisa("bolo", n + " entrou na melhor idade" + (T ? " e se aposentou: recebe " + reais(pensao(v, id)) + " por dia, de segunda a sexta" : ""), p); if (v.rua) v.rua.noticia("bolo", n + " fez aniversário e entrou na melhor idade", [id]);

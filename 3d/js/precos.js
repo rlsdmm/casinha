@@ -2,7 +2,7 @@
 //  · o saldo sai de duas contas que nunca brigam: e.din.g (tudo que a família já ganhou, guardado com a família) menos P.gasto (tudo que já foi gasto na casa, guardado com a casa)
 //  · sem e.din o jogo é livre: nada tem preço, ninguém trabalha e o gasto da casa não muda
 //  · construindo, a conta é sempre a diferença entre a casa de quando a obra começou e a de agora: desfazer, ou tirar o que acabou de pôr, devolve tudo
-import { CAT, lerOp } from "./catalogo.js?v=8";
+import { CAT, lerOp } from "./catalogo.js?v=9";
 
 export const COMECO = { terreno: 8500, casinha: 2000, ligar: 2000 }; // com quanto se começa: terreno vazio, casinha simples, ou ligando o dinheiro numa família que já existia
 const VOLTA = .6, MURO = 30, TINTA = 4, VAOS = { porta: 180, portafrente: 260, portavidro: 520, passagem: 60, janela: 130, janelao: 340, janelinha: 80 };

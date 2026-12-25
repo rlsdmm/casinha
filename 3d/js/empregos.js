@@ -2,9 +2,9 @@
 //  · e.trab[id] = { c: profissão, n: nível, d: desempenho (0 a 100), de: primeiro dia, falta: dia em que não vai } · e.p[id].fora = { k: "trab" ou "escola", ate, de } enquanto está fora de casa
 //  · quem trabalha sai a pé pela calçada, some na ponta e volta do mesmo jeito. Só existe com dinheiro ligado (e.din)
 //  · criança nunca fica sozinha em casa: o emprego que deixaria isso acontecer nem pode ser aceito, e na dúvida o adulto fica
-import { genero } from "./lacos.js?v=8";
-import { reais } from "./precos.js?v=8";
-import { clamp, hash } from "./base.js?v=8";
+import { genero } from "./lacos.js?v=9";
+import { reais } from "./precos.js?v=9";
+import { clamp, hash } from "./base.js?v=9";
 
 const DIA = 1440, ESCOLA = [7.6, 12], BUSCAR = 18.5, TURNO_EXTRA = 25, ANDANDO = .25;
 const g = (o, a) => [o, a], j = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
@@ -89,7 +89,7 @@ function cansa(v, id, fo){
   const n = v.e.p[id].nec, h = (v.e.min - fo.de) / 60, T = v.e.trab[id], c = Object.assign({ fome: -3.6, energia: -4.6, higiene: -3, diversao: -4, social: 1.5 }, fo.k === "escola" ? { energia: -3.4, diversao: -1, social: 5 } : T ? DE.get(T.c).cansa : null); for (const k in c) n[k] = clamp(n[k] + c[k] * h, Math.min(n[k], 14), 100); n.banheiro = Math.max(40, Math.min(n.banheiro, 62));
 }
 function paga(v, id, fo){
-  const e = v.e, T = e.trab[id]; if (!T) return; const f = v.ficha(id), p = DE.get(T.c), ganho = salario(T); e.din = { g: e.din.g + ganho }; const t = Object.assign({}, T); const q = clamp(5 + (fo.h - 52) * .24 + combina(f, p) * 3, -14, 16); t.d = Math.round(clamp(t.d + (q > 0 ? q / (1 + T.n * .3) : q), 0, 100) * 10) / 10; let msg = f.nome + " voltou do trabalho com " + reais(ganho), ic = "moeda";
+  const e = v.e, T = e.trab[id]; if (!T) return; const f = v.ficha(id), p = DE.get(T.c), ganho = salario(T); e.din = { g: e.din.g + ganho }; const t = Object.assign({}, T); const q = clamp(5 + (fo.h - 52) * .24 + combina(f, p) * 3, -14, 16); t.d = Math.round(clamp(t.d + (q > 0 ? q * (e.son && e.son.p[id] && e.son.p[id].s === "c-" + T.c ? 1.8 : 1) / (1 + T.n * .3) : q), 0, 100) * 10) / 10; let msg = f.nome + " voltou do trabalho com " + reais(ganho), ic = "moeda";
   if (t.d >= 100 && t.n < p.n.length - 1){ const bonus = ganho * 2; t.n++; t.d = 20; e.din = { g: e.din.g + bonus }; ic = "estrela"; msg = f.nome + " foi promovid" + genero(f) + ": agora é " + cargo(f, t).replace(/^./, c => c.toLowerCase()) + " e trouxe " + reais(ganho + bonus); if (v.rua) v.rua.noticia("estrela", f.nome + " foi promovid" + genero(f) + " no trabalho", [id]); }
   else if (t.d <= 0){ e.trab = Object.assign({}, e.trab); delete e.trab[id]; v.avisa("partido", f.nome + " perdeu o emprego. Dá pra procurar outro quando quiser", null); return; } else if (t.d < 14 && T.d >= 14) v.avisa("raio", "O trabalho de " + f.nome + " está por um fio: tente sair de casa mais feliz", null);
   e.trab = Object.assign({}, e.trab, { [id]: t }); v.avisa(ic, msg, null); if (ic === "estrela") orgulho(v, id);

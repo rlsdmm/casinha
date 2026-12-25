@@ -2,9 +2,9 @@
 // em = pra que serve o móvel onde a opção aparece · serve = confere se aquele móvel em particular dá · quem = "adulto" ou "crianca" (vazio = todos) · nec = quanto rende
 // passos: ir (até a vaga de um móvel), irx (até um ponto do chão), faz (pose por tantos minutos do jogo), ev (acontece algo na casa)
 // Nenhuma receita sabe onde as coisas ficam: ela pergunta pra vida qual é a geladeira mais perto, a pia perto do fogão, a cadeira na frente do computador.
-import { temFruta, usoDe } from "./catalogo.js?v=8";
-import * as AP from "./apuros.js?v=8";
-import { reais } from "./precos.js?v=8";
+import { temFruta, usoDe } from "./catalogo.js?v=9";
+import * as AP from "./apuros.js?v=9";
+import { reais } from "./precos.js?v=9";
 
 export const NEC = [
   { id: "fome", nome: "Fome", cor: "#ef9f27", hora: -6.4, peso: 1.3 }, { id: "energia", nome: "Energia", cor: "#4a90e2", hora: -5.2, peso: 1.25 }, { id: "banheiro", nome: "Banheiro", cor: "#9b7be0", hora: -9.5, peso: 1.5 },
@@ -106,6 +106,7 @@ export const ACOES = {
   assistir: { nome: "Assistir", ic: "alianca", em: [], fora: 1, nec: {}, passos(v, p, a, q){ return v.plateia(p, q, faz); }, sente: ["Que cerimônia linda", 7, 300] },
   festejar: { nome: "Comemorar o aniversário", ger: "Fazendo aniversário", ic: "bolo", em: ["eu"], fora: 1, nec: {}, some: (v, p) => !(v.e.ida && v.e.ida.hoje[p.id] != null), passos(v, p){
     const m = !v.e.comida && v.mv.get(v.ondeServe(null)), b = m && v.beira(p, m); return [...(b ? [Object.assign(b, { item: "bolo" }), faz("pe", "pega", 1.5)] : []), { k: "ev", ev: "niver", m: b ? m.id : null }, faz("pe", "aceno", 34, { social: 20 }, { ate: "gente" }), faz("pe", "sopra", 2.6), { k: "ev", ev: "sopra" }, faz("pe", "surpresa", 1.4), { k: "ev", ev: "cresce" }, faz("pe", "viva", 6, { diversao: 40, social: 30 }, { festa: 1 })]; } },
+  realizou: { nome: "Realizou o sonho", ger: "Comemorando", ic: "estrela", em: [], fora: 1, nec: {}, passos: () => [faz("pe", "surpresa", 1.4), faz("pe", "viva", 7, { diversao: 40, social: 20 }, { festa: 1 })] },
   parabens: { nome: "Cantar parabéns", ic: "nota", em: [], fora: 1, nec: {}, passos(v, p, a, q){ return v.plateia(p, q, faz); }, sente: ["Teve festa", 6, 300] },
   trazerbolo: { nome: "Deixar o bolo na mesa", ic: "bolo", em: [], fora: 1, nec: {}, passos(v, p){ const m = v.mv.get(v.ondeServe(null)), b = m && v.beira(p, m); return b && [Object.assign(b, { item: "bolo" }), faz("pe", "pega", 2), { k: "ev", ev: "bolo", m: m.id }]; } },
   pular: { nome: "Comemorar", ic: "estrela", em: ["eu"], nec: { diversao: 5 }, pref: .15, passos: () => [faz("pe", "viva", 2.4, { diversao: 5 })] }
