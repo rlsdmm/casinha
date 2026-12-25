@@ -1,13 +1,14 @@
 // Casinha 3D · a tela por cima da casa: relógio, retratos, necessidades, fila, menus, avisos e ajustes. HTML comum, sem desenhar nada em 3D.
-import { I } from "./icones.js?v=9";
-import { NEC } from "./acoes.js?v=9";
-import { VELS, diaDaSemana } from "./vida.js?v=9";
-import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=9";
-import { reais } from "./precos.js?v=9";
-import { RITMOS } from "./idades.js?v=9";
-import { atual, conta, pode, PRESENTES } from "./sonhos.js?v=9";
-import { jeito } from "./rua.js?v=9";
-import { guardado, clamp } from "./base.js?v=9";
+import { I } from "./icones.js?v=10";
+import { NEC } from "./acoes.js?v=10";
+import { VELS, diaDaSemana } from "./vida.js?v=10";
+import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=10";
+import { reais } from "./precos.js?v=10";
+import { som } from "./som.js?v=10";
+import { RITMOS } from "./idades.js?v=10";
+import { atual, conta, pode, PRESENTES } from "./sonhos.js?v=10";
+import { jeito } from "./rua.js?v=10";
+import { guardado, clamp } from "./base.js?v=10";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
@@ -24,7 +25,7 @@ export class Tela {
   constructor(o){ this.o = o; this.vida = o.vida; this.fichas = []; this.assFila = ""; this.baloes = new Map(); this.alvo = null; this.monta(); }
   monta(){
     const { o } = this, vida = this.vida; this.vels = VELS.map((_, i) => { const b = botao("", I(["pausa", "v1", "v2", "v3"][i]), NOMEVEL[i], () => o.manda({ t: "vel", v: i })); $("vels").append(b); return b; });
-    const L = $("lateral"); this.bParede = botao("", "", "", () => o.paredes()); this.bSegue = botao("", I("segue"), "Seguir com a câmera", () => o.segue()); L.append(botao("", I("giraE"), "Girar pra esquerda", () => o.gira(-1)), botao("", I("giraD"), "Girar pra direita", () => o.gira(1)), botao("grande", I("mais"), "Aproximar", () => o.zoom(.78)), botao("grande", I("menos"), "Afastar", () => o.zoom(1.28)), novo("hr"), this.bParede, this.bSegue, this.bCima = botao("soobra", I("decima"), "Ver de cima", () => o.cima()), botao("", I("casa"), "Ver a casa inteira", () => o.centro()), this.bLuz = botao("soobra", "", "", () => o.noite()), this.bAjuste = botao("sovida", I("ajustes"), "Ajustes", () => this.ajustes())); this.bSegue.classList.add("sovida");
+    const L = $("lateral"); this.bParede = botao("", "", "", () => o.paredes()); this.bSegue = botao("", I("segue"), "Seguir com a câmera", () => o.segue()); L.append(botao("", I("giraE"), "Girar pra esquerda", () => o.gira(-1)), botao("", I("giraD"), "Girar pra direita", () => o.gira(1)), botao("grande", I("mais"), "Aproximar", () => o.zoom(.78)), botao("grande", I("menos"), "Afastar", () => o.zoom(1.28)), novo("hr"), this.bParede, this.bSegue, this.bCima = botao("soobra", I("decima"), "Ver de cima", () => o.cima()), botao("", I("casa"), "Ver a casa inteira", () => o.centro()), this.bLuz = botao("soobra", "", "", () => o.noite()), this.bSom = botao("btsom", "", "", () => this.mudaSom()), this.bAjuste = botao("sovida", I("ajustes"), "Ajustes", () => this.ajustes())); this.bSegue.classList.add("sovida"); this.pintaSom();
     $("construir").addEventListener("click", () => vida.e.onde ? o.volta() : o.constroi()); $("rua").innerHTML = I("rua") + `<span>Rua</span><b class="conta" hidden></b>`; $("rua").addEventListener("click", () => o.rua()); $("dois").innerHTML = I("dois") + "<span></span>"; $("dois").addEventListener("click", () => o.dois());
     $("sonho").innerHTML = `<span>${I("estrela")}</span>`; $("sonho").addEventListener("click", () => o.sonho()); $("din").innerHTML = I("moeda") + "<b></b>"; $("din").addEventListener("click", () => o.din());
     $("liso").innerHTML = I("medidor") + "<b></b><small></small>"; $("liso").addEventListener("click", () => this.ajustes());
@@ -89,8 +90,10 @@ export class Tela {
       fila.forEach((a, i) => { const n = this.vida.nomeDe(a), ag = a === p.acao, b = botao((ag ? "agora" : "") + (a.auto ? " solto" : ""), I(n.ic) + (ag || fila.length < 2 ? "<span></span>" : "") + `<span class="x">${I("fecha")}</span>` + (ag ? "<em></em>" : ""), "Cancelar: " + n.nome, () => this.o.manda({ t: "cancelar", p: p.id, n: a.n })); const s = b.querySelector("span:not(.x)"); if (s) s.textContent = ag ? n.ger || fazendo(n.nome) : n.nome; F.append(b); }); }
     const em = F.querySelector("em"); if (em) em.style.setProperty("--p", this.vida.andamento(p).toFixed(3));
   }
+  mudaSom(){ som.ajusta("on", som.P.on ? 0 : 1); this.pintaSom(); }
+  pintaSom(){ const on = !!som.P.on, t = on ? "Desligar o som" : "Ligar o som"; this.bSom.innerHTML = I(on ? "som" : "mudo"); this.bSom.title = t; liga(this.bSom, "aria-label", t); }
   avisa(){ for (const a of this.vida.avisos.splice(0)) if (a.ic !== "sino" && a.ic !== "capacete") this.aviso(a.ic, a.texto); } // quem toca a campainha já ganha um cartão, e os bombeiros também
-  aviso(ic, texto){ const d = novo("div", "", I(ic)), s = novo("span"); s.textContent = texto; d.append(s); const A = $("avisos"); A.append(d); while (A.children.length > 3) A.firstChild.remove(); setTimeout(() => { d.classList.add("sai"); setTimeout(() => d.remove(), 320); }, 4600); }
+  aviso(ic, texto){ som.aviso(ic, texto); const d = novo("div", "", I(ic)), s = novo("span"); s.textContent = texto; d.append(s); const A = $("avisos"); A.append(d); while (A.children.length > 3) A.firstChild.remove(); setTimeout(() => { d.classList.add("sai"); setTimeout(() => d.remove(), 320); }, 4600); }
   balao(p, x, y, ve){ let b = this.baloes.get(p.id); const ic = p.balao ? p.balao.ic : p.dormindo ? "zzz" : null, on = ve && !!ic; if (!b){ if (!on) return; const e = novo("div", "pensa"); $("baloes").append(e); this.baloes.set(p.id, b = { e, ic: null, on: false }); } if (ic && ic !== b.ic){ b.ic = ic; b.e.innerHTML = I(ic); } if (on !== b.on){ b.on = on; b.e.classList.toggle("on", on); } if (on) b.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; }
   etiqueta(t, x, y){ const e = $("nome"); if (!t){ e.hidden = true; return; } poe(e, t); e.hidden = false; const w = e.offsetWidth; e.style.transform = `translate(${clamp(x - w / 2, 6, innerWidth - w - 6)}px,${Math.max(6, y - 42)}px)`; }
 
@@ -125,10 +128,12 @@ export class Tela {
   // ---- ajustes e resultado do medidor
   ajustes(res){
     const { o } = this, d = o.desempenho, A = $("ajustes"); this.fechaMenu(); const j = res || d.juizo(), J = JUIZO[j.v], falas = { liso: "Pode jogar sem medo neste aparelho.", meio: "Funciona, mas com umas engasgadas. Fechar outras abas ajuda.", pesado: "Este aparelho está sofrendo. Tente a qualidade leve e feche outras abas.", medindo: "Deixe a casa aberta uns segundos, ou faça o teste." };
-    A.innerHTML = `<header><h2 id="tajustes">Ajustes</h2></header><section><h3>Está rodando bem?</h3><div class="juizo" data-v="${j.v}">${I("medidor")}<div><b>${J.nome}${j.fps ? ": " + Math.round(j.fps) + " quadros por segundo" : ""}</b><span>${j.teto && j.v === "meio" ? "Parece que o próprio aparelho está segurando a velocidade. Pode ser o modo de economia de bateria." : falas[j.v]}</span></div></div></section><section><h3>Qualidade do desenho</h3><div class="grupo" role="group" aria-label="Qualidade do desenho"></div></section><section class="mais"></section><section class="fim"></section>`;
+    A.innerHTML = `<header><h2 id="tajustes">Ajustes</h2></header><section><h3>Está rodando bem?</h3><div class="juizo" data-v="${j.v}">${I("medidor")}<div><b>${J.nome}${j.fps ? ": " + Math.round(j.fps) + " quadros por segundo" : ""}</b><span>${j.teto && j.v === "meio" ? "Parece que o próprio aparelho está segurando a velocidade. Pode ser o modo de economia de bateria." : falas[j.v]}</span></div></div></section><section class="sons"></section><section><h3>Qualidade do desenho</h3><div class="grupo" role="group" aria-label="Qualidade do desenho"></div></section><section class="mais"></section><section class="fim"></section>`;
     A.querySelector("header").append(botao("fecha", I("fecha"), "Fechar", () => A.close())); const s1 = A.querySelector("section");
     if (res){ const dl = novo("dl"); for (const [k, v] of res.linhas){ const a = novo("dt"), b = novo("dd"); a.textContent = k; b.textContent = v; dl.append(a, b); } s1.append(dl); }
     const l = novo("div", "linha"); if (res){ const c = botao("cheio", "Copiar resultado", "", () => { const ok = () => { c.textContent = "Copiado"; setTimeout(() => c.textContent = "Copiar resultado", 1800); }, na = () => { const t = novo("textarea"); t.value = res.texto; t.style.cssText = "width:100%;height:150px;margin-top:10px;font:13px monospace"; t.readOnly = true; s1.append(t); t.select(); }; try { navigator.clipboard.writeText(res.texto).then(ok, na); } catch (e){ na(); } }); l.append(c); } l.append(botao(res ? "leve" : "cheio", res ? "Testar de novo" : "Fazer o teste de 15 segundos", "", () => { A.close(); o.testa(); })); s1.append(l);
+    const SO = A.querySelector(".sons"), cs = botao("chave", "<span>Som<small>Passos, vozes, a casa e a música.</small></span><i></i>", "", () => { this.mudaSom(); ps(); }), vol = novo("div", "volumes"), ps = () => { liga(cs, "aria-checked", !!som.P.on); vol.hidden = !som.P.on; }; cs.setAttribute("role", "switch"); SO.append(cs, vol);
+    for (const [k, nome] of [["casa", "Barulhos da casa"], ["vozes", "Vozes"], ["musica", "Música"]]){ const l = novo("label"), s = novo("span"), i = novo("input"); s.textContent = nome; i.type = "range"; i.min = 0; i.max = 100; i.step = 5; i.value = Math.round(som.P[k] * 100); i.addEventListener("input", () => som.ajusta(k, i.value / 100)); i.addEventListener("change", () => som.prova(k)); l.append(s, i); vol.append(l); } ps();
     const g = A.querySelector(".grupo"), nota = novo("p", "miudo"), pinta = () => { nota.textContent = d.modo === "auto" ? "O jogo alivia o desenho quando sente o aparelho pesado. Agora está na " + NIVEIS[d.nivel].nome.toLowerCase() + "." : "A escolha fica guardada neste aparelho."; [...g.children].forEach(b => { liga(b, "aria-pressed", b.dataset.q === d.modo); }); }; for (const q of ["auto", "leve", "media", "alta"]){ const b = botao("", q === "auto" ? "Automática" : NIVEIS[q].nome, "", () => { d.escolhe(q); pinta(); }); b.dataset.q = q; g.append(b); } nota.style.marginTop = "8px"; g.after(nota); pinta(); 
     const ch = botao("chave", "<span>Eles decidem sozinhos<small>Quando ninguém manda, cada um segue a própria vontade.</small></span><i></i>", "", () => { o.manda({ t: "auto", v: !this.vida.e.auto }); liga(ch, "aria-checked", this.vida.e.auto); }); ch.setAttribute("role", "switch"); liga(ch, "aria-checked", this.vida.e.auto); A.querySelector(".mais").append(ch);
     const cd = botao("chave", "<span>Jogar com dinheiro<small></small></span><i></i>", "", () => { o.manda({ t: "dinheiro", v: !this.vida.e.din, g: 2000 }); setTimeout(pd, 40); setTimeout(pd, 900); }), pd = () => { liga(cd, "aria-checked", !!this.vida.e.din); poe(cd.querySelector("small"), this.vida.e.din ? "Tudo no Construir tem preço e os adultos podem trabalhar." : "Tudo é de graça. Ligando, vocês ficam com a casa e R$ 2.000 pra começar."); }; cd.setAttribute("role", "switch"); pd(); A.querySelector(".mais").append(cd);

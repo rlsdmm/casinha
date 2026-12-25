@@ -1,8 +1,8 @@
 // Casinha 3D · a mira: o que está embaixo do dedo. Caixas dos móveis, paredes, portas e chão, nada de testar triângulo por triângulo.
 // raio = { o: de onde sai, d: pra onde vai }. As distâncias (k) são em metros a partir da câmera; menor = mais na frente.
-import { P, ESPESSURA, PE_DIREITO, CHAO_FORA, temPiso } from "./planta.js?v=9";
-import { alturasDoVao } from "./projeto.js?v=9";
-import { paraLocal } from "./base.js?v=9";
+import { P, ESPESSURA, PE_DIREITO, CHAO_FORA, temPiso } from "./planta.js?v=10";
+import { alturasDoVao } from "./projeto.js?v=10";
+import { paraLocal } from "./base.js?v=10";
 
 const E = ESPESSURA / 2;
 // entrada do raio numa caixa virada: c = { x, z, ry }, largura w, altura a, fundo p, a partir da altura y0

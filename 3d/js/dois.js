@@ -2,11 +2,11 @@
 //  · quem está com a vez saiu, escondeu a página ou perdeu a internet: o outro assume dali. Ninguém com o jogo aberto = tempo parado
 //  · na sala: casa (a planta), familia (o que é guardado), vez (quem simula), gente (quem está aqui), obra (quem está construindo), vivo (o retrato), ordens
 //  · a casa e a família que cada um tinha sozinho ficam no aparelho, sem mexer: guardado.sala troca o lugar onde tudo é lido e gravado
-import { guardado } from "./base.js?v=9";
-import { serializa, carrega } from "./planta.js?v=9";
-import { Retrato, Espelho } from "./espelho.js?v=9";
-import { liga, espera, ehCodigo, codigoNovo } from "./fio.js?v=9";
-import { janelaConvite, janelaSala, janelaEntrada, janelaSemSala } from "./convite.js?v=9";
+import { guardado } from "./base.js?v=10";
+import { serializa, carrega } from "./planta.js?v=10";
+import { Retrato, Espelho } from "./espelho.js?v=10";
+import { liga, espera, ehCodigo, codigoNovo } from "./fio.js?v=10";
+import { janelaConvite, janelaSala, janelaEntrada, janelaSemSala } from "./convite.js?v=10";
 
 export const VERSAO = 5; // muda quando os dois lados deixam de se entender
 const RITMO = .2, SUMIU = 7000, agora = () => performance.now(), limpo = t => String(t || "").replace(/\s+/g, " ").trim().slice(0, 18);

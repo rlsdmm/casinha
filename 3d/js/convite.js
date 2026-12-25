@@ -1,5 +1,5 @@
 // Casinha 3D · as janelas de jogar a dois: chamar alguém, entrar pelo convite, ver quem está aqui e voltar pra casa de antes.
-import { I } from "./icones.js?v=9";
+import { I } from "./icones.js?v=10";
 
 const novo = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const botao = (cls, txt, fn) => { const b = novo("button", cls, txt); b.type = "button"; b.addEventListener("click", fn); return b; };

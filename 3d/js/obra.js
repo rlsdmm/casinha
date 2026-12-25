@@ -1,18 +1,19 @@
 // Casinha 3D · o modo Construir: o gesto (dedo ou mouse), o que está na mão, as ferramentas de obra e o desfazer.
 // As regras do que cabe onde estão no projeto.js, a tela na vitrine.js e as linhas-guia no guias.js. Enquanto isso o tempo da família fica parado.
-import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=9";
-import { prontas } from "./casas.js?v=9";
-import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=9";
-import * as R from "./projeto.js?v=9";
-import { situa, MAO } from "./moveis.js?v=9";
-import { U } from "./materiais.js?v=9";
-import { ladoDe } from "./casa.js?v=9";
-import { caixa, noChao, naAltura, naParede } from "./mira.js?v=9";
-import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=9";
-import { Vitrine } from "./vitrine.js?v=9";
-import { custo, lista, reais, revenda, precoItem, precoMuro, precoChao, precoDe, precoVao, precoTinta } from "./precos.js?v=9";
-import { conselhos } from "./conselhos.js?v=9";
-import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=9";
+import { som } from "./som.js?v=10";
+import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=10";
+import { prontas } from "./casas.js?v=10";
+import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=10";
+import * as R from "./projeto.js?v=10";
+import { situa, MAO } from "./moveis.js?v=10";
+import { U } from "./materiais.js?v=10";
+import { ladoDe } from "./casa.js?v=10";
+import { caixa, noChao, naAltura, naParede } from "./mira.js?v=10";
+import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=10";
+import { Vitrine } from "./vitrine.js?v=10";
+import { custo, lista, reais, revenda, precoItem, precoMuro, precoChao, precoDe, precoVao, precoTinta } from "./precos.js?v=10";
+import { conselhos } from "./conselhos.js?v=10";
+import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=10";
 
 const L = Math.PI / 2, LONGE = 1e8, copia = o => o ? JSON.parse(JSON.stringify(o)) : undefined, metros = n => String(n * Q).replace(".", ","), junto = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
 const altura = mv => { const b = mv.sobre && P.moveis.find(m => m.id === mv.sobre); return CAT[mv.t].parede ? mv.alt || 0 : b ? nivel(b.x, b.z) + (mv.alt || 0) : nivel(mv.x, mv.z); };
@@ -47,7 +48,7 @@ export class Obra {
   refaz(soMoveis){ this.o.monta(this.mao && this.mao.ids, true, soMoveis); this.restoT = .3; this.sujo = 0; this.moldura(); }
   resto(){ if (this.restoT == null) return; this.restoT = null; this.o.resto(); }
   marca(){ // guarda este ponto pra poder voltar
-    let t = serializa(); if (t === this.agora) return false; if (this.din){ const antes = P.gasto || 0; P.gasto = this.baseG + custo(this.base, t); if (P.gasto > antes && this.saldo < 0) return this.semDinheiro(); t = serializa(); } this.desf.push(this.agora); if (this.desf.length > 80) this.desf.shift(); this.refs.length = 0; this.agora = t; this.gravaT = .5; this.vt.volta(); return true;
+    let t = serializa(); if (t === this.agora) return false; if (this.din){ const antes = P.gasto || 0; P.gasto = this.baseG + custo(this.base, t); if (P.gasto > antes && this.saldo < 0) return this.semDinheiro(); t = serializa(); } this.desf.push(this.agora); if (this.desf.length > 80) this.desf.shift(); this.refs.length = 0; this.agora = t; this.gravaT = .5; this.vt.volta(); const f = this.f && this.f.t; som.toque(f === "derruba" ? "derruba" : f === "tinta" || f === "piso" ? "pinta" : "poe"); return true;
   }
   // ---- o dinheiro da obra: a conta é sempre entre a casa de quando ela começou e a de agora
   get din(){ return this.G.vida.e.din; }
@@ -58,7 +59,7 @@ export class Obra {
   volta(s){ if (!this.din || !s) return 0; if (s.vao){ const n = P.vaos.filter(v => v.t === s.vao.t).length, p = precoVao(s.vao.t); return n > (lista(this.base).vaos[s.vao.t] || 0) ? p : revenda(p); } return [s.movel, ...R.filhosDe(s.movel).map(m => m.id)].reduce((t, id) => { const m = this.movel(id), a = lista(this.base).moveis.get(id), p = precoDe(m); return t + (a && a[0] === m.t ? revenda(Math.min(p, a[1])) + Math.max(0, p - a[1]) : p); }, 0); }
   grava(){ if (this.gravaT == null) return; this.gravaT = null; guardado.grava("casa", this.agora); if (this.o.gravou) this.o.gravou(this.agora); }
   firma(){ if (this.marcaT != null){ this.marcaT = null; this.marca(); } } // a cor que ainda estava sendo escolhida já conta
-  voltaPra(de, para){ this.firma(); this.cancela(); this.tiraPrevia(); if (!de.length) return; para.push(this.agora); this.agora = de.pop(); carrega(this.agora); this.gravaT = .5; if (this.sel && (this.sel.vao || !this.movel(this.sel.movel))) this.escolhe(null); else if (this.sel) this.vt.ficha(this.sel); this.refaz(); this.vt.volta(); }
+  voltaPra(de, para){ this.firma(); this.cancela(); this.tiraPrevia(); if (!de.length) return; som.toque("desfaz"); para.push(this.agora); this.agora = de.pop(); carrega(this.agora); this.gravaT = .5; if (this.sel && (this.sel.vao || !this.movel(this.sel.movel))) this.escolhe(null); else if (this.sel) this.vt.ficha(this.sel); this.refaz(); this.vt.volta(); }
   desfaz(){ if (this.mao) return this.cancela(); this.voltaPra(this.desf, this.refs); }
   refazer(){ this.voltaPra(this.refs, this.desf); }
   avisa(ic, t){ this.G.tela.aviso(ic, t); }
@@ -146,7 +147,7 @@ export class Obra {
   cancela(){
     const M = this.mao; if (!M) return; this.mao = this.ges = null; this.G.tela.etiqueta(null); if (M.vao){ this.tiraSolto(M); if (!M.novo){ Object.assign(M.vao, M.de); P.vaos.push(M.vao); } } else { this.G.moveis.vazia(); if (M.novo){ R.tira([M.mv.id]); P.n--; } else M.ms.forEach((m, i) => Object.assign(m, M.de[i])); } deduz(); this.refaz(); if (M.novo) this.sel = null; this.escolhe(this.sel); this.dica();
   }
-  treme(){ this.tremeT = .3; this.G.suja = 20; }
+  treme(){ som.toque("nao"); this.tremeT = .3; this.G.suja = 20; }
   vibra(){ try { if (this.dedo && navigator.vibrate) navigator.vibrate(12); } catch (e){} }
 
   // ---- achar um lugar livre perto do meio da tela
