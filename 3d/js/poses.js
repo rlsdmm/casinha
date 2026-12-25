@@ -1,7 +1,7 @@
 // Casinha 3D · as poses. Cada uma escreve em T os ângulos (radianos) que o corpo deve perseguir; nada aqui é gravado, tudo é conta.
 // base (pé, andando, sentado, chão, deitado, balanço) cuida das pernas e do tronco; o gesto cuida dos braços, da cabeça e da cara.
 // Sinais: perna e braço pra frente = x negativo; joelho dobra com x positivo; abrir o braço esquerdo (lado +x) = z positivo, o direito = z negativo.
-import { clamp, mist, suave, difAng } from "./base.js?v=7";
+import { clamp, mist, suave, difAng } from "./base.js?v=8";
 
 const NOMES = "x y z rx ry rz trx try trz cax cay caz bEx bEy bEz aEx aEy aEz bDx bDy bDz aDx aDy aDz cEx cEy cEz kE cDx cDy cDz kD pE pD boca sorriso olho sob triste olhoG".split(" ");
 export const C = Object.fromEntries(NOMES.map((n, i) => [n, i])); export const N_CANAIS = NOMES.length;
@@ -82,6 +82,7 @@ const G = {
   celular(T, t){ T[bDx] = -.38; T[aDx] = -1.72; T[bDz] = -.02; T[aDz] = .25; T[HX] += .38; T[bEx] = -.2; T[aEx] = -.8; T[sorriso] = .6 + .3 * lombo(t, .7); },
   tv(T, t){ const r = sin(t * .37) > .88; if (r){ G.ri(T, t); return; } T[bDx] = -.32; T[aDx] = -1.02; T[HX] += .02; T[HY] = .04 * sin(t * .5); T[sob] = .3 * lombo(t, .5); T[sorriso] = .6; },
   cheira(T, t){ T[TX] += .62; T[HX] += -.12; T[bEx] = .35; T[bDx] = .35; T[aEx] = T[aDx] = -.55; T[aEz] = -.5; T[aDz] = .5; T[olho] = .15; T[sorriso] = 1; T[kE] = T[kD] = .2; T[cEx] = T[cDx] = -.12; },
+  sopra(T, t){ const k = lombo(t % 2.6, 2.6); T[TX] += .1 + .26 * k; T[HX] = .1 + .1 * k; T[bEx] = T[bDx] = -.35; T[aEx] = T[aDx] = -1.1; T[aEz] = -.3; T[aDz] = .3; T[boca] = .35 + .25 * k; T[sorriso] = .1; T[sob] = .7; },
   viva(T, t, e){ const p = abs(sin(t * 6)); T[Y] += .16 * p * (e.E.quadril / .82); T[bEz] = 2.6; T[bDz] = -2.6; T[aEx] = T[aDx] = -.2; T[kE] = T[kD] = .35 * (1 - p); T[cEx] = T[cDx] = -.18 * (1 - p); T[boca] = 1; T[sorriso] = 1; T[sob] = .8; },
   aperta(T, t){ T[cEz] = -.05; T[cDz] = .05; T[kE] = .28 + .12 * sin(t * 9); T[kD] = .28 - .12 * sin(t * 9); T[cEx] = -.16; T[cDx] = -.16; T[bEx] = -.42; T[bDx] = -.42; T[aEx] = -.62; T[aDx] = -.62; T[aEz] = -.45; T[aDz] = .45; T[TX] += .12; T[sob] = .5; T[triste] = .6; T[sorriso] = -.4; T[boca] = .3; },
   pensa(T, t){ T[bDx] = -.62; T[aDx] = -2.05; T[aDz] = .3; T[bDz] = -.08; T[bEx] = -.35; T[aEx] = -1.3; T[aEz] = -.9; T[HX] += -.1; T[HY] += .25 * sin(t * .4); T[sob] = .5; T[sorriso] = .2; },

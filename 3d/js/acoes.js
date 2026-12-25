@@ -2,9 +2,9 @@
 // em = pra que serve o móvel onde a opção aparece · serve = confere se aquele móvel em particular dá · quem = "adulto" ou "crianca" (vazio = todos) · nec = quanto rende
 // passos: ir (até a vaga de um móvel), irx (até um ponto do chão), faz (pose por tantos minutos do jogo), ev (acontece algo na casa)
 // Nenhuma receita sabe onde as coisas ficam: ela pergunta pra vida qual é a geladeira mais perto, a pia perto do fogão, a cadeira na frente do computador.
-import { temFruta, usoDe } from "./catalogo.js?v=7";
-import * as AP from "./apuros.js?v=7";
-import { reais } from "./precos.js?v=7";
+import { temFruta, usoDe } from "./catalogo.js?v=8";
+import * as AP from "./apuros.js?v=8";
+import { reais } from "./precos.js?v=8";
 
 export const NEC = [
   { id: "fome", nome: "Fome", cor: "#ef9f27", hora: -6.4, peso: 1.3 }, { id: "energia", nome: "Energia", cor: "#4a90e2", hora: -5.2, peso: 1.25 }, { id: "banheiro", nome: "Banheiro", cor: "#9b7be0", hora: -9.5, peso: 1.5 },
@@ -104,6 +104,9 @@ export const ACOES = {
   apagar: { nome: "Dormindo no chão", ic: "zzz", em: [], fora: 1, nec: {}, passos: () => [faz("deita", "dorme", 100, { energia: 24 }, { sono: 1, priv: 1, h: .02 })], sente: ["Dormi no chão duro", -9, 300] },
   vergonha: { nome: "Que vergonha", ic: "papel", em: [], fora: 1, nec: {}, passos: () => [faz("pe", "triste", 6)], sente: ["Que vergonha", -10, 240] },
   assistir: { nome: "Assistir", ic: "alianca", em: [], fora: 1, nec: {}, passos(v, p, a, q){ return v.plateia(p, q, faz); }, sente: ["Que cerimônia linda", 7, 300] },
+  festejar: { nome: "Comemorar o aniversário", ger: "Fazendo aniversário", ic: "bolo", em: ["eu"], fora: 1, nec: {}, some: (v, p) => !(v.e.ida && v.e.ida.hoje[p.id] != null), passos(v, p){
+    const m = !v.e.comida && v.mv.get(v.ondeServe(null)), b = m && v.beira(p, m); return [...(b ? [Object.assign(b, { item: "bolo" }), faz("pe", "pega", 1.5)] : []), { k: "ev", ev: "niver", m: b ? m.id : null }, faz("pe", "aceno", 34, { social: 20 }, { ate: "gente" }), faz("pe", "sopra", 2.6), { k: "ev", ev: "sopra" }, faz("pe", "surpresa", 1.4), { k: "ev", ev: "cresce" }, faz("pe", "viva", 6, { diversao: 40, social: 30 }, { festa: 1 })]; } },
+  parabens: { nome: "Cantar parabéns", ic: "nota", em: [], fora: 1, nec: {}, passos(v, p, a, q){ return v.plateia(p, q, faz); }, sente: ["Teve festa", 6, 300] },
   trazerbolo: { nome: "Deixar o bolo na mesa", ic: "bolo", em: [], fora: 1, nec: {}, passos(v, p){ const m = v.mv.get(v.ondeServe(null)), b = m && v.beira(p, m); return b && [Object.assign(b, { item: "bolo" }), faz("pe", "pega", 2), { k: "ev", ev: "bolo", m: m.id }]; } },
   pular: { nome: "Comemorar", ic: "estrela", em: ["eu"], nec: { diversao: 5 }, pref: .15, passos: () => [faz("pe", "viva", 2.4, { diversao: 5 })] }
 };
@@ -125,6 +128,7 @@ export const JUNTOS = {
   desculpa: { cat: "bem", nome: "Pedir desculpa", frase: "Pedir desculpa pra %", ic: "coracao", nec: { social: 10 }, am: 12, min: 6, perto: .8, sentado: 1, some: (v, p, q) => !v.magoa(p, q), sente: ["Fizemos as pazes", 6, 180] },
   convidarentrar: { cat: "bem", novo: 1, base: 0, nome: "Convidar pra entrar", frase: "Convidar % pra entrar", ic: "porta", nec: { social: 6 }, am: 2, min: 3, perto: .95, pref: 0, some: (v, p, q) => !v.rua || !p.mora || !v.rua.naRua(q) },
   morar: { cat: "bem", ad: 1, base: 0, nome: "Chamar pra morar com vocês", frase: "Chamar % pra morar com vocês", ic: "casinha", nec: { social: 10 }, am: 6, ro: 3, min: 6, perto: .8, sentado: 1, pref: 0, some: (v, p, q, R) => !v.rua || !p.nosso || q.nosso || (R.am < 35 && !R.casal), trava: (v, p, q) => v.rua.travaMorar(p, q), certeza: "% passa a fazer parte da família de vocês, e você vai poder comandar.", sim: "Chamar pra morar", sente: ["Casa nova, vida nova", 12, 900] },
+  adotar: { cat: "bem", ad: 1, base: 0, nome: "Adotar uma criança", frase: "Adotar uma criança com %", ic: "blocos", nec: { social: 14 }, am: 5, ro: 3, min: 7, perto: .8, sentado: 1, pref: 0, some: (v, p, q, R) => !v.rua || !R.casal || !p.nosso || !q.nosso, trava: (v, p, q) => v.rua.travaAdotar(p, q), certeza: "Uma criança chega hoje mesmo pra morar com vocês. Ela vai precisar de cama, escola e de um adulto por perto.", sim: "Adotar", sente: ["A família cresceu", 15, 1440] },
   pedirembora: { cat: "bem", novo: 1, base: 0, nome: "Pedir pra ir embora", frase: "Pedir pra % ir embora", ic: "saida", nec: {}, am: -1, min: 3, perto: .95, sentado: 1, pref: 0, some: (v, p, q) => !v.rua || !p.mora || !v.rua.deVisita(q) },
   // ---- romântico
   paquerar: { cat: "amor", amor: 1, base: .06, nome: "Paquerar", frase: "Paquerar %", ic: "piscada", nec: { social: 18, diversao: 14 }, am: 2, ro: 8, min: 6, perto: .74, sentado: 1, quer: gosto(.8), sente: ["Clima gostoso no ar", 5, 150] },

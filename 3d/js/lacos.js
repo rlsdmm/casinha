@@ -1,6 +1,6 @@
 // Casinha 3D · o que uma pessoa é da outra: parentesco, química e o nome que o laço ganha. Só contas, sem desenho e sem mexer em nada.
-import { hash, clamp } from "./base.js?v=7";
-import { DE_FORA } from "./vizinhos.js?v=7";
+import { hash, clamp } from "./base.js?v=8";
+import { DE_FORA } from "./vizinhos.js?v=8";
 
 export const par = (a, b) => a < b ? a + "|" + b : b + "|" + a;
 export const genero = f => f.g || (f.ap && f.ap.corpo === "m" ? "o" : "a"); // só pra concordar as palavras
@@ -16,8 +16,10 @@ export function parentesco(ficha, a, b){
   let m = null; for (const [x, n] of A) if (C.has(x)){ const k = [n, C.get(x)]; if (!m || k[0] + k[1] < m[0] + m[1]) m = k; } if (!m) return "";
   return m[0] === 1 && m[1] === 1 ? s("irmão", "irmã") : m[1] === 1 ? s("tio", "tia") : m[0] === 1 ? s("sobrinho", "sobrinha") : s("primo", "prima");
 }
+// um viu o outro criança, já sendo adulto (idades.js): vira amizade, nunca romance
+export const viuCrescer = (A, B) => !!(A && B) && ((A.viu || []).includes(B.id) || (B.viu || []).includes(A.id));
 // adultos sem parentesco: qualquer um pode gostar de qualquer um
-export const podeAmar = (ficha, a, b) => a !== b && ficha(a).idade === "adulto" && ficha(b).idade === "adulto" && !parentesco(ficha, a, b);
+export const podeAmar = (ficha, a, b) => a !== b && !viuCrescer(ficha(a), ficha(b)) && ficha(a).idade === "adulto" && ficha(b).idade === "adulto" && !parentesco(ficha, a, b);
 
 // ---- química: de -1 (não bate) a 1 (bate muito). A mesma dupla tem sempre a mesma
 const BRIGAM = [["organizado", "bagunceiro"], ["preguicoso", "aventureiro"], ["rabugento", "brincalhao"], ["rabugento", "sociavel"], ["ciumento", "paquerador"], ["timido", "fofoqueiro"], ["dorminhoco", "organizado"]];

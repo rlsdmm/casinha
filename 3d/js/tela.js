@@ -1,10 +1,12 @@
 // Casinha 3D · a tela por cima da casa: relógio, retratos, necessidades, fila, menus, avisos e ajustes. HTML comum, sem desenhar nada em 3D.
-import { I } from "./icones.js?v=7";
-import { NEC } from "./acoes.js?v=7";
-import { VELS, diaDaSemana } from "./vida.js?v=7";
-import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=7";
-import { reais } from "./precos.js?v=7";
-import { guardado, clamp } from "./base.js?v=7";
+import { I } from "./icones.js?v=8";
+import { NEC } from "./acoes.js?v=8";
+import { VELS, diaDaSemana } from "./vida.js?v=8";
+import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=8";
+import { reais } from "./precos.js?v=8";
+import { RITMOS } from "./idades.js?v=8";
+import { jeito } from "./rua.js?v=8";
+import { guardado, clamp } from "./base.js?v=8";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
@@ -32,7 +34,7 @@ export class Tela {
   }
   // um retrato pra cada um que mora aqui. Devolve se mudou (alguém veio morar junto)
   refaz(){
-    for (const [id, b] of this.baloes) if (!this.vida.de.has(id)){ b.e.remove(); this.baloes.delete(id); } const N = this.vida.daqui(), ids = N.map(p => p.id + (p.longe ? "-" : "")).join(); if (ids === this.ids) return false; this.ids = ids; const R = $("retratos"); R.textContent = ""; R.parentNode.classList.toggle("muitos", N.length > 3);
+    for (const [id, b] of this.baloes) if (!this.vida.de.has(id)){ b.e.remove(); this.baloes.delete(id); } const N = this.vida.daqui(), ids = N.map(p => p.id + (p.longe ? "-" : "") + p.idade[0] + (p.f.fase || "")).join(); if (ids === this.ids) return false; this.ids = ids; const R = $("retratos"); R.textContent = ""; R.parentNode.classList.toggle("muitos", N.length > 3);
     this.fichas = N.map(p => { const b = botao("retrato", PORTINHA + `<span class="faz"></span><span class="n"></span>`, "", () => this.o.escolhe(p.id, true)); b.querySelector(".n").textContent = p.nome; b.classList.toggle("longe", !!p.longe); R.append(b); return { p, b, porta: b.querySelector(".porta"), faz: b.querySelector(".faz"), cv: b.querySelector("canvas"), ic: undefined }; }); if (this.o.sala) this.pintaDois(); return true;
   }
   // jogando a dois: quem está aqui, e em qual retrato a outra pessoa está
@@ -47,8 +49,12 @@ export class Tela {
   }
   // alguém na porta: quem é, o que veio fazer, e a escolha. Se ninguém escolher, a família atende sozinha
   campainha(){
-    const R = this.vida.rua, F = this.vida.e.fogo, L = R && !F ? R.naPorta() : [], C = $("campainha"), k = F ? "fogo" + (F.bomb ? 1 : 0) + (this.vida.de.has("bombeira") ? 1 : 0) : L.map(p => p.id).join(); if (k === (this.tocou || "")) return; this.tocou = k; C.hidden = !k; C.classList.toggle("alerta", !!F); if (F) return this.incendio(C, F); if (!L.length) return; C.textContent = ""; const p = L[0], f = novo("div", "quemveio"); for (const q of L.slice(0, 2)){ const s = novo("span", "", PORTINHA); this.o.foto(q.id, s.querySelector("canvas")); f.append(s); }
+    const R = this.vida.rua, F = this.vida.e.fogo, L = R && !F ? R.naPorta() : [], C = $("campainha"), J = !F && !L.length && this.vida.e.ida && this.vida.e.ida.jeito, Q = J && Object.keys(J).find(id => this.vida.e.fam.includes(id)), k = Q ? "jeito" + Q : F ? "fogo" + (F.bomb ? 1 : 0) + (this.vida.de.has("bombeira") ? 1 : 0) : L.map(p => p.id).join(); if (k === (this.tocou || "")) return; this.tocou = k; C.hidden = !k; C.classList.toggle("alerta", !!F); C.classList.toggle("cresceu", !!Q); if (F) return this.incendio(C, F); if (Q) return this.cresceu(C, Q, J[Q]); if (!L.length) return; C.textContent = ""; const p = L[0], f = novo("div", "quemveio"); for (const q of L.slice(0, 2)){ const s = novo("span", "", PORTINHA); this.o.foto(q.id, s.querySelector("canvas")); f.append(s); }
     const t = novo("p"); t.textContent = junta(L.map(q => q.nome)) + R.motivo(p); const l = novo("div", "linha"); l.append(botao("cheio", "Mandar entrar", "", () => this.o.manda({ t: "porta", quem: p.id, abre: true })), botao("leve", "Agora não", "", () => this.o.manda({ t: "porta", quem: p.id, abre: false }))); C.append(f, t, l);
+  }
+  // quem cresceu ganha mais um jeito, e quem escolhe é o jogador. O cartão espera
+  cresceu(C, id, L){
+    C.textContent = ""; const f = novo("div", "quemveio"), s = novo("span", "", PORTINHA), t = novo("p"), l = novo("div", "linha"), F = this.vida.ficha(id); this.o.foto(id, s.querySelector("canvas")); f.append(s); t.textContent = F.nome + " cresceu! Que jeito pegou com a idade?"; for (const j of L) l.append(botao("leve", jeito(F, j), "", () => this.o.manda({ t: "jeito", p: id, v: j }))); C.append(f, t, l);
   }
   incendio(C, F){
     C.textContent = ""; const f = novo("div", "quemveio", I(F.bomb ? "capacete" : "fogo")), t = novo("p"), quem = () => this.vida.de.get(this.sel) || this.vida.nossos()[0]; t.textContent = this.vida.de.has("bombeira") ? "Os bombeiros chegaram e vão apagar tudo" : F.bomb ? "Os bombeiros já estão vindo" : "Tem fogo em casa!"; C.append(f, t); if (F.bomb) return;
@@ -84,6 +90,7 @@ export class Tela {
   menu(titulo, itens, x, y, o = {}){
     const M = $("menu"); this.abriu = performance.now(); M.textContent = ""; const h = novo("header"), t = novo("h2"), n = novo("div"); t.textContent = titulo; n.append(t); if (o.sub){ const p = novo("p"); p.textContent = o.sub; n.append(p); } h.append(n, botao("fecha", I("fecha"), "Fechar", () => this.fechaMenu())); M.append(h); const c = novo("div", "corpo"); M.append(c);
     if (o.laco){ const d = novo("div", "lacos"); for (const [nome, v, cor] of o.laco){ const am = nome === "Amizade", l = novo("div", "", `<span>${nome}</span><i class="${am ? "meio" : ""}" role="meter" aria-label="${nome}" aria-valuemin="${am ? -100 : 0}" aria-valuemax="100" aria-valuenow="${Math.round(v)}" style="--v:${clamp(Math.abs(v) / 100, 0, 1).toFixed(2)};--cor:${v < 0 ? "var(--ruim)" : cor}"${v < 0 ? " data-ruim" : ""}></i>`); d.append(l); } c.append(d); }
+    if (o.idade){ const p = novo("p", "jeito idade"); p.textContent = o.idade; c.append(p); }
     if (o.diz){ const p = novo("p", "jeito"); p.textContent = o.diz; c.append(p); }
     const lista = L => { const u = novo("ul"); for (const it of L){ const li = novo("li"), b = botao("", I(it.ic) + "<span></span>", "", () => { if (it.pode === false || performance.now() < this.abriu + 180) return; if (it.certeza) return certeza(it); this.fechaMenu(); it.fn(); }); b.querySelector("span").textContent = it.nome; if (it.pode === false){ b.setAttribute("aria-disabled", "true"); const s = novo("small"); s.textContent = it.motivo || "Agora não dá"; b.querySelector("span").append(s); } li.append(b); u.append(li); } return u; };
     // o que não tem volta pede uma confirmação ali mesmo
@@ -118,6 +125,7 @@ export class Tela {
     const ch = botao("chave", "<span>Eles decidem sozinhos<small>Quando ninguém manda, cada um segue a própria vontade.</small></span><i></i>", "", () => { o.manda({ t: "auto", v: !this.vida.e.auto }); liga(ch, "aria-checked", this.vida.e.auto); }); ch.setAttribute("role", "switch"); liga(ch, "aria-checked", this.vida.e.auto); A.querySelector(".mais").append(ch);
     const cd = botao("chave", "<span>Jogar com dinheiro<small></small></span><i></i>", "", () => { o.manda({ t: "dinheiro", v: !this.vida.e.din, g: 2000 }); setTimeout(pd, 40); setTimeout(pd, 900); }), pd = () => { liga(cd, "aria-checked", !!this.vida.e.din); poe(cd.querySelector("small"), this.vida.e.din ? "Tudo no Construir tem preço e os adultos podem trabalhar." : "Tudo é de graça. Ligando, vocês ficam com a casa e R$ 2.000 pra começar."); }; cd.setAttribute("role", "switch"); pd(); A.querySelector(".mais").append(cd);
     const ci = botao("chave", "<span>Imprevistos<small>De vez em quando algo quebra, vaza ou pega fogo. Ninguém se machuca.</small></span><i></i>", "", () => { o.manda({ t: "apuros", v: !!this.vida.e.calmo }); setTimeout(pi, 40); setTimeout(pi, 900); }), pi = () => liga(ci, "aria-checked", !this.vida.e.calmo); ci.setAttribute("role", "switch"); pi(); A.querySelector(".mais").append(ci);
+    const an = novo("div", "anos"), ga = novo("div", "grupo"), na = novo("p", "miudo"), DIZ = ["Ninguém envelhece.", "Criança cresce em 28 dias do jogo e adulto fica idoso em 84.", "Criança cresce em 14 dias do jogo e adulto fica idoso em 42.", "Criança cresce em 7 dias do jogo e adulto fica idoso em 21."], pa = () => { const r = this.vida.e.ida ? this.vida.e.ida.r : 2; for (const b of ga.children) liga(b, "aria-pressed", +b.dataset.r === r); na.textContent = DIZ[r] + (r ? " Ninguém morre." : ""); }; ga.setAttribute("role", "group"); liga(ga, "aria-label", "Passar dos anos"); for (const [r, nome] of RITMOS){ const b = botao("", nome, "", () => { o.manda({ t: "ritmo", v: r }); setTimeout(pa, 40); setTimeout(pa, 900); }); b.dataset.r = r; ga.append(b); } const ha = novo("h3"); ha.textContent = "Passar dos anos"; an.append(ha, ga, na); pa(); A.querySelector(".mais").append(an);
     const f = A.querySelector(".fim"), re = () => { f.textContent = ""; if (!(o.sala && o.sala())) f.append(botao("leve", "Começar a família de novo", "", () => { f.textContent = ""; const p = novo("p"); p.textContent = "Isso apaga o que essa família viveu neste aparelho. A casa fica guardada. O jogo de vocês dois não muda em nada."; const n = novo("div", "linha"); n.append(botao("cheio", "Apagar e recomeçar", "", () => o.recomeca()), botao("leve", "Deixa assim", "", re)); f.append(p, n); })); const c = novo("p", "miudo"); c.style.marginTop = "12px"; c.textContent = "Tudo desenhado pra esse jogo. Usa a biblioteca three.js (licença MIT) e a letra Rubik (licença OFL)."; f.append(c); }; re();
     if (!A.open){ try { A.showModal(); } catch (e){ A.setAttribute("open", ""); } } A.scrollTop = 0;
   }

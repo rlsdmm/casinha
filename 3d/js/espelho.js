@@ -2,8 +2,9 @@
 //  · Retrato (lado de quem simula) junta só o que mudou desde o último; tudo = o retrato inteiro, pra quem acabou de chegar
 //  · aplica (lado de quem olha) põe o que chegou na Vida de lá. Entre um retrato e outro, anda() leva cada um devagar até o lugar
 //  · o que é ligação vira nome: pessoa {$p}, lugar de um móvel {$o}, par {$r}. Função não viaja. Contador (t, ini) vai junto quando algo muda, mas sozinho não conta como mudança
-import { difAng, clamp } from "./base.js?v=7";
-import { chao } from "./planta.js?v=7";
+import { troca } from "./idades.js?v=8";
+import { difAng, clamp } from "./base.js?v=8";
+import { chao } from "./planta.js?v=8";
 
 const LISO = ["x", "z", "ry", "y"], CAMPOS = ["vel", "k", "tranca", "pose", "gesto", "item", "olha", "com", "dormindo", "sobe", "some", "esc", "mora", "usa", "para", "vaga", "desliza", "balao", "faz", "acao", "passos", "par", "i"];
 const CONTA = new Set(["t", "ini", "ate"]), num = v => Math.round(v * 100) / 100;
@@ -52,7 +53,7 @@ export class Espelho {
   }
   aplica(q, seg = .2){
     const v = this.v, e = v.e; if (seg > .05) this.ritmo += (clamp(seg, .1, .8) - this.ritmo) * .2;
-    if (q.e) for (const c in q.e) e[c] = q.e[c]; if (q.fic) Object.assign(e.fic, q.fic); if (q.rel) Object.assign(e.rel, q.rel); if (q.rua) for (const c in q.rua) e.rua[c] = q.rua[c]; if (v.rua) v.rua.r = e.rua;
+    if (q.e) for (const c in q.e) e[c] = q.e[c]; if (q.fic){ Object.assign(e.fic, q.fic); for (const id in q.fic) if (v.de.has(id) || e.fam.includes(id)) troca(v, id); } if (q.rel) Object.assign(e.rel, q.rel); if (q.rua) for (const c in q.rua) e.rua[c] = q.rua[c]; if (v.rua) v.rua.r = e.rua;
     if (q.p) for (const id in q.p){ const s = e.p[id] || (e.p[id] = { x: 0, z: 0, ry: 0, nec: {}, fila: [], sent: [], ult: {} }), n = q.p[id]; for (const c in n) if (c === "nec") Object.assign(s.nec, n.nec); else { s[c] = n[c]; if (c === "fora") v.versao++; } }
     if (q.ids){ const quer = new Set(q.ids); for (const p of [...v.gente]) if (!quer.has(p.id)){ v.gente.splice(v.gente.indexOf(p), 1); v.de.delete(p.id); this.alvo.delete(p.id); v.versao++; } for (const id of q.ids) if (!v.de.has(id) && e.p[id] && v.ficha(id)) v.poeGente(id).mudou = 1; v.gente.sort((a, b) => q.ids.indexOf(a.id) - q.ids.indexOf(b.id)); for (const p of v.gente){ const nosso = e.fam.includes(p.id); if (nosso !== p.nosso){ p.nosso = nosso; v.versao++; } } }
     if (q.tem) for (const id in e.p) if (!q.tem.includes(id) && !v.de.has(id)) delete e.p[id]; if (q.tudo) this.alvo.clear();

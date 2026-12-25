@@ -2,9 +2,9 @@
 //  · e.trab[id] = { c: profissão, n: nível, d: desempenho (0 a 100), de: primeiro dia, falta: dia em que não vai } · e.p[id].fora = { k: "trab" ou "escola", ate, de } enquanto está fora de casa
 //  · quem trabalha sai a pé pela calçada, some na ponta e volta do mesmo jeito. Só existe com dinheiro ligado (e.din)
 //  · criança nunca fica sozinha em casa: o emprego que deixaria isso acontecer nem pode ser aceito, e na dúvida o adulto fica
-import { genero } from "./lacos.js?v=7";
-import { reais } from "./precos.js?v=7";
-import { clamp, hash } from "./base.js?v=7";
+import { genero } from "./lacos.js?v=8";
+import { reais } from "./precos.js?v=8";
+import { clamp, hash } from "./base.js?v=8";
 
 const DIA = 1440, ESCOLA = [7.6, 12], BUSCAR = 18.5, TURNO_EXTRA = 25, ANDANDO = .25;
 const g = (o, a) => [o, a], j = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
@@ -70,7 +70,7 @@ const lado = (v, id) => { const t = v.e.trab[id]; return crianca(v, id) ? 1 : ha
 function sai(R, p, t){ const v = R.v; R.solta(p); p.s.fila = p.par ? p.s.fila : []; const c = R.ponta(lado(v, p.id), p.i % 3) || [6.5, 12.5]; p.s.pl = { k: "trab", x: c[0], z: c[1], n: 0, lim: Math.round(v.e.min + 45) }; p.cam = null; v.pensa(p, p.idade === "crianca" ? "livro" : "relogio", 2.5); }
 // saiu de cena
 export function partiu(R, id){
-  const v = R.v, e = v.e, s = e.p[id], d = diaDe(e.min), t = turnoDe(v, id, d), cr = crianca(v, id), p = v.de.get(id); if (p){ p.s.pl = null; v.salva(); v.tiraGente(id, true); } delete s.pl; s.vaga = null; s.fila = []; s.foiDia = d; if (!t) return; const T = e.trab[id];
+  const v = R.v, e = v.e, s = e.p[id], d = diaDe(e.min), t = turnoDe(v, id, d), cr = crianca(v, id), p = v.de.get(id); if (!t){ if (p) desiste(v, p); return; } if (p){ p.s.pl = null; v.salva(); v.tiraGente(id, true); } delete s.pl; s.vaga = null; s.fila = []; s.foiDia = d; const T = e.trab[id];
   s.fora = { k: cr ? "escola" : "trab", de: Math.round(e.min), ate: d * DIA + t[1] * 60, h: p ? Math.round(v.humor(p)) : 55 }; if (T) T.foi = d;
 }
 // de agora até a hora de buscar, vai ter sempre um adulto em casa? Se um sai antes de o outro chegar, a criança fica no turno da tarde

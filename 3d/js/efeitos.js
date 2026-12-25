@@ -1,20 +1,21 @@
 // Casinha 3D · o que aparece e some: quem está escolhido, coberta de quem dorme, comida servida, vapor, notas, corações e água.
 // Nada aqui sabe como é a casa: olha quem está fazendo o quê e em que móvel. Quando a casa muda, refaz() troca as cobertas de lugar.
-import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=7";
-import { Molde, claro, mesclar } from "./formas.js?v=7";
-import { material } from "./materiais.js?v=7";
-import { PAD } from "./padroes.js?v=7";
-import { CAT, medida, usoDe } from "./catalogo.js?v=7";
-import { P, nivel, lugar } from "./planta.js?v=7";
-import { BRIGA } from "./acoes.js?v=7";
-import { Desastres } from "./desastres.js?v=7";
-import { paleta } from "./tintas.js?v=7";
-import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=7";
+import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=8";
+import { Molde, claro, mesclar } from "./formas.js?v=8";
+import { material } from "./materiais.js?v=8";
+import { PAD } from "./padroes.js?v=8";
+import { CAT, medida, usoDe } from "./catalogo.js?v=8";
+import { P, nivel, lugar } from "./planta.js?v=8";
+import { BRIGA } from "./acoes.js?v=8";
+import { Desastres } from "./desastres.js?v=8";
+import { paleta } from "./tintas.js?v=8";
+import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=8";
 
 function figura(fn){ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); fn(g); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
 const FIG_CORA = (g, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(32, 56); g.bezierCurveTo(-4, 32, 8, 4, 32, 20); g.bezierCurveTo(56, 4, 68, 32, 32, 56); g.fill(); };
 // + e -, com beirada branca pra ler em cima de qualquer cor
 const FIG_SINAL = (g, c, mais) => { g.lineCap = "round"; for (const [cor, w] of [["#ffffff", 25], [c, 14]]){ g.strokeStyle = cor; g.lineWidth = w; g.beginPath(); g.moveTo(16, 32); g.lineTo(48, 32); if (mais){ g.moveTo(32, 16); g.lineTo(32, 48); } g.stroke(); } };
+const FIG_PAPEL = (g, c) => { g.fillStyle = c; g.save(); g.translate(32, 32); g.rotate(.5); g.fillRect(-20, -12, 40, 24); g.restore(); };
 const FIG = {
   mais: g => FIG_SINAL(g, "#1f9d68", 1), menos: g => FIG_SINAL(g, "#d8402f", 0),
   partido: g => { FIG_CORA(g, "#8c7aa6"); g.strokeStyle = "#ffffff"; g.lineWidth = 5; g.lineJoin = "round"; g.beginPath(); g.moveTo(33, 14); g.lineTo(25, 27); g.lineTo(38, 36); g.lineTo(31, 58); g.stroke(); },
@@ -29,7 +30,7 @@ const FIG = {
   placa: g => { g.fillStyle = "#fffaf2"; g.strokeStyle = "#ef7f6d"; g.lineWidth = 5; g.beginPath(); g.arc(32, 32, 27, 0, 7); g.fill(); g.stroke(); g.save(); g.translate(32, 32); g.rotate(.78); g.fillStyle = g.strokeStyle = "#3d2a5c"; g.fillRect(-4, -8, 8, 27); g.beginPath(); g.arc(0, -12, 11, 0, 7); g.fill(); g.beginPath(); g.arc(0, 18, 4, 0, 7); g.fill(); g.fillStyle = "#fffaf2"; g.fillRect(-4, -25, 8, 13); g.restore(); },
   poeira: g => { g.fillStyle = "#efe2d0"; g.beginPath(); g.arc(32, 32, 26, 0, 7); g.fill(); },
   vapor: g => { const r = g.createRadialGradient(32, 32, 2, 32, 32, 30); r.addColorStop(0, "rgba(255,255,255,.75)"); r.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); },
-  coracao: g => FIG_CORA(g, "#f0447c"),
+  coracao: g => FIG_CORA(g, "#f0447c"), papel0: g => FIG_PAPEL(g, "#ef5f6a"), papel1: g => FIG_PAPEL(g, "#ffc233"), papel2: g => FIG_PAPEL(g, "#5fc4b5"), papel3: g => FIG_PAPEL(g, "#8d74c4"),
   nota: g => { g.fillStyle = g.strokeStyle = "#7a5cc0"; g.lineWidth = 6; g.lineJoin = "round"; g.beginPath(); g.moveTo(24, 48); g.lineTo(24, 14); g.lineTo(50, 8); g.lineTo(50, 42); g.stroke(); g.beginPath(); g.moveTo(24, 14); g.lineTo(50, 8); g.lineTo(50, 18); g.lineTo(24, 24); g.fill(); for (const [x, y] of [[16, 49], [42, 43]]){ g.beginPath(); g.ellipse(x, y, 10, 8, -.3, 0, 7); g.fill(); } },
   gota: g => { g.fillStyle = "#8fd0f5"; g.beginPath(); g.moveTo(32, 6); g.bezierCurveTo(52, 32, 52, 56, 32, 58); g.bezierCurveTo(12, 56, 12, 32, 32, 6); g.fill(); }
 };
@@ -44,6 +45,8 @@ const bolo = n => m => {
   m.superficie((u, v) => [Math.sin(u * A) * (R + .004) * v, y + .103, Math.cos(u * A) * (R + .004) * v], Math.max(4, n * 4), 1, "#f8abbd", { meio: [0, -2, 0], ao: 0 });
   for (let i = 0; i < n; i++){ const a = (i + .5) / 8 * TAU; m.bola(.018, .019, .018, Math.sin(a) * .09, y + .117, Math.cos(a) * .09, "#d9402f", { nu: 8, nv: 6 }); }
 };
+// as velas de aniversário, no meio do bolo
+const velas = n => m => { bolo(n)(m); for (let i = 0; i < 5; i++){ const a = i / 5 * TAU, x = Math.sin(a) * .045, z = Math.cos(a) * .045; m.cilindro(.006, .006, .06, x, .113, z, ["#5fc4b5", "#ffc233", "#8d74c4", "#ef7f6d", "#8fd0f0"][i], { n: 7, r: .001 }); m.bola(.009, .016, .009, x, .19, z, "#ffb03c", { nu: 7, nv: 5, ao: 0 }); } };
 const COMIDA = {
   fatia: m => { prato(m); m.em(.0, .012, -.045, k => { const A = TAU / 8; for (const [a, b, c] of [[0, .034, "#dfa463"], [.034, .043, "#fff3e0"], [.043, .076, "#dfa463"], [.076, .09, "#f59bb0"]]){ k.superficie((u, v) => [Math.sin((u - .5) * A) * .125, mist(a, b, v), Math.cos((u - .5) * A) * .125], 4, 1, c, { meio: [0, (a + b) / 2, 0], ao: 0 }); for (const s of [-1, 1]){ const w = s * A / 2, x = Math.sin(w) * .125, z = Math.cos(w) * .125, N = [Math.cos(w) * s, 0, -Math.sin(w) * s]; k.poe([0, a, 0, x, a, z, x, b, z, 0, b, 0], [...N, ...N, ...N, ...N], [0, 1, 2, 0, 2, 3], c, { ao: 0 }); } } k.superficie((u, v) => [Math.sin((u - .5) * A) * .125 * v, .09, Math.cos((u - .5) * A) * .125 * v], 4, 1, "#f8abbd", { meio: [0, -2, 0], ao: 0 }); k.bola(.015, .016, .015, 0, .103, .088, "#d9402f", { nu: 7, nv: 5 }); }, .5); },
   prato: m => { prato(m); m.bola(.034, .024, .034, -.03, .022, 0, "#f2b441", { nu: 8, nv: 5 }); m.bola(.03, .026, .028, .03, .02, .02, "#8fc45a", { nu: 8, nv: 5 }); m.bola(.028, .02, .032, .012, .022, -.038, "#c9694f", { nu: 8, nv: 5 }); },
@@ -100,10 +103,13 @@ export class Efeitos {
     me.position.set(mv.x, mv.y + g.h - .015, mv.z); me.rotation.y = mv.ry; this.cobertas.push({ me, k: k0, so: !casal, alta: 1, chave: mv.id + ":" + v });
   }
   solta(tipo, x, y, z, o = {}){ const p = this.parts.find(q => q.t >= q.dur); if (!p) return; Object.assign(p, { t: 0, dur: 1.6, x, y, z, vx: 0, vy: .4, vz: 0, s0: .16, s1: .34, op: .55, g: 0, esp: 0 }, o); p.s.material.map = this.tex[tipo]; p.s.visible = !p.esp; }
+  // chuva de papel picado em volta de quem acabou de mudar de idade
+  papel(x, y, z, o){ this.solta("papel" + Math.floor(Math.random() * 4), x, y, z, Object.assign({ g: 2.6, s0: .075, s1: .06, op: 1, dur: 1.7 }, o)); }
+  festa(p){ const r = Math.random; for (let i = 0; i < 26; i++){ const a = r() * TAU, k = .5 + r() * 1.1; this.papel(p.x + Math.sin(a) * .15, (p.y || 0) + .7 + r() * .7, p.z + Math.cos(a) * .15, { vx: Math.sin(a) * k, vz: Math.cos(a) * k, vy: 1 + r() * 1.5 }); } }
   aCada(k, cada, dt, fn){ this.rel[k] = (this.rel[k] || 0) + dt; if (this.rel[k] > cada){ this.rel[k] = 0; fn(); } }
   // a travessa: no meio do tampo, desviando do que já está em cima
   mesaPosta(vida){
-    const c = vida.e.comida, M = c && c.n > 0 && vida.comidaEm(), J = this.jantar, qual = M && (c.bolo ? "bolo" + clamp(c.n, 1, 8) : c.churras ? "churras" : "jantar"); for (const k in J) J[k].visible = false; if (M && !J[qual]) J[qual] = this.malha(bolo(clamp(c.n, 1, 8))); const me = M && J[qual]; this.quente = null; if (!M) return; const T = CAT[M.t].topo, [, , h] = medida(M), y = nivel(M.x, M.z) + (T ? T[0] : h); this.quente = [M.x, y + .14, M.z]; if (!T) return; // ficou na panela
+    const c = vida.e.comida, M = c && c.n > 0 && vida.comidaEm(), J = this.jantar, qual = M && (c.bolo ? (c.velas ? "velas" : "bolo") + clamp(c.n, 1, 8) : c.churras ? "churras" : "jantar"); for (const k in J) J[k].visible = false; if (M && !J[qual]) J[qual] = this.malha((c.velas ? velas : bolo)(clamp(c.n, 1, 8))); const me = M && J[qual]; this.quente = null; if (!M) return; const T = CAT[M.t].topo, [, , h] = medida(M), y = nivel(M.x, M.z) + (T ? T[0] : h); this.quente = [M.x, y + .14, M.z]; if (!T) return; // ficou na panela
     const cima = P.moveis.filter(m => m.sobre === M.id); const k = clamp(Math.min(T[1] / .85, T[2] / .5), .55, 1), px = c.bolo ? .08 + .17 * k : T[1] * .22, pz = c.bolo ? px : T[2] * .2, cantos = [[px, 0], [-px, 0], [0, pz], [0, -pz]]; if (!c.bolo || !CAT[M.t].meio) cantos.unshift([0, 0]); // o bolo não atravessa o vasinho nem o pé do guarda-sol
     let b = [0, 0], mb = -1; for (const q of cantos){ const [x, z] = paraMundo(M, q[0], q[1]), d = Math.min(.5, ...cima.map(m => Math.hypot(m.x - x, m.z - z))) - Math.hypot(...q) * .1; if (d > mb){ mb = d; b = [x, z]; } }
     me.position.set(b[0], y + .008, b[1]); me.rotation.y = M.ry; me.scale.setScalar(k); me.visible = true; if (!c.bolo) this.quente = [b[0], y + .16, b[1]]; else this.quente = null;
@@ -122,6 +128,7 @@ export class Efeitos {
       if (f.fumaca && mv) this.aCada("f" + k, .32, dt, () => this.solta("vapor", mv.x + (r() - .5) * .2, mv.y + 1.12, mv.z, { vy: .42, vx: (r() - .5) * .1 }));
       if (f.banho && mv) this.aCada("b" + k, .26, dt, () => this.solta("vapor", mv.x + (r() - .5) * .6, mv.y + 1.45, mv.z + (r() - .5) * .5, { s0: .25, s1: .6, dur: 2, vy: .3 }));
       if (f.vapor && mv) this.aCada("v" + k, .5, dt, () => { const [x, z] = paraMundo(mv, (r() - .5) * 1.1, (r() - .5) * .4); this.solta("vapor", x, mv.y + .72, z, { s0: .16, s1: .42, dur: 2.2, vy: .22, op: .4 }); });
+      if (f.festa) this.aCada("pp" + k, .07, dt, () => this.papel(g.x + (r() - .5) * 1.7, g.y + 2.4 + r() * .3, g.z + (r() - .5) * 1.7, { vx: (r() - .5) * .3, vz: (r() - .5) * .3, vy: -.3, g: .5, dur: 2.2 }));
       if (f.musica) this.aCada("n" + k, .62, dt, () => { const m = f.musica === "eu" ? null : vida.mv.get(f.musica); this.nota(m ? m.x : g.x, m ? m.y + (usoDe(m) === "piano" ? 1.3 : 1.12) : g.y + 1.15, m ? m.z : g.z); });
       if (f.respinga) this.aCada("r" + k, .11, dt, () => { const a = r() * TAU; this.solta("gota", g.x + Math.sin(a) * .34, g.y + .34, g.z + Math.cos(a) * .34, { s0: .05, s1: .04, op: .95, vy: 1.3 + r() * .7, g: 6, dur: .55, vx: Math.sin(a) * .7, vz: Math.cos(a) * .7 }); });
       if (g.gesto === "rega" && g.item === "regador") this.aCada("a" + k, .07, dt, () => { const a = g.ry + Math.sin(t * .9) * .14, d = g.idade === "crianca" ? .42 : .52; this.solta("gota", g.x + Math.sin(a) * d + (r() - .5) * .08, g.y + (g.idade === "crianca" ? .4 : .66), g.z + Math.cos(a) * d + (r() - .5) * .08, { s0: .055, s1: .045, op: .95, vy: .2, g: 5, dur: .42, vx: Math.sin(a) * .5, vz: Math.cos(a) * .5 }); });

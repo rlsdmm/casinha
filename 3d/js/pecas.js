@@ -1,9 +1,9 @@
 // Casinha 3D · o desenho de cada móvel, todo feito de massinha (formas.js). x pro lado, y pra cima, z pra frente.
 // C é a paleta da vez (tintas.js): trocar a cor de um móvel é só desenhar de novo com outra paleta.
-import { Molde, mesclar, escuro, claro } from "./formas.js?v=7";
-import { PAD } from "./padroes.js?v=7";
-import { C, VIVAS } from "./tintas.js?v=7";
-import { TAU, sorteio, hash } from "./base.js?v=7";
+import { Molde, mesclar, escuro, claro } from "./formas.js?v=8";
+import { PAD } from "./padroes.js?v=8";
+import { C, VIVAS } from "./tintas.js?v=8";
+import { TAU, sorteio, hash } from "./base.js?v=8";
 
 export const pes = (m, w, d, h, r, c, y = 0, o = {}) => { for (const a of [-1, 1]) for (const b of [-1, 1]) m.cilindro(r * .72, r, h, a * w / 2, y, b * d / 2, c, Object.assign({ n: 8, r: .006 }, o)); };
 // bacia: só a parte de dentro
