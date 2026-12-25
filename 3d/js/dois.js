@@ -17,37 +17,38 @@ const guardaSala = s => guardado.grava("dois", JSON.stringify(s));
 const doLink = () => { const m = /[#&]d=([a-z0-9]+)/.exec(location.hash); return m && ehCodigo(m[1]) ? m[1] : null; };
 const endereco = cod => location.href.split("#")[0] + (cod ? "#d=" + cod : "");
 const noLink = cod => { try { history.replaceState(null, "", endereco(cod)); } catch (e){} };
-const recarrega = () => location.reload();
+const recarrega = () => location.reload(), marca = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8), lembra = s => s ? [s.cod, ...(s.antes || [])].slice(0, 5) : [];
 
 // antes de montar a casa: tem convite no link? este aparelho já joga numa casa a dois? Devolve null pra jogar sozinho
 export async function abreDois(diz){
-  const cod = doLink(); let s = salaGuardada(); if (cod && !(s && s.ativo && s.cod === cod)){
-    const r = await janelaEntrada({ nome: s && s.nome || "", quem: async () => { const { sala } = await liga(cod), q = (await espera(sala.child("quem").once("value"), 15)).val(); return q && limpo(q.nome); } }); if (!r){ noLink(null); if (!s || !s.ativo) return null; } else { s = { cod, nome: limpo(r.nome), ativo: true }; guardaSala(s); }
+  const cod = doLink(), tinha = salaGuardada(); let s = tinha; addEventListener("hashchange", () => { const c = doLink(), a = salaGuardada(); if (c && !(guardado.sala && a && a.cod === c)) recarrega(); }); if (cod && !(s && s.ativo && s.cod === cod)){
+    const r = await janelaEntrada({ nome: s && s.nome || "", quem: async () => { const { sala } = await liga(cod), q = (await espera(sala.child("quem").once("value"), 15)).val(); return q && limpo(q.nome); } }); if (!r){ noLink(null); if (!s || !s.ativo) return null; } else { s = tinha && tinha.cod === cod ? Object.assign({}, tinha, { nome: limpo(r.nome), ativo: true }) : { cod, nome: limpo(r.nome), ativo: true, antes: lembra(tinha) }; }
   }
   if (!s || !s.ativo) return null; noLink(s.cod);
   for (;;){
     diz("Abrindo a casa de vocês dois…"); let erro = "internet"; try {
       const F = await liga(s.cod), [f, c] = (await espera(Promise.all([F.sala.child("familia").once("value"), F.sala.child("casa").once("value")]), 15)).map(x => x.val()); if (f && f.t && c && c.t){
-        guardado.sala = true; const minha = +guardado.le("dois-v") || 0, daqui = guardado.le("dois-qual") === s.cod && minha > f.v && guardado.le("familia"); if (!daqui) guardado.grava("familia", f.t); guardado.grava("casa", c.t); guardado.grava("dois-qual", s.cod); return new Dois(s, F, daqui ? minha : f.v, c.n || 0);
+        guardaSala(s); // só agora: um link errado não toma o lugar da casa a dois que este aparelho já tinha
+        guardado.sala = true; const minha = +guardado.le("dois-v") || 0, daqui = guardado.le("dois-qual") === s.cod && minha > f.v && guardado.le("familia"); if (!daqui) guardado.grava("familia", f.t); guardado.grava("casa", c.t); guardado.grava("dois-qual", s.cod); return new Dois(s, F, daqui ? minha : f.v, f.k || null, c.k || null);
       } erro = "vazia";
     } catch (e){ console.warn("casa a dois não abriu", e); if (/permission/i.test(e && (e.code || e.message) || "")) erro = "fechada"; }
-    if (await janelaSemSala(erro) === "sozinho"){ guardaSala(Object.assign(s, { ativo: false })); noLink(null); return null; }
+    if (await janelaSemSala(erro) === "sozinho"){ if (tinha) guardaSala(Object.assign(tinha, { ativo: false })); noLink(null); return null; }
   }
 }
 // a partir da casa que está aberta aqui: cria a sala com uma cópia dela e reabre o jogo lá
 export async function convida(G, nome){
-  const cod = codigoNovo(), F = await liga(cod); nome = limpo(nome); await espera(F.sala.set({ quem: { nome }, em: F.agora, familia: { v: 1, t: G.vida.salva() }, casa: { n: 1, t: G.nossa || serializa() } }), 15); const s = salaGuardada(); guardaSala({ cod, nome, ativo: true, novo: 1, antes: s ? [s.cod, ...(s.antes || [])].slice(0, 5) : [] }); noLink(cod); recarrega();
+  const cod = codigoNovo(), F = await liga(cod); nome = limpo(nome); await espera(F.sala.set({ quem: { nome }, em: F.agora, familia: { v: 1, k: marca(), t: G.vida.salva() }, casa: { k: marca(), t: G.nossa || serializa() } }), 15); const s = salaGuardada(); guardaSala({ cod, nome, ativo: true, novo: 1, antes: lembra(s) }); noLink(cod); recarrega();
 }
 export function abreJanela(G){ if (G.dois) return G.dois.janela(); const s = salaGuardada(); janelaConvite({ nome: s ? s.nome : "", tem: !!s, cria: n => convida(G, n), volta: () => { guardaSala(Object.assign(s, { ativo: true })); noLink(s.cod); recarrega(); } }); }
 
 export class Dois {
-  constructor(s, F, v, casaN){ this.s = s; this.nome = s.nome; this.F = F; this.R = F.sala; this.eu = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); this.v = this.sei = v; this.casaN = casaN; this.papel = null; this.vez = undefined; this.gente = {}; this.fila = []; this.av = []; this.si = []; this.lig = true; this.caiu = 0; this.lugar = null; this.n = 0; this.pronto = false; this.tempo = 0; this.ouviu = agora(); }
+  constructor(s, F, v, k, casaK){ this.s = s; this.nome = s.nome; this.F = F; this.R = F.sala; this.eu = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); this.v = this.sei = v; this.k = k; this.casaK = casaK; this.papel = null; this.vez = undefined; this.gente = {}; this.fila = []; this.av = []; this.si = []; this.lig = true; this.caiu = 0; this.lugar = null; this.n = 0; this.pronto = false; this.tempo = 0; this.ouviu = agora(); }
   get dono(){ return this.papel === "dono"; } get convidado(){ return this.papel === "convidado"; }
   outros(){ return Object.keys(this.gente).filter(k => k !== this.eu && this.gente[k] && this.gente[k].on).map(k => Object.assign({ id: k }, this.gente[k])); }
   // o = { monta, salva, aviso, emObra, saiObra, pinta }
   comeca(G, o){
     this.G = G; this.o = o; G.vida.travado = true; const { R, F } = this, erro = e => { console.warn("a dois", e); if (!this.barrado){ this.barrado = true; o.aviso("raio", "A casa de vocês dois não está respondendo"); } };
-    F.db.ref(".info/connected").on("value", s => { const l = !!s.val(); if (l === this.lig && this.entrou) return; this.lig = l; if (l){ this.caiu = 0; this.entra(); if (this.entrou) this.resolve(); this.entrou = true; } else if (this.entrou){ this.caiu = agora(); } this.o.pinta(); });
+    F.db.ref(".info/connected").on("value", s => { const l = !!s.val(); if (l === this.lig && this.entrou) return; this.lig = l; if (l){ this.caiu = 0; this.ouviu = agora(); this.entra(); if (this.entrou) this.resolve(); this.entrou = true; } else if (this.entrou){ this.caiu = agora(); } this.o.pinta(); });
     R.child("familia/v").on("value", s => { this.v = s.val() || 0; if (this.convidado && this.pronto) this.sei = Math.max(this.sei, this.v); }, erro);
     R.child("casa").on("value", s => this.veioCasa(s.val()), erro); R.child("obra").on("value", s => this.mudouObra(s.val()), erro); R.child("gente").on("value", s => this.mudouGente(s.val() || {}), erro); R.child("vez").on("value", s => { this.vez = s.val(); this.resolve(); }, erro);
     document.addEventListener("visibilitychange", () => document.hidden ? this.some() : this.volta()); addEventListener("pagehide", () => { this.some(); this.R.child("gente/" + this.eu).remove(); }); addEventListener("pageshow", e => { if (e.persisted) recarrega(); });
@@ -56,20 +57,21 @@ export class Dois {
   entra(){ const g = this.R.child("gente/" + this.eu); g.onDisconnect().remove(); g.set({ nome: this.nome, on: !document.hidden, sel: this.G.sel || null, ver: VERSAO, em: this.F.agora }); if (this.dono) this.R.child("vez").onDisconnect().remove(); if (this.minhaObra) this.R.child("obra").onDisconnect().remove(); }
 
   // ---- de quem é a vez
-  resolve(){ if (!this.lig || document.hidden || this.vez === undefined || this.tentando || this.velho) return; if (!this.vez) this.tenta(null); else if (this.vez.id === this.eu){ if (!this.dono) this.tenta(null); } else if (!this.convidado) this.viraConvidado(); }
+  resolve(){ if (!this.lig || this.fora || document.hidden || this.vez === undefined || this.tentando || this.velho) return; if (!this.vez) this.tenta(null); else if (this.vez.id === this.eu){ if (!this.dono) this.tenta(null); } else if (!this.convidado) this.viraConvidado(); }
   async tenta(antigo){
-    if (this.tentando) return; this.tentando = true; let ok = false; try { const r = await this.R.child("vez").transaction(c => !c || c.id === antigo || c.id === this.eu ? { id: this.eu, em: this.F.agora } : undefined, undefined, false); ok = r.committed && !document.hidden; if (ok){ const v = (await this.R.child("familia/v").once("value")).val() || 0; if (v > this.sei){ this.velho = true; return recarrega(); } } } catch (e){ console.warn("a vez", e); } finally { this.tentando = false; } // guardaram coisa mais nova enquanto este aparelho estava fora: abre de novo, já com ela
-    if (ok && !document.hidden) this.viraDono(); else if (ok) this.R.child("vez").remove(); else setTimeout(() => this.resolve(), 400);
+    if (this.tentando) return; this.tentando = true; let ok = false; try { const r = await this.R.child("vez").transaction(c => !c || c.id === antigo || c.id === this.eu ? { id: this.eu, em: this.F.agora } : undefined, undefined, false); ok = r.committed; if (ok && !this.fora){ const [v, k] = (await Promise.all(["v", "k"].map(x => this.R.child("familia/" + x).once("value")))).map(x => x.val()); this.k = k; if (v > this.sei){ this.velho = true; return recarrega(); } } } catch (e){ console.warn("a vez", e); } finally { this.tentando = false; } // guardaram coisa mais nova enquanto este aparelho estava fora: abre de novo, já com ela
+    if (ok && !this.fora) this.viraDono(); else if (ok) this.R.child("vez").transaction(c => c && c.id === this.eu ? null : undefined, undefined, false); else setTimeout(() => this.resolve(), 400);
   }
   viraDono(){
     if (this.dono) return; const { G, R } = this, v = G.vida; this.calaVivo(); this.papel = "dono"; R.child("vez").onDisconnect().remove(); if (v.longe){ v.assume(); if (!this.indo) v.pede = null; } this.ret = new Retrato(v); this.quer = true; this.n = Math.floor(Math.random() * 1e6); this.fila.length = 0;
+    this.perto = R.child("familia"); this.perto.on("value", () => {}); // com a última versão à mão, guardar é uma mensagem só
     R.child("ordens").remove(); this.ouve = R.child("ordens"); this.ouve.on("child_added", s => { const o = s.val(); s.ref.remove(); if (o && this.dono && o.por !== this.eu) try { this.ordem(JSON.parse(o.c)); } catch (e){ console.warn("ordem", e); } }); this.o.salva(); this.o.pinta();
   }
   viraConvidado(){
     const { G, R } = this, v = G.vida; this.largaDono(); this.papel = "convidado"; this.pronto = false; this.fila.length = 0; this.ouviu = agora(); this.esp = new Espelho(v); const eu = this; v.longe = { anda(dt){ if (!eu.pronto) return 0; const r = eu.parado() ? 0 : dt * v.fator(); eu.esp.anda(dt, r); return r; }, manda: c => eu.pedido(c) };
     this.vivo = R.child("vivo"); this.vivo.on("value", s => this.recebe(s.val())); this.pedeTudo(true); this.o.pinta();
   }
-  largaDono(){ if (this.ouve){ this.ouve.off(); this.ouve = null; } if (this.dono) this.R.child("vez").onDisconnect().cancel(); this.papel = null; }
+  largaDono(){ if (this.perto){ this.perto.off(); this.perto = null; } if (this.ouve){ this.ouve.off(); this.ouve = null; } if (this.dono) this.R.child("vez").onDisconnect().cancel(); this.papel = null; }
   calaVivo(){ if (this.vivo){ this.vivo.off(); this.vivo = null; } }
   // a página foi escondida: larga a vez já, sem esperar a internet notar
   some(){
@@ -110,9 +112,11 @@ export class Dois {
   chegou(q){ const v = this.G.vida; this.lugar = q.casa || null; this.indo = false; if (!this.convidado) return; v.pede = null; v.e.onde = q.casa ? { casa: q.casa, quem: q.quem, desde: Math.round(v.e.min), em: {}, comida: null } : null; this.pronto = false; this.fila.length = 0; this.tolera = agora() + 4000; this.pedeTudo(true); }
 
   // ---- a casa e quem constrói
-  veioCasa(c){ if (!c || !c.t || c.n <= this.casaN) return; this.casaN = c.n; if (c.por !== this.eu) this.casaNova = c.t; }
+  veioCasa(c){ if (!c || !c.t || c.por === this.eu || c.k === this.casaK) return; this.casaK = c.k; this.casaNova = c.t; }
   poeCasa(){ const { G } = this, t = this.casaNova; this.casaNova = null; this.casaT = agora(); guardado.grava("casa", t); if (G.nossa){ G.nossa = t; return; } const antes = serializa(); try { carrega(t); } catch (e){ console.warn("planta que veio não abriu", e); carrega(antes); return; } G.preso = G.sobre = null; this.o.monta(); if (this.convidado){ this.pronto = false; this.fila.length = 0; this.pedeTudo(); } else this.quer = true; }
-  gravou(t){ this.casaN++; this.R.child("casa").set({ t, n: this.casaN, por: this.eu }); }
+  gravou(t){ const antes = this.casaK, k = this.casaK = marca(); this.troca("casa", antes, { t, k, por: this.eu }).then(ok => { if (!ok) this.o.aviso("raio", "A casa foi mudada por outra pessoa enquanto você estava sem internet"); }); }
+  // grava só se o que está lá ainda é o que este aparelho conhecia: quem ficou sem internet não passa por cima de quem seguiu jogando
+  async troca(onde, antes, novo){ try { const r = await this.R.child(onde).transaction(c => !c || (c.k || null) === antes ? novo : undefined, undefined, false); return r.committed; } catch (e){ console.warn("guardar " + onde, e); return true; } }
   async pedeObra(fn){
     if (!this.lig) return this.o.aviso("martelo", "Sem internet não dá pra construir a dois"); if (!this.papel || (this.convidado && !this.pronto)) return; if (this.deOutro()) return this.o.aviso("martelo", this.deOutro().nome + " está construindo. Espere terminar"); if (this.pedindo) return; this.pedindo = true;
     try { const r = await espera(this.R.child("obra").transaction(c => c && c.id !== this.eu && this.gente[c.id] ? undefined : { id: this.eu, nome: this.nome }, undefined, false), 8); if (!r.committed) this.o.aviso("martelo", "Quem está jogando com você começou a construir primeiro"); else { this.R.child("obra").onDisconnect().remove(); this.minhaObra = true; if (this.casaNova) this.poeCasa(); fn(); if (!this.o.emObra()) this.largaObra(); } } catch (e){ console.warn("obra", e); this.o.aviso("martelo", "Não deu pra começar a construir. Tente de novo"); } finally { this.pedindo = false; }
@@ -127,7 +131,9 @@ export class Dois {
   }
   situacao(){ const L = this.outros(); return this.semRede() ? { v: "cai", t: "Sem internet" } : L.length ? { v: "junto", t: "Com " + L[0].nome } : { v: "so", t: "Só você" }; }
   janela(){ janelaSala({ dois: this, link: endereco(this.s.cod), sai: () => { this.some(); guardaSala(Object.assign(this.s, { ativo: false })); noLink(null); setTimeout(recarrega, 250); } }); }
-  guarda(t){ if (!this.dono || t === this.tinha) return; this.tinha = t; this.sei = Math.max(this.v, this.sei) + 1; this.R.child("familia").set({ v: this.sei, t, por: this.eu }); guardado.grava("dois-v", String(this.sei)); }
+  guarda(t){
+    if (!this.dono || !this.lig || t === this.tinha) return; this.tinha = t; this.sei = Math.max(this.v, this.sei) + 1; const antes = this.k, k = this.k = marca(); this.troca("familia", antes, { v: this.sei, k, t, por: this.eu }).then(async ok => { if (ok || !this.dono) return; const q = (await this.R.child("vez").once("value")).val(); if (q && q.id === this.eu && this.dono){ this.velho = true; recarrega(); } }); guardado.grava("dois-v", String(this.sei));
+  }
 
   // ---- a cada quadro, antes de tudo
   passo(dt){
