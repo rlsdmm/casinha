@@ -35,7 +35,7 @@ export class Tela {
   }
   // jogando a dois: quem está aqui, e em qual retrato a outra pessoa está
   pintaDois(){
-    const d = this.o.sala && this.o.sala(), s = d ? d.situacao() : { v: "", t: "Jogar a dois" }, b = $("dois"); poe(b.lastChild, s.t); liga(b, "data-v", s.v); for (const f of this.fichas){ const e = !!d && !!d.deles && f.p.id === d.deles; f.b.classList.toggle("deles", e); f.b.title = e ? f.p.nome + ", com " + d.delesN : ""; }
+    const d = this.o.sala && this.o.sala(), s = d ? d.situacao() : { v: "", t: "Jogar a dois" }, b = $("dois"); poe(b.lastChild, s.t); liga(b, "aria-label", d ? "Jogar a dois: " + s.t : s.t); b.title = s.t; liga(b, "data-v", s.v); for (const f of this.fichas){ const e = !!d && !!d.deles && f.p.id === d.deles; f.b.classList.toggle("deles", e); f.b.title = e ? f.p.nome + ", com " + d.delesN : ""; }
   }
   // de visita: a placa diz em que casa vocês estão, e no lugar de construir entra o caminho de volta
   placa(t, cor){ const L = $("lugar"); L.hidden = !t; if (!t) return; poe(L, t); L.style.setProperty("--cp", cor[0]); L.style.setProperty("--ct", cor[1]); }
@@ -50,7 +50,7 @@ export class Tela {
   }
   // ---- o que muda o tempo todo (umas 6 vezes por segundo)
   pinta(sel, parede, segue, juizo){
-    const v = this.vida, e = v.e, m = Math.floor(e.min), h = Math.floor(m / 60) % 24; poe($("hora"), h + ":" + String(m % 60).padStart(2, "0")); poe($("dia"), !e.vel ? "Tempo parado" : v.todosDormem() ? "A noite voa…" : diaDaSemana(m) + ", dia " + (Math.floor(m / 1440) + 1)); this.vels.forEach((b, i) => liga(b, "aria-pressed", e.vel === i));
+    const v = this.vida, e = v.e, m = Math.floor(e.min), h = Math.floor(m / 60) % 24; poe($("hora"), h + ":" + String(m % 60).padStart(2, "0")); const D = this.o.sala && this.o.sala(); poe($("dia"), !e.vel || (D && D.parado()) ? "Tempo parado" : v.todosDormem() ? "A noite voa…" : diaDaSemana(m) + ", dia " + (Math.floor(m / 1440) + 1)); this.vels.forEach((b, i) => liga(b, "aria-pressed", e.vel === i));
     this.pintaLado(parede); liga(this.bSegue, "aria-pressed", !!segue);
     for (const f of this.fichas){ const E = v.estado(f.p), a = f.p.acao || (f.p.par ? { a: f.p.par.tipo, com: f.p.par.a.id } : null), n = a && v.nomeDe(a), on = f.p.id === sel; liga(f.b, "aria-pressed", on); f.porta.dataset.h = faixa(E.h); const ic = f.p.dormindo ? "zzz" : n ? n.ic : null; if (ic !== f.ic){ f.ic = ic; f.faz.innerHTML = ic ? I(ic) : ""; f.faz.style.display = ic ? "" : "none"; } liga(f.b, "aria-label", f.p.nome + ", " + E.nome.toLowerCase() + (n ? ", " + (n.ger || fazendo(n.nome)).toLowerCase() : "")); }
     const p = v.de.get(sel), E = v.estado(p); poe($("quem"), p.nome); const s = p.s.sent[p.s.sent.length - 1], extra = E.por || (s && s.t) || ""; const txt = `<b>${E.nome}</b>${extra ? (E.por ? ". " : ". ") + extra : ""}`; if (this.hum !== txt){ this.hum = txt; $("humor").innerHTML = txt; }
