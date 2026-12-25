@@ -1,14 +1,14 @@
 // Casinha 3D · o que aparece e some: quem está escolhido, coberta de quem dorme, comida servida, vapor, notas, corações e água.
 // Nada aqui sabe como é a casa: olha quem está fazendo o quê e em que móvel. Quando a casa muda, refaz() troca as cobertas de lugar.
-import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=4";
-import { Molde, claro, mesclar } from "./formas.js?v=4";
-import { material } from "./materiais.js?v=4";
-import { PAD } from "./padroes.js?v=4";
-import { CAT, medida, usoDe } from "./catalogo.js?v=4";
-import { P, nivel, lugar } from "./planta.js?v=4";
-import { BRIGA } from "./acoes.js?v=4";
-import { paleta } from "./tintas.js?v=4";
-import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=4";
+import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=5";
+import { Molde, claro, mesclar } from "./formas.js?v=5";
+import { material } from "./materiais.js?v=5";
+import { PAD } from "./padroes.js?v=5";
+import { CAT, medida, usoDe } from "./catalogo.js?v=5";
+import { P, nivel, lugar } from "./planta.js?v=5";
+import { BRIGA } from "./acoes.js?v=5";
+import { paleta } from "./tintas.js?v=5";
+import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=5";
 
 function figura(fn){ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); fn(g); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
 const FIG_CORA = (g, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(32, 56); g.bezierCurveTo(-4, 32, 8, 4, 32, 20); g.bezierCurveTo(56, 4, 68, 32, 32, 56); g.fill(); };
@@ -50,7 +50,7 @@ function salada(m){ m.torno([[0, 0, 0, -1], [.07, 0, .3, -1], [.14, .08, 1, .2],
 export class Efeitos {
   constructor(cena){
     this.grupo = new Group(); cena.add(this.grupo); this.mat = material(); this.tex = {}; for (const k in FIG) this.tex[k] = figura(FIG[k]);
-    this.anel = new Mesh(new RingGeometry(.275, .325, 44), new MeshBasicMaterial({ color: "#f0447c", transparent: true, opacity: .85, depthWrite: false })); this.anel.rotation.x = -Math.PI / 2; this.anel.renderOrder = 2; this.grupo.add(this.anel);
+    this.anel = new Mesh(new RingGeometry(.275, .325, 44), new MeshBasicMaterial({ color: "#f0447c", transparent: true, opacity: .85, depthWrite: false })); this.anel.rotation.x = -Math.PI / 2; this.anel.renderOrder = 2; this.grupo.add(this.anel); this.anel2 = new Mesh(new RingGeometry(.355, .4, 44), new MeshBasicMaterial({ color: "#3f7fd8", transparent: true, opacity: .85, depthWrite: false })); this.anel2.rotation.x = -Math.PI / 2; this.anel2.renderOrder = 2; this.anel2.visible = false; this.outro = null; this.grupo.add(this.anel2);
     const k = new Molde(); k.coracao(.085, 0, 0, 0, "#f0447c", { nv: 6 }); this.cora = new Mesh(k.geo(), material({ gente: true })); this.cora.material.emissive.set("#a81648"); this.grupo.add(this.cora);
     this.nuvens = []; this.cobertas = []; this.jantar = { jantar: this.solto("jantar"), churras: this.solto("churras") }; this.gente = new Map(); this.versao = -1; // gente = o que é de cada pessoa: espuma do banho e pratos na mesa
     this.parts = Array.from({ length: 34 }, () => { const s = new Sprite(new SpriteMaterial({ map: this.tex.vapor, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; this.grupo.add(s); return { s, t: 9, dur: 0 }; }); this.rel = {}; this.v = new Vector3();
@@ -104,7 +104,7 @@ export class Efeitos {
   }
   atualiza(dt, t, vida, sel, bonecos, fator, real = dt){
     if (this.versao !== vida.versao) this.confere(vida); const pr = this.pronto ? real : 9; this.pronto = true; // na primeira vez tudo já nasce no lugar
-    const lutas = vida.pares.filter(o => o.tipo === "brigar" && o.fase === "faz" && o.c && o.t < BRIGA.nuvem), p = vida.de.get(sel), b = bonecos.get(sel); this.anel.visible = this.cora.visible = !!p && !this.quieto; if (p && !this.quieto){ const pe = !p.vaga || p.vaga.pose === "pe"; const luta = !!p.par && lutas.includes(p.par); this.anel.visible = pe && !p.desliza && !luta; this.anel.position.set(p.x, p.y + .022, p.z); const s = 1 + Math.sin(t * 3) * .04; this.anel.scale.set(s * (p.idade === "crianca" ? .8 : 1), s * (p.idade === "crianca" ? .8 : 1), 1); b.topo(this.v); this.cora.position.set(this.v.x, this.v.y + .1 + Math.sin(t * 2.6) * .025, this.v.z); this.cora.rotation.y = t * 1.4; this.cora.visible = !p.balao && !luta; }
+    const lutas = vida.pares.filter(o => o.tipo === "brigar" && o.fase === "faz" && o.c && o.t < BRIGA.nuvem), p = vida.de.get(sel), b = bonecos.get(sel); { const o = this.outro && !this.quieto ? vida.de.get(this.outro) : null, k = o && o.idade === "crianca" ? .8 : 1; this.anel2.visible = !!o && !o.desliza && (!o.vaga || o.vaga.pose === "pe") && !(o.par && lutas.includes(o.par)); if (this.anel2.visible){ this.anel2.position.set(o.x, o.y + .021, o.z); this.anel2.scale.set(k, k, 1); } } this.anel.visible = this.cora.visible = !!p && !this.quieto; if (p && !this.quieto){ const pe = !p.vaga || p.vaga.pose === "pe"; const luta = !!p.par && lutas.includes(p.par); this.anel.visible = pe && !p.desliza && !luta; this.anel.position.set(p.x, p.y + .022, p.z); const s = 1 + Math.sin(t * 3) * .04; this.anel.scale.set(s * (p.idade === "crianca" ? .8 : 1), s * (p.idade === "crianca" ? .8 : 1), 1); b.topo(this.v); this.cora.position.set(this.v.x, this.v.y + .1 + Math.sin(t * 2.6) * .025, this.v.z); this.cora.rotation.y = t * 1.4; this.cora.visible = !p.balao && !luta; }
     for (const c of this.cobertas){ const q = vida.gente.find(q => q.vaga && q.vaga.k === c.chave && q.v && q.v.coberto); if (q) c.alta = c.so && q.idade === "adulto" ? 1.2 : 1; c.k = perseguir(c.k, q ? 1 : 0, 5, pr); c.me.visible = c.k > .03; if (c.me.visible) c.me.scale.y = Math.max(.02, c.k * c.alta * (1 + Math.sin(t * 1.05) * .018)); }
     this.mesaPosta(vida); const r = Math.random, vivo = fator > 0 && dt > 0;
     for (const g of vida.gente){

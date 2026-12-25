@@ -1,6 +1,6 @@
 // Casinha 3D · quem mora na rua. São os vizinhos do jogo de vocês dois, agora em 3D, e um gerador de gente nova pra quando alguém se muda pra cá.
 // ficha igual à da família (familia.js), com mais: fase = "idoso" (anda devagar, cabelo branco) · prof e sobre = o que aparece no cartão da rua · pais = de quem é filho · trab e sono = das que horas às que horas está fora ou dormindo
-import { sorteio } from "./base.js?v=4";
+import { sorteio } from "./base.js?v=5";
 
 const BR = "#fff6ea", ad = (corpo, o) => Object.assign({ idade: "adulto", corpo }, o), cr = (corpo, o) => Object.assign({ idade: "crianca", corpo }, o);
 export const VIZINHOS = [

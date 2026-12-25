@@ -1,8 +1,8 @@
 // Casinha 3D · a planta: o terreno, a casa do começo e a casa de agora (a que muda no modo Construir). Só dados e contas, sem desenho. Em metros.
 // O terreno é um papel quadriculado de meio metro: parede mora na linha, piso mora no quadradinho. Cômodo ninguém desenha: é o que ficou cercado de parede.
 // ry é o giro do móvel: 0 olha pro sul (rua), PI/2 pro leste, PI pro norte, -PI/2 pro oeste.
-import { CAT, VAOS, luzDe, usoDe } from "./catalogo.js?v=4";
-import { paraMundo } from "./base.js?v=4";
+import { CAT, VAOS, luzDe, usoDe } from "./catalogo.js?v=5";
+import { paraMundo } from "./base.js?v=5";
 
 const N = Math.PI, L = Math.PI / 2, S = 0, O = -Math.PI / 2;
 export const PE_DIREITO = 2.5, ESPESSURA = .16, ALT_PORTA = 2.05, JANELA = [.88, 2.05];

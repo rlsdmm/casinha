@@ -17,6 +17,8 @@ export function sorteio(semente){
 export const paraMundo = (o, x, z) => { const c = Math.cos(o.ry), s = Math.sin(o.ry); return [o.x + x * c + z * s, o.z - x * s + z * c]; };
 export const paraLocal = (o, x, z) => { const c = Math.cos(o.ry), s = Math.sin(o.ry), dx = x - o.x, dz = z - o.z; return [dx * c - dz * s, dx * s + dz * c]; };
 export const guardado = { // o navegador pode negar (aba anônima, página embutida): o jogo segue sem lembrar
-  le(k){ try { return localStorage.getItem("casinha3d-" + k); } catch (e){ return null; } },
-  grava(k, v){ try { v == null ? localStorage.removeItem("casinha3d-" + k) : localStorage.setItem("casinha3d-" + k, v); } catch (e){} }
+  sala: false, // jogando a dois: casa e família ficam em outro lugar, e as de quem joga sozinho não são tocadas
+  onde(k){ return "casinha3d-" + (this.sala && ["casa", "familia", "casa-antes"].includes(k) ? "dois-" : "") + k; },
+  le(k){ try { return localStorage.getItem(this.onde(k)); } catch (e){ return null; } },
+  grava(k, v){ try { v == null ? localStorage.removeItem(this.onde(k)) : localStorage.setItem(this.onde(k), v); } catch (e){} }
 };

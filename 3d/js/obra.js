@@ -1,17 +1,17 @@
 // Casinha 3D · o modo Construir: o gesto (dedo ou mouse), o que está na mão, as ferramentas de obra e o desfazer.
 // As regras do que cabe onde estão no projeto.js, a tela na vitrine.js e as linhas-guia no guias.js. Enquanto isso o tempo da família fica parado.
-import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=4";
-import { PRONTAS } from "./casas.js?v=4";
-import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=4";
-import * as R from "./projeto.js?v=4";
-import { situa, MAO } from "./moveis.js?v=4";
-import { U } from "./materiais.js?v=4";
-import { ladoDe } from "./casa.js?v=4";
-import { caixa, noChao, naAltura, naParede } from "./mira.js?v=4";
-import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=4";
-import { Vitrine } from "./vitrine.js?v=4";
-import { conselhos } from "./conselhos.js?v=4";
-import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=4";
+import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=5";
+import { PRONTAS } from "./casas.js?v=5";
+import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=5";
+import * as R from "./projeto.js?v=5";
+import { situa, MAO } from "./moveis.js?v=5";
+import { U } from "./materiais.js?v=5";
+import { ladoDe } from "./casa.js?v=5";
+import { caixa, noChao, naAltura, naParede } from "./mira.js?v=5";
+import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=5";
+import { Vitrine } from "./vitrine.js?v=5";
+import { conselhos } from "./conselhos.js?v=5";
+import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=5";
 
 const L = Math.PI / 2, LONGE = 1e8, copia = o => o ? JSON.parse(JSON.stringify(o)) : undefined, metros = n => String(n * Q).replace(".", ","), junto = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
 const altura = mv => { const b = mv.sobre && P.moveis.find(m => m.id === mv.sobre); return CAT[mv.t].parede ? mv.alt || 0 : b ? nivel(b.x, b.z) + (mv.alt || 0) : nivel(mv.x, mv.z); };
@@ -35,7 +35,7 @@ export class Obra {
   }
   sai(){
     if (!this.on) return; const { G } = this; this.usa({ t: "mao" }); this.escolhe(null); this.resto(); this.on = false; this.noite = false; this.g.grupo.visible = false; document.body.classList.remove("obra"); G.casa.modo = G.modoParede; G.cam.passeio = false; if (this.deCima) this.cima(); G.tela.etiqueta(null); U.uSel.value = -1; U.uSelF.value = 0; U.uCorSel.value.set("#fff4d6"); G.efeitos.grupo.visible = true; for (const b of G.bonecos.values()) b.grupo.visible = true;
-    G.vida.e.vel = this.vel; this.o.monta(); this.grava(); this.o.tamanho(); G.pintar = 1; G.suja = 30; conselhos(G.vida).slice(0, 3).forEach(([ic, t]) => G.tela.aviso(ic, t));
+    G.vida.e.vel = this.vel; this.o.monta(); this.grava(); this.o.tamanho(); G.pintar = 1; G.suja = 30; conselhos(G.vida).slice(0, 3).forEach(([ic, t]) => G.tela.aviso(ic, t)); if (this.o.saiu) this.o.saiu();
   }
   usa(f){ // troca de ferramenta: larga o que tiver na mão e limpa o que estava aceso
     this.firma(); this.cancela(); this.tiraPrevia(); this.risco = this.ges = this.segura = null; this.f = f; if (f.t !== "mao") this.escolhe(null); this.g.some(); this.copiar = false; const G = this.G; G.tela.etiqueta(null); this.g.grade.visible = f.t === "comodo" || f.t === "parede" || (f.t === "piso" && this.piso.onde === "area"); G.casa.modo = f.t === "comodo" || f.t === "parede" ? "baixas" : f.t === "tinta" && this.tinta.onde === "fora" ? "inteiras" : G.modoParede; this.moldura(); this.dica(); this.vt.ferramenta(); G.suja = 60;
@@ -48,7 +48,7 @@ export class Obra {
   marca(){ // guarda este ponto pra poder voltar
     const t = serializa(); if (t === this.agora) return false; this.desf.push(this.agora); if (this.desf.length > 80) this.desf.shift(); this.refs.length = 0; this.agora = t; this.gravaT = .5; this.vt.volta(); return true;
   }
-  grava(){ if (this.gravaT == null) return; this.gravaT = null; guardado.grava("casa", this.agora); }
+  grava(){ if (this.gravaT == null) return; this.gravaT = null; guardado.grava("casa", this.agora); if (this.o.gravou) this.o.gravou(this.agora); }
   firma(){ if (this.marcaT != null){ this.marcaT = null; this.marca(); } } // a cor que ainda estava sendo escolhida já conta
   voltaPra(de, para){ this.firma(); this.cancela(); this.tiraPrevia(); if (!de.length) return; para.push(this.agora); this.agora = de.pop(); carrega(this.agora); this.gravaT = .5; if (this.sel && (this.sel.vao || !this.movel(this.sel.movel))) this.escolhe(null); else if (this.sel) this.vt.ficha(this.sel); this.refaz(); this.vt.volta(); }
   desfaz(){ if (this.mao) return this.cancela(); this.voltaPra(this.desf, this.refs); }

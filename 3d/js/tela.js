@@ -1,9 +1,9 @@
 // Casinha 3D · a tela por cima da casa: relógio, retratos, necessidades, fila, menus, avisos e ajustes. HTML comum, sem desenhar nada em 3D.
-import { I } from "./icones.js?v=4";
-import { NEC } from "./acoes.js?v=4";
-import { VELS, diaDaSemana } from "./vida.js?v=4";
-import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=4";
-import { guardado, clamp } from "./base.js?v=4";
+import { I } from "./icones.js?v=5";
+import { NEC } from "./acoes.js?v=5";
+import { VELS, diaDaSemana } from "./vida.js?v=5";
+import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=5";
+import { guardado, clamp } from "./base.js?v=5";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
@@ -21,7 +21,7 @@ export class Tela {
   monta(){
     const { o } = this, vida = this.vida; this.vels = VELS.map((_, i) => { const b = botao("", I(["pausa", "v1", "v2", "v3"][i]), NOMEVEL[i], () => o.manda({ t: "vel", v: i })); $("vels").append(b); return b; });
     const L = $("lateral"); this.bParede = botao("", "", "", () => o.paredes()); this.bSegue = botao("", I("segue"), "Seguir com a câmera", () => o.segue()); L.append(botao("", I("giraE"), "Girar pra esquerda", () => o.gira(-1)), botao("", I("giraD"), "Girar pra direita", () => o.gira(1)), botao("grande", I("mais"), "Aproximar", () => o.zoom(.78)), botao("grande", I("menos"), "Afastar", () => o.zoom(1.28)), novo("hr"), this.bParede, this.bSegue, this.bCima = botao("soobra", I("decima"), "Ver de cima", () => o.cima()), botao("", I("casa"), "Ver a casa inteira", () => o.centro()), this.bLuz = botao("soobra", "", "", () => o.noite()), this.bAjuste = botao("sovida", I("ajustes"), "Ajustes", () => this.ajustes())); this.bSegue.classList.add("sovida");
-    $("construir").addEventListener("click", () => vida.e.onde ? o.volta() : o.constroi()); $("rua").innerHTML = I("rua") + `<span>Rua</span><b class="conta" hidden></b>`; $("rua").addEventListener("click", () => o.rua());
+    $("construir").addEventListener("click", () => vida.e.onde ? o.volta() : o.constroi()); $("rua").innerHTML = I("rua") + `<span>Rua</span><b class="conta" hidden></b>`; $("rua").addEventListener("click", () => o.rua()); $("dois").innerHTML = I("dois") + "<span></span>"; $("dois").addEventListener("click", () => o.dois());
     $("liso").innerHTML = I("medidor") + "<b></b><small></small>"; $("liso").addEventListener("click", () => this.ajustes());
     this.refaz();
     this.necs = NEC.map(N => { const d = novo("div", "", `<span>${N.nome}</span><i role="meter" aria-label="${N.nome}" aria-valuemin="0" aria-valuemax="100"></i>`); d.style.setProperty("--cor", N.cor); $("nec").append(d); return { N, d, i: d.querySelector("i") }; });
@@ -31,7 +31,11 @@ export class Tela {
   // um retrato pra cada um que mora aqui. Devolve se mudou (alguém veio morar junto)
   refaz(){
     for (const [id, b] of this.baloes) if (!this.vida.de.has(id)){ b.e.remove(); this.baloes.delete(id); } const N = this.vida.nossos(), ids = N.map(p => p.id).join(); if (ids === this.ids) return false; this.ids = ids; const R = $("retratos"); R.textContent = ""; R.parentNode.classList.toggle("muitos", N.length > 3);
-    this.fichas = N.map(p => { const b = botao("retrato", PORTINHA + `<span class="faz"></span><span class="n"></span>`, "", () => this.o.escolhe(p.id, true)); b.querySelector(".n").textContent = p.nome; R.append(b); return { p, b, porta: b.querySelector(".porta"), faz: b.querySelector(".faz"), cv: b.querySelector("canvas"), ic: undefined }; }); return true;
+    this.fichas = N.map(p => { const b = botao("retrato", PORTINHA + `<span class="faz"></span><span class="n"></span>`, "", () => this.o.escolhe(p.id, true)); b.querySelector(".n").textContent = p.nome; R.append(b); return { p, b, porta: b.querySelector(".porta"), faz: b.querySelector(".faz"), cv: b.querySelector("canvas"), ic: undefined }; }); if (this.o.sala) this.pintaDois(); return true;
+  }
+  // jogando a dois: quem está aqui, e em qual retrato a outra pessoa está
+  pintaDois(){
+    const d = this.o.sala && this.o.sala(), s = d ? d.situacao() : { v: "", t: "Jogar a dois" }, b = $("dois"); poe(b.lastChild, s.t); liga(b, "data-v", s.v); for (const f of this.fichas){ const e = !!d && !!d.deles && f.p.id === d.deles; f.b.classList.toggle("deles", e); f.b.title = e ? f.p.nome + ", com " + d.delesN : ""; }
   }
   // de visita: a placa diz em que casa vocês estão, e no lugar de construir entra o caminho de volta
   placa(t, cor){ const L = $("lugar"); L.hidden = !t; if (!t) return; poe(L, t); L.style.setProperty("--cp", cor[0]); L.style.setProperty("--ct", cor[1]); }
@@ -105,7 +109,7 @@ export class Tela {
     const l = novo("div", "linha"); if (res){ const c = botao("cheio", "Copiar resultado", "", () => { const ok = () => { c.textContent = "Copiado"; setTimeout(() => c.textContent = "Copiar resultado", 1800); }, na = () => { const t = novo("textarea"); t.value = res.texto; t.style.cssText = "width:100%;height:150px;margin-top:10px;font:13px monospace"; t.readOnly = true; s1.append(t); t.select(); }; try { navigator.clipboard.writeText(res.texto).then(ok, na); } catch (e){ na(); } }); l.append(c); } l.append(botao(res ? "leve" : "cheio", res ? "Testar de novo" : "Fazer o teste de 15 segundos", "", () => { A.close(); o.testa(); })); s1.append(l);
     const g = A.querySelector(".grupo"), nota = novo("p", "miudo"), pinta = () => { nota.textContent = d.modo === "auto" ? "O jogo alivia o desenho quando sente o aparelho pesado. Agora está na " + NIVEIS[d.nivel].nome.toLowerCase() + "." : "A escolha fica guardada neste aparelho."; [...g.children].forEach(b => { liga(b, "aria-pressed", b.dataset.q === d.modo); }); }; for (const q of ["auto", "leve", "media", "alta"]){ const b = botao("", q === "auto" ? "Automática" : NIVEIS[q].nome, "", () => { d.escolhe(q); pinta(); }); b.dataset.q = q; g.append(b); } nota.style.marginTop = "8px"; g.after(nota); pinta(); 
     const ch = botao("chave", "<span>Eles decidem sozinhos<small>Quando ninguém manda, cada um segue a própria vontade.</small></span><i></i>", "", () => { o.manda({ t: "auto", v: !this.vida.e.auto }); liga(ch, "aria-checked", this.vida.e.auto); }); ch.setAttribute("role", "switch"); liga(ch, "aria-checked", this.vida.e.auto); A.querySelector(".mais").append(ch);
-    const f = A.querySelector(".fim"), re = () => { f.textContent = ""; f.append(botao("leve", "Começar a família de novo", "", () => { f.textContent = ""; const p = novo("p"); p.textContent = "Isso apaga o que essa família viveu neste aparelho. O jogo de vocês dois não muda em nada."; const n = novo("div", "linha"); n.append(botao("cheio", "Apagar e recomeçar", "", () => o.recomeca()), botao("leve", "Deixa assim", "", re)); f.append(p, n); })); const c = novo("p", "miudo"); c.style.marginTop = "12px"; c.textContent = "Tudo desenhado pra esse jogo. Usa a biblioteca three.js (licença MIT) e a letra Rubik (licença OFL)."; f.append(c); }; re();
+    const f = A.querySelector(".fim"), re = () => { f.textContent = ""; if (!(o.sala && o.sala())) f.append(botao("leve", "Começar a família de novo", "", () => { f.textContent = ""; const p = novo("p"); p.textContent = "Isso apaga o que essa família viveu neste aparelho. O jogo de vocês dois não muda em nada."; const n = novo("div", "linha"); n.append(botao("cheio", "Apagar e recomeçar", "", () => o.recomeca()), botao("leve", "Deixa assim", "", re)); f.append(p, n); })); const c = novo("p", "miudo"); c.style.marginTop = "12px"; c.textContent = "Tudo desenhado pra esse jogo. Usa a biblioteca three.js (licença MIT) e a letra Rubik (licença OFL)."; f.append(c); }; re();
     if (!A.open){ try { A.showModal(); } catch (e){ A.setAttribute("open", ""); } } A.scrollTop = 0;
   }
 }

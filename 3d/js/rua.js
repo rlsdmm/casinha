@@ -2,13 +2,13 @@
 //  · vizinho só tem corpo enquanto está no terreno: entra por uma ponta da calçada e some pela outra. Fora daí ele é um nome na lista de moradores
 //  · s.pl = o plano de quem é de fora: passa (atravessa a calçada), vem (a caminho da porta), toca (esperando abrirem), visita (dentro de casa, decide sozinho) e sai
 //  · tudo que precisa ser guardado mora em vida.e.rua, sem função nem referência: dá pra virar JSON
-import { amanhece } from "./novidades.js?v=4";
-import { emVisita, podeVisitar, quemVai } from "./visita.js?v=4";
-import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=4";
-import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=4";
-import { TRACOS } from "./acoes.js?v=4";
-import { P, LOTE, lugar } from "./planta.js?v=4";
-import { clamp, hash } from "./base.js?v=4";
+import { amanhece } from "./novidades.js?v=5";
+import { emVisita, podeVisitar, quemVai } from "./visita.js?v=5";
+import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=5";
+import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=5";
+import { TRACOS } from "./acoes.js?v=5";
+import { P, LOTE, lugar } from "./planta.js?v=5";
+import { clamp, hash } from "./base.js?v=5";
 
 export const CABEM = 6; // quanta gente mora numa casa só
 const DE_FORA = 4, NOS = CASAS_DA_RUA.findIndex(c => c.id === "nos"), DIA = 1440;

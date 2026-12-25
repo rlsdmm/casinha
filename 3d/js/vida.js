@@ -3,14 +3,14 @@
 //  · tudo que o jogador manda entra por aplicar(comando), em texto simples. Quando forem dois aparelhos, é só mandar o mesmo comando
 //  · o que precisa ser guardado mora em this.e (dá pra virar JSON); o resto se refaz sozinho
 //  · nenhuma regra sabe como é a casa: ela pergunta onde tem fogão, qual cadeira olha pra tevê, qual porta é a do banheiro. Mudou a casa, casaMudou()
-import { ACOES, JUNTOS, NEC, TRACOS, DE_VISITA, BRIGA } from "./acoes.js?v=4";
-import { par, lacoDe, novoLaco, parentesco, quimica, genero } from "./lacos.js?v=4";
-import { VIZINHOS } from "./vizinhos.js?v=4";
-import { Rua } from "./rua.js?v=4";
-import { desfaz, parte, pousa } from "./visita.js?v=4";
-import { CAT, usoDe, medida } from "./catalogo.js?v=4";
-import { P, Q, OX, OZ, NI, lugar, zonaEm, nivel, chao } from "./planta.js?v=4";
-import { TAU, clamp, mist, suave, difAng, girarPara, paraMundo, paraLocal, perseguir } from "./base.js?v=4";
+import { ACOES, JUNTOS, NEC, TRACOS, DE_VISITA, BRIGA } from "./acoes.js?v=5";
+import { par, lacoDe, novoLaco, parentesco, quimica, genero } from "./lacos.js?v=5";
+import { VIZINHOS } from "./vizinhos.js?v=5";
+import { Rua } from "./rua.js?v=5";
+import { desfaz, parte, pousa } from "./visita.js?v=5";
+import { CAT, usoDe, medida } from "./catalogo.js?v=5";
+import { P, Q, OX, OZ, NI, lugar, zonaEm, nivel, chao } from "./planta.js?v=5";
+import { TAU, clamp, mist, suave, difAng, girarPara, paraMundo, paraLocal, perseguir } from "./base.js?v=5";
 
 export const VELS = [0, 1, 3, 8]; // pausa, normal, rápido, voando
 const NOITE = 36, PASSO = .1, ANDAR = 1.22, FILA = 8, NECS = Object.fromEntries(NEC.map(n => [n.id, n]));
@@ -99,12 +99,15 @@ export class Vida {
   escuro(){ const h = this.hora(); return h < 6.1 || h >= 17.6; }
   todosDormem(){ if (this.e.onde) return false; let n = 0; for (const p of this.gente){ if (p.nosso){ if (!p.dormindo) return false; n++; } else if (p.s.pl && p.s.pl.k !== "passa" && !p.dormindo) return false; } return n > 0; }
   fator(){ const f = VELS[this.e.vel] || 0; return f && this.todosDormem() ? Math.max(f, NOITE) : f; }
-  passo(dt){ let r = dt * this.fator(); const tudo = r; while (r > 1e-6){ const h = Math.min(r, PASSO); this.tique(h); r -= h; } return tudo; }
+  passo(dt){ if (this.longe) return this.longe.anda(dt); if (this.travado) return 0; let r = dt * this.fator(); const tudo = r; while (r > 1e-6){ const h = Math.min(r, PASSO); this.tique(h); r -= h; } return tudo; }
   tique(h){
     this.e.min += h; if (this.e.comida && (this.e.comida.n <= 0 || this.e.min > this.e.comida.ate)) this.e.comida = null;
     if (this.rua) this.rua.tique(h);
     for (const p of this.gente){ this.gasta(p, h); this.vive(p, h); p.y = perseguir(p.y, p.vaga ? p.vaga.y : chao(p.x, p.z), 9, h); p.sobe = perseguir(p.sobe || 0, p.gesto === "fliper" && p.idade === "crianca" && !p.desliza ? .3 : 0, 9, h); if (p.fala > 0) p.fala -= h; if (p.balao && (p.balao.ate -= h) < 0) p.balao = null; }
     for (const o of [...this.pares]) this.parAnda(o, h); this.conversinha(h); if ((this.tr += h) >= 1){ this.esfria(this.tr); this.tr = 0; }
+    this.balanca(h);
+  }
+  balanca(h){
     for (const m of this.porUso.get("balanco") || []){ let b = this.balancos.get(m.id); if (!b) this.balancos.set(m.id, b = { a: 0, t: 0 }); const on = this.gente.some(p => p.vaga && p.vaga.m === m.id && !p.desliza); b.t += h; b.a = perseguir(b.a, on ? .46 : 0, on ? .5 : 1.1, h); }
   }
   // laço que ninguém cuida vai esfriando: dentro de casa mais rápido (todo mundo se vê todo dia), com vizinho devagar. Entre vizinhos quem mexe é a rua
@@ -255,7 +258,12 @@ export class Vida {
   limpa(p){ p.acao = null; p.passos = null; p.k = 0; p.res = []; p.usa = null; p.cam = null; p.gesto = null; p.item = null; p.tranca = 0; p.naFila = null; p.dormindo = false; p.olha = null; p.faz = {}; }
   larga(p){ if (p.par) this.fimPar(p.par, "saiu", p); if (p.acao){ const i = p.s.fila.indexOf(p.acao); if (i >= 0) p.s.fila.splice(i, 1); } this.limpa(p); p.folga = .6; }
   largaTudo(p){ this.larga(p); p.s.fila.length = 0; }
+  // longe = quem simula é o outro aparelho: aqui a ordem vai pra lá e o tempo só acompanha (espelho.js)
+  assume(){ // o outro saiu: a partir de agora quem simula é este aparelho. Cada um recomeça a ação que estava fazendo
+    if (!this.longe) return; this.longe = null; this.pares = []; for (const p of this.gente){ const s = p.s; if (!Array.isArray(s.fila)) s.fila = []; this.limpa(p); p.par = null; p.desliza = null; p.res = []; p.falhou = {}; p.fala = p.ouve = 0; p.vel = 0; p.pausa = 0; p.balao = null; p.folga = .6 + p.i * .4; if (!p.vaga){ p.pose = "pe"; p.gesto = null; } } this.acomoda(); this.versao++;
+  }
   aplicar(c){
+    if (this.longe) return this.longe.manda(c);
     if (c.t === "vel"){ this.e.vel = clamp(c.v | 0, 0, 3); return true; } if (c.t === "auto"){ this.e.auto = !!c.v; return true; }
     if (this.rua && ["porta", "convidar", "visitar", "voltar"].includes(c.t)) return this.rua.aplicar(c);
     const p = this.de.get(c.p); if (!p || !p.nosso) return false;
@@ -509,7 +517,7 @@ export class Vida {
 
   // quanto da ação de agora já foi (0 a 1)
   andamento(p){
-    if (!p.acao || !p.passos) return 0; if (p.par && p.par.a === p){ const o = p.par; return o.fase === "faz" ? clamp(o.t / JUNTOS[o.tipo].min, 0, 1) : 0; } if (p.dormindo) return clamp(p.nec.energia / 100, 0, 1);
+    if (!p.acao || !p.passos) return 0; if (this.longe) return p.foi || 0; if (p.par && p.par.a === p){ const o = p.par; return o.fase === "faz" ? clamp(o.t / JUNTOS[o.tipo].min, 0, 1) : 0; } if (p.dormindo) return clamp(p.nec.energia / 100, 0, 1);
     let tudo = 0, foi = 0; p.passos.forEach((s, i) => { const m = s.k === "faz" ? s.min : s.k === "par" ? JUNTOS[s.tipo].min : 0; tudo += m; if (i < p.k) foi += m; else if (i === p.k && s.k === "faz") foi += Math.min(s.t || 0, m); }); return tudo ? foi / tudo : 0;
   }
 

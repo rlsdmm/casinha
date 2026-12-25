@@ -1,7 +1,7 @@
 // Casinha 3D · ao sair do modo Construir: o que ainda falta pra dar pra morar ali. São conselhos, nada impede de jogar assim.
-import { P } from "./planta.js?v=4";
-import { CAT, usoDe } from "./catalogo.js?v=4";
-import { oa, nomeDe } from "./projeto.js?v=4";
+import { P } from "./planta.js?v=5";
+import { CAT, usoDe } from "./catalogo.js?v=5";
+import { oa, nomeDe } from "./projeto.js?v=5";
 
 const junto = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1], CAMAS = ["camacasal", "camasolteiro"];
 export function conselhos(v){ // v = a vida, com a casa nova já lida

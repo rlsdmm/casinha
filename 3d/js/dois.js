@@ -1,0 +1,143 @@
+// Casinha 3D · jogar a dois. Um aparelho por vez cuida do tempo (o dono da vez): simula e manda o retrato vivo; o outro mostra e manda as ordens.
+//  · quem está com a vez saiu, escondeu a página ou perdeu a internet: o outro assume dali. Ninguém com o jogo aberto = tempo parado
+//  · na sala: casa (a planta), familia (o que é guardado), vez (quem simula), gente (quem está aqui), obra (quem está construindo), vivo (o retrato), ordens
+//  · a casa e a família que cada um tinha sozinho ficam no aparelho, sem mexer: guardado.sala troca o lugar onde tudo é lido e gravado
+import { guardado } from "./base.js?v=5";
+import { serializa, carrega } from "./planta.js?v=5";
+import { Retrato, Espelho } from "./espelho.js?v=5";
+import { liga, espera, ehCodigo, codigoNovo } from "./fio.js?v=5";
+import { janelaConvite, janelaSala, janelaEntrada, janelaSemSala } from "./convite.js?v=5";
+
+export const VERSAO = 1; // muda quando os dois lados deixam de se entender
+const RITMO = .2, SUMIU = 7000, agora = () => performance.now(), limpo = t => String(t || "").replace(/\s+/g, " ").trim().slice(0, 18);
+
+// ---- a sala que este aparelho lembra: { cod, nome, ativo, novo }
+export function salaGuardada(){ try { const s = JSON.parse(guardado.le("dois")); if (s && ehCodigo(s.cod)) return s; } catch (e){} return null; }
+const guardaSala = s => guardado.grava("dois", JSON.stringify(s));
+const doLink = () => { const m = /[#&]d=([a-z0-9]+)/.exec(location.hash); return m && ehCodigo(m[1]) ? m[1] : null; };
+const endereco = cod => location.href.split("#")[0] + (cod ? "#d=" + cod : "");
+const noLink = cod => { try { history.replaceState(null, "", endereco(cod)); } catch (e){} };
+const recarrega = () => location.reload();
+
+// antes de montar a casa: tem convite no link? este aparelho já joga numa casa a dois? Devolve null pra jogar sozinho
+export async function abreDois(diz){
+  const cod = doLink(); let s = salaGuardada(); if (cod && !(s && s.ativo && s.cod === cod)){
+    const r = await janelaEntrada({ nome: s && s.nome || "", quem: async () => { const { sala } = await liga(cod), q = (await espera(sala.child("quem").once("value"), 15)).val(); return q && limpo(q.nome); } }); if (!r){ noLink(null); if (!s || !s.ativo) return null; } else { s = { cod, nome: limpo(r.nome), ativo: true }; guardaSala(s); }
+  }
+  if (!s || !s.ativo) return null; noLink(s.cod);
+  for (;;){
+    diz("Abrindo a casa de vocês dois…"); let erro = "internet"; try {
+      const F = await liga(s.cod), [f, c] = (await espera(Promise.all([F.sala.child("familia").once("value"), F.sala.child("casa").once("value")]), 15)).map(x => x.val()); if (f && f.t && c && c.t){
+        guardado.sala = true; const minha = +guardado.le("dois-v") || 0, daqui = guardado.le("dois-qual") === s.cod && minha > f.v && guardado.le("familia"); if (!daqui) guardado.grava("familia", f.t); guardado.grava("casa", c.t); guardado.grava("dois-qual", s.cod); return new Dois(s, F, daqui ? minha : f.v, c.n || 0);
+      } erro = "vazia";
+    } catch (e){ console.warn("casa a dois não abriu", e); if (/permission/i.test(e && (e.code || e.message) || "")) erro = "fechada"; }
+    if (await janelaSemSala(erro) === "sozinho"){ guardaSala(Object.assign(s, { ativo: false })); noLink(null); return null; }
+  }
+}
+// a partir da casa que está aberta aqui: cria a sala com uma cópia dela e reabre o jogo lá
+export async function convida(G, nome){
+  const cod = codigoNovo(), F = await liga(cod); nome = limpo(nome); await espera(F.sala.set({ quem: { nome }, em: F.agora, familia: { v: 1, t: G.vida.salva() }, casa: { n: 1, t: G.nossa || serializa() } }), 15); const s = salaGuardada(); guardaSala({ cod, nome, ativo: true, novo: 1, antes: s ? [s.cod, ...(s.antes || [])].slice(0, 5) : [] }); noLink(cod); recarrega();
+}
+export function abreJanela(G){ if (G.dois) return G.dois.janela(); const s = salaGuardada(); janelaConvite({ nome: s ? s.nome : "", tem: !!s, cria: n => convida(G, n), volta: () => { guardaSala(Object.assign(s, { ativo: true })); noLink(s.cod); recarrega(); } }); }
+
+export class Dois {
+  constructor(s, F, v, casaN){ this.s = s; this.nome = s.nome; this.F = F; this.R = F.sala; this.eu = Date.now().toString(36) + Math.random().toString(36).slice(2, 8); this.v = this.sei = v; this.casaN = casaN; this.papel = null; this.vez = undefined; this.gente = {}; this.fila = []; this.av = []; this.si = []; this.lig = true; this.caiu = 0; this.lugar = null; this.n = 0; this.pronto = false; this.tempo = 0; this.ouviu = agora(); }
+  get dono(){ return this.papel === "dono"; } get convidado(){ return this.papel === "convidado"; }
+  outros(){ return Object.keys(this.gente).filter(k => k !== this.eu && this.gente[k] && this.gente[k].on).map(k => Object.assign({ id: k }, this.gente[k])); }
+  // o = { monta, salva, aviso, emObra, saiObra, pinta }
+  comeca(G, o){
+    this.G = G; this.o = o; G.vida.travado = true; const { R, F } = this, erro = e => { console.warn("a dois", e); if (!this.barrado){ this.barrado = true; o.aviso("raio", "A casa de vocês dois não está respondendo"); } };
+    F.db.ref(".info/connected").on("value", s => { const l = !!s.val(); if (l === this.lig && this.entrou) return; this.lig = l; if (l){ this.caiu = 0; this.entra(); if (this.entrou) this.resolve(); this.entrou = true; } else if (this.entrou){ this.caiu = agora(); } this.o.pinta(); });
+    R.child("familia/v").on("value", s => { this.v = s.val() || 0; if (this.convidado && this.pronto) this.sei = Math.max(this.sei, this.v); }, erro);
+    R.child("casa").on("value", s => this.veioCasa(s.val()), erro); R.child("obra").on("value", s => this.mudouObra(s.val()), erro); R.child("gente").on("value", s => this.mudouGente(s.val() || {}), erro); R.child("vez").on("value", s => { this.vez = s.val(); this.resolve(); }, erro);
+    document.addEventListener("visibilitychange", () => document.hidden ? this.some() : this.volta()); addEventListener("pagehide", () => { this.some(); this.R.child("gente/" + this.eu).remove(); }); addEventListener("pageshow", e => { if (e.persisted) recarrega(); });
+    if (this.s.novo){ delete this.s.novo; guardaSala(this.s); setTimeout(() => this.janela(), 700); }
+  }
+  entra(){ const g = this.R.child("gente/" + this.eu); g.onDisconnect().remove(); g.set({ nome: this.nome, on: !document.hidden, sel: this.G.sel || null, ver: VERSAO, em: this.F.agora }); if (this.dono) this.R.child("vez").onDisconnect().remove(); if (this.minhaObra) this.R.child("obra").onDisconnect().remove(); }
+
+  // ---- de quem é a vez
+  resolve(){ if (!this.lig || document.hidden || this.vez === undefined || this.tentando || this.velho) return; if (!this.vez) this.tenta(null); else if (this.vez.id === this.eu){ if (!this.dono) this.tenta(null); } else if (!this.convidado) this.viraConvidado(); }
+  async tenta(antigo){
+    if (this.tentando) return; this.tentando = true; let ok = false; try { const r = await this.R.child("vez").transaction(c => !c || c.id === antigo || c.id === this.eu ? { id: this.eu, em: this.F.agora } : undefined, undefined, false); ok = r.committed && !document.hidden; if (ok){ const v = (await this.R.child("familia/v").once("value")).val() || 0; if (v > this.sei){ this.velho = true; return recarrega(); } } } catch (e){ console.warn("a vez", e); } finally { this.tentando = false; } // guardaram coisa mais nova enquanto este aparelho estava fora: abre de novo, já com ela
+    if (ok && !document.hidden) this.viraDono(); else if (ok) this.R.child("vez").remove(); else setTimeout(() => this.resolve(), 400);
+  }
+  viraDono(){
+    if (this.dono) return; const { G, R } = this, v = G.vida; this.calaVivo(); this.papel = "dono"; R.child("vez").onDisconnect().remove(); if (v.longe){ v.assume(); if (!this.indo) v.pede = null; } this.ret = new Retrato(v); this.quer = true; this.n = Math.floor(Math.random() * 1e6); this.fila.length = 0;
+    R.child("ordens").remove(); this.ouve = R.child("ordens"); this.ouve.on("child_added", s => { const o = s.val(); s.ref.remove(); if (o && this.dono && o.por !== this.eu) try { this.ordem(JSON.parse(o.c)); } catch (e){ console.warn("ordem", e); } }); this.o.salva(); this.o.pinta();
+  }
+  viraConvidado(){
+    const { G, R } = this, v = G.vida; this.largaDono(); this.papel = "convidado"; this.pronto = false; this.fila.length = 0; this.ouviu = agora(); this.esp = new Espelho(v); const eu = this; v.longe = { anda(dt){ if (!eu.pronto) return 0; const r = eu.parado() ? 0 : dt * v.fator(); eu.esp.anda(dt, r); return r; }, manda: c => eu.pedido(c) };
+    this.vivo = R.child("vivo"); this.vivo.on("value", s => this.recebe(s.val())); this.pedeTudo(true); this.o.pinta();
+  }
+  largaDono(){ if (this.ouve){ this.ouve.off(); this.ouve = null; } if (this.dono) this.R.child("vez").onDisconnect().cancel(); this.papel = null; }
+  calaVivo(){ if (this.vivo){ this.vivo.off(); this.vivo = null; } }
+  // a página foi escondida: larga a vez já, sem esperar a internet notar
+  some(){
+    if (this.fora || !this.G) return; this.fora = true; if (this.minhaObra) this.o.saiObra(); if (this.dono){ this.o.salva(); this.largaDono(); this.R.update({ vez: null, ["gente/" + this.eu + "/on"]: false }); } else this.R.child("gente/" + this.eu + "/on").set(false); this.calaVivo(); this.papel = null; this.pronto = false; this.G.vida.travado = true;
+  }
+  volta(){ if (!this.fora) return; this.fora = false; this.ouviu = agora(); this.R.child("gente/" + this.eu + "/on").set(true); setTimeout(() => this.resolve(), 250); }
+
+  // ---- ordens
+  parado(){ return !!this.deOutro() || this.semRede(); }
+  semRede(){ return !this.lig && !!this.caiu && agora() - this.caiu > 4000; }
+  deOutro(){ return this.obra && this.obra.id !== this.eu ? this.obra : null; }
+  pedido(c){ // convidado: manda pro dono da vez
+    if (!this.pronto || !this.lig) { this.o.aviso("relogio", this.lig ? "Só um instante, a casa está chegando" : "Sem internet: o tempo espera"); return false; } if (this.ocupada(c)) return false; this.R.child("ordens").push({ por: this.eu, c: JSON.stringify(c) }); return true;
+  }
+  ocupada(c){ const o = this.deOutro(); if (!o || c.t === "tudo") return false; this.o.aviso("martelo", o.nome + " está construindo: o tempo espera"); return true; }
+  ordem(c){ if (c.t === "tudo"){ this.quer = true; return; } if (this.deOutro() || this.o.emObra() || this.G.vida.pede) return; this.G.vida.aplicar(c); this.G.pintar = 1; this.G.suja = Math.max(this.G.suja || 0, 5); }
+  pedeTudo(ja){ const t = agora(); if (!ja && t - (this.pediu || 0) < 1500) return; this.pediu = t; this.R.child("ordens").push({ por: this.eu, c: '{"t":"tudo"}' }); }
+
+  // ---- o retrato vivo: do lado de quem manda
+  recolhe(){ // antes da tela gastar os avisos e os sinais
+    if (!this.dono) return; const v = this.G.vida; for (const a of v.avisos) if (!a.foi){ a.foi = 1; this.av.push({ ic: a.ic, texto: a.texto, p: a.p }); } for (const s of v.sinais) if (!s.foi){ s.foi = 1; this.si.push(Object.assign({}, s, { foi: undefined })); } if (this.av.length > 12) this.av.splice(0, this.av.length - 12); if (this.si.length > 12) this.si.splice(0, this.si.length - 12);
+  }
+  envia(){
+    const { G } = this, tudo = this.quer; if (tudo && this.casaNova) this.poeCasa(); this.quer = false; this.quadros = (this.quadros || 0) + 1; const q = this.ret.tira(tudo, tudo || this.quadros % 5 === 0); if (this.av.length) q.av = this.av.splice(0); if (this.si.length) q.si = this.si.splice(0); const vai = G.bairro && G.bairro.q; if (vai && vai !== this.vai) q.vai = { casa: vai.casa || null, quem: vai.quem || null, por: vai.por || null }; this.vai = vai || null;
+    const so = Object.keys(q).length === 1 && q.min === this.minFoi; if (so && agora() - (this.foi || 0) < 2000) return; this.minFoi = q.min; this.foi = agora(); this.n++; this.R.child("vivo").set({ n: this.n, por: this.eu, d: this.ret.escreve(q) });
+  }
+  // ---- e do lado de quem olha
+  recebe(m){
+    if (!m || !this.vez || m.por !== this.vez.id || !this.convidado) return; let q; try { q = JSON.parse(m.d); } catch (e){ return; } this.ouviu = agora(); const seguida = m.n === this.n + 1; this.n = m.n; if (!q.tudo && !(seguida && (this.pronto || this.fila.length && this.fila[0].tudo))){ this.pronto = false; this.fila.length = 0; return this.pedeTudo(); } if (q.tudo) this.fila.length = 0; this.fila.push(q);
+  }
+  mostra(q){
+    const { G } = this, v = G.vida, t = agora(); if (q.vai && !this.indo && q.vai.casa !== this.lugar) this.viaja(q.vai);
+    if (q.e && "onde" in q.e){ const on = q.e.onde, c = on ? on.casa : null; if (this.indo || c !== this.lugar){ this.pronto = false; this.fila.length = 0; if (!this.indo && t > (this.tolera || 0)) this.viaja({ casa: c, quem: on && on.quem }); return; } } else if (this.indo) return;
+    this.esp.aplica(q, (t - (this.antes || t)) / 1000); this.antes = t; if (q.tudo){ this.pronto = true; this.sei = Math.max(this.sei, this.v); G.vv = -1; G.luzT = 0; } if (q.av) v.avisos.push(...q.av); if (q.si) v.sinais.push(...q.si); G.suja = Math.max(G.suja || 0, 12);
+  }
+  // a família foi pra outra casa: a mesma viagem na tela daqui. Quem troca a planta é o jogo (muda), que avisa em chegou
+  viaja(q){ this.indo = true; this.G.vida.pede = { casa: q.casa || null, quem: q.quem || this.G.vida.nossos().map(p => p.id), por: q.por }; }
+  chegou(q){ const v = this.G.vida; this.lugar = q.casa || null; this.indo = false; if (!this.convidado) return; v.pede = null; v.e.onde = q.casa ? { casa: q.casa, quem: q.quem, desde: Math.round(v.e.min), em: {}, comida: null } : null; this.pronto = false; this.fila.length = 0; this.tolera = agora() + 4000; this.pedeTudo(true); }
+
+  // ---- a casa e quem constrói
+  veioCasa(c){ if (!c || !c.t || c.n <= this.casaN) return; this.casaN = c.n; if (c.por !== this.eu) this.casaNova = c.t; }
+  poeCasa(){ const { G } = this, t = this.casaNova; this.casaNova = null; this.casaT = agora(); guardado.grava("casa", t); if (G.nossa){ G.nossa = t; return; } const antes = serializa(); try { carrega(t); } catch (e){ console.warn("planta que veio não abriu", e); carrega(antes); return; } G.preso = G.sobre = null; this.o.monta(); if (this.convidado){ this.pronto = false; this.fila.length = 0; this.pedeTudo(); } else this.quer = true; }
+  gravou(t){ this.casaN++; this.R.child("casa").set({ t, n: this.casaN, por: this.eu }); }
+  async pedeObra(fn){
+    if (!this.lig) return this.o.aviso("martelo", "Sem internet não dá pra construir a dois"); if (!this.papel || (this.convidado && !this.pronto)) return; if (this.deOutro()) return this.o.aviso("martelo", this.deOutro().nome + " está construindo. Espere terminar"); if (this.pedindo) return; this.pedindo = true;
+    try { const r = await espera(this.R.child("obra").transaction(c => c && c.id !== this.eu && this.gente[c.id] ? undefined : { id: this.eu, nome: this.nome }, undefined, false), 8); if (!r.committed) this.o.aviso("martelo", "Quem está jogando com você começou a construir primeiro"); else { this.R.child("obra").onDisconnect().remove(); this.minhaObra = true; if (this.casaNova) this.poeCasa(); fn(); if (!this.o.emObra()) this.largaObra(); } } catch (e){ console.warn("obra", e); this.o.aviso("martelo", "Não deu pra começar a construir. Tente de novo"); } finally { this.pedindo = false; }
+  }
+  largaObra(){ if (!this.minhaObra) return; this.minhaObra = false; this.R.child("obra").onDisconnect().cancel(); this.R.child("obra").remove(); if (this.convidado){ this.pronto = false; this.fila.length = 0; this.pedeTudo(true); } else this.quer = true; }
+  mudouObra(o){ const antes = this.deOutro(); this.obra = o; const d = this.deOutro(); if (d && !antes) this.o.aviso("martelo", d.nome + " está construindo: o tempo espera"); else if (antes && !d) this.o.aviso("martelo", antes.nome + " terminou de construir"); if (this.dono) this.quer = true; this.o.pinta(); }
+
+  // ---- quem está aqui
+  mudouGente(g){
+    const antes = new Map(this.outros().map(o => [o.id, o])); this.gente = g; const L = this.outros(); if (this.viu) { for (const o of L) if (!antes.has(o.id)) this.o.aviso("aceno", o.nome + " entrou"); for (const [id, o] of antes) if (!L.some(x => x.id === id)) this.o.aviso("saida", o.nome + " saiu"); } this.viu = true; if (L.some(o => !antes.has(o.id))) this.quer = true;
+    if (this.obra && this.obra.id !== this.eu && !g[this.obra.id] && this.dono) this.R.child("obra").remove(); if (L.some(o => o.ver > VERSAO) && !this.avisei){ this.avisei = true; this.o.aviso("raio", "Tem versão nova do jogo: recarregue a página"); } this.o.pinta();
+  }
+  situacao(){ const L = this.outros(); return this.semRede() ? { v: "cai", t: "Sem internet" } : L.length ? { v: "junto", t: "Com " + L[0].nome } : { v: "so", t: "Só você" }; }
+  janela(){ janelaSala({ dois: this, link: endereco(this.s.cod), sai: () => { this.some(); guardaSala(Object.assign(this.s, { ativo: false })); noLink(null); setTimeout(recarrega, 250); } }); }
+  guarda(t){ if (!this.dono || t === this.tinha) return; this.tinha = t; this.sei = Math.max(this.v, this.sei) + 1; this.R.child("familia").set({ v: this.sei, t, por: this.eu }); guardado.grava("dois-v", String(this.sei)); }
+
+  // ---- a cada quadro, antes de tudo
+  passo(dt){
+    if (this.fora || !this.G) return; const { G } = this, t = agora(), v = G.vida, rede = this.semRede(); if (rede !== this.redeAntes){ this.redeAntes = rede; if (rede) this.o.aviso("raio", "Sem internet: o tempo espera até voltar"); this.o.pinta(); } v.travado = !this.papel || this.parado();
+    if (this.casaNova && !this.o.emObra() && !this.indo && t - (this.casaT || 0) > 700) this.poeCasa();
+    if (this.dono){ this.tempo += dt; if (this.tempo >= RITMO){ this.tempo = Math.min(this.tempo - RITMO, RITMO); if (this.outros().length) this.envia(); else { this.quer = true; this.av.length = this.si.length = 0; } } }
+    else if (this.convidado){
+      if (this.o.emObra()){ this.fila.length = 0; this.pronto = false; } else { while (this.fila.length && this.convidado) this.mostra(this.fila.shift()); if (!this.pronto && !this.indo && this.lig) this.pedeTudo(); }
+      if (this.lig && this.vez && t - this.ouviu > SUMIU){ this.ouviu = t; this.tenta(this.vez.id); } // está com a vez e não dá sinal há tempo demais
+    }
+    this.selT = (this.selT || 0) - dt; if (this.selT <= 0){ this.selT = .3; if (G.sel !== this.selFoi && this.lig){ this.selFoi = G.sel; this.R.child("gente/" + this.eu + "/sel").set(G.sel || null); } const o = this.outros()[0]; const id = o && o.sel || null; if (id !== this.deles || (o && o.nome) !== this.delesN){ this.deles = id; this.delesN = o && o.nome; G.efeitos.outro = id; this.o.pinta(); } }
+  }
+}
