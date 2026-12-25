@@ -2,6 +2,7 @@
 //  · vizinho só tem corpo enquanto está no terreno: entra por uma ponta da calçada e some pela outra. Fora daí ele é um nome na lista de moradores
 //  · s.pl = o plano de quem é de fora: passa (atravessa a calçada), vem (a caminho da porta), toca (esperando abrirem), visita (dentro de casa, decide sozinho) e sai
 //  · tudo que precisa ser guardado mora em vida.e.rua, sem função nem referência: dá pra virar JSON
+import * as MM from "./memorias.js?v=11";
 import { amanhece, nova } from "./novidades.js?v=11";
 import { emVisita, podeVisitar, quemVai } from "./visita.js?v=11";
 import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=11";
@@ -171,7 +172,7 @@ export class Rua {
   }
   adota(a, b){
     const v = this.v, e = v.e; if (this.travaAdotar(a, b)) return; const f = nova(this, { idade: "crianca", pais: [a.f, b.f] }), id = f.id, p = this.vemMorar(f); if (!p) return; this.r.adotou = Math.round(e.min); for (const q of e.fam) if (q !== id) Object.assign(v.rel(id, q), { con: 1, am: q === a.id || q === b.id ? 66 : 45 });
-    v.avisa("casinha", f.nome + " está chegando pra morar com vocês!", p); this.noticia("casinha", a.nome + " e " + b.nome + " adotaram " + f.nome, [id, a.id, b.id]);
+    for (const q of [a, b]) MM.marca(v, q.id, "adotou", id); MM.marca(v, id, "chegou"); v.avisa("casinha", f.nome + " está chegando pra morar com vocês!", p); this.noticia("casinha", a.nome + " e " + b.nome + " adotaram " + f.nome, [id, a.id, b.id]);
   }
 
   // ---- o relógio da rua

@@ -3,6 +3,7 @@
 //  · e.pocas = { móvel: { x, z, r } } (a água é de quem vazou) · e.fogo = { ini, f: [{ m, k, p }], bomb } (k = força de agora, p = a maior que já teve)
 //  · e.calmo = o jogador desligou os imprevistos · na casa dos outros nada disso acontece
 //  · ninguém se machuca de verdade e nunca tem beco sem saída: consertar em casa é de graça, e peça que falta dinheiro pra pagar sai pelo que tiver
+import { marca } from "./memorias.js?v=11";
 import { CAT, usoDe, medida } from "./catalogo.js?v=11";
 import { precoDe, reais } from "./precos.js?v=11";
 import { oa, nomeDe } from "./projeto.js?v=11";
@@ -81,7 +82,7 @@ export function cozinhou(v, p, mv){
 
 // ---- fogo
 export function pegaFogo(v, mv, p){
-  const e = v.e; if (e.fogo || e.onde) return false; e.fogo = { ini: Math.round(e.min), f: [{ m: mv.id, k: .42, p: .42 }], bomb: 0 }; if (e.vel > 1) e.vel = 1; conserta(v, mv.id); confere(v);
+  const e = v.e; if (e.fogo || e.onde) return false; e.fogo = { ini: Math.round(e.min), f: [{ m: mv.id, k: .42, p: .42 }], bomb: 0 }; for (const id of e.fam) if (v.de.has(id) && !v.fora(v.de.get(id))) marca(v, id, "fogo"); if (e.vel > 1) e.vel = 1; conserta(v, mv.id); confere(v);
   v.avisa("fogo", "Fogo n" + frase(mv) + "!", p); for (const q of [...v.gente]){ if (q.f.servico || (v.rua && v.rua.naRua(q))) continue; if (v.rua && v.rua.deVisita(q)){ v.rua.despede(q, false); continue; } v.largaTudo(q); q.folga = 0; q.falhou = {}; q.pausa = 1.4 + v.sorte() * 1.6; v.pensa(q, "susto", 3); if (q.nosso) v.sente(q, "Fogo em casa", -8, 300); } return true;
 }
 const brasa = (v, id, k) => { const F = v.e.fogo, f = F.f.find(f => f.m === id); if (!f) return; f.k = clamp(f.k + k, 0, 1); f.p = Math.max(f.p, f.k); if (f.k <= .04) apagou(v, id); };

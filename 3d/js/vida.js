@@ -14,6 +14,7 @@ import * as TR from "./empregos.js?v=11";
 import * as AP from "./apuros.js?v=11";
 import * as ID from "./idades.js?v=11";
 import * as SN from "./sonhos.js?v=11";
+import * as MM from "./memorias.js?v=11";
 import { CAT, usoDe, medida } from "./catalogo.js?v=11";
 import { P, Q, OX, OZ, NI, lugar, zonaEm, nivel, chao } from "./planta.js?v=11";
 import { TAU, clamp, mist, suave, difAng, girarPara, paraMundo, paraLocal, perseguir } from "./base.js?v=11";
@@ -123,7 +124,7 @@ export class Vida {
   passo(dt){ if (this.longe){ AP.confere(this); return this.longe.anda(dt); } if (this.travado) return 0; let r = dt * this.fator(); const tudo = r; while (r > 1e-6){ const h = Math.min(r, PASSO); this.tique(h); r -= h; } return tudo; }
   tique(h){
     this.e.min += h; if (this.e.comida && (this.e.comida.n <= 0 || this.e.min > this.e.comida.ate)) this.e.comida = null;
-    if (this.rua) this.rua.tique(h); AP.tique(this, h); ID.tique(this, h); SN.tique(this, h);
+    if (this.rua) this.rua.tique(h); AP.tique(this, h); ID.tique(this, h); SN.tique(this, h); MM.tique(this);
     for (const p of this.gente){ this.gasta(p, h); this.vive(p, h); p.y = perseguir(p.y, p.vaga ? p.vaga.y : chao(p.x, p.z), 9, h); p.sobe = perseguir(p.sobe || 0, p.gesto === "fliper" && p.idade === "crianca" && !p.desliza ? .3 : 0, 9, h); if (p.fala > 0) p.fala -= h; if (p.balao && (p.balao.ate -= h) < 0) p.balao = null; }
     for (const o of [...this.pares]) this.parAnda(o, h); this.conversinha(h); if ((this.tr += h) >= 1){ this.esfria(this.tr); this.tr = 0; }
     this.balanca(h);
@@ -423,7 +424,7 @@ export class Vida {
   }
 
   // ---- a dois
-  mexe(p, q, am, ro){ const R = this.rel(p, q), a = R.am, r = R.ro; R.am = clamp(a + am * (am > 0 ? .3 + .7 * clamp((100 - a) / 60, 0, 1) : 1), -100, 100); if (ro) R.ro = clamp(r + ro * (ro > 0 ? .3 + .7 * clamp((100 - r) / 60, 0, 1) : 1), 0, 100); return [R.am - a, R.ro - r]; }
+  mexe(p, q, am, ro){ const R = this.rel(p, q), a = R.am, r = R.ro; if (am > 0 || ro > 0){ const f = MM.freio(this, p.id, q.id); if (am > 0) am *= f; if (ro > 0) ro *= f; } R.am = clamp(a + am * (am > 0 ? .3 + .7 * clamp((100 - a) / 60, 0, 1) : 1), -100, 100); if (ro) R.ro = clamp(r + ro * (ro > 0 ? .3 + .7 * clamp((100 - r) / 60, 0, 1) : 1), 0, 100); return [R.am - a, R.ro - r]; }
   sinal(p, q, [am, ro]){ if (Math.abs(am) + Math.abs(ro) > .4){ this.sinais.push({ a: p.id, b: q.id, am, ro }); if (this.sinais.length > 12) this.sinais.shift(); } } // sobe um + ou um - em cima dos dois
   // "" = topa; senão, o porquê do não
   aceita(o){
@@ -471,7 +472,7 @@ export class Vida {
     if (o.segue) this.passoFaz(b, o.segue, o.segue.t < o.segue.min - .2 ? h : 0, true); const cara = (p, q) => this.vira(p, Math.atan2(q.x - p.x, q.z - p.z), h);
     if (o.fase === "recusa"){ // o não: quem ouviu fecha a cara ou fica sem graça, quem pediu murcha
       if (!a.vaga) cara(a, b); if (!b.vaga) cara(b, a); olhar(a, b); const am = T.cat === "amor", duro = o.nao === "comp" || o.nao === "raiva" || o.nao === "magoa"; b.gesto = o.t < 1 ? "ouve" : am && !duro ? "constrangido" : "emburra"; a.gesto = o.t < 1.2 ? "fala" : "triste"; if (o.t < 1.2) a.fala = .2;
-      if (o.t > 4.6){ const R = this.rel(a, b); this.sinal(a, b, this.mexe(a, b, am && duro ? -6 : -3, am || R.casal ? -4 : 0)); this.sente(a, am ? "Levei um fora" : "Levei um não", am ? -7 : -5, am ? 200 : 90); if (a.nosso && (!a.acao.auto || am)) this.avisa("duvida", this.diz(o, o.nao), b); this.fimPar(o); } return;
+      if (o.t > 4.6){ const R = this.rel(a, b); this.sinal(a, b, this.mexe(a, b, am && duro ? -6 : -3, am || R.casal ? -4 : 0)); this.sente(a, am ? "Levei um fora" : "Levei um não", am ? -7 : -5, am ? 200 : 90); if (am && !a.acao.auto) MM.marca(this, a.id, "fora", b.id); if (a.nosso && (!a.acao.auto || am)) this.avisa("duvida", this.diz(o, o.nao), b); this.fimPar(o); } return;
     }
     if (o.fase === "senta"){ if (this.anda(a, h)){ this.entra(a, o.senta); o.fase = "faz"; o.t = 0; o.fica = true; } olhar(b, a); return; }
     if (o.fase === "junta"){
@@ -511,13 +512,13 @@ export class Vida {
   nec01(p){ return p.nec.energia / 100; }
   efeito(o){
     const { a, b, tipo } = o, T = JUNTOS[tipo], R = this.rel(a, b), e = this.e, rep = R.u === tipo && e.min - (R.um || 0) < 100 ? (R.un || 0) + 1 : 0, k = T.am > 0 ? [1, .7, .4, .2][Math.min(rep, 3)] : 1; R.u = tipo; R.un = rep; R.um = Math.round(e.min); R.con = 1; SN.fez(this, a.id, tipo); // repetir a mesma coisa toda hora rende menos
-    this.sinal(a, b, this.mexe(a, b, (T.am || 0) * k, T.ro && (T.cat === "amor" || R.casal || R.ro > 15) && this.podeAmar(a, b) ? T.ro * k : 0)); const sa = T.senteA || T.sente, sb = T.senteB || T.sente; if (sa) this.sente(a, ...sa); if (sb) this.sente(b, ...sb); const n = a.nome + " e " + b.nome, par2 = a.nosso || b.nosso;
+    this.sinal(a, b, this.mexe(a, b, (T.am || 0) * k, T.ro && (T.cat === "amor" || R.casal || R.ro > 15) && this.podeAmar(a, b) ? T.ro * k : 0)); const sa = T.senteA || T.sente, sb = T.senteB || T.sente; if (tipo === "conversar" && this.sorte() < .4){ const s = MM.assunto(this, a, b); if (s.am){ this.sinal(a, b, this.mexe(a, b, s.am, 0)); this.pensa(b, s.ic, 2.6); if (!s.igual && (a.nosso || b.nosso) && !a.acao.auto) this.avisa("balao", a.nome + " e " + b.nome + " não concordam sobre " + s.nome, a); } } if (sa) this.sente(a, ...sa); if (sb) this.sente(b, ...sb); const n = a.nome + " e " + b.nome, par2 = a.nosso || b.nosso;
     if (tipo === "reclamar" || tipo === "verdades" || tipo === "brigar") R.mag = e.min + (tipo === "brigar" ? 1440 : 600); if (tipo === "reclamar") this.avisa("raio", n + " se desentenderam", a); if (tipo === "verdades") this.avisa("raio", a.nome + " falou umas verdades pra " + b.nome, a); if (tipo === "desculpa"){ R.mag = 0; this.avisa("coracao", n + " fizeram as pazes", a); }
     if (tipo === "brigar"){ const g = o.ganha, p = g === a ? b : a; this.sente(g, "Ganhei a briga", 6, 240); this.sente(p, "Levei a pior na briga", -13, 480); for (const q of [a, b]){ q.nec.higiene = Math.max(0, q.nec.higiene - 22); q.nec.energia = Math.max(1, q.nec.energia - 12); } this.avisa("briga", g.nome + " levou a melhor na briga com " + p.nome, g); if (this.rua) this.rua.noticia("briga", n + " se pegaram na frente de todo mundo", [a.id, b.id]); }
-    if (tipo === "beijar" && !R.bj){ R.bj = 1; if (!R.casal && par2) this.avisa("beijo", "O primeiro beijo de " + n + "!", a); } if (tipo === "cumprimentar" && par2 && a.nosso !== b.nosso) this.avisa("aceno", n + " agora se conhecem", a);
+    if (tipo === "beijar" && !R.bj){ R.bj = 1; if (!R.casal){ MM.marca(this, a.id, "beijo", b.id); MM.marca(this, b.id, "beijo", a.id); } if (!R.casal && par2) this.avisa("beijo", "O primeiro beijo de " + n + "!", a); } if (tipo === "cumprimentar" && par2 && a.nosso !== b.nosso) this.avisa("aceno", n + " agora se conhecem", a);
     if (tipo === "namorar") this.vira2(a, b, "namoro", n + (genero(a.f) + genero(b.f) === "aa" ? " são namoradas!" : " são namorados!")); if (tipo === "pedircasamento") this.vira2(a, b, "noivos", b.nome + " disse sim! " + n + " vão casar"); if (tipo === "casar"){ this.vira2(a, b, "casados", n + " casaram!"); if (this.rua) this.rua.casou(a, b); }
     if (tipo === "terminar") this.separa(a, b); if (tipo === "fofocar" && this.rua) this.rua.fofoca(a, b); if (tipo === "convidarentrar") this.rua.entra(b, a); if (tipo === "pedirembora") this.rua.despede(b); if (tipo === "morar") this.rua.muda(b, a); if (tipo === "adotar") this.rua.adota(a, b);
-    if (T.cat === "amor" && tipo !== "terminar") this.flagra(o); if (this.rua){ if (T.cat !== "mal") this.rua.papo(a, b); else if (R.am < -20) for (const p of [a, b]) if (!p.nosso) this.rua.zanga(p, p === a ? b : a); }
+    MM.depois(this, Object.assign({}, o, { cat: T.cat })); if (T.cat === "amor" && tipo !== "terminar") this.flagra(o); if (this.rua){ if (T.cat !== "mal") this.rua.papo(a, b); else if (R.am < -20) for (const p of [a, b]) if (!p.nosso) this.rua.zanga(p, p === a ? b : a); }
   }
   vira2(a, b, laco, texto){ const R = this.rel(a, b); R.casal = true; R.laco = laco; R.desde = Math.round(this.e.min); this.avisa(laco === "namoro" ? "coracao" : "alianca", texto, a); if (this.rua) this.rua.noticia(laco === "namoro" ? "coracao" : "alianca", texto.replace("!", ""), [a.id, b.id]); }
   separa(a, b, porque){ const R = this.rel(a, b), n = a.nome + " e " + b.nome; R.casal = false; R.laco = "ex"; R.desde = Math.round(this.e.min); R.ro = Math.min(R.ro, 12); R.mag = this.e.min + 1440; this.avisa("partido", n + " terminaram" + (porque || ""), a); if (this.rua) this.rua.noticia("partido", n + " não estão mais juntos", [a.id, b.id]); }
@@ -525,7 +526,7 @@ export class Vida {
   flagra(o){
     for (const [x, y] of [[o.a, o.b], [o.b, o.a]]){
       const id = this.parDe(x.id), w = id && id !== y.id && this.de.get(id); if (!w || w.dormindo || w.some || w.par || dist(w, x) > 9 || (lugar(w.x, w.z) !== lugar(x.x, x.z) && dist(w, x) > 3)) continue;
-      const k = w.tracos.includes("ciumento") ? 1.5 : 1, R = this.rel(w, x); this.sinal(w, x, this.mexe(w, x, -16 * k, -22 * k)); R.mag = this.e.min + 900; this.sinal(w, y, this.mexe(w, y, -18 * k, 0)); this.sente(w, "Vi " + x.nome + " com " + y.nome, -14, 720); this.pensa(w, "partido", 4); this.avisa("partido", w.nome + " viu " + x.nome + " e " + y.nome + " no maior clima", w);
+      const k = w.tracos.includes("ciumento") ? 1.5 : 1, R = this.rel(w, x); this.sinal(w, x, this.mexe(w, x, -16 * k, -22 * k)); R.mag = this.e.min + 900; MM.descobriu(this, w.id, x.id, y.id); this.sinal(w, y, this.mexe(w, y, -18 * k, 0)); this.sente(w, "Vi " + x.nome + " com " + y.nome, -14, 720); this.pensa(w, "partido", 4); this.avisa("partido", w.nome + " viu " + x.nome + " e " + y.nome + " no maior clima", w);
       if (R.ro < 14){ this.separa(w, x, ": foi a gota d'água"); continue; } if (!w.acao || w.acao.auto){ this.largaTudo(w); this.poe(w, { a: "verdades", com: x.id, auto: 1 }); w.folga = 0; }
     }
   }

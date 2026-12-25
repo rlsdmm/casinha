@@ -6,6 +6,7 @@ import { genero, lacoDe } from "./lacos.js?v=11";
 import { reais } from "./precos.js?v=11";
 import { clamp } from "./base.js?v=11";
 import { falta as prazo } from "./idades.js?v=11";
+import * as MM from "./memorias.js?v=11";
 
 const DIA = 1440, hoje = v => Math.floor((v.e.min - 300) / DIA), g = (f, o, a) => genero(f) === "a" ? a : o, AMIGO = 50, INIMIGO = -35;
 // gosta = jeitos que combinam · faz = ações que a pessoa passa a procurar mais sozinha, e que contam · alvo = quanto precisa · um/uns = como se conta · em = móvel sem o qual não anda, e como pedir
@@ -85,7 +86,7 @@ export function tique(v, h){
 function realiza(v, p, c){
   const s = v.e.son, id = p.id, tem = s.bom[id] || [], P = Object.keys(PRESENTES).filter(k => !tem.includes(k) && !(s.pres[id] || []).includes(k)); delete s.p[id]; (s.ok[id] = s.ok[id] || []).push(c.id);
   const T = []; while (T.length < 3 && P.length) T.push(P.splice(Math.floor(v.sorte() * P.length), 1)[0]); if (T.length && !s.pres[id]) s.pres[id] = T;
-  v.avisa("estrela", p.nome + " realizou o sonho: " + c.nome.toLowerCase() + "!", p); if (v.rua) v.rua.noticia("estrela", p.nome + " realizou o sonho da vida: " + c.nome.toLowerCase(), [id]); v.sente(p, "Realizei meu sonho", 14, 3 * DIA); for (const q of v.gente) if (q !== p && q.nosso) v.sente(q, "Orgulho de " + p.nome, 6, 600);
+  v.avisa("estrela", p.nome + " realizou o sonho: " + c.nome.toLowerCase() + "!", p); if (v.rua) v.rua.noticia("estrela", p.nome + " realizou o sonho da vida: " + c.nome.toLowerCase(), [id]); MM.marca(v, id, "sonho", null, null, c.nome.toLowerCase()); v.sente(p, "Realizei meu sonho", 14, 3 * DIA); for (const q of v.gente) if (q !== p && q.nosso) v.sente(q, "Orgulho de " + p.nome, 6, 600);
   v.largaTudo(p); p.ry = .6; v.poe(p, { a: "realizou", auto: 1 }); p.folga = 0;
 }
 // pra tela: nome de um sonho já realizado
