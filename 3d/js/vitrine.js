@@ -1,16 +1,17 @@
 // Casinha 3D · a vitrine do modo Construir: o painel de baixo, com o que dá pra pôr na casa, as ferramentas de obra, as cores e as estampas.
 // As fotos dos móveis saem do próprio jogo: cada peça é desenhada num cantinho da tela antes de o quadro aparecer e copiada pra ficha dela.
-import { PerspectiveCamera, Vector3, Group, Mesh } from "./tres.js?v=5";
-import { I } from "./icones.js?v=5";
-import { ABAS, CAT, VAOS, coresDe, medida, usoDe, lerOp, nomeDe } from "./catalogo.js?v=5";
-import { corDe } from "./tintas.js?v=5";
-import { cinzaDe, LADO } from "./padroes.js?v=5";
-import { forma, junta, MAO } from "./moveis.js?v=5";
-import { P, Q, OX, OZ, NI, NJ, deduz, estilo } from "./planta.js?v=5";
-import { PRONTAS } from "./casas.js?v=5";
-import { ACOES } from "./acoes.js?v=5";
-import { U } from "./materiais.js?v=5";
-import { clamp } from "./base.js?v=5";
+import { PerspectiveCamera, Vector3, Group, Mesh } from "./tres.js?v=6";
+import { I } from "./icones.js?v=6";
+import { ABAS, CAT, VAOS, coresDe, medida, usoDe, lerOp, nomeDe } from "./catalogo.js?v=6";
+import { corDe } from "./tintas.js?v=6";
+import { cinzaDe, LADO } from "./padroes.js?v=6";
+import { forma, junta, MAO } from "./moveis.js?v=6";
+import { P, Q, OX, OZ, NI, NJ, deduz, estilo, serializa } from "./planta.js?v=6";
+import { prontas } from "./casas.js?v=6";
+import { custo, reais, precoItem, porqueBoa } from "./precos.js?v=6";
+import { ACOES } from "./acoes.js?v=6";
+import { U } from "./materiais.js?v=6";
+import { clamp } from "./base.js?v=6";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
@@ -71,14 +72,18 @@ class Tintas {
 export class Vitrine {
   constructor(ob){ this.ob = ob; this.G = ob.G; this.fila = []; this.tiras = new Map(); this.modo = "decorar"; this.aba = { decorar: ABAS[0].id, construir: OBRA[0].id }; this.v3 = new Vector3(); this.monta(); }
   monta(){
-    const S = $("obra"), ob = this.ob; S.addEventListener("pointerdown", e => { this.tipo = e.pointerType; }, true); const D = novo("div", "ficha oDica", I("martelo") + `<p id="odica" role="status"></p>`), fim = botao("cheio oPronto", "Pronto", "", () => ob.sai()); this.pd = D.querySelector("p");
+    const S = $("obra"), ob = this.ob; S.addEventListener("pointerdown", e => { this.tipo = e.pointerType; }, true); const D = novo("div", "ficha oDica", I("martelo") + `<b class="oSaldo" aria-label="Dinheiro da família"></b><p id="odica" role="status"></p>`), fim = botao("cheio oPronto", "Pronto", "", () => ob.sai()); this.pd = D.querySelector("p"); this.ps = D.querySelector("b");
     const p = this.painel = novo("div", "ficha oPainel"), tr = novo("div", "trena", trena()); liga(tr, "aria-hidden", true); this.barra = novo("div", "oBarra"); const M = novo("div", "oModos"); liga(M, "role", "group"); this.bm = [["decorar", "Decorar"], ["construir", "Construir"]].map(([id, n]) => { const b = botao("", n, "", () => this.poeModo(id)); M.append(b); return [id, b]; });
     this.abas = tira("oAbas"); liga(this.abas.r, "role", "tablist"); this.cab = novo("div", "oCab"); this.cab.hidden = true; const V = novo("div", "oVoltas"); this.bd = botao("", I("desfazer"), "Desfazer", () => ob.desfaz()); this.br = botao("", I("refazer"), "Refazer", () => ob.refazer()); V.append(this.bd, this.br); this.barra.append(M, this.abas, this.cab, V);
     this.corpo = novo("div", "oCorpo"); this.fichaE = novo("div", "oFicha"); this.fichaE.hidden = true; this.tf = new Tintas(); this.fichaE.append(this.tf.e); this.tt = new Tintas(); p.append(tr, this.barra, this.corpo, this.fichaE); S.append(D, fim, p); S.setAttribute("aria-label", "Construir e decorar"); this.poeModo("decorar", 1);
   }
-  abre(){ this.volta(); this.poeModo(this.modo); }
+  abre(){ this.volta(); this.poeModo(this.modo); this.precos(); }
   dica(t){ poe(this.pd, t); }
-  volta(){ const o = this.ob; this.bd.disabled = !o.desf.length; this.br.disabled = !o.refs.length; }
+  volta(){ const o = this.ob; this.bd.disabled = !o.desf.length; this.br.disabled = !o.refs.length; this.precos(); }
+  // o saldo lá em cima e, em cada ficha, o preço: apagado quando não dá
+  precos(){
+    const o = this.ob; if (!o.din) return; const s = o.saldo; poe(this.ps, reais(s)); for (const [id, t] of this.tiras) for (const b of t.r.children){ let p = b.dataset.preco; if (id === "casas"){ if (this.a.id !== "casas") continue; p = o.baseG + custo(o.base, b.txt) - (P.gasto || 0); poe(b.querySelector(".preco"), p < 0 ? "sobra " + reais(-p) : reais(p)); } if (p != null) b.classList.toggle("caro", +p > s); }
+  }
 
   // ---- as abas
   poeModo(m, ja){
@@ -86,12 +91,12 @@ export class Vitrine {
   }
   poeAba(id, ja){
     this.aba[this.modo] = id; const A = this.modo === "decorar" ? ABAS : OBRA, a = this.a = A.find(q => q.id === id); for (const [k, b] of this.ba){ liga(b, "aria-selected", k === id); if (k === id && !ja) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }
-    if (!ja && this.ob.on){ const f = a.usa || "mao"; if (this.ob.f.t !== f) this.ob.usa({ t: f }); else { this.ferramenta(); this.ob.dica(); } } let t; if (a.usa) t = this.tt.e; else { t = this.tiras.get(id); if (!t && this.ob.on){ t = this.faz(a); this.tiras.set(id, t); } } this.corpo.textContent = ""; if (t){ this.corpo.append(t); if (t.ve) requestAnimationFrame(t.ve); }
+    if (!ja && this.ob.on){ const f = a.usa || "mao"; if (this.ob.f.t !== f) this.ob.usa({ t: f }); else { this.ferramenta(); this.ob.dica(); } } let t; if (a.usa) t = this.tt.e; else { t = this.tiras.get(id); if (!t && this.ob.on){ t = this.faz(a); this.tiras.set(id, t); } } this.corpo.textContent = ""; if (t){ this.corpo.append(t); if (t.ve) requestAnimationFrame(t.ve); this.precos(); }
   }
   faz(a){ // monta a tira de uma aba. As fotos entram na fila e vão saindo aos poucos
     const T = tira("pecas"); if (a.f) for (const [f, nome, ic, diz] of a.f){ const b = botao("peca ferra", I(ic) + "<span></span><small></small>", "", () => { const o = this.ob; o.usa({ t: o.f.t === f ? "mao" : f }); }); b.children[1].textContent = nome; b.lastChild.textContent = diz; b.dataset.f = f; T.r.append(b); }
-    else if (a.casas) for (const c of PRONTAS){ const b = botao("peca pronta", "<canvas width='216' height='144'></canvas><span></span>", "", () => this.ob.trocaCasa(c.id)); b.lastChild.textContent = c.nome; T.r.append(b); plantinha(b.firstChild, c); }
-    else for (const it of a.p){ const b = botao("peca", "<canvas width='176' height='132'></canvas><span></span>"); b.lastChild.textContent = it.nome; this.arrasta(b, it); T.r.append(b); this.fila.push({ cv: b.firstChild, it, dono: T }); } return T;
+    else if (a.casas) for (const c of prontas()){ const b = botao("peca pronta", "<canvas width='216' height='144'></canvas><span></span>", "", () => this.ob.trocaCasa(c.id)); b.lastChild.textContent = c.nome; T.r.append(b); b.txt = plantinha(b.firstChild, c); b.append(novo("b", "preco")); }
+    else for (const it of a.p){ const b = botao("peca", "<canvas width='176' height='132'></canvas><span></span>"); b.lastChild.textContent = it.nome; b.dataset.preco = precoItem(it); b.append(novo("b", "preco", reais(precoItem(it)))); this.arrasta(b, it); T.r.append(b); this.fila.push({ cv: b.firstChild, it, dono: T }); } return T;
   }
   // clicar põe na mão; puxar pra cima leva direto pra casa. Pro lado, a tira rola
   arrasta(b, it){
@@ -119,8 +124,8 @@ export class Vitrine {
   // ---- a peça escolhida: girar, duplicar, guardar e as cores dela
   ficha(s){
     const on = !!s, o = this.ob; if (!on){ if (this.cab.hidden) return; this.cab.hidden = this.fichaE.hidden = true; this.corpo.hidden = false; this.painel.classList.remove("escolhida"); this.fs = null; return; }
-    const mv = s.movel ? o.movel(s.movel) : null, X = s.vao, chave = s.movel || X; if (this.fs !== chave){ this.fs = chave; this.fp = null; } const C = this.cab; C.textContent = ""; const T = X ? VAOS[X.t] : CAT[mv.t], h = novo("div", "nome"), a = novo("h2"), b = novo("p"); a.textContent = X ? T.nome : nomeDe(mv); b.textContent = X ? (T.porta ? "Liga um lado ao outro" : "Deixa a casa clara") : serve(mv); h.append(a); if (b.textContent) h.append(b);
-    const B = novo("div", "acoes"), bt = (ic, n, fn) => B.append(botao("fichinha ic", I(ic) + "<span>" + n + "</span>", "", fn)); if (X ? T.folha : !T.parede) X ? bt("inverter", "Inverter", () => o.gira()) : bt("giraD", "Girar", () => o.gira()); bt("copiar", "Duplicar", () => o.duplica()); bt("guardar", X ? "Tirar" : "Guardar", () => o.guarda()); const ti = novo("div", "titulo"); ti.append(botao("volta", I("volta") + I(this.a.ic), "Voltar pra " + this.a.nome, () => o.escolhe(null)), h); C.append(ti, B); C.hidden = this.fichaE.hidden = false; this.corpo.hidden = true; this.painel.classList.add("escolhida"); this.partes(s, mv);
+    const mv = s.movel ? o.movel(s.movel) : null, X = s.vao, chave = s.movel || X; if (this.fs !== chave){ this.fs = chave; this.fp = null; } const C = this.cab; C.textContent = ""; const T = X ? VAOS[X.t] : CAT[mv.t], h = novo("div", "nome"), a = novo("h2"), b = novo("p"); a.textContent = X ? T.nome : nomeDe(mv); b.textContent = X ? (T.porta ? "Liga um lado ao outro" : "Deixa a casa clara") : (o.din && porqueBoa(mv) ? porqueBoa(mv) + ". " : "") + serve(mv); h.append(a); if (b.textContent) h.append(b);
+    const B = novo("div", "acoes"), bt = (ic, n, fn) => B.append(botao("fichinha ic", I(ic) + "<span>" + n + "</span>", "", fn)); if (X ? T.folha : !T.parede) X ? bt("inverter", "Inverter", () => o.gira()) : bt("giraD", "Girar", () => o.gira()); bt("copiar", "Duplicar", () => o.duplica()); bt(o.din ? "moeda" : "guardar", o.din ? "Vender " + reais(o.volta(s)) : X ? "Tirar" : "Guardar", () => o.guarda()); const ti = novo("div", "titulo"); ti.append(botao("volta", I("volta") + I(this.a.ic), "Voltar pra " + this.a.nome, () => o.escolhe(null)), h); C.append(ti, B); C.hidden = this.fichaE.hidden = false; this.corpo.hidden = true; this.painel.classList.add("escolhida"); this.partes(s, mv);
   }
   partes(s, mv){
     const o = this.ob, X = s.vao, T = X ? VAOS[X.t] : CAT[mv.t], cs = X ? T.cores || [] : coresDe(mv), ops = (T.ops || []).filter(q => q[2]), todas = [...cs.map(c => ({ n: c[0], k: c[1], pad: c[2] })), ...ops.map(q => ({ n: q[0], op: q[1], v: q[2] }))]; let at = todas.find(q => q.n === this.fp) || todas[0]; if (!at){ this.tf.mostra({ id: "nada", como: [], valores: [] }); return; } this.fp = at.n;
@@ -148,11 +153,12 @@ export class Vitrine {
 const caixaDe = p => { const r = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i = 0; i < p.length; i += 3) for (let k = 0; k < 3; k++){ r[k] = Math.min(r[k], p[i + k]); r[k + 3] = Math.max(r[k + 3], p[i + k]); } return r; };
 
 // a casa vista de cima, desenhada em papel
-function plantinha(cv, casa){
-  const g = cv.getContext("2d"), W = cv.width, H = cv.height, antes = { h: P.h, v: P.v, piso: P.piso, vaos: P.vaos, moveis: P.moveis, n: P.n }, k = Math.min(W / (NI * Q), H / (NJ * Q)) * .98, X = x => (x - OX - NI * Q / 2) * k + W / 2, Z = z => (z - OZ - NJ * Q / 2) * k + H / 2;
+export function plantinha(cv, casa){ // devolve o texto dela, pra fazer a conta do preço
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height, antes = { h: P.h, v: P.v, piso: P.piso, vaos: P.vaos, moveis: P.moveis, n: P.n, gasto: P.gasto }, k = Math.min(W / (NI * Q), H / (NJ * Q)) * .98, X = x => (x - OX - NI * Q / 2) * k + W / 2, Z = z => (z - OZ - NJ * Q / 2) * k + H / 2;
   try { casa.faz(); g.fillStyle = "#a9d48c"; g.beginPath(); g.roundRect ? g.roundRect(X(OX), Z(OZ), NI * Q * k, NJ * Q * k, 10) : g.rect(X(OX), Z(OZ), NI * Q * k, NJ * Q * k); g.fill(); for (let j = 0; j < NJ; j++) for (let i = 0; i < NI; i++){ const s = P.piso[j * NI + i]; if (s){ g.fillStyle = estilo(s).c; g.fillRect(X(OX + i * Q), Z(OZ + j * Q), Q * k + .7, Q * k + .7); } }
     for (const m of [...P.moveis].sort((a, b) => (CAT[b.t].chao || 0) - (CAT[a.t].chao || 0))){ if (CAT[m.t].parede || m.sobre) continue; const [w, d] = medida(m), c = coresDe(m)[0], q = m.t === "arvore" ? "#5d9a4e" : c ? parte(corDe(m, c[1]))[1] : "#c98f5c", R = m.t === "arvore" ? 1 : CAT[m.t].redonda || (m.o && m.o.redondo) ? w / 2 : 0; g.save(); g.translate(X(m.x), Z(m.z)); g.rotate(-m.ry); g.fillStyle = q; g.beginPath(); R ? g.arc(0, 0, R * k, 0, 7) : g.rect(-w / 2 * k, -d / 2 * k, w * k, d * k); g.fill(); if (!CAT[m.t].chao){ g.lineWidth = 1; g.strokeStyle = "rgba(51,34,77,.45)"; g.stroke(); } g.restore(); }
     g.strokeStyle = "#33224d"; g.lineWidth = 3.4; g.lineCap = "round"; for (const t of P.trechos){ g.beginPath(); g.moveTo(X(t.deitada ? t.s0 : t.fixo), Z(t.deitada ? t.fixo : t.s0)); g.lineTo(X(t.deitada ? t.s1 : t.fixo), Z(t.deitada ? t.fixo : t.s1)); g.stroke(); } g.lineCap = "butt"; for (const q of P.vaos){ g.strokeStyle = VAOS[q.t].porta ? "#fbf7ff" : "#9adcf0"; g.lineWidth = VAOS[q.t].porta ? 4.4 : 2.2; g.beginPath(); g.moveTo(X(q.d ? q.em : q.f), Z(q.d ? q.f : q.em)); g.lineTo(X(q.d ? q.em + q.l : q.f), Z(q.d ? q.f : q.em + q.l)); g.stroke(); }
+    return serializa();
   } finally { Object.assign(P, antes); deduz(); }
 }
 // a borda do painel é uma trena esticada, com os risquinhos e os números

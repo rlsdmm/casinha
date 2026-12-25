@@ -1,8 +1,8 @@
 // Casinha 3D · a planta: o terreno, a casa do começo e a casa de agora (a que muda no modo Construir). Só dados e contas, sem desenho. Em metros.
 // O terreno é um papel quadriculado de meio metro: parede mora na linha, piso mora no quadradinho. Cômodo ninguém desenha: é o que ficou cercado de parede.
 // ry é o giro do móvel: 0 olha pro sul (rua), PI/2 pro leste, PI pro norte, -PI/2 pro oeste.
-import { CAT, VAOS, luzDe, usoDe } from "./catalogo.js?v=5";
-import { paraMundo } from "./base.js?v=5";
+import { CAT, VAOS, luzDe, usoDe } from "./catalogo.js?v=6";
+import { paraMundo } from "./base.js?v=6";
 
 const N = Math.PI, L = Math.PI / 2, S = 0, O = -Math.PI / 2;
 export const PE_DIREITO = 2.5, ESPESSURA = .16, ALT_PORTA = 2.05, JANELA = [.88, 2.05];
@@ -19,7 +19,7 @@ const lidos = new Map();
 export function estilo(s){ let e = lidos.get(s); if (!e){ const [a, b] = s.split("|"), q = t => { const [p, c] = t.split("#"); return { p, c: "#" + c }; }; e = q(a); if (b){ const [t, h] = b.split("@"); e.b = Object.assign(q(t), { h: +h || 1 }); } lidos.set(s, e); } return e; }
 
 const iH = (i, j) => j * NI + i, iV = (i, j) => j * (NI + 1) + i, iC = (i, j) => j * NI + i;
-const vazio = () => ({ h: new Array(NI * (NJ + 1)).fill(null), v: new Array((NI + 1) * NJ).fill(null), piso: new Array(NI * NJ).fill(null), vaos: [], moveis: [], n: 1 });
+const vazio = () => ({ h: new Array(NI * (NJ + 1)).fill(null), v: new Array((NI + 1) * NJ).fill(null), piso: new Array(NI * NJ).fill(null), vaos: [], moveis: [], n: 1, gasto: null });
 // a casa de agora. h e v = pedacinhos de parede deitados e em pé, cada um com [estilo de um lado, estilo do outro]
 export const P = Object.assign(vazio(), { comodo: new Int16Array(NI * NJ), zona: new Int16Array(NI * NJ), comodos: [], trechos: [], portas: [], lampadas: [], versao: 0 });
 export const temH = (i, j) => i >= 0 && i < NI && j >= 0 && j <= NJ && !!P.h[iH(i, j)], temV = (i, j) => i >= 0 && i <= NI && j >= 0 && j < NJ && !!P.v[iV(i, j)];
@@ -91,12 +91,12 @@ export function serializa(){ // a mesma casa sai sempre com o mesmo texto: é as
   const linha = (n, le, sai) => { let r = null; for (let k = 0; k <= n; k++){ const e = k < n ? le(k) : null, c = e ? Array.isArray(e) ? e[0] + "\n" + e[1] : e : null; if (r && r.c !== c){ sai(r.k, k, r.e); r = null; } if (e && !r) r = { k, c, e }; } };
   for (let j = 0; j <= NJ; j++) linha(NI, i => P.h[iH(i, j)], (a, b, e) => par.push([1, j, a, b, num(e[0]), num(e[1])])); for (let i = 0; i <= NI; i++) linha(NJ, j => P.v[iV(i, j)], (a, b, e) => par.push([0, i, a, b, num(e[0]), num(e[1])]));
   for (let j = 0; j < NJ; j++) linha(NI, i => P.piso[iC(i, j)], (a, b, e) => piso.push([j, a, b, num(e)]));
-  const r2 = v => Math.round(v * 1000) / 1000; return JSON.stringify({ v: 1, est, par, piso, vaos: P.vaos.map(v => Object.assign({}, v, { em: r2(v.em) })).sort((a, b) => a.d - b.d || a.f - b.f || a.em - b.em), moveis: P.moveis.map(m => { const q = { id: m.id, t: m.t, x: r2(m.x), z: r2(m.z), ry: r2(m.ry) }; if (m.alt) q.alt = r2(m.alt); if (m.sobre) q.sobre = m.sobre; if (m.o) q.o = m.o; return q; }), n: P.n });
+  const r2 = v => Math.round(v * 1000) / 1000; return JSON.stringify({ v: 1, est, par, piso, vaos: P.vaos.map(v => Object.assign({}, v, { em: r2(v.em) })).sort((a, b) => a.d - b.d || a.f - b.f || a.em - b.em), moveis: P.moveis.map(m => { const q = { id: m.id, t: m.t, x: r2(m.x), z: r2(m.z), ry: r2(m.ry) }; if (m.alt) q.alt = r2(m.alt); if (m.sobre) q.sobre = m.sobre; if (m.o) q.o = m.o; return q; }), n: P.n, gasto: P.gasto || undefined });
 }
 export function carrega(txt){
   const d = typeof txt === "string" ? JSON.parse(txt) : txt; if (!d || d.v !== 1 || !Array.isArray(d.par) || !Array.isArray(d.moveis)) throw new Error("casa desconhecida"); const n = vazio(), E = d.est, bom = s => typeof s === "string" && /^[a-z]+#[0-9a-f]{6}(\|[a-z]+#[0-9a-f]{6}@[\d.]+)?$/i.test(s) ? s : PAREDE;
   for (const [dt, l, a, b, s, t] of d.par) for (let k = a; k < b; k++){ const e = [bom(E[s]), bom(E[t])]; if (dt){ if (k >= 0 && k < NI && l >= 0 && l <= NJ) n.h[iH(k, l)] = e; } else if (k >= 0 && k < NJ && l >= 0 && l <= NI) n.v[iV(l, k)] = e; } for (const [j, a, b, s] of d.piso || []) for (let i = a; i < b; i++) if (dentroDaGrade(i, j)) n.piso[iC(i, j)] = bom(E[s]);
-  n.vaos = (d.vaos || []).filter(v => VAOS[v.t] && Number.isFinite(v.em + v.f + v.l)); const vistos = new Set(); n.moveis = d.moveis.filter(m => CAT[m.t] && Number.isFinite(m.x + m.z + m.ry) && !vistos.has(m.id) && vistos.add(m.id)).map(m => Object.assign({}, m, { o: m.o ? Object.assign({}, m.o) : undefined })); n.n = d.n || 1; Object.assign(P, n); deduz(); return P;
+  n.vaos = (d.vaos || []).filter(v => VAOS[v.t] && Number.isFinite(v.em + v.f + v.l)); const vistos = new Set(); n.moveis = d.moveis.filter(m => CAT[m.t] && Number.isFinite(m.x + m.z + m.ry) && !vistos.has(m.id) && vistos.add(m.id)).map(m => Object.assign({}, m, { o: m.o ? Object.assign({}, m.o) : undefined })); n.n = d.n || 1; n.gasto = +d.gasto || 0; Object.assign(P, n); deduz(); return P;
 }
 export const idNovo = () => "m" + (P.n++).toString(36);
 
@@ -158,6 +158,13 @@ const casaPequena = () => ergue(
     ["privada", "privada", 8.3, 2.93, S], ["pia2", "piabanheiro", 9.5, 2.84, S], ["chuveiro", "chuveiro", 10.93, 3.08, S], ["cesto", "cesto", 11.16, 4.6, S], ["espelho1", "espelhooval", 9.5, 2.5 + E, S, null, 1.2],
     ["camacasal", "camacasal", 9.9, 7.84, N], ["criado1", "criado", 8.76, 8.71, N, { abajur: true }], ["camasolteiro", "camasolteiro", 10.43, 5.58, O], ["guardaroupa", "guardaroupa", 7.88, 7.55, L], ["brinquedos", "brinquedos", 8.8, 5.5, S], ["quadro1", "quadro", 7.5 - E, 6.95, O, { a: "sol", g: 0, k: { mold: "#8f5f41" } }, 1.5],
     ["canteiro1", "canteiro", 3.7, 9.42, S, { w: 2.1 }], ["arbusto1", "arbusto", 9.3, 9.6, S], ...deFora(...RUA)]);
+// o começo de quem joga com dinheiro: um cômodo só, um banheiro e o básico
+const casaSimples = () => ergue(
+  [{ r: [3.5, 4, 8.5, 9], piso: "tabua#d59a62", parede: "liso#fff1dc" }, { r: [8.5, 6.5, 10.5, 9], piso: "azulejo#e9e2d6", parede: "liso#e6f5f1" }],
+  [[3.5, 4, 8.5, 4], [3.5, 9, 10.5, 9], [3.5, 4, 3.5, 9], [8.5, 4, 8.5, 9], [8.5, 6.5, 10.5, 6.5], [10.5, 6.5, 10.5, 9]],
+  [{ t: "portafrente", d: 1, f: 9, em: 6, l: 1 }, { t: "porta", d: 0, f: 8.5, em: 7.3, l: .86 }, { t: "janela", d: 1, f: 4, em: 4.6, l: 1.4, y0: 1.12 }, { t: "janela", d: 0, f: 3.5, em: 6, l: 1.4 }, { t: "janelinha", d: 1, f: 9, em: 9.1, l: .8 }],
+  [["geladeira", "geladeira", 4.02, 4.46, S], ["fogao", "fogao", 4.78, 4.4, S], ["pia", "pia", 5.6, 4.4, S], ["camacasal", "camacasal2", 7.42, 5.2, S], ["camasolteiro", "camasolteiro2", 4.68, 8.42, L], ["mesa", "mesapequena", 5.3, 6.5, S], ["cadeira1", "cadeira", 4.62, 6.5, L], ["cadeira2", "cadeira", 5.98, 6.5, O],
+    ["privada", "privada", 9.05, 7, S], ["chuveiro", "chuveiro", 9.92, 7.1, S], ["pia2", "piabanheiro", 9.9, 8.65, N], ...deFora(...RUA)]);
 // sala com cozinha no meio, quarto do casal que abre pro deque, quarto de criança e banheiro com banheira
 const casaVaranda = () => ergue(
   [{ r: [3.5, 1, 9, 4.5], piso: "xadrez#f7c2d0", parede: "liso#fffaf2|azulejo#f7c2d0@1.1" }, { r: [3.5, 4.5, 9, 9], piso: "espinha#c08455", parede: "liso#dfeac4|ripa#fffaf2@.9" }, { r: [.5, 1, 3.5, 4.5], piso: "caquinho#5fa3b5", parede: "liso#fffaf2|ladrilho#8cc7ec@1.25" },
@@ -172,6 +179,6 @@ const casaVaranda = () => ergue(
     ["camasolteiro", "camasolteiro", -.36, 5.66, S], ["criado3", "criado", .5, 4.86, S, { lua: true }], ["casaboneca", "casaboneca", 1.5, 4.9, S], ["estantinha", "estantinha", -.7, 7.75, L], ["cabana", "cabana", 2.65, 8.15, O], ["tapete4", "tapete", 1.05, 7.15, S, { redondo: 1.1, k: { t0: "#bfe3e4", t1: "#ff9d7a", t2: "#fff3dc" } }], ["brinquedos", "brinquedos", 1.05, 7.15, S], ["ursao", "ursao", .15, 8.45, N],
     ["piscina", "piscininha", 12.2, 7.75, S], ["espreguicadeira", "espreguicadeira", 9.95, 7.75, S], ["mesajardim", "mesajardim", 12.35, 6, S], ["cadeirajardim1", "cadeirajardim", 11.52, 6, L], ["cadeirajardim2", "cadeirajardim", 13.2, 6, O], ["varal", "varal", 11.25, 8.85, S], ["churrasqueira", "churrasqueira", 14.6, 6.5, O], ["flamingo", "flamingo", 14.4, 9.6, -.6], ["canteiro1", "canteiro", 2.5, 9.42, S, { w: 2.1 }], ["arbusto1", "arbusto", 8.1, 9.6, S], ["arbusto2", "arbusto", -1.6, 9.2, 1], ["arandela1", "arandela", 7.42, 9 + E, S, null, 1.68], ["numero1", "numero", 7.42, 9 + E, S, null, 1.3], ...deFora(...RUA)], "ripa#ffe6a3|tijolo#d1734f@.3");
 // olha outra planta sem estragar a de agora: faz() monta, le() tira o que precisa e a casa volta como estava
-const DELA = ["h", "v", "piso", "vaos", "moveis", "n", "comodo", "zona", "comodos", "trechos", "portas", "lampadas", "versao"];
+const DELA = ["h", "v", "piso", "vaos", "moveis", "n", "gasto", "comodo", "zona", "comodos", "trechos", "portas", "lampadas", "versao"];
 export function deLado(faz, le){ const antes = {}; for (const k of DELA) antes[k] = P[k]; P.comodo = new Int16Array(NI * NJ); P.zona = new Int16Array(NI * NJ); try { faz(); return le ? le(P) : null; } finally { Object.assign(P, antes); } }
-export const CASAS = [["comeco", "Casa do começo", casaDoComeco], ["semmoveis", "Só as paredes", casaSemMoveis], ["pequena", "Casa pequena", casaPequena], ["varanda", "Casa com varanda", casaVaranda], ["terreno", "Terreno vazio", terrenoVazio]].map(([id, nome, faz]) => ({ id, nome, faz }));
+export const CASAS = [["comeco", "Casa do começo", casaDoComeco], ["semmoveis", "Só as paredes", casaSemMoveis], ["simples", "Casinha simples", casaSimples], ["pequena", "Casa pequena", casaPequena], ["varanda", "Casa com varanda", casaVaranda], ["terreno", "Terreno vazio", terrenoVazio]].map(([id, nome, faz]) => ({ id, nome, faz }));

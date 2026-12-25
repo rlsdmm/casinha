@@ -1,17 +1,18 @@
 // Casinha 3D · o modo Construir: o gesto (dedo ou mouse), o que está na mão, as ferramentas de obra e o desfazer.
 // As regras do que cabe onde estão no projeto.js, a tela na vitrine.js e as linhas-guia no guias.js. Enquanto isso o tempo da família fica parado.
-import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=5";
-import { PRONTAS } from "./casas.js?v=5";
-import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=5";
-import * as R from "./projeto.js?v=5";
-import { situa, MAO } from "./moveis.js?v=5";
-import { U } from "./materiais.js?v=5";
-import { ladoDe } from "./casa.js?v=5";
-import { caixa, noChao, naAltura, naParede } from "./mira.js?v=5";
-import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=5";
-import { Vitrine } from "./vitrine.js?v=5";
-import { conselhos } from "./conselhos.js?v=5";
-import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=5";
+import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=6";
+import { prontas } from "./casas.js?v=6";
+import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=6";
+import * as R from "./projeto.js?v=6";
+import { situa, MAO } from "./moveis.js?v=6";
+import { U } from "./materiais.js?v=6";
+import { ladoDe } from "./casa.js?v=6";
+import { caixa, noChao, naAltura, naParede } from "./mira.js?v=6";
+import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=6";
+import { Vitrine } from "./vitrine.js?v=6";
+import { custo, lista, reais, revenda, precoItem, precoMuro, precoChao, precoDe, precoVao, precoTinta } from "./precos.js?v=6";
+import { conselhos } from "./conselhos.js?v=6";
+import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=6";
 
 const L = Math.PI / 2, LONGE = 1e8, copia = o => o ? JSON.parse(JSON.stringify(o)) : undefined, metros = n => String(n * Q).replace(".", ","), junto = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
 const altura = mv => { const b = mv.sobre && P.moveis.find(m => m.id === mv.sobre); return CAT[mv.t].parede ? mv.alt || 0 : b ? nivel(b.x, b.z) + (mv.alt || 0) : nivel(mv.x, mv.z); };
@@ -31,7 +32,7 @@ export class Obra {
   // ---- entrar e sair
   entra(){
     const { G } = this; if (this.on || G.teste || G.morto) return; this.on = true; this.vel = G.vida.e.vel; G.vida.e.vel = 0; G.preso = G.sobre = G.mouse = null; G.cam.seguir = null; G.cam.passeio = true; G.tela.fechaMenu(); G.tela.etiqueta(null); G.efeitos.grupo.visible = false; for (const b of G.bonecos.values()) b.grupo.visible = false;
-    this.agora = serializa(); this.g.grupo.visible = true; document.body.classList.add("obra"); this.usa({ t: "mao" }); this.vt.abre(); this.o.tamanho(); G.suja = 30;
+    this.agora = this.base = serializa(); this.baseG = P.gasto || 0; document.body.classList.toggle("comdin", !!this.din); this.g.grupo.visible = true; document.body.classList.add("obra"); this.usa({ t: "mao" }); this.vt.abre(); this.o.tamanho(); G.suja = 30;
   }
   sai(){
     if (!this.on) return; const { G } = this; this.usa({ t: "mao" }); this.escolhe(null); this.resto(); this.on = false; this.noite = false; this.g.grupo.visible = false; document.body.classList.remove("obra"); G.casa.modo = G.modoParede; G.cam.passeio = false; if (this.deCima) this.cima(); G.tela.etiqueta(null); U.uSel.value = -1; U.uSelF.value = 0; U.uCorSel.value.set("#fff4d6"); G.efeitos.grupo.visible = true; for (const b of G.bonecos.values()) b.grupo.visible = true;
@@ -46,8 +47,15 @@ export class Obra {
   refaz(soMoveis){ this.o.monta(this.mao && this.mao.ids, true, soMoveis); this.restoT = .3; this.sujo = 0; this.moldura(); }
   resto(){ if (this.restoT == null) return; this.restoT = null; this.o.resto(); }
   marca(){ // guarda este ponto pra poder voltar
-    const t = serializa(); if (t === this.agora) return false; this.desf.push(this.agora); if (this.desf.length > 80) this.desf.shift(); this.refs.length = 0; this.agora = t; this.gravaT = .5; this.vt.volta(); return true;
+    let t = serializa(); if (t === this.agora) return false; if (this.din){ const antes = P.gasto || 0; P.gasto = this.baseG + custo(this.base, t); if (P.gasto > antes && this.saldo < 0) return this.semDinheiro(); t = serializa(); } this.desf.push(this.agora); if (this.desf.length > 80) this.desf.shift(); this.refs.length = 0; this.agora = t; this.gravaT = .5; this.vt.volta(); return true;
   }
+  // ---- o dinheiro da obra: a conta é sempre entre a casa de quando ela começou e a de agora
+  get din(){ return this.G.vida.e.din; }
+  get saldo(){ return this.din ? this.din.g - (P.gasto || 0) : Infinity; }
+  semDinheiro(){ const f = -this.saldo; carrega(this.agora); this.sel = null; this.refaz(); this.escolhe(null); this.avisa("moeda", "Falta " + reais(f) + " pra isso"); return false; }
+  podePagar(p){ if (!this.din || p <= this.saldo) return true; this.avisa("moeda", "Custa " + reais(p) + ", e vocês têm " + reais(this.saldo)); return false; }
+  // quanto volta por esta peça: o que foi posto agora devolve tudo, o que já era da casa devolve uma parte
+  volta(s){ if (!this.din || !s) return 0; if (s.vao){ const n = P.vaos.filter(v => v.t === s.vao.t).length, p = precoVao(s.vao.t); return n > (lista(this.base).vaos[s.vao.t] || 0) ? p : revenda(p); } return [s.movel, ...R.filhosDe(s.movel).map(m => m.id)].reduce((t, id) => { const m = this.movel(id), a = lista(this.base).moveis.get(id), p = precoDe(m); return t + (a && a[0] === m.t ? revenda(Math.min(p, a[1])) + Math.max(0, p - a[1]) : p); }, 0); }
   grava(){ if (this.gravaT == null) return; this.gravaT = null; guardado.grava("casa", this.agora); if (this.o.gravou) this.o.gravou(this.agora); }
   firma(){ if (this.marcaT != null){ this.marcaT = null; this.marca(); } } // a cor que ainda estava sendo escolhida já conta
   voltaPra(de, para){ this.firma(); this.cancela(); this.tiraPrevia(); if (!de.length) return; para.push(this.agora); this.agora = de.pop(); carrega(this.agora); this.gravaT = .5; if (this.sel && (this.sel.vao || !this.movel(this.sel.movel))) this.escolhe(null); else if (this.sel) this.vt.ficha(this.sel); this.refaz(); this.vt.volta(); }
@@ -99,12 +107,12 @@ export class Obra {
   meio(){ const m = this.G.cam.margem, G = this.G, [k, x, z] = noChao(this.raio((m.l + G.w - m.r) / 2, (m.t + G.h - m.b) / 2)); return k > LONGE ? [G.cam.x, G.cam.z] : [clamp(x, LOTE.x0 + 1, LOTE.x1 - 1), clamp(z, LOTE.z0 + 1, LOTE.z1 - 2)]; }
   // clicou na vitrine. Com mouse, a peça fica presa nele; com o dedo (ou teclado), ela já aparece num lugar livre no meio da tela
   por(item, solto = this.dedo, base){
-    if (this.f.t !== "mao") this.usa({ t: "mao" }); this.cancela(); this.escolhe(null); if (item.v) return this.porVao(item, solto, base); const mv = this.novo(item); if (base){ mv.ry = base.ry; if (base.o) mv.o = copia(base.o); } const [x, z] = base && base.perto || this.meio();
+    if (!this.podePagar(base && base.o ? precoItem(Object.assign({}, item, { o: base.o })) : precoItem(item))) return this.cancela(); if (this.f.t !== "mao") this.usa({ t: "mao" }); this.cancela(); this.escolhe(null); if (item.v) return this.porVao(item, solto, base); const mv = this.novo(item); if (base){ mv.ry = base.ry; if (base.o) mv.o = copia(base.o); } const [x, z] = base && base.perto || this.meio();
     if (!solto){ mv.x = x; mv.z = z; this.carrega(mv, { novo: item, livre: !!(base && base.livre), semi: 0 }); this.mao.fora = !base; this.dica(); if (base && this.px) this.mexeMao(...this.px); return; }
     P.moveis.push(mv); if (!this.acha(mv, x, z)){ P.moveis.pop(); P.n--; return this.avisa("duvida", CAT[mv.t].parede ? "Não achei parede livre por aqui. Gire a casa e tente de novo" : "Não achei lugar livre por aqui"); } deduz(); this.refaz(); this.marca(); this.escolhe({ movel: mv.id }); this.vibra();
   }
   // puxou da vitrine pra dentro da casa
-  puxa(item, x, y, dedo){ this.dedo = dedo; if (this.f.t !== "mao") this.usa({ t: "mao" }); this.cancela(); this.escolhe(null); const [a, b] = this.meio(); if (item.v) this.carregaVao(this.vaoNovo(item), { novo: item, arrasto: 1, puxado: 1 }); else { const mv = this.novo(item); mv.x = a; mv.z = b; this.carrega(mv, { novo: item, arrasto: 1, puxado: 1 }); } this.ges = { t: "arrasta", x, y }; this.leva(x, y); }
+  puxa(item, x, y, dedo){ this.dedo = dedo; if (!this.podePagar(precoItem(item))) return this.cancela(); if (this.f.t !== "mao") this.usa({ t: "mao" }); this.cancela(); this.escolhe(null); const [a, b] = this.meio(); if (item.v) this.carregaVao(this.vaoNovo(item), { novo: item, arrasto: 1, puxado: 1 }); else { const mv = this.novo(item); mv.x = a; mv.z = b; this.carrega(mv, { novo: item, arrasto: 1, puxado: 1 }); } this.ges = { t: "arrasta", x, y }; this.leva(x, y); }
   carrega(mv, q){
     const { G } = this; if (q.novo) P.moveis.push(mv); situa(P.moveis); const ms = [mv, ...R.filhosDe(mv.id)]; this.mao = Object.assign({ mv, ms, ids: new Set(ms.map(m => m.id)), de: ms.map(m => ({ x: m.x, z: m.z, ry: m.ry, alt: m.alt, sobre: m.sobre })), motivo: null, dx: 0, dz: 0, ds: 0 }, q); this.sobre = null; G.moveis.poeNaMao(ms); this.refaz(!ms.some(m => CAT[m.t].parede)); this.restoT = q.novo ? null : .05; this.vis = { x: mv.x, y: mv.y, z: mv.z, ry: mv.ry }; this.moldura(); G.suja = 12;
   }
@@ -191,8 +199,8 @@ export class Obra {
   }
   // tamanho, desenho e o que mais a peça deixar escolher
   opcao(k, v){
-    const s = this.sel; if (!s) return; if (s.vao){ const q = s.vao, de = { l: q.l, em: q.em }, m = q.em + q.l / 2; if (k === "l"){ q.l = v; q.em = m - v / 2; const t = P.trechos.find(t => t.vaos.includes(q)); if (t) R.imaVao(q, { t, lado: 1, s: m }); if (R.cabeVao(q)){ const motivo = R.cabeVao(q); Object.assign(q, de); return this.avisa("duvida", motivo); } deduz(); } else q[k] = v; this.refaz(); this.marca(); return this.vt.ficha(s); }
-    const mv = this.escolhido, antes = mv.o, pos = { x: mv.x, z: mv.z, ry: mv.ry, alt: mv.alt }; mv.o = comOp(mv, k, v); const fora = new Set([mv.id, ...R.filhosDe(mv.id).map(f => f.id)]), motivo = R.cabe(mv, fora); if (motivo && !(!CAT[mv.t].parede && !mv.sobre && this.ajeita(mv, 1, fora))){ mv.o = antes; Object.assign(mv, pos); return this.avisa("duvida", motivo); } deduz(); this.refaz(); this.marca(); this.vt.ficha(s);
+    const s = this.sel; if (!s) return; if (s.vao){ const q = s.vao, de = { l: q.l, em: q.em }, m = q.em + q.l / 2; if (k === "l"){ q.l = v; q.em = m - v / 2; const t = P.trechos.find(t => t.vaos.includes(q)); if (t) R.imaVao(q, { t, lado: 1, s: m }); if (R.cabeVao(q)){ const motivo = R.cabeVao(q); Object.assign(q, de); return this.avisa("duvida", motivo); } deduz(); } else q[k] = v; this.refaz(); this.marca(); return this.sel && this.vt.ficha(this.sel); }
+    const mv = this.escolhido, antes = mv.o, pos = { x: mv.x, z: mv.z, ry: mv.ry, alt: mv.alt }; mv.o = comOp(mv, k, v); const fora = new Set([mv.id, ...R.filhosDe(mv.id).map(f => f.id)]), motivo = R.cabe(mv, fora); if (motivo && !(!CAT[mv.t].parede && !mv.sobre && this.ajeita(mv, 1, fora))){ mv.o = antes; Object.assign(mv, pos); return this.avisa("duvida", motivo); } deduz(); this.refaz(); this.marca(); if (this.sel) this.vt.ficha(this.sel);
   }
 
   // ---- o gesto. A câmera pergunta se é daqui (agarra); se for, manda o resto (leva, solta). Toque curto que não era de ninguém cai em toque()
@@ -238,10 +246,11 @@ export class Obra {
     const [k, wx, wz] = noChao(this.raio(x, y)); if (k > LONGE) return; q.b = this.f.t === "piso" ? this.quadrado(wx, wz) : R.noDaGrade(wx, wz); this.mostraRisco(x, y);
   }
   mostraRisco(x, y){
-    const { a, b } = this.risco, F = this.f.t, w = Math.abs(a[0] - b[0]), h = Math.abs(a[1] - b[1]), T = this.G.tela; if (F === "piso"){ this.g.area(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]) + 1, Math.max(a[1], b[1]) + 1, this.piso.p === "grama" ? "#6fae5c" : this.piso.c, .02); this.g.chao.material.opacity = .72; T.etiqueta(metros(w + 1) + " × " + metros(h + 1) + " m", x, y - (this.dedo ? 26 : 0)); }
-    else if (F === "comodo"){ const l = R.retangulo(...a, ...b), ok = w > 1 && h > 1; if (l.length) this.g.muros(l, ok ? "#ffffff" : "#ffb3ad"); else this.no(a); this.g.area(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), OBRA); this.g.chao.material.opacity = .3; T.etiqueta(w || h ? metros(w) + " × " + metros(h) + " m" : null, x, y - (this.dedo ? 26 : 0)); }
-    else { const l = R.risco(...a, ...b); if (l.length) this.g.muros(l, "#ffffff"); else this.no(a); T.etiqueta(l.length ? metros(l.length) + " m" : null, x, y - (this.dedo ? 26 : 0)); } this.G.suja = Math.max(this.G.suja, 4);
+    const { a, b } = this.risco, F = this.f.t, w = Math.abs(a[0] - b[0]), h = Math.abs(a[1] - b[1]), T = this.G.tela; if (F === "piso"){ this.g.area(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]) + 1, Math.max(a[1], b[1]) + 1, this.piso.p === "grama" ? "#6fae5c" : this.piso.c, .02); this.g.chao.material.opacity = .72; T.etiqueta(metros(w + 1) + " × " + metros(h + 1) + " m" + this.quanto(this.piso.p === "grama" ? 0 : precoChao(this.piso.p, (w + 1) * (h + 1))), x, y - (this.dedo ? 26 : 0)); }
+    else if (F === "comodo"){ const l = R.retangulo(...a, ...b), ok = w > 1 && h > 1; if (l.length) this.g.muros(l, ok ? "#ffffff" : "#ffb3ad"); else this.no(a); this.g.area(Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1]), OBRA); this.g.chao.material.opacity = .3; T.etiqueta(w || h ? metros(w) + " × " + metros(h) + " m" + this.quanto(precoMuro(l.filter(w => !R.temMuro(w)).length) + precoChao("tabua", w * h)) : null, x, y - (this.dedo ? 26 : 0)); }
+    else { const l = R.risco(...a, ...b); if (l.length) this.g.muros(l, "#ffffff"); else this.no(a); T.etiqueta(l.length ? metros(l.length) + " m" + this.quanto(precoMuro(l.filter(w => !R.temMuro(w)).length)) : null, x, y - (this.dedo ? 26 : 0)); } this.G.suja = Math.max(this.G.suja, 4);
   }
+  quanto(p){ return this.din && p ? ", " + reais(p) + (p > this.saldo ? " (falta dinheiro)" : "") : ""; }
   no([i, j]){ const a = OX + i * Q, b = OZ + j * Q; this.g.caixas([[a - .1, -.06, b - .1, a + .1, .5, b + .1]], BOM); }
   // vermelho no que vai cair
   mostraDerruba(q){
@@ -254,7 +263,7 @@ export class Obra {
     if (F === "derruba"){ if (!q.arr && !q.a) return; if (!q.arr && q.a.vao){ R.tiraVao(q.a.vao); r = { guardou: [], empurrou: [] }; } else r = R.derruba(q.arr ? [...q.l.values()] : R.entreQuinas(q.a.w)); if (!r) return; this.refaz(); this.marca(); return this.conta(r); }
     const [[i0, j0], [i1, j1]] = [q.a, q.b], w = Math.abs(i0 - i1), h = Math.abs(j0 - j1); if (F === "piso"){ const s = this.estiloPiso(); let n = 0; for (let j = Math.min(j0, j1); j <= Math.max(j0, j1); j++) for (let i = Math.min(i0, i1); i <= Math.max(i0, i1); i++) n += R.pintaPiso(i, j, s, false); if (!n){ if (!s && comodoDe(i0, j0) >= 0) this.avisa("grama", "Grama só do lado de fora"); return; } deduz(); this.refaz(); this.marca(); return; }
     if (F === "comodo"){ if (w < 2 || h < 2) return this.avisa("comodo", "Arraste mais: o menor cômodo tem 1 metro de cada lado"); r = R.levanta(R.retangulo(i0, j0, i1, j1)); if (!r) return this.avisa("comodo", "Esse pedaço já tem parede em volta"); } else { if (!w && !h) return; r = R.levanta(R.risco(i0, j0, i1, j1)); if (!r) return this.avisa("parede", "Aqui já tem parede"); }
-    this.refaz(); this.marca(); const agora = semPorta(); this.conta(r, agora > sem ? agora - sem : 0);
+    this.refaz(); if (!this.marca()) return; const agora = semPorta(); this.conta(r, agora > sem ? agora - sem : 0);
   }
 
   // ---- tinta e piso
@@ -266,10 +275,10 @@ export class Obra {
     const [d, i, j] = w, l = comodoDe(...(d ? [i, lado ? j : j - 1] : [lado ? i : i - 1, j])), todo = T.onde === "comodo"; return { w, lado, todo, chave: (todo ? "c" + l : String(w) + "/" + lado) + ":" };
   }
   pintaAlvo(a){ return R.pintaParede(a.w, a.lado, this.estiloTinta(), !!a.todo); }
-  passaTinta(x, y){ this.tiraPrevia(); const a = this.alvoTinta(x, y); if (!a) return this.avisa("rolo", P.trechos.length ? "Toque numa parede" : "Ainda não tem parede pra pintar"); if (!this.pintaAlvo(a)) return; this.refaz(); this.marca(); this.vibra(); }
+  passaTinta(x, y){ this.tiraPrevia(); const a = this.alvoTinta(x, y); if (!a) return this.avisa("rolo", P.trechos.length ? "Toque numa parede" : "Ainda não tem parede pra pintar"); if (!this.pintaAlvo(a)) return; this.refaz(); if (this.marca()) this.vibra(); }
   alvoPiso(x, y){ const [k, wx, wz] = noChao(this.raio(x, y)), c = k < LONGE && R.pedacoEm(wx, wz); if (!c) return null; const [i, j] = c, l = comodoDe(i, j); if (l < 0 && !pisoDe(i, j)) return null; return { i, j, chave: "p" + (l < 0 ? "v" + i + "," + j : l) + ":" }; }
   poePiso(x, y){
-    this.tiraPrevia(); const a = this.alvoPiso(x, y); if (!a){ this.piso.onde = "area"; this.usa({ t: "piso" }); return this.avisa("piso", "No quintal, arraste pra cobrir uma área"); } if (this.piso.p === "grama" && comodoDe(a.i, a.j) >= 0) return this.avisa("grama", "Grama só do lado de fora"); if (!R.pintaPiso(a.i, a.j, this.estiloPiso(), true)) return; deduz(); this.refaz(); this.marca(); this.vibra();
+    this.tiraPrevia(); const a = this.alvoPiso(x, y); if (!a){ this.piso.onde = "area"; this.usa({ t: "piso" }); return this.avisa("piso", "No quintal, arraste pra cobrir uma área"); } if (this.piso.p === "grama" && comodoDe(a.i, a.j) >= 0) return this.avisa("grama", "Grama só do lado de fora"); if (!R.pintaPiso(a.i, a.j, this.estiloPiso(), true)) return; deduz(); this.refaz(); if (this.marca()) this.vibra();
   }
   // conta-gotas: a próxima parede ou piso tocado vira a tinta da mão
   pegaEstilo(x, y){
@@ -279,13 +288,13 @@ export class Obra {
   tiraPrevia(){ const s = this.prev; if (!s) return; P.h = s.h; P.v = s.v; P.piso = s.piso; this.prev = null; this.sujo = 2; this.G.suja = Math.max(this.G.suja, 3); }
 
   // ---- casas prontas
-  trocaCasa(id){ this.usa({ t: "mao" }); PRONTAS.find(c => c.id === id).faz(); this.refaz(); if (this.marca()) this.avisa("casinha", "Casa nova no lugar. Não gostou? É só desfazer"); this.o.centro(); }
+  trocaCasa(id){ this.usa({ t: "mao" }); const g = P.gasto; prontas().find(c => c.id === id).faz(); P.gasto = g; this.refaz(); if (this.marca()) this.avisa("casinha", "Casa nova no lugar. Não gostou? É só desfazer"); this.o.centro(); }
 
   // ---- a frase de ajuda lá em cima
   dica(){
-    const d = this.dedo, F = this.f.t, M = this.mao, s = this.sel, m = this.escolhido; let t; if (M && !M.arrasto) t = M.vao || CAT[M.mv.t].parede ? "Leve até uma parede e clique. " + (M.vao && VAOS[M.vao.t].folha ? "R inverte, " : "") + "Esc desiste." : (CAT[M.mv.t].em ? "Clique no chão ou em cima de um móvel. " : "Clique pra deixar no lugar, puxe pra virar. ") + "R gira, Esc desiste."; else if (F === "comodo") t = "Arraste no chão pra desenhar o cômodo." + (d ? " Com dois dedos você passeia." : ""); else if (F === "parede") t = "Arraste em linha reta pra levantar a parede."; else if (F === "derruba") t = (d ? "Toque" : "Clique") + " numa parede, porta ou janela pra tirar. Arraste pra derrubar só um pedaço.";
-    else if (F === "piso") t = this.copiar ? "Toque no piso que você quer copiar." : this.piso.onde === "area" ? "Arraste no chão pra cobrir uma área. No quintal vira varanda." : (d ? "Toque" : "Clique") + " num cômodo pra trocar o piso."; else if (F === "tinta") t = this.copiar ? "Toque na parede que você quer copiar." : this.tinta.onde === "fora" ? (d ? "Toque" : "Clique") + " na casa pra pintar por fora." : this.tinta.onde === "comodo" ? (d ? "Toque" : "Clique") + " num cômodo pra pintar as paredes dele." : (d ? "Toque" : "Clique") + " na parede que você quer pintar.";
-    else if (s && s.vao) t = "Arraste pela parede pra mudar de lugar." + (VAOS[s.vao.t].folha ? (d ? " Toque" : " Clique") + " de novo pra inverter." : ""); else if (m) t = "Arraste pra mudar de lugar." + (CAT[m.t].parede ? "" : (d ? " Toque" : " Clique") + " de novo pra girar."); else { const q = d ? "Toque" : "Clique", b = this.vt.a && this.vt.a.id; t = b === "paredes" ? "O que você quer fazer? Escolha aqui embaixo." : b === "portas" ? q + " numa porta ou janela pra mexer nela, ou escolha outra aqui embaixo." : b === "casas" ? "Escolha uma casa pra começar dela. Dá pra desfazer." : q + " num móvel pra mexer nele, ou escolha outro aqui embaixo."; } this.vt.dica(t);
+    const d = this.dedo, F = this.f.t, M = this.mao, s = this.sel, m = this.escolhido; let t; if (M && !M.arrasto) t = M.vao || CAT[M.mv.t].parede ? "Leve até uma parede e clique. " + (M.vao && VAOS[M.vao.t].folha ? "R inverte, " : "") + "Esc desiste." : (CAT[M.mv.t].em ? "Clique no chão ou em cima de um móvel. " : "Clique pra deixar no lugar, puxe pra virar. ") + "R gira, Esc desiste."; else if (F === "comodo") t = "Arraste no chão pra desenhar o cômodo." + (this.din ? " Parede: " + reais(precoMuro(2)) + " o metro." : "") + (d ? " Com dois dedos você passeia." : ""); else if (F === "parede") t = "Arraste em linha reta pra levantar a parede." + (this.din ? " " + reais(precoMuro(2)) + " o metro." : ""); else if (F === "derruba") t = (d ? "Toque" : "Clique") + " numa parede, porta ou janela pra tirar. Arraste pra derrubar só um pedaço.";
+    else if (F === "piso") t = (this.copiar ? "Toque no piso que você quer copiar." : this.piso.onde === "area" ? "Arraste no chão pra cobrir uma área. No quintal vira varanda." : (d ? "Toque" : "Clique") + " num cômodo pra trocar o piso.") + (this.din && !this.copiar && this.piso.p !== "grama" ? " " + reais(precoChao(this.piso.p, 4)) + " o metro quadrado." : ""); else if (F === "tinta") t = (this.copiar ? "Toque na parede que você quer copiar." : this.tinta.onde === "fora" ? (d ? "Toque" : "Clique") + " na casa pra pintar por fora." : this.tinta.onde === "comodo" ? (d ? "Toque" : "Clique") + " num cômodo pra pintar as paredes dele." : (d ? "Toque" : "Clique") + " na parede que você quer pintar.") + (this.din && !this.copiar ? " " + reais(precoTinta(2)) + " o metro." : "");
+    else if (s && s.vao) t = "Arraste pela parede pra mudar de lugar." + (VAOS[s.vao.t].folha ? (d ? " Toque" : " Clique") + " de novo pra inverter." : ""); else if (m) t = "Arraste pra mudar de lugar." + (CAT[m.t].parede ? "" : (d ? " Toque" : " Clique") + " de novo pra girar."); else { const q = d ? "Toque" : "Clique", b = this.vt.a && this.vt.a.id; t = b === "paredes" ? "O que você quer fazer? Escolha aqui embaixo." : b === "portas" ? q + " numa porta ou janela pra mexer nela, ou escolha outra aqui embaixo." : b === "casas" ? this.din ? "A casa de agora entra no negócio. Dá pra desfazer." : "Escolha uma casa pra começar dela. Dá pra desfazer." : q + " num móvel pra mexer nele, ou escolha outro aqui embaixo."; } this.vt.dica(t);
   }
   tecla(e){ // true = era daqui
     const k = e.key.toLowerCase(), c = e.ctrlKey || e.metaKey; if (c){ if (k === "z"){ e.preventDefault(); e.shiftKey ? this.refazer() : this.desfaz(); return true; } if (k === "y"){ e.preventDefault(); this.refazer(); return true; } if (k === "d" && this.sel){ e.preventDefault(); this.duplica(); return true; } return true; } if (e.altKey) return true;

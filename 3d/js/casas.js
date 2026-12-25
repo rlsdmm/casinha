@@ -1,6 +1,7 @@
 // Casinha 3D · as casas dos vizinhos. Cada uma tem o jeito de quem mora nela, e todas têm cama de casal e cama de solteiro, porque a família da rua cresce.
 // Mesmo formato das casas de planta.js: cômodos, paredes, vãos e móveis [id, tipo, x, z, giro, opções, altura, em cima de quem].
-import { ergue, deFora, CASAS, ESPESSURA } from "./planta.js?v=5";
+import { ergue, deFora, CASAS, ESPESSURA, carrega } from "./planta.js?v=6";
+import { guardado } from "./base.js?v=6";
 
 const N = Math.PI, L = Math.PI / 2, S = 0, O = -Math.PI / 2, E = ESPESSURA / 2;
 const pt = (em, p, f = 9) => ({ t: "portafrente", d: 1, f, em, l: 1, p }), jan = (d, f, em, l, c, y0) => Object.assign({ t: "janela", d, f, em, l }, c ? { c } : {}, y0 ? { y0 } : {}), jao = (d, f, em, l, c) => Object.assign({ t: "janelao", d, f, em, l }, c ? { c } : {}), inha = (d, f, em) => ({ t: "janelinha", d, f, em, l: .8 }), por = (d, f, em, p) => Object.assign({ t: "porta", d, f, em, l: .86 }, p ? { p } : {}), vid = (d, f, em) => ({ t: "portavidro", d, f, em, l: 1.7 }), pas = (d, f, em, l) => ({ t: "passagem", d, f, em, l });
@@ -97,4 +98,6 @@ const amarela = () => ergue(
 export const DA_RUA = [["livia", "Casa verde", verde], ["hideo", "Casa lilás", lilas], ["cida", "Casa rosa", rosa], ["azul", "Casa azul", azul, "plano"], ["laranja", "Casa laranja", laranja], ["osvaldo", "Casa branca", branca], ["vaga", "Casa amarela", amarela]].map(([id, nome, faz, teto]) => ({ id, nome, faz, teto }));
 // as casas prontas do modo Construir: as de sempre e, de quebra, as da rua
 export const PRONTAS = [...CASAS, ...DA_RUA];
+// a casa que saiu do lugar quando a família começou de novo também dá pra trazer de volta
+export function prontas(){ const t = guardado.le("casa-antes"); return t ? [{ id: "antes", nome: "A casa de antes", faz: () => carrega(t) }, ...PRONTAS] : PRONTAS; }
 export const casaDaRua = id => DA_RUA.find(c => c.id === id) || null;

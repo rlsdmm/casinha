@@ -1,0 +1,31 @@
+// Casinha 3D · o começo de uma família: terreno vazio com o dinheiro todo, casinha simples com menos, ou casa pronta sem dinheiro nenhum.
+//  · só aparece quando este aparelho não tem família guardada. A escolha fica em "comeco": se a página fechar antes da primeira gravação, não pergunta de novo
+import { guardado } from "./base.js?v=6";
+import { I } from "./icones.js?v=6";
+import { CASAS, serializa } from "./planta.js?v=6";
+import { plantinha } from "./vitrine.js?v=6";
+import { COMECO, reais } from "./precos.js?v=6";
+
+const novo = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }, casa = id => CASAS.find(c => c.id === id);
+const OPCOES = [
+  { id: "terreno", casa: "terreno", nome: "Terreno vazio", din: COMECO.terreno, diz: "Levante a casa do zero, do jeito de vocês. Dá pra um cômodo, um banheiro e o básico." },
+  { id: "casinha", casa: "simples", nome: "Casinha simples", din: COMECO.casinha, diz: "Um cômodo e um banheiro, já com o básico. O resto vem do trabalho." },
+  { id: "livre", casa: "comeco", nome: "Sem dinheiro", din: 0, diz: "Casa pronta, e no Construir tudo é de graça. Ninguém precisa trabalhar." }
+];
+// onde cada um está na primeira manhã
+const LUGAR = { terreno: [[6.6, 7.4, 0], [5.3, 6.9, .6], [7.7, 6.6, -.5]], casinha: [[6.2, 7.6, -.6], [5.2, 6.2, .8], [7.4, 6.9, -1.6]] };
+
+export function escolheComeco(){
+  const ja = guardado.le("comeco"); if (OPCOES.some(o => o.id === ja)) return Promise.resolve(ja); const tinha = !!guardado.le("casa");
+  return new Promise(ok => {
+    const d = document.getElementById("comeco"), h = novo("header"), t = novo("h2", "", "Como vocês querem começar?"), c = novo("section"), fim = o => { if (o.din){ const v = guardado.le("casa"); if (v) guardado.grava("casa-antes", v); casa(o.casa).faz(); guardado.grava("casa", serializa()); } guardado.grava("comeco", o.id); d.close(); ok(o.id); };
+    d.textContent = ""; t.id = "tcomeco"; h.append(t); d.append(h, c);
+    for (const o of OPCOES){ const b = novo("button", "jeitocasa"), cv = novo("canvas"), x = novo("span"); b.type = "button"; cv.width = 216; cv.height = 144; const nome = novo("b", "", o.nome); x.append(nome); if (o.din) x.append(novo("em", "", reais(o.din))); x.append(novo("small", "", o.diz)); b.append(cv, x); plantinha(cv, o.id === "livre" && tinha ? { faz: casa("comeco").faz } : casa(o.casa)); b.addEventListener("click", () => fim(o)); c.append(b); }
+    if (tinha) c.append(novo("p", "nota", "A casa que já está neste aparelho não se perde: sem dinheiro vocês continuam nela, e com dinheiro ela fica em Construir, nas casas prontas."));
+    d.oncancel = e => e.preventDefault(); try { d.showModal(); } catch (e){ d.setAttribute("open", ""); }
+  });
+}
+// a família acabou de nascer: põe cada um no lugar e o dinheiro no bolso
+export function comeca(estado, id){
+  const o = OPCOES.find(q => q.id === id); if (!o || !o.din) return estado; estado.din = { g: o.din }; estado.trab = {}; estado.fam.forEach((q, i) => { const [x, z, ry] = LUGAR[id][i % 3]; Object.assign(estado.p[q], { x, z, ry }); }); return estado;
+}

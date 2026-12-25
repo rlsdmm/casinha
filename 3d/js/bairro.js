@@ -2,18 +2,18 @@
 //  · é por aqui que a família vai e volta: o telhado cai na casa de agora, a câmera anda pela rua e o telhado da outra levanta
 //  · enquanto a rua está aberta (this.on) o tempo da família fica parado e quem é desenhada é a maquete, não a casa
 //  · fases: desce (o telhado caindo na casa de verdade), rua (escolhendo), anda (mudando de casa), chega (a câmera voltando pro lugar) e sobe (o telhado indo embora, com o jogo já andando)
-import { Mesh } from "./tres.js?v=5";
-import { I } from "./icones.js?v=5";
-import { Maquete } from "./maquete.js?v=5";
-import { CASAS_DA_RUA } from "./vizinhos.js?v=5";
-import { casaDaRua } from "./casas.js?v=5";
-import { podeVisitar, quemVai } from "./visita.js?v=5";
-import { dizLaco, lacoDe, par } from "./lacos.js?v=5";
-import { jeito } from "./rua.js?v=5";
-import { serializa } from "./planta.js?v=5";
-import { tira } from "./vitrine.js?v=5";
-import { U } from "./materiais.js?v=5";
-import { difAng } from "./base.js?v=5";
+import { Mesh } from "./tres.js?v=6";
+import { I } from "./icones.js?v=6";
+import { Maquete } from "./maquete.js?v=6";
+import { CASAS_DA_RUA } from "./vizinhos.js?v=6";
+import { casaDaRua } from "./casas.js?v=6";
+import { podeVisitar, quemVai } from "./visita.js?v=6";
+import { dizLaco, lacoDe, par } from "./lacos.js?v=6";
+import { jeito } from "./rua.js?v=6";
+import { serializa } from "./planta.js?v=6";
+import { tira } from "./vitrine.js?v=6";
+import { U } from "./materiais.js?v=6";
+import { difAng } from "./base.js?v=6";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
@@ -39,7 +39,7 @@ export class Bairro {
   nossa(){ return this.G.nossa || serializa(); }
   entra(so){ // so = é só a passagem de uma casa pra outra, sem escolher nada
     const { G } = this; if (this.on) return; this.tiraTampa(); this.on = true; this.casa = this.onde(); this.n = naRua(this.casa); if (!this.maq) this.maq = new Maquete(G); G.tela.fechaMenu(); G.tela.etiqueta(null); G.preso = null; G.mouse = null; U.uSelF.value = 0; const c = this.maq.pronta(this.casa, this.nossa());
-    const B = document.body.classList; B.add("rua"); B.toggle("indo", !!so); if (!so){ if (G.tela.leu) G.tela.leu(); this.o.salva(); this.quem = new Set(G.vida.nossos().filter(p => !p.dormindo).map(p => p.id)); if (!this.quem.size) this.quem = new Set(G.vida.nossos().map(p => p.id)); this.lida = G.vida.rua.r.lida; this.mostra("casa", true); this.luzes(); this.pinta(); this.abas[this.n].focus({ preventScroll: true }); }
+    const B = document.body.classList; B.add("rua"); B.toggle("indo", !!so); if (!so){ if (G.tela.leu) G.tela.leu(); this.o.salva(); this.quem = new Set(G.vida.nossos().filter(p => !p.dormindo).map(p => p.id)); if (!this.quem.size) this.quem = new Set(G.vida.daqui().map(p => p.id)); this.lida = G.vida.rua.r.lida; this.mostra("casa", true); this.luzes(); this.pinta(); this.abas[this.n].focus({ preventScroll: true }); }
     this.t = 0; if (quieto() || !c.telhado) return this.vira(); this.poeTampa(c, ALTO); G.casa.modo = "inteiras"; this.fase = "desce";
   }
   vira(){ // o telhado encaixou: daqui pra frente quem aparece é a maquete
@@ -104,7 +104,7 @@ export class Bairro {
     if (v.e.onde) return e; const b = botao("leve", "Convidar", "", () => { const m = R.podeConvidar(id); if (m) return this.G.tela.aviso("porta", m); this.o.manda({ t: "convidar", quem: id }); this.luzes(); this.maq.luz(this.G.luz, this.acesas); this.pinta(); }); liga(b, "aria-disabled", !!pq); if (pq) b.title = pq; liga(b, "aria-label", "Convidar " + f.nome); e.append(b); return e;
   }
   nosso(id, c){
-    const v = this.G.vida, R = v.rua, on = v.e.onde, p = v.de.get(id), f = v.ficha(id), L = R.moradores().map(q => [q, v.e.rel[par(id, q)]]).filter(x => x[1] && x[1].con).sort((a, b) => this.peso(b[1]) - this.peso(a[1])), M = L[0]; const e = this.pessoa(id, c, f.nome, on ? on.quem.includes(id) ? "Na visita" : "Em casa" : p && p.dormindo ? "Dormindo" : "", [["laco", p ? v.estado(p).nome : ""], ["diz", M && this.peso(M[1]) > 12 ? dizLaco(M[1], v.nome(M[0]), f) : "Ainda está conhecendo a rua"]]); e.classList.add("nosso"); return e;
+    const v = this.G.vida, R = v.rua, on = v.e.onde, p = v.de.get(id), f = v.ficha(id), L = R.moradores().map(q => [q, v.e.rel[par(id, q)]]).filter(x => x[1] && x[1].con).sort((a, b) => this.peso(b[1]) - this.peso(a[1])), M = L[0]; const e = this.pessoa(id, c, f.nome, v.onde(id) ? v.onde(id).nome : on ? on.quem.includes(id) ? "Na visita" : "Em casa" : p && p.dormindo ? "Dormindo" : "", [["laco", p ? v.estado(p).nome : ""], ["diz", M && this.peso(M[1]) > 12 ? dizLaco(M[1], v.nome(M[0]), f) : "Ainda está conhecendo a rua"]]); e.classList.add("nosso"); return e;
   }
   peso(R){ return (lacoDe(R) && lacoDe(R) !== "ex" ? 300 : 0) + R.ro * 1.4 + Math.abs(R.am); }
   // o laço mais forte entre esse vizinho e alguém da família
@@ -114,7 +114,7 @@ export class Bairro {
   pintaVai(c, ids){
     const v = this.G.vida, R = v.rua, on = v.e.onde, E = this.vai, aqui = c.id === (on ? on.casa : "nos"), volta = () => botao("cheio", "Voltar pra casa", "", () => this.o.manda({ t: "voltar" })); E.textContent = ""; E.hidden = c.id === "nos" ? !on : !ids.length; if (E.hidden) return; if (on && (aqui || c.id === "nos")){ if (aqui) E.append(novo("p", "aqui", "Vocês estão aqui de visita.")); E.append(volta()); return; }
     const quem = [...this.quem], { junto } = quemVai(R, quem), pq = podeVisitar(R, c.id, quem), rot = "Visitar " + aCasa(c); if (on) E.append(novo("p", "", "Vai todo mundo que está na visita.")); else {
-      E.append(junto.length && !pq ? novo("p", "", junta(junto.map(id => v.nome(id))) + (junto.length > 1 ? " vão" : " vai") + " junto: criança não fica sozinha em casa.") : novo("h3", "", "Quem vai")); const F = novo("div", v.e.fam.length > 4 ? "bQuem muita" : "bQuem"); liga(F, "role", "group"); liga(F, "aria-label", "Quem vai"); for (const id of v.e.fam){ const b = botao("", PORTINHA + "<span></span>", "", () => { const S = this.quem; S.has(id) ? S.delete(id) : S.add(id); this.pintaVai(c, ids); const n = this.vai.querySelector(`[data-id="${id}"]`); if (n) n.focus({ preventScroll: true }); }); b.dataset.id = id; b.lastChild.textContent = v.nome(id); liga(b, "aria-pressed", this.quem.has(id)); b.classList.toggle("junto", junto.includes(id)); this.foto(id, b.querySelector("canvas")); F.append(b); } E.append(F);
+      E.append(junto.length && !pq ? novo("p", "", junta(junto.map(id => v.nome(id))) + (junto.length > 1 ? " vão" : " vai") + " junto: criança não fica sozinha em casa.") : novo("h3", "", "Quem vai")); const F = novo("div", v.e.fam.length > 4 ? "bQuem muita" : "bQuem"); liga(F, "role", "group"); liga(F, "aria-label", "Quem vai"); for (const id of v.e.fam.filter(id => !v.onde(id))){ const b = botao("", PORTINHA + "<span></span>", "", () => { const S = this.quem; S.has(id) ? S.delete(id) : S.add(id); this.pintaVai(c, ids); const n = this.vai.querySelector(`[data-id="${id}"]`); if (n) n.focus({ preventScroll: true }); }); b.dataset.id = id; b.lastChild.textContent = v.nome(id); liga(b, "aria-pressed", this.quem.has(id)); b.classList.toggle("junto", junto.includes(id)); this.foto(id, b.querySelector("canvas")); F.append(b); } E.append(F);
     }
     const b = botao(pq ? "leve nao" : "cheio", "", "", () => { const m = podeVisitar(R, c.id, [...this.quem]); if (m) return this.G.tela.aviso("porta", m); this.o.manda({ t: "visitar", casa: c.id, quem: [...this.quem] }); }); b.textContent = rot; if (pq){ liga(b, "aria-disabled", true); const s = novo("small"); s.textContent = pq; b.append(s); } E.append(b);
   }

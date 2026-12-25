@@ -1,10 +1,10 @@
 // Casinha 3D · os desenhos que vieram com o modo Construir: móveis, brinquedos, quintal, enfeites e o que vai pendurado na parede.
 // Peça de parede: y = 0 é a parte de baixo dela e z = 0 é a parede.
-import { mesclar, escuro, claro, cor } from "./formas.js?v=5";
-import { PAD } from "./padroes.js?v=5";
-import { C, BASE, VIVAS } from "./tintas.js?v=5";
-import { D, pes, cuba, torneira, livros, folha, vaso, abajur, almofada } from "./pecas.js?v=5";
-import { TAU, sorteio, hash } from "./base.js?v=5";
+import { mesclar, escuro, claro, cor } from "./formas.js?v=6";
+import { PAD } from "./padroes.js?v=6";
+import { C, BASE, VIVAS } from "./tintas.js?v=6";
+import { D, pes, cuba, torneira, livros, folha, vaso, abajur, almofada } from "./pecas.js?v=6";
+import { TAU, sorteio, hash } from "./base.js?v=6";
 
 const { sin, cos, PI } = Math, TEC = { camada: PAD.tecido }, MAD = { camada: PAD.madeira }, ESPELHO = "#d9f0f4", AGUA = "#8fd3ea";
 const roda = (n, fn, a0 = 0) => { for (let i = 0; i < n; i++){ const a = a0 + i / n * TAU; fn(sin(a), cos(a), i, a); } };

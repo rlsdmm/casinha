@@ -1,8 +1,8 @@
 // Casinha 3D · as regras de construir: o que cabe onde, o ímã de parede e de mesa, cômodo, parede, porta, piso e tinta. Só contas, sem desenho,
 // então a mesma regra vale com o dedo na tela e num teste sem tela. Quem muda parede aqui já sai com deduz() feito e com os móveis arrumados.
-import { P, Q, OX, OZ, NI, NJ, LOTE, PORTAO, CERCAS, ESPESSURA, PE_DIREITO, ALT_PORTA, JANELA, FACHADA, PAREDE, PISO, temH, temV, lerH, lerV, poeH, poeV, pisoDe, poePiso, comodoDe, dentroDaGrade, colI, linJ, lugar, temPiso, deduz, paredeDe } from "./planta.js?v=5";
-import { CAT, VAOS, medida, usoDe, nomeDe } from "./catalogo.js?v=5";
-import { clamp, difAng, paraMundo, paraLocal } from "./base.js?v=5";
+import { P, Q, OX, OZ, NI, NJ, LOTE, PORTAO, CERCAS, ESPESSURA, PE_DIREITO, ALT_PORTA, JANELA, FACHADA, PAREDE, PISO, temH, temV, lerH, lerV, poeH, poeV, pisoDe, poePiso, comodoDe, dentroDaGrade, colI, linJ, lugar, temPiso, deduz, paredeDe } from "./planta.js?v=6";
+import { CAT, VAOS, medida, usoDe, nomeDe } from "./catalogo.js?v=6";
+import { clamp, difAng, paraMundo, paraLocal } from "./base.js?v=6";
 
 const E = ESPESSURA / 2, G5 = v => Math.round(v * 20) / 20, L = Math.PI / 2, A_MESA = { cadeira: .19, cadeirapc: .33, pufe: .3, poltrona: .42, banco: .27 };
 export { nomeDe };
@@ -125,6 +125,7 @@ export const estiloDentro = (l, menos) => maisUsado(todas().flatMap(w => vizinho
 const NOVAS = ["liso#ffe9c9", "liso#dff0e6", "liso#ffe0d3", "liso#e6e4f7", "liso#fbe3ea", "liso#dcecf5"];
 
 // levanta esses pedacinhos (os que ainda não existem) e acerta a pintura dos dois lados. Devolve o que precisou sair do lugar
+export const temMuro = w => existe(w);
 export function levanta(lista){
   const novas = lista.filter(w => !existe(w)), fora = estiloFora(), deFora = new Set([fora, FACHADA]), antes = Int16Array.from(P.comodo), piso = P.piso.slice(), vaos = P.vaos.length; for (const w of todas()) vizinhos(w).forEach((c, l) => { if (naGrama(c)) deFora.add(le(w)[l]); }); if (!novas.length) return null;
   const n0 = P.comodos.length; for (const w of novas) poe(w, [fora, fora]); deduz(); const ehNova = new Set(novas.map(String)), tinta = P.comodos.map((c, k) => estiloDentro(k, deFora) || NOVAS[(n0 + k) % NOVAS.length]);
