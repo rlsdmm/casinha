@@ -1,15 +1,15 @@
 // Casinha 3D · o diretor do som: olha a cena e decide o que toca, de onde vem e com que força. Vale igual pra quem simula e pra quem só assiste (jogando a dois), porque só olha o que está acontecendo.
 //  · nada toca antes do primeiro toque na tela (o navegador não deixa) · tempo parado cala a casa · na velocidade máxima ninguém fala
-import { guardado, hash, clamp } from "./base.js?v=12";
-import { genero } from "./lacos.js?v=12";
-import { lugar } from "./planta.js?v=12";
-import { Oficina, VOZES, COISAS, TOQUES, continuo, Musica } from "./sons.js?v=12";
+import { guardado, hash, clamp } from "./base.js?v=13";
+import { genero } from "./lacos.js?v=13";
+import { lugar } from "./planta.js?v=13";
+import { Oficina, VOZES, COISAS, TOQUES, continuo, Musica } from "./sons.js?v=13";
 
 const PADRAO = { on: 1, casa: .8, vozes: .7, musica: .6 }, NADA = {}, MAX = 9;
 // recados: o desenho do recado já diz o clima dele
 const DO_AVISO = { moeda: "moeda", estrela: "festa", trofeu: "festa", alianca: "coracao", coracao: "coracao", beijo: "coracao", flores: "coracao", fogo: "perigo", extintor: "recado", nuvem: "triste", coracaopartido: "triste", duvida: "nao", relogio: "nao", raio: "nao" };
 // gestos que se repetem: [som, de quanto em quanto tempo]
-const GESTO = { corta: ["corta", .3], cozinha: ["mexe", .75], come: ["mastiga", 1.1], bebe: ["gole", 1.7], escova: ["escova", .27], digita: ["digita", .17], fliper: ["jogo", .5], le: ["pagina", 7], pinta: ["pincel", .75], esfrega: ["esfrega", .5], conserta: ["ferramenta", .55], arruma: ["pano", .9], palmas: ["palma", .33], brinca: ["bloco", .8], espirra: ["espirra", 1.5], briga: ["soco", .28], celular: ["bip", .7], dorme: ["respira", 4.4], pega: ["pega", 99], sopra: ["sopro", 99], cheira: ["cheira", 1.6], choque: ["choque", 99], abraca: ["pano", 99], espreguica: null };
+const GESTO = { corta: ["corta", .3], cozinha: ["mexe", .75], come: ["mastiga", 1.1], bebe: ["gole", 1.7], escova: ["escova", .27], digita: ["digita", .17], fliper: ["jogo", .5], le: ["pagina", 7], pinta: ["pincel", .75], esfrega: ["esfrega", .5], varre: ["esfrega", .62], conserta: ["ferramenta", .55], arruma: ["pano", .9], palmas: ["palma", .33], brinca: ["bloco", .8], espirra: ["espirra", 1.5], briga: ["soco", .28], celular: ["bip", .7], dorme: ["respira", 4.4], pega: ["pega", 99], sopra: ["sopro", 99], cheira: ["cheira", 1.6], choque: ["choque", 99], abraca: ["pano", 99], espreguica: null };
 const VOZ = { ri: ["ri", 2.4], viva: ["viva", 2.2], surpresa: ["oh", 99], espanto: ["susto", 2.6], triste: ["suspiro", 4], chora: ["choro", 2.2], espreguica: ["bocejo", 99], aceno: ["oi", 5], abraco: ["hmm", 99], cafune: ["hmm", 4], beijo: ["beijo", 1.3], emburra: ["bravo", 5], derrete: ["suspiro", 5] };
 const FALANDO = new Set(["fala", "fofoca", "paquera", "verdades", "provoca", "bravo", "joelho", "alianca", "flores"]); // em cena, é o gesto que diz quem está com a palavra
 const JEITO = { verdades: "brava", reclamar: "brava", provocar: "brava", fofocar: "segredo", paquerar: "doce", cantada: "doce", beijar: "doce", namorar: "doce", pedircasamento: "doce", casar: "doce", consolar: "doce", cafune: "doce", desculpa: "triste", terminar: "triste", piada: "alegre", cumprimentar: "alegre", brincarjunto: "alegre", elogiar: "alegre" };

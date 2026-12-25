@@ -1,12 +1,12 @@
 // Casinha 3D · o sonho de vida: cada adulto escolhe um objetivo grande, ele anda com o que a pessoa faz de verdade, e realizar dá um presente que fica pra sempre. Só regra, sem desenho.
 //  · e.son = { p: { id: { s: sonho, de: dia, alvo, m: já avisou a metade } }, n: { id: { sonho: quanto já fez } }, casas: { id: [casas visitadas] }, ok: { id: [sonhos realizados] }, bom: { id: [presentes] }, pres: { id: [três presentes] } = realizou e espera o jogador escolher, viu }
 //  · trocar de sonho não apaga nada: o que já foi feito fica guardado e volta junto se a pessoa voltar pra ele
-import { PROFISSOES, profissao, cargo, podeEmprego } from "./empregos.js?v=12";
-import { genero, lacoDe } from "./lacos.js?v=12";
-import { reais } from "./precos.js?v=12";
-import { clamp } from "./base.js?v=12";
-import { falta as prazo } from "./idades.js?v=12";
-import * as MM from "./memorias.js?v=12";
+import { PROFISSOES, profissao, cargo, podeEmprego } from "./empregos.js?v=13";
+import { genero, lacoDe } from "./lacos.js?v=13";
+import { reais } from "./precos.js?v=13";
+import { clamp } from "./base.js?v=13";
+import { falta as prazo } from "./idades.js?v=13";
+import * as MM from "./memorias.js?v=13";
 
 const DIA = 1440, hoje = v => Math.floor((v.e.min - 300) / DIA), g = (f, o, a) => genero(f) === "a" ? a : o, AMIGO = 50, INIMIGO = -35;
 // gosta = jeitos que combinam · faz = ações que a pessoa passa a procurar mais sozinha, e que contam · alvo = quanto precisa · um/uns = como se conta · em = móvel sem o qual não anda, e como pedir
@@ -83,9 +83,13 @@ export function tique(v, h){
     if (!p || p.dormindo || p.par || p.tranca || p.desliza || e.fogo || (p.s.pl && p.s.pl.k !== "visita") || (p.acao && !p.acao.auto)) continue; realiza(v, p, c);
   }
 }
+// três presentes pra escolher. por = de onde veio, se não foi de um sonho
+export function premia(v, id, por){
+  const s = inicia(v), tem = s.bom[id] || [], P = Object.keys(PRESENTES).filter(k => !tem.includes(k)), T = []; if (s.pres[id]) return false; while (T.length < 3 && P.length) T.push(P.splice(Math.floor(v.sorte() * P.length), 1)[0]); if (!T.length) return false; s.pres[id] = T; s.por = Object.assign({}, s.por, { [id]: por || "" }); return true;
+}
 function realiza(v, p, c){
-  const s = v.e.son, id = p.id, tem = s.bom[id] || [], P = Object.keys(PRESENTES).filter(k => !tem.includes(k) && !(s.pres[id] || []).includes(k)); delete s.p[id]; (s.ok[id] = s.ok[id] || []).push(c.id);
-  const T = []; while (T.length < 3 && P.length) T.push(P.splice(Math.floor(v.sorte() * P.length), 1)[0]); if (T.length && !s.pres[id]) s.pres[id] = T;
+  const s = v.e.son, id = p.id; delete s.p[id]; (s.ok[id] = s.ok[id] || []).push(c.id);
+  premia(v, id);
   v.avisa("estrela", p.nome + " realizou o sonho: " + c.nome.toLowerCase() + "!", p); if (v.rua) v.rua.noticia("estrela", p.nome + " realizou o sonho da vida: " + c.nome.toLowerCase(), [id]); MM.marca(v, id, "sonho", null, null, c.nome.toLowerCase()); v.sente(p, "Realizei meu sonho", 14, 3 * DIA); for (const q of v.gente) if (q !== p && q.nosso) v.sente(q, "Orgulho de " + p.nome, 6, 600);
   v.largaTudo(p); p.ry = .6; v.poe(p, { a: "realizou", auto: 1 }); p.folga = 0;
 }

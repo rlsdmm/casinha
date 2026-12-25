@@ -3,13 +3,15 @@
 //  · e.pocas = { móvel: { x, z, r } } (a água é de quem vazou) · e.fogo = { ini, f: [{ m, k, p }], bomb } (k = força de agora, p = a maior que já teve)
 //  · e.calmo = o jogador desligou os imprevistos · na casa dos outros nada disso acontece
 //  · ninguém se machuca de verdade e nunca tem beco sem saída: consertar em casa é de graça, e peça que falta dinheiro pra pagar sai pelo que tiver
-import { marca } from "./memorias.js?v=12";
-import { CAT, usoDe, medida } from "./catalogo.js?v=12";
-import { precoDe, reais } from "./precos.js?v=12";
-import { oa, nomeDe } from "./projeto.js?v=12";
-import { lugar } from "./planta.js?v=12";
-import { clamp, difAng, girarPara } from "./base.js?v=12";
-import { genero } from "./lacos.js?v=12";
+import { marca } from "./memorias.js?v=13";
+import { CAT, usoDe, medida } from "./catalogo.js?v=13";
+import { precoDe, reais } from "./precos.js?v=13";
+import { oa, nomeDe } from "./projeto.js?v=13";
+import { lugar } from "./planta.js?v=13";
+import { clamp, difAng, girarPara } from "./base.js?v=13";
+import { genero } from "./lacos.js?v=13";
+import { semLuz } from "./contas.js?v=13";
+import { mao as mestre } from "./saberes.js?v=13";
 
 const DIA = 1440, NADA = {};
 // k = de água ou de luz · c = quanto costuma quebrar · o que aparece no aviso
@@ -27,7 +29,7 @@ export const SERVICO = [
 ];
 
 // ---- perguntas
-export const em = (v, id) => v.e.onde ? null : v.e.fogo && v.e.fogo.f.some(f => f.m === id) ? "fogo" : v.e.ruim && v.e.ruim[id] ? v.e.ruim[id].k : null;
+export const em = (v, id) => v.e.onde ? null : v.e.fogo && v.e.fogo.f.some(f => f.m === id) ? "fogo" : v.e.ruim && v.e.ruim[id] ? v.e.ruim[id].k : semLuz(v) && v.mv.has(id) && (QUEBRA[usoDe(v.mv.get(id))] || NADA)[0] === "luz" ? "semluz" : null; // conta atrasada: aparelho nenhum liga
 export const uso = (v, mv) => em(v, mv.id) || usoDe(mv);
 export const usos = (v, mv) => [uso(v, mv), ...(!v.e.onde && v.e.pocas && v.e.pocas[mv.id] ? ["poca"] : [])];
 export const tipoDe = mv => (QUEBRA[usoDe(mv)] || NADA)[0] || "";
@@ -57,9 +59,9 @@ export function seca(v, id){ if (v.e.pocas && v.e.pocas[id]) v.e.pocas = tira(v.
 
 // ---- o que está fora de uso sai das listas de "onde tem fogão, onde tem sofá". Roda a cada passo, mas só trabalha quando algo mudou
 export function confere(v){
-  const e = v.e, on = !!e.onde; if (v._rm === v.moveis && v._ro === on && v._ru === e.ruim && v._rp === e.pocas && v._rf === e.fogo) return; const novo = v._rm !== v.moveis; v._rm = v.moveis; v._ro = on;
+  const e = v.e, on = !!e.onde; if (v._rm === v.moveis && v._ro === on && v._ru === e.ruim && v._rc === semLuz(v) && v._rp === e.pocas && v._rf === e.fogo) return; const novo = v._rm !== v.moveis; v._rm = v.moveis; v._ro = on;
   if (!on && !v.longe){ for (const id in e.ruim || NADA) if (!v.mv.has(id)) conserta(v, id); for (const id in e.pocas || NADA) if (!v.mv.has(id)) seca(v, id); if (e.fogo && e.fogo.f.some(f => !v.mv.has(f.m))){ const f = e.fogo.f.filter(f => v.mv.has(f.m)); e.fogo = f.length ? Object.assign({}, e.fogo, { f }) : null; } }
-  v._ru = e.ruim; v._rp = e.pocas; v._rf = e.fogo; const s = on ? "" : Object.keys(e.ruim || NADA).map(i => i + e.ruim[i].k).join() + "/" + Object.keys(e.pocas || NADA).join() + "/" + (e.fogo ? e.fogo.f.map(f => f.m).join() : ""); if (s === v._rs && !novo) return; v._rs = s; v.reparte();
+  v._ru = e.ruim; const corte = semLuz(v), caiu = corte && !v._rc; v._rc = corte; v._rp = e.pocas; v._rf = e.fogo; const s = on ? "" : Object.keys(e.ruim || NADA).map(i => i + e.ruim[i].k).join() + "/" + Object.keys(e.pocas || NADA).join() + "/" + (e.fogo ? e.fogo.f.map(f => f.m).join() : "") + (corte ? "/luz" : ""); if (s === v._rs && !novo) return; v._rs = s; v.reparte(); if (caiu && !on) for (const o of [...v.gente]) if (o.acao && [o.faz && o.faz.liga, o.faz && o.faz.tv, o.faz && o.faz.musica, o.vaga && o.vaga.pc].some(i => i && em(v, i) === "semluz")) v.larga(o);
 }
 export const queimados = v => v.e.onde ? "" : Object.keys(v.e.ruim || NADA).filter(id => v.e.ruim[id].k === "queimado").sort().join();
 
@@ -76,7 +78,7 @@ export function quebra(v, mv, p){
 }
 // a panela saiu do fogão: "" deu certo, "queimou" ou "fogo"
 export function cozinhou(v, p, mv){
-  const e = v.e; if (!pode(v) || !mv) return ""; const k = (FRACO[mv.t] || 1) * (p.tracos.includes("cozinheiro") ? .25 : 1) * (p.nec.energia < 25 ? 2 : 1) / (1 + (p.s.fogoes || 0) * .04); p.s.fogoes = Math.min(25, (p.s.fogoes || 0) + 1);
+  const e = v.e; if (!pode(v) || !mv) return ""; const k = (FRACO[mv.t] || 1) * (p.tracos.includes("cozinheiro") ? .25 : 1) * (p.nec.energia < 25 ? 2 : 1) / (1 + (p.s.fogoes || 0) * .04 + mestre(v, p.id) * .15); p.s.fogoes = Math.min(25, (p.s.fogoes || 0) + 1);
   if (e.min > (e.semfogo || 0) && v.sorte() < .08 * k){ pegaFogo(v, mv, p); return "fogo"; } return v.sorte() < .13 * k ? "queimou" : "";
 }
 

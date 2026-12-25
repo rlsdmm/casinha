@@ -1,7 +1,7 @@
 // Casinha 3D · a escola da criança: a lição de casa, a nota e o boletim da sexta. Só regra, sem desenho.
 //  · e.p[id].nota = de 0 a 100 (sem nada escrito vale 65) · e.p[id].licao = 1 tem lição pra fazer, 0 não tem
-import { clamp } from "./base.js?v=12";
-import { genero } from "./lacos.js?v=12";
+import { clamp } from "./base.js?v=13";
+import { genero } from "./lacos.js?v=13";
 
 const DIA = 1440, INICIO = 65;
 export const nota = (v, id) => { const s = v.e.p[id]; return s && s.nota != null ? s.nota : INICIO; };

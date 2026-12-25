@@ -1,10 +1,11 @@
 // Casinha 3D · a janela do dinheiro e do trabalho: quanto a família tem, o emprego de cada adulto e as vagas.
-import { I } from "./icones.js?v=12";
-import { reais } from "./precos.js?v=12";
-import { PROFISSOES, profissao, cargo, salario, horario, podeEmprego, falta, ondeEsta } from "./empregos.js?v=12";
-import { clamp } from "./base.js?v=12";
-import { pensao } from "./idades.js?v=12";
-import { nota, mostra, como, temLicao, chama } from "./escola.js?v=12";
+import { I } from "./icones.js?v=13";
+import { reais } from "./precos.js?v=13";
+import { PROFISSOES, ajudaDe, profissao, cargo, salario, horario, podeEmprego, falta, ondeEsta } from "./empregos.js?v=13";
+import { clamp } from "./base.js?v=13";
+import { pensao } from "./idades.js?v=13";
+import * as CO from "./contas.js?v=13";
+import { nota, mostra, como, temLicao, chama } from "./escola.js?v=13";
 
 export const novo = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 export const botao = (cls, txt, fn) => { const b = novo("button", cls, txt); b.type = "button"; b.addEventListener("click", fn); return b; };
@@ -18,16 +19,17 @@ export function base(titulo, volta){
 export function abreCarteira(opcoes, quem){ o = opcoes; const f = quem && o.vida.ficha(quem); if (f && f.idade === "adulto" && f.fase !== "idoso") vagas(quem); else geral(); }
 // o jogo continua atrás da janela: se alguém voltou com salário, ela se atualiza
 export function pintaCarteira(){ if (!tela || !D().open) return; const v = o.vida, k = chave(v); if (k !== tela[2]){ if (!v.e.din) return D().close(); if (tela[0] === "geral") geral(); else if (tela[0] === "vagas") vagas(tela[1], 1); } }
-const chave = v => Math.round(v.saldo) + JSON.stringify([v.e.trab, v.e.ida && v.e.ida.pen]) + v.e.fam.map(id => (v.e.p[id].fora ? 1 : 0) + "" + (v.e.p[id].licao || 0) + Math.round(v.e.p[id].nota || 0) + (falta(v, id) != null ? 1 : 0)).join();
+const chave = v => Math.round(v.saldo) + JSON.stringify([v.e.trab, v.e.conta, v.e.ida && v.e.ida.pen]) + v.e.fam.map(id => (v.e.p[id].fora ? 1 : 0) + "" + (v.e.p[id].licao || 0) + Math.round(v.e.p[id].nota || 0) + (falta(v, id) != null ? 1 : 0)).join();
 
 function geral(){
   const v = o.vida, d = base("Dinheiro e trabalho"), T = v.e.trab || {}, s = novo("section", "saldo"), ad = v.e.fam.filter(id => v.ficha(id).idade === "adulto"), dia = ad.reduce((t, id) => t + (T[id] && profissao(T[id].c) ? salario(T[id]) : pensao(v, id)), 0); tela = ["geral", null, chave(v)];
   s.append(novo("strong", "", reais(v.saldo)), novo("p", "", dia ? "Entram " + reais(dia) + " por dia, de segunda a sexta." : "Ninguém trabalha ainda. Com um emprego, entra dinheiro de segunda a sexta.")); d.append(s);
+  { const L = CO.abertas(v), c = novo("section", "contas"), ok = CO.pode(v); c.append(novo("h3", "", "Contas da casa")); if (!L.length) c.append(novo("p", "leve2", "Tudo pago. As contas chegam na segunda e na quinta, cerca de " + reais(CO.deQuanto(v)) + " cada uma. Casa maior paga mais.")); else { if (CO.semLuz(v)) c.append(novo("p", "corte", "A luz foi cortada. Pagando, ela volta na hora.")); const u = novo("ul"); for (const x of L){ const li = novo("li"); li.append(novo("b", "", reais(CO.valor(v, x))), novo("span", CO.atrasada(v, x) ? "mau" : "", CO.prazo(v, x))); u.append(li); } const l = novo("div", "linha"), b = botao("cheio", "Pagar " + reais(CO.total(v)), () => { if (o.manda({ t: "pagar" }) !== false) setTimeout(geral, 60); }); if (ok !== true) b.disabled = true; l.append(b); c.append(u, l); if (ok !== true) c.append(novo("p", "leve2", ok + ".")); } d.append(c); }
   for (const id of ad){
     const f = v.ficha(id), t = T[id] && profissao(T[id].c) ? T[id] : null, a = novo("section", "quemtrab"), ft = novo("span", "porta"), cv = novo("canvas"), x = novo("div"), on = ondeEsta(v, id), l = novo("div", "linha"); cv.width = 200; cv.height = 236; ft.append(cv); o.foto(id, cv); x.append(novo("h3", "", f.nome)); a.append(ft, x);
     if (f.fase === "idoso") x.append(novo("p", "", "Aposentadoria: " + reais(pensao(v, id)) + " por dia, de segunda a sexta.")); else if (!t) x.append(novo("p", "", "Sem emprego.")); else {
-      const p = profissao(t.c), topo = t.n === p.n.length - 1, b = novo("i", "rumo"), q = Math.round(t.d); x.append(novo("p", "", cargo(f, t) + ", " + reais(salario(t)) + " por dia"), novo("p", "leve2", on ? on.nome + ". " + on.volta : horario(p).replace(/^./, c => c.toUpperCase()) + ", de segunda a sexta")); b.style.setProperty("--v", clamp(q / 100, 0, 1)); b.setAttribute("role", "meter"); b.setAttribute("aria-valuemin", 0); b.setAttribute("aria-valuemax", 100); b.setAttribute("aria-valuenow", q); b.setAttribute("aria-label", "Desempenho no trabalho"); b.classList.toggle("ruim", q < 14);
-      x.append(b, novo("p", "leve2", q < 14 ? "Por um fio: quem sai de casa triste ou falta muito perde o emprego." : topo ? "Chegou ao topo da carreira." : "Cheio, vem a promoção: " + cargo(f, { c: t.c, n: t.n + 1 }) + ", " + reais(p.n[t.n + 1][2]) + " por dia."));
+      const p = profissao(t.c), topo = t.n === p.n.length - 1, b = novo("i", "rumo"), q = Math.round(t.d); x.append(novo("p", "", cargo(f, t) + ", " + reais(salario(t)) + " por dia"), novo("p", "leve2", on ? on.nome + ". " + on.volta : horario(p).replace(/^./, c => c.toUpperCase()) + ", de segunda a sexta")); b.style.setProperty("--v", clamp(q / 100, 0, 1)); b.setAttribute("role", "meter"); b.setAttribute("aria-valuemin", 0); b.setAttribute("aria-valuemax", 100); b.setAttribute("aria-valuenow", q); b.setAttribute("aria-label", "Desempenho no trabalho"); b.classList.toggle("ruim", q < 14); const aj = ajudaDe(t.c);
+      x.append(b, novo("p", "leve2", (aj && q >= 14 && !topo ? "Saber mais de " + aj + " ajuda. " : "") + (q < 14 ? "Por um fio: quem sai de casa triste ou falta muito perde o emprego." : topo ? "Chegou ao topo da carreira." : "Cheio, vem a promoção: " + cargo(f, { c: t.c, n: t.n + 1 }) + ", " + reais(p.n[t.n + 1][2]) + " por dia.")));
     }
     if (f.fase !== "idoso"){ l.append(botao(t ? "leve" : "cheio", t ? "Trocar de emprego" : "Procurar emprego", () => vagas(id))); const m = t && falta(v, id); if (m != null && m !== false && m < 600) l.append(botao("leve", "Faltar hoje", () => { if (o.manda({ t: "faltar", p: id }) !== false) setTimeout(geral, 60); })); if (t && !on) l.append(botao("leve", "Pedir demissão", () => sai(id))); x.append(l); } d.append(a);
   }

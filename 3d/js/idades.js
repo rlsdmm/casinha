@@ -2,13 +2,13 @@
 //  · e.ida = { r: ritmo (0 parado, 1 devagar, 2 normal, 3 rápido), d: último dia contado, f: { id: quanto da fase já passou, de 0 a 1 }, hoje: { id: dia } = quem faz aniversário e ainda não comemorou, jeito: { id: [três jeitos] } = quem cresceu e espera o jogador escolher, pen: { id: aposentadoria por dia } }
 //  · quem muda de fase ganha uma ficha nova em e.fic, que vale mais que a original. O que a pessoa viveu (laços, nome, roupas) continua
 //  · f.viu = os adultos que conheceram essa pessoa criança: com eles nunca tem romance · f.turma = quem era criança junto
-import { marca } from "./memorias.js?v=12";
-import { geraPessoa, mix, JEITOS, NAO_JUNTO } from "./vizinhos.js?v=12";
-import { genero } from "./lacos.js?v=12";
-import { salario, profissao } from "./empregos.js?v=12";
-import { reais } from "./precos.js?v=12";
-import { hash } from "./base.js?v=12";
-import { cresceu } from "./sonhos.js?v=12";
+import { marca } from "./memorias.js?v=13";
+import { geraPessoa, mix, JEITOS, NAO_JUNTO } from "./vizinhos.js?v=13";
+import { genero } from "./lacos.js?v=13";
+import { salario, profissao } from "./empregos.js?v=13";
+import { reais } from "./precos.js?v=13";
+import { hash } from "./base.js?v=13";
+import { cresceu } from "./sonhos.js?v=13";
 
 const DIA = 1440, DURA = [null, [28, 84], [14, 42], [7, 21]], PISO = 90; // dias de criança e de adulto em cada ritmo
 export const RITMOS = [[0, "Parado"], [1, "Devagar"], [2, "Normal"], [3, "Rápido"]];

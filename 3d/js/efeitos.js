@@ -1,15 +1,16 @@
 // Casinha 3D · o que aparece e some: quem está escolhido, coberta de quem dorme, comida servida, vapor, notas, corações e água.
 // Nada aqui sabe como é a casa: olha quem está fazendo o quê e em que móvel. Quando a casa muda, refaz() troca as cobertas de lugar.
-import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=12";
-import { Molde, claro, mesclar } from "./formas.js?v=12";
-import { material } from "./materiais.js?v=12";
-import { PAD } from "./padroes.js?v=12";
-import { CAT, medida, usoDe } from "./catalogo.js?v=12";
-import { P, nivel, lugar } from "./planta.js?v=12";
-import { BRIGA } from "./acoes.js?v=12";
-import { Desastres } from "./desastres.js?v=12";
-import { paleta } from "./tintas.js?v=12";
-import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=12";
+import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=13";
+import { Molde, claro, mesclar } from "./formas.js?v=13";
+import { material } from "./materiais.js?v=13";
+import { PAD } from "./padroes.js?v=13";
+import { CAT, medida, usoDe } from "./catalogo.js?v=13";
+import { P, nivel, lugar } from "./planta.js?v=13";
+import { BRIGA } from "./acoes.js?v=13";
+import { Desastres } from "./desastres.js?v=13";
+import { Arrumacao } from "./arrumacao.js?v=13";
+import { paleta } from "./tintas.js?v=13";
+import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=13";
 
 function figura(fn){ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); fn(g); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
 const FIG_CORA = (g, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(32, 56); g.bezierCurveTo(-4, 32, 8, 4, 32, 20); g.bezierCurveTo(56, 4, 68, 32, 32, 56); g.fill(); };
@@ -63,7 +64,7 @@ export class Efeitos {
     this.anel = new Mesh(new RingGeometry(.275, .325, 44), new MeshBasicMaterial({ color: "#f0447c", transparent: true, opacity: .85, depthWrite: false })); this.anel.rotation.x = -Math.PI / 2; this.anel.renderOrder = 2; this.grupo.add(this.anel); this.anel2 = new Mesh(new RingGeometry(.355, .4, 44), new MeshBasicMaterial({ color: "#3f7fd8", transparent: true, opacity: .85, depthWrite: false })); this.anel2.rotation.x = -Math.PI / 2; this.anel2.renderOrder = 2; this.anel2.visible = false; this.outro = null; this.grupo.add(this.anel2);
     const k = new Molde(); k.coracao(.085, 0, 0, 0, "#f0447c", { nv: 6 }); this.cora = new Mesh(k.geo(), material({ gente: true })); this.cora.material.emissive.set("#a81648"); this.grupo.add(this.cora);
     this.nuvens = []; this.cobertas = []; this.jantar = { jantar: this.solto("jantar"), churras: this.solto("churras") }; this.gente = new Map(); this.versao = -1; // gente = o que é de cada pessoa: espuma do banho e pratos na mesa
-    this.parts = Array.from({ length: 72 }, () => { const s = new Sprite(new SpriteMaterial({ map: this.tex.vapor, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; this.grupo.add(s); return { s, t: 9, dur: 0 }; }); this.rel = {}; this.v = new Vector3(); this.des = new Desastres(this);
+    this.parts = Array.from({ length: 72 }, () => { const s = new Sprite(new SpriteMaterial({ map: this.tex.vapor, transparent: true, depthWrite: false, opacity: 0 })); s.visible = false; this.grupo.add(s); return { s, t: 9, dur: 0 }; }); this.rel = {}; this.v = new Vector3(); this.des = new Desastres(this); this.arr = new Arrumacao(this, this.des.gPoca);
   }
   malha(fn){ const m = new Molde(); m.marca = -1; fn(m); const me = new Mesh(m.geo(), this.mat); me.castShadow = me.receiveShadow = true; me.visible = false; this.grupo.add(me); return me; }
   solto(tipo){ return this.malha(COMIDA[tipo]); }
@@ -136,7 +137,7 @@ export class Efeitos {
       if (g.gesto === "rega" && g.item === "regador") this.aCada("a" + k, .07, dt, () => { const a = g.ry + Math.sin(t * .9) * .14, d = g.idade === "crianca" ? .42 : .52; this.solta("gota", g.x + Math.sin(a) * d + (r() - .5) * .08, g.y + (g.idade === "crianca" ? .4 : .66), g.z + Math.cos(a) * d + (r() - .5) * .08, { s0: .055, s1: .045, op: .95, vy: .2, g: 5, dur: .42, vx: Math.sin(a) * .5, vz: Math.cos(a) * .5 }); });
     }
     for (let i = 0; i < Math.max(lutas.length, this.nuvens.length); i++){ const o = lutas[i]; if (!this.nuvens[i]) this.nuvens[i] = this.poeira(); this.nuvens[i].forEach((m, w) => { m.visible = !!o; if (!o) return; const k = suave(0, .45, o.t) * (1 - .45 * suave(BRIGA.rola + .2, BRIGA.nuvem, o.t)), q = Math.floor(t * 8 + w * .5) + w * 7; m.position.set(o.c[0], nivel(o.c[0], o.c[1]), o.c[1]); m.rotation.y = q * 2.1; m.scale.set(k * (1 + .09 * Math.sin(q * 1.7)), k * (1 + .08 * Math.cos(q * 2.3)), k * (1 + .09 * Math.cos(q * 1.3))); }); }
-    this.sinais(vida, bonecos); this.des.atualiza(dt, t, vida, vivo, pr);
+    this.sinais(vida, bonecos); this.des.atualiza(dt, t, vida, vivo, pr); this.arr.atualiza(dt, t, vida, vivo);
     if (vivo){
       for (const o of lutas){ const [x, z] = o.c, h = nivel(x, z), de = (n, cada, raio, fn) => this.aCada(n + o.a.id, cada, dt, () => { const a = r() * TAU; fn(Math.sin(a), Math.cos(a), x + Math.sin(a) * raio, z + Math.cos(a) * raio); });
         de("lu", .16, .55, (s, c, X, Z) => this.solta("poeira", X, h + .1 + r() * .5, Z, { vx: s * .7, vz: c * .7, vy: .2, s0: .24, s1: .08, op: .9, dur: .7 })); de("le", .3, .5, (s, c, X, Z) => this.solta("estrela", X, h + .6 + r() * .4, Z, { vx: s * 1.1, vz: c * 1.1, vy: 1.6, g: 3.6, s0: .19, s1: .14, op: 1, dur: .95 }));
