@@ -7,7 +7,7 @@ import { Pessoa } from "./gente.js?v=11";
 import { perseguir, TAU } from "./base.js?v=11";
 
 const Y = 5, FOTO = 168; // longe do chão de verdade: nenhuma lâmpada da casa chega aqui
-const FOCO = { corpo: [.86, 2.05, 1.05], rosto: [1.44, .74, .62], cara: [1.46, .58, .56], cima: [1.08, .98, .8], pernas: [.52, 1.2, .8], pes: [.2, .66, .6] }; // altura que olha, quanto cabe de alto e de largo (adulto)
+const FOCO = { corpo: [.8, 2.22, 1.05], rosto: [1.44, .74, .62], cara: [1.46, .58, .56], cima: [1.08, .98, .8], pernas: [.52, 1.2, .8], pes: [.2, .66, .6] }; // altura que olha, quanto cabe de alto e de largo (adulto)
 export class Palco {
   constructor(cv, leve){
     this.cv = cv; const r = this.r = new WebGLRenderer({ canvas: cv, antialias: true, alpha: true, stencil: false }); r.setClearColor(0, 0); r.autoClear = false; r.setPixelRatio(Math.min(devicePixelRatio || 1, leve ? 1.25 : 2)); this.cena = new Scene(); const sol = new DirectionalLight("#fff2dc", 2.2); sol.position.set(2.2, 9.4, 4.2); sol.target.position.set(0, Y + .8, 0); this.cena.add(sol, sol.target, new HemisphereLight("#e8f2f8", "#cbb9ad", 2));

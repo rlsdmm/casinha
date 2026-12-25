@@ -102,6 +102,7 @@ export class Molde {
       let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx, l = Math.hypot(nx, ny, nz);
       const c0 = m.call ? m(u, v) : m, rx = p[0] - c0[0], ry = p[1] - c0[1], rz = p[2] - c0[2];
       if (l < 1e-9){ l = Math.hypot(rx, ry, rz) || 1; nx = rx; ny = ry; nz = rz; } else if ((nx * rx + ny * ry + nz * rz) * (o.dentro ? -1 : 1) < 0){ nx = -nx; ny = -ny; nz = -nz; }
+      if (o.liso){ ny *= .1; l = Math.hypot(nx, ny, nz) || 1; } // emenda que não aparece: a luz bate como se a parede fosse reta
       pos.push(p[0], p[1], p[2]); nor.push(nx / l, ny / l, nz / l);
     }
     const L = nu + 1; for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++){ const a = j * L + i; idx.push(a, a + 1, a + L + 1, a, a + L + 1, a + L); }
