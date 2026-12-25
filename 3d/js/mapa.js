@@ -1,8 +1,8 @@
 // Casinha 3D · por onde dá pra andar: o terreno em quadradinhos de 20 cm, com parede e móvel engordados do tamanho de uma pessoa,
 // e o caminho mais curto entre dois pontos (A*), já alisado pra ninguém andar em zigue-zague.
-import { paraLocal } from "./base.js?v=11";
-import { LOTE, P, ESPESSURA } from "./planta.js?v=11";
-import { CAT, VAOS, medida } from "./catalogo.js?v=11";
+import { paraLocal } from "./base.js?v=12";
+import { LOTE, P, ESPESSURA } from "./planta.js?v=12";
+import { CAT, VAOS, medida } from "./catalogo.js?v=12";
 
 const Q = .2, FOLGA = .19, RAIZ2 = Math.SQRT2;
 

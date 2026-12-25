@@ -1,17 +1,17 @@
 // Casinha 3D · a vitrine do modo Construir: o painel de baixo, com o que dá pra pôr na casa, as ferramentas de obra, as cores e as estampas.
 // As fotos dos móveis saem do próprio jogo: cada peça é desenhada num cantinho da tela antes de o quadro aparecer e copiada pra ficha dela.
-import { PerspectiveCamera, Vector3, Group, Mesh } from "./tres.js?v=11";
-import { I } from "./icones.js?v=11";
-import { ABAS, CAT, VAOS, coresDe, medida, usoDe, lerOp, nomeDe } from "./catalogo.js?v=11";
-import { corDe } from "./tintas.js?v=11";
-import { cinzaDe, LADO } from "./padroes.js?v=11";
-import { forma, junta, MAO } from "./moveis.js?v=11";
-import { P, Q, OX, OZ, NI, NJ, deduz, estilo, serializa } from "./planta.js?v=11";
-import { prontas } from "./casas.js?v=11";
-import { custo, reais, precoItem, porqueBoa } from "./precos.js?v=11";
-import { ACOES } from "./acoes.js?v=11";
-import { U } from "./materiais.js?v=11";
-import { clamp } from "./base.js?v=11";
+import { PerspectiveCamera, Vector3, Group, Mesh } from "./tres.js?v=12";
+import { I } from "./icones.js?v=12";
+import { ABAS, CAT, VAOS, coresDe, medida, usoDe, lerOp, nomeDe } from "./catalogo.js?v=12";
+import { corDe } from "./tintas.js?v=12";
+import { cinzaDe, LADO } from "./padroes.js?v=12";
+import { forma, junta, MAO } from "./moveis.js?v=12";
+import { P, Q, OX, OZ, NI, NJ, deduz, estilo, serializa } from "./planta.js?v=12";
+import { prontas } from "./casas.js?v=12";
+import { custo, reais, precoItem, porqueBoa } from "./precos.js?v=12";
+import { ACOES } from "./acoes.js?v=12";
+import { U } from "./materiais.js?v=12";
+import { clamp } from "./base.js?v=12";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
@@ -28,6 +28,15 @@ const OBRA = [
   { id: "portas", nome: "Portas e janelas", ic: "porta", p: [v("porta", "Porta"), v("porta", "Porta colorida", { p: "#8d74c4" }), v("portafrente", "Porta de entrada"), v("portafrente", "Porta coral", { p: "#ef7f6d" }), v("portavidro", "Porta de vidro"), v("passagem", "Passagem aberta"), v("janela", "Janela"), v("janela", "Janela com cortina", { c: "#ef7f6d" }), v("janelao", "Janelão"), v("janelao", "Janelão com cortina", { c: "#8d74c4" }), v("janelinha", "Janelinha alta")] },
   { id: "pisos", nome: "Pisos", ic: "piso", usa: "piso" }, { id: "pintura", nome: "Pintura", ic: "rolo", usa: "tinta" }, { id: "casas", nome: "Casas prontas", ic: "casinha", casas: 1 }
 ];
+
+// outros nomes que alguém pode digitar
+const OUTROS = { tv: "televisao tevê telinha", tv2: "televisao tevê", privada: "vaso sanitario", piabanheiro: "lavatorio", mesapc: "computador escrivaninha pc", mesapc2: "computador escrivaninha pc laptop", som: "vitrola radio musica", geladeira: "refrigerador", geladeira2: "refrigerador", guardaroupa: "armario roupa", abajurpe: "luminaria luz", abajurarco: "luminaria luz", abajurmesa: "luminaria luz", arandela: "luz", varal: "luz", poste: "luz", lanterna: "luz", vela: "luz", trampolim: "cama elastica pula", brinquedos: "brinquedo", casaboneca: "brinquedo", trem: "brinquedo", bau: "brinquedo", cabana: "barraca brinquedo", estantinha: "estante livro", estante: "livro", estante2: "livro", lareira: "fogo", mesinha: "mesa centro", mesinha2: "mesa centro", fogao: "forno", churrasqueira: "churrasco", planta: "planta vaso verde", suculenta: "planta", trepadeira: "planta", vasoflor: "flor planta", canteiro: "flor", arbusto: "planta", buxinho: "planta" };
+const limpa = t => String(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+let INDICE = null; function acha(t){
+  if (!INDICE) INDICE = [...ABAS, ...OBRA].filter(a => a.p).flatMap(a => a.p.map(it => ({ it, n: limpa(it.nome), o: limpa((OUTROS[it.t] || "") + " " + (it.v ? "" : a.nome)) }))).filter((q, i, L) => L.findIndex(w => w.n === q.n && w.it.t === q.it.t && w.it.v === q.it.v) === i);
+  const W = limpa(t).split(" ").map(w => w.length > 4 ? w.replace(/s$/, "") : w), nota = (q, w) => q.n.startsWith(w) ? 4 : q.n.includes(" " + w) ? 3 : (" " + q.o).includes(" " + w) ? 2 : w.length > 2 && q.n.includes(w) ? 1 : 0;
+  return INDICE.map((q, i) => { const s = W.map(w => nota(q, w)); return { it: q.it, i, s: Math.min(...s) && s.reduce((a, b) => a + b, 0) }; }).filter(q => q.s).sort((a, b) => b.s - a.s || a.i - b.i).slice(0, 40).map(q => q.it);
+}
 
 // ---- a cor de um pedaço de estampa, com a mesma conta que o desenho 3D faz
 const L2 = Float32Array.from({ length: 256 }, (_, i) => { const x = i / 255; return x <= .04045 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); }), gama = x => x <= .0031308 ? x * 12.92 : 1.055 * Math.pow(x, 1 / 2.4) - .055;
@@ -74,7 +83,7 @@ export class Vitrine {
   monta(){
     const S = $("obra"), ob = this.ob; S.addEventListener("pointerdown", e => { this.tipo = e.pointerType; }, true); const D = novo("div", "ficha oDica", I("martelo") + `<b class="oSaldo" aria-label="Dinheiro da família"></b><p id="odica" role="status"></p>`), fim = botao("cheio oPronto", "Pronto", "", () => ob.sai()); this.pd = D.querySelector("p"); this.ps = D.querySelector("b");
     const p = this.painel = novo("div", "ficha oPainel"), tr = novo("div", "trena", trena()); liga(tr, "aria-hidden", true); this.barra = novo("div", "oBarra"); const M = novo("div", "oModos"); liga(M, "role", "group"); this.bm = [["decorar", "Decorar"], ["construir", "Construir"]].map(([id, n]) => { const b = botao("", n, "", () => this.poeModo(id)); M.append(b); return [id, b]; });
-    this.abas = tira("oAbas"); liga(this.abas.r, "role", "tablist"); this.cab = novo("div", "oCab"); this.cab.hidden = true; const V = novo("div", "oVoltas"); this.bd = botao("", I("desfazer"), "Desfazer", () => ob.desfaz()); this.br = botao("", I("refazer"), "Refazer", () => ob.refazer()); V.append(this.bd, this.br); this.barra.append(M, this.abas, this.cab, V);
+    this.abas = tira("oAbas"); liga(this.abas.r, "role", "tablist"); this.cab = novo("div", "oCab"); this.cab.hidden = true; const V = novo("div", "oVoltas"); this.bd = botao("", I("desfazer"), "Desfazer", () => ob.desfaz()); this.br = botao("", I("refazer"), "Refazer", () => ob.refazer()); this.bl = botao("oLupa", I("lupa"), "Procurar uma peça", () => this.buscando ? this.fechaBusca() : this.abreBusca()); V.append(this.bl, this.bd, this.br); const cb = this.campoB = novo("div", "oBusca"); cb.hidden = true; this.cp = novo("input"); Object.assign(this.cp, { type: "search", placeholder: "Sofá, planta, janela…", autocomplete: "off", spellcheck: false, enterKeyHint: "search" }); liga(this.cp, "aria-label", "Procurar uma peça"); this.cp.addEventListener("input", () => this.procura()); this.cp.addEventListener("keydown", e => { if (e.key === "Escape"){ e.stopPropagation(); this.fechaBusca(); this.bl.focus(); } else if (e.key === "Enter") this.cp.blur(); }); cb.append(this.cp); this.barra.append(M, this.abas, cb, this.cab, V);
     this.corpo = novo("div", "oCorpo"); this.fichaE = novo("div", "oFicha"); this.fichaE.hidden = true; this.tf = new Tintas(); this.fichaE.append(this.tf.e); this.tt = new Tintas(); p.append(tr, this.barra, this.corpo, this.fichaE); S.append(D, fim, p); S.setAttribute("aria-label", "Construir e decorar"); this.poeModo("decorar", 1);
   }
   abre(){ this.volta(); this.poeModo(this.modo); this.precos(); }
@@ -82,7 +91,18 @@ export class Vitrine {
   volta(){ const o = this.ob; this.bd.disabled = !o.desf.length; this.br.disabled = !o.refs.length; this.precos(); }
   // o saldo lá em cima e, em cada ficha, o preço: apagado quando não dá
   precos(){
-    const o = this.ob; if (!o.din) return; const s = o.saldo; poe(this.ps, reais(s)); for (const [id, t] of this.tiras) for (const b of t.r.children){ let p = b.dataset.preco; if (id === "casas"){ if (this.a.id !== "casas") continue; p = o.baseG + custo(o.base, b.txt) - (P.gasto || 0); poe(b.querySelector(".preco"), p < 0 ? "sobra " + reais(-p) : reais(p)); } if (p != null) b.classList.toggle("caro", +p > s); }
+    const o = this.ob; if (!o.din) return; const s = o.saldo; poe(this.ps, reais(s)); for (const [id, t] of this.tb ? [...this.tiras, ["busca", this.tb]] : this.tiras) for (const b of t.r.children){ let p = b.dataset.preco; if (id === "casas"){ if (this.a.id !== "casas") continue; p = o.baseG + custo(o.base, b.txt) - (P.gasto || 0); poe(b.querySelector(".preco"), p < 0 ? "sobra " + reais(-p) : reais(p)); } if (p != null) b.classList.toggle("caro", +p > s); }
+  }
+
+  // ---- a busca: procura em todas as abas de uma vez, sem ligar pra acento
+  abreBusca(){
+    const o = this.ob; if (o.on && o.f.t !== "mao") o.usa({ t: "mao" }); this.buscando = true; this.painel.classList.add("buscando"); this.campoB.hidden = false; liga(this.bl, "aria-pressed", true); if (!this.tb){ this.tb = tira("pecas"); this.cartas = new Map(); } this.procura(); this.cp.focus(); this.cp.select();
+  }
+  fechaBusca(){ if (!this.buscando) return; this.buscando = false; this.painel.classList.remove("buscando"); this.campoB.hidden = true; liga(this.bl, "aria-pressed", false); this.poeAba(this.aba[this.modo], 1); }
+  procura(){
+    const t = this.cp.value, R = this.tb.r; R.textContent = ""; if (!limpa(t)){ for (const s of ["Sofá", "Cama", "Planta", "Tapete", "Luz", "Janela", "Quadro", "Brinquedo"]){ const b = botao("fichinha", "", "", () => { this.cp.value = s; this.procura(); }); b.textContent = s; R.append(b); } }
+    else { const L = acha(t); for (const it of L){ let b = this.cartas.get(it); if (!b) this.cartas.set(it, b = this.carta(it, this.tb)); R.append(b); } if (!L.length) R.append(novo("p", "oNada")), R.lastChild.textContent = "Nada com “" + t.trim() + "”. Tente outro nome, como mesa ou abajur."; }
+    this.corpo.textContent = ""; this.corpo.append(this.tb); R.scrollLeft = 0; requestAnimationFrame(this.tb.ve); this.precos();
   }
 
   // ---- as abas
@@ -90,14 +110,16 @@ export class Vitrine {
     this.modo = m; for (const [id, b] of this.bm) liga(b, "aria-pressed", id === m); const R = this.abas.r; R.textContent = ""; this.ba = (m === "decorar" ? ABAS : OBRA).map(a => { const b = botao("", I(a.ic) + "<span></span>", "", () => this.poeAba(a.id)); b.lastChild.textContent = a.nome; liga(b, "role", "tab"); R.append(b); return [a.id, b]; }); R.scrollLeft = 0; requestAnimationFrame(this.abas.ve); this.poeAba(this.aba[m], ja);
   }
   poeAba(id, ja){
+    if (this.buscando){ this.buscando = false; this.painel.classList.remove("buscando"); this.campoB.hidden = true; liga(this.bl, "aria-pressed", false); }
     this.aba[this.modo] = id; const A = this.modo === "decorar" ? ABAS : OBRA, a = this.a = A.find(q => q.id === id); for (const [k, b] of this.ba){ liga(b, "aria-selected", k === id); if (k === id && !ja) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }
     if (!ja && this.ob.on){ const f = a.usa || "mao"; if (this.ob.f.t !== f) this.ob.usa({ t: f }); else { this.ferramenta(); this.ob.dica(); } } let t; if (a.usa) t = this.tt.e; else { t = this.tiras.get(id); if (!t && this.ob.on){ t = this.faz(a); this.tiras.set(id, t); } } this.corpo.textContent = ""; if (t){ this.corpo.append(t); if (t.ve) requestAnimationFrame(t.ve); this.precos(); }
   }
   faz(a){ // monta a tira de uma aba. As fotos entram na fila e vão saindo aos poucos
     const T = tira("pecas"); if (a.f) for (const [f, nome, ic, diz] of a.f){ const b = botao("peca ferra", I(ic) + "<span></span><small></small>", "", () => { const o = this.ob; o.usa({ t: o.f.t === f ? "mao" : f }); }); b.children[1].textContent = nome; b.lastChild.textContent = diz; b.dataset.f = f; T.r.append(b); }
     else if (a.casas) for (const c of prontas()){ const b = botao("peca pronta", "<canvas width='216' height='144'></canvas><span></span>", "", () => this.ob.trocaCasa(c.id)); b.lastChild.textContent = c.nome; T.r.append(b); b.txt = plantinha(b.firstChild, c); b.append(novo("b", "preco")); }
-    else for (const it of a.p){ const b = botao("peca", "<canvas width='176' height='132'></canvas><span></span>"); b.lastChild.textContent = it.nome; b.dataset.preco = precoItem(it); b.append(novo("b", "preco", reais(precoItem(it)))); this.arrasta(b, it); T.r.append(b); this.fila.push({ cv: b.firstChild, it, dono: T }); } return T;
+    else for (const it of a.p) T.r.append(this.carta(it, T)); return T;
   }
+  carta(it, T){ const b = botao("peca", "<canvas width='176' height='132'></canvas><span></span>"); b.lastChild.textContent = it.nome; b.dataset.preco = precoItem(it); b.append(novo("b", "preco", reais(precoItem(it)))); this.arrasta(b, it); this.fila.push({ cv: b.firstChild, it, dono: T }); return b; }
   // clicar põe na mão; puxar pra cima leva direto pra casa. Pro lado, a tira rola
   arrasta(b, it){
     let d = null; b.addEventListener("pointerdown", e => { if (e.button) return; d = { id: e.pointerId, x: e.clientX, y: e.clientY, vai: false }; }); b.addEventListener("pointermove", e => { if (!d || e.pointerId !== d.id) return; if (!d.vai){ const dx = Math.abs(e.clientX - d.x), dy = d.y - e.clientY; if (dy < 14 || dy < dx * .8) return; d.vai = true; try { b.setPointerCapture(e.pointerId); } catch (x){} this.ob.puxa(it, e.clientX, e.clientY, e.pointerType !== "mouse"); return; } this.ob.leva(e.clientX, e.clientY); });
@@ -125,7 +147,7 @@ export class Vitrine {
   ficha(s){
     const on = !!s, o = this.ob; if (!on){ if (this.cab.hidden) return; this.cab.hidden = this.fichaE.hidden = true; this.corpo.hidden = false; this.painel.classList.remove("escolhida"); this.fs = null; return; }
     const mv = s.movel ? o.movel(s.movel) : null, X = s.vao, chave = s.movel || X; if (this.fs !== chave){ this.fs = chave; this.fp = null; } const C = this.cab; C.textContent = ""; const T = X ? VAOS[X.t] : CAT[mv.t], h = novo("div", "nome"), a = novo("h2"), b = novo("p"); a.textContent = X ? T.nome : nomeDe(mv); b.textContent = X ? (T.porta ? "Liga um lado ao outro" : "Deixa a casa clara") : (o.din && porqueBoa(mv) ? porqueBoa(mv) + ". " : "") + serve(mv); h.append(a); if (b.textContent) h.append(b);
-    const B = novo("div", "acoes"), bt = (ic, n, fn) => B.append(botao("fichinha ic", I(ic) + "<span>" + n + "</span>", "", fn)); if (X ? T.folha : !T.parede) X ? bt("inverter", "Inverter", () => o.gira()) : bt("giraD", "Girar", () => o.gira()); bt("copiar", "Duplicar", () => o.duplica()); bt(o.din ? "moeda" : "guardar", o.din ? "Vender " + reais(o.volta(s)) : X ? "Tirar" : "Guardar", () => o.guarda()); const ti = novo("div", "titulo"); ti.append(botao("volta", I("volta") + I(this.a.ic), "Voltar pra " + this.a.nome, () => o.escolhe(null)), h); C.append(ti, B); C.hidden = this.fichaE.hidden = false; this.corpo.hidden = true; this.painel.classList.add("escolhida"); this.partes(s, mv);
+    const B = novo("div", "acoes"), bt = (ic, n, fn) => B.append(botao("fichinha ic", I(ic) + "<span>" + n + "</span>", "", fn)); if (X ? T.folha : !T.parede) X ? bt("inverter", "Inverter", () => o.gira()) : bt("giraD", "Girar", () => o.gira()); bt("copiar", "Duplicar", () => o.duplica()); bt(o.din ? "moeda" : "guardar", o.din ? "Vender " + reais(o.volta(s)) : X ? "Tirar" : "Guardar", () => o.guarda()); const ti = novo("div", "titulo"); ti.append(botao("volta", I("volta") + I(this.buscando ? "lupa" : this.a.ic), this.buscando ? "Voltar pra busca" : "Voltar pra " + this.a.nome, () => o.escolhe(null)), h); C.append(ti, B); C.hidden = this.fichaE.hidden = false; this.corpo.hidden = true; this.painel.classList.add("escolhida"); this.partes(s, mv);
   }
   partes(s, mv){
     const o = this.ob, X = s.vao, T = X ? VAOS[X.t] : CAT[mv.t], cs = X ? T.cores || [] : coresDe(mv), ops = (T.ops || []).filter(q => q[2]), todas = [...cs.map(c => ({ n: c[0], k: c[1], pad: c[2] })), ...ops.map(q => ({ n: q[0], op: q[1], v: q[2] }))]; let at = todas.find(q => q.n === this.fp) || todas[0]; if (!at){ this.tf.mostra({ id: "nada", como: [], valores: [] }); return; } this.fp = at.n;

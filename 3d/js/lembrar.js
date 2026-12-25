@@ -1,7 +1,7 @@
 // Casinha 3D · a janela "O que pensa e o que lembra": as opiniões e as lembranças de uma pessoa.
-import { I } from "./icones.js?v=11";
-import { base, novo } from "./carteira.js?v=11";
-import * as MM from "./memorias.js?v=11";
+import { I } from "./icones.js?v=12";
+import { base, novo } from "./carteira.js?v=12";
+import * as MM from "./memorias.js?v=12";
 
 export function abreLembrancas({ vida: v, foto }, id){
   MM.inicia(v); const f = v.ficha(id), nosso = v.e.fam.includes(id), d = base(f.nome + " por dentro"), s = novo("section", "quemtrab"), ft = novo("span", "porta"), cv = novo("canvas"), x = novo("div"), O = MM.dizOpinioes(v, id), L = MM.lista(v, id); cv.width = 200; cv.height = 236; ft.append(cv); foto(id, cv);

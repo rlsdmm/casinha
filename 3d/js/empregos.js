@@ -2,9 +2,10 @@
 //  · e.trab[id] = { c: profissão, n: nível, d: desempenho (0 a 100), de: primeiro dia, falta: dia em que não vai } · e.p[id].fora = { k: "trab" ou "escola", ate, de } enquanto está fora de casa
 //  · quem trabalha sai a pé pela calçada, some na ponta e volta do mesmo jeito. Só existe com dinheiro ligado (e.din)
 //  · criança nunca fica sozinha em casa: o emprego que deixaria isso acontecer nem pode ser aceito, e na dúvida o adulto fica
-import { genero } from "./lacos.js?v=11";
-import { reais } from "./precos.js?v=11";
-import { clamp, hash } from "./base.js?v=11";
+import * as ES from "./escola.js?v=12";
+import { genero } from "./lacos.js?v=12";
+import { reais } from "./precos.js?v=12";
+import { clamp, hash } from "./base.js?v=12";
 
 const DIA = 1440, ESCOLA = [7.6, 12], BUSCAR = 18.5, TURNO_EXTRA = 25, ANDANDO = .25;
 const g = (o, a) => [o, a], j = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
@@ -71,7 +72,7 @@ function sai(R, p, t){ const v = R.v; R.solta(p); p.s.fila = p.par ? p.s.fila : 
 // saiu de cena
 export function partiu(R, id){
   const v = R.v, e = v.e, s = e.p[id], d = diaDe(e.min), t = turnoDe(v, id, d), cr = crianca(v, id), p = v.de.get(id); if (!t){ if (p) desiste(v, p); return; } if (p){ p.s.pl = null; v.salva(); v.tiraGente(id, true); } delete s.pl; s.vaga = null; s.fila = []; s.foiDia = d; const T = e.trab[id];
-  s.fora = { k: cr ? "escola" : "trab", de: Math.round(e.min), ate: d * DIA + t[1] * 60, h: p ? Math.round(v.humor(p)) : 55 }; if (T) T.foi = d;
+  s.fora = { k: cr ? "escola" : "trab", de: Math.round(e.min), ate: d * DIA + t[1] * 60, h: p ? Math.round(v.humor(p)) : 55 }; if (T) T.foi = d; if (cr) ES.foi(v, id);
 }
 // de agora até a hora de buscar, vai ter sempre um adulto em casa? Se um sai antes de o outro chegar, a criança fica no turno da tarde
 function alguemFica(v){
@@ -82,7 +83,7 @@ function alguemFica(v){
 function chegou(R, id){
   const v = R.v, e = v.e, s = e.p[id], fo = s.fora, cr = crianca(v, id); if (cr && !(adultoEmCasa(v) && alguemFica(v))){ if (!fo.espera) s.fora = Object.assign({}, fo, { espera: Math.round(e.min) }); return; }
   if (cr){ const q = fo.espera && e.min - fo.espera > 90; if (q && saldo(v) >= TURNO_EXTRA){ e.din = { g: e.din.g - TURNO_EXTRA }; v.avisa("moeda", v.nome(id) + " ficou no turno da tarde da escola: " + reais(TURNO_EXTRA), null); } } else paga(v, id, fo);
-  cansa(v, id, fo); volta(v, id); if (cr){ v.de.has(id) && v.sente(v.de.get(id), "Aprendi uma coisa nova", 5, 240); }
+  cansa(v, id, fo); volta(v, id); if (cr){ ES.voltou(v, id, fo.h); v.de.has(id) && v.sente(v.de.get(id), "Aprendi uma coisa nova", 5, 240); }
 }
 export const saldo = v => v.e.din ? v.e.din.g - (v.gasto || 0) : Infinity;
 function cansa(v, id, fo){

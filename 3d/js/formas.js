@@ -1,9 +1,9 @@
 // Casinha 3D · massinha de modelar: caixas com quina arredondada, cilindros, bolas, almofadas e cápsulas viram uma malha só.
 // Tudo que aparece no jogo é feito com isto (nenhum modelo de fora). A cor vai em cada vértice, então uma casa inteira
 // de móveis é um desenho só pra placa de vídeo.
-import { BufferGeometry, BufferAttribute, Color, Euler, Matrix4, Quaternion, Vector3 } from "./tres.js?v=11";
-import { TAU, clamp, mist } from "./base.js?v=11";
-import { PAD } from "./padroes.js?v=11";
+import { BufferGeometry, BufferAttribute, Color, Euler, Matrix4, Quaternion, Vector3 } from "./tres.js?v=12";
+import { TAU, clamp, mist } from "./base.js?v=12";
+import { PAD } from "./padroes.js?v=12";
 
 const cores = new Map();
 // cor = "#ef7f6d", ou com estampa junto: "flor#ef7f6d". A estampa vai atrás da cor (em .k) mesmo quando ela clareia ou escurece

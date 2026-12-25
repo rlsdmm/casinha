@@ -1,14 +1,14 @@
 // Casinha 3D · a tela por cima da casa: relógio, retratos, necessidades, fila, menus, avisos e ajustes. HTML comum, sem desenhar nada em 3D.
-import { I } from "./icones.js?v=11";
-import { NEC } from "./acoes.js?v=11";
-import { VELS, diaDaSemana } from "./vida.js?v=11";
-import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=11";
-import { reais } from "./precos.js?v=11";
-import { som } from "./som.js?v=11";
-import { RITMOS } from "./idades.js?v=11";
-import { atual, conta, pode, PRESENTES } from "./sonhos.js?v=11";
-import { jeito } from "./rua.js?v=11";
-import { guardado, clamp } from "./base.js?v=11";
+import { I } from "./icones.js?v=12";
+import { NEC } from "./acoes.js?v=12";
+import { VELS, diaDaSemana } from "./vida.js?v=12";
+import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=12";
+import { reais } from "./precos.js?v=12";
+import { som } from "./som.js?v=12";
+import { RITMOS } from "./idades.js?v=12";
+import { atual, conta, pode, PRESENTES } from "./sonhos.js?v=12";
+import { jeito } from "./rua.js?v=12";
+import { guardado, clamp } from "./base.js?v=12";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };

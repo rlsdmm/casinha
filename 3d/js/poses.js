@@ -1,7 +1,7 @@
 // Casinha 3D · as poses. Cada uma escreve em T os ângulos (radianos) que o corpo deve perseguir; nada aqui é gravado, tudo é conta.
 // base (pé, andando, sentado, chão, deitado, balanço) cuida das pernas e do tronco; o gesto cuida dos braços, da cabeça e da cara.
 // Sinais: perna e braço pra frente = x negativo; joelho dobra com x positivo; abrir o braço esquerdo (lado +x) = z positivo, o direito = z negativo.
-import { clamp, mist, suave, difAng } from "./base.js?v=11";
+import { clamp, mist, suave, difAng } from "./base.js?v=12";
 
 const NOMES = "x y z rx ry rz trx try trz cax cay caz bEx bEy bEz aEx aEy aEz bDx bDy bDz aDx aDy aDz cEx cEy cEz kE cDx cDy cDz kD pE pD boca sorriso olho sob triste olhoG".split(" ");
 export const C = Object.fromEntries(NOMES.map((n, i) => [n, i])); export const N_CANAIS = NOMES.length;
@@ -61,6 +61,7 @@ const G = {
   pega(T, t){ T[bDx] = -1.22; T[aDx] = -.3 + .12 * sin(t * 4); T[bDz] = -.05; T[bEx] = -.25; T[aEx] = -.7; T[TX] += .13; T[HX] += .16; },
   baixo(T, t, e){ T[Y] += -.2 * (e.E.quadril / .82); T[cEx] = T[cDx] = -1.0; T[kE] = T[kD] = 1.75; T[pE] = T[pD] = -.6; T[TX] += .55; T[bDx] = -1.0; T[aDx] = -.35 + .15 * sin(t * 6); T[bEx] = -.85; T[aEx] = -.6; T[HX] += .1; },
   digita(T, t){ T[bEx] = -.5; T[bDx] = -.5; T[aEx] = -1.08 + .06 * sin(t * 15); T[aDx] = -1.08 + .06 * sin(t * 13 + 1); T[bEz] = .06; T[bDz] = -.06; T[aEz] = -.16 + .05 * sin(t * 5); T[aDz] = .16 + .05 * sin(t * 4.3); T[HX] += .05; T[HY] = .05 * sin(t * .8); T[sorriso] = .4; },
+  desenha(T, t){ const a = t * 2.3, pensa = lombo(t, .37) > .93; T[bDx] = -.62 + .05 * sin(a * 1.7); T[aDx] = -1.12 + .1 * cos(a * 2.6); T[aDz] = .3 + .12 * sin(a); T[bDz] = -.02; T[bEx] = -.55; T[aEx] = -1.15; T[aEz] = -.42; T[bEz] = .08; T[HX] += pensa ? -.12 : .36; T[HY] = pensa ? .3 : -.06 + .05 * sin(a); T[HZ] = -.06; T[TX] += .07; T[sorriso] = .5; T[sob] = pensa ? .6 : 0; },
   le(T, t){ T[bEx] = -.42; T[bDx] = -.42; T[aEx] = -1.42; T[aDx] = -1.42 + .1 * lombo(t, .6); T[bEz] = .04; T[bDz] = -.04; T[aEz] = -.32; T[aDz] = .32; T[HX] += .4; T[HY] = .1 * sin(t * 1.4); T[sorriso] = .55; },
   pinta(T, t){ const a = t * 1.9; T[bDx] = -1.12 + .17 * sin(a); T[aDx] = -.62 + .26 * cos(a * 1.3); T[bDz] = -.05 + .16 * sin(t * 1.1); T[bEx] = -.3; T[bEz] = .16; T[aEx] = -1.25; T[HX] += .1; T[HZ] = .1 * sin(t * .55); T[HY] = .08 * sin(a); T[TX] += .03; },
   rega(T, t){ T[bDx] = -.85 + .06 * sin(t * 1.6); T[aDx] = -.45; T[bDz] = -.05 + .14 * sin(t * .9); T[bEx] = -.15; T[aEx] = -.6; T[TX] += .14; T[HX] += .32; T[RY] = .14 * sin(t * .9); },

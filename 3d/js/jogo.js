@@ -1,41 +1,41 @@
 // Casinha 3D · a partida: monta tudo, junta a vida (regras) com o desenho e cuida de cada quadro.
-import { WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, PCFShadowMap } from "./tres.js?v=11";
-import { clamp, perseguir, difAng, paraLocal, guardado, TAU } from "./base.js?v=11";
-import { P, CERCAS, LOTE, CHAO_FORA, PE_DIREITO, casaDoComeco, carrega, serializa, OX, OZ, NI, Q } from "./planta.js?v=11";
-import { casaDaRua } from "./casas.js?v=11";
-import { CAT, VAOS, nomeDe } from "./catalogo.js?v=11";
-import { corDe } from "./tintas.js?v=11";
-import { FAMILIA, CASAIS } from "./familia.js?v=11";
-import { Mapa } from "./mapa.js?v=11";
-import { Vida } from "./vida.js?v=11";
-import { ABAS } from "./acoes.js?v=11";
-import { falta } from "./empregos.js?v=11";
-import { dizLaco } from "./lacos.js?v=11";
-import { jeito } from "./rua.js?v=11";
-import { U } from "./materiais.js?v=11";
-import { texturaDePadroes } from "./padroes.js?v=11";
-import { Luz } from "./luz.js?v=11";
-import { Casa } from "./casa.js?v=11";
-import { caixa, noChao, tapado } from "./mira.js?v=11";
-import { Moveis, TORRADOS, decoraParedes, situa } from "./moveis.js?v=11";
-import { em, queimados } from "./apuros.js?v=11";
-import { fase, dizIdade } from "./idades.js?v=11";
-import { Camera } from "./camera.js?v=11";
-import { Pessoa } from "./gente.js?v=11";
-import { Efeitos } from "./efeitos.js?v=11";
-import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=11";
-import { Tela, faixa } from "./tela.js?v=11";
-import { Obra } from "./obra.js?v=11";
-import { escolheComeco, escolheGente, comeca } from "./comeco.js?v=11";
-import { abreCarteira, pintaCarteira } from "./carteira.js?v=11";
-import { abreSonho, pintaSonho } from "./sonhar.js?v=11";
-import { abreLembrancas } from "./lembrar.js?v=11";
-import { sobre, guarda } from "./memorias.js?v=11";
-import { pode as sonha, atual as sonhoDe } from "./sonhos.js?v=11";
-import { familiaNova, nasce, daVida } from "./fichas.js?v=11";
-import { som } from "./som.js?v=11";
-import { Bairro } from "./bairro.js?v=11";
-import { abreDois, abreJanela } from "./dois.js?v=11";
+import { WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, PCFShadowMap } from "./tres.js?v=12";
+import { clamp, perseguir, difAng, paraLocal, guardado, TAU } from "./base.js?v=12";
+import { P, CERCAS, LOTE, CHAO_FORA, PE_DIREITO, casaDoComeco, carrega, serializa, OX, OZ, NI, Q } from "./planta.js?v=12";
+import { casaDaRua } from "./casas.js?v=12";
+import { CAT, VAOS, nomeDe } from "./catalogo.js?v=12";
+import { corDe } from "./tintas.js?v=12";
+import { FAMILIA, CASAIS } from "./familia.js?v=12";
+import { Mapa } from "./mapa.js?v=12";
+import { Vida } from "./vida.js?v=12";
+import { ABAS } from "./acoes.js?v=12";
+import { falta } from "./empregos.js?v=12";
+import { dizLaco } from "./lacos.js?v=12";
+import { jeito } from "./rua.js?v=12";
+import { U } from "./materiais.js?v=12";
+import { texturaDePadroes } from "./padroes.js?v=12";
+import { Luz } from "./luz.js?v=12";
+import { Casa } from "./casa.js?v=12";
+import { caixa, noChao, tapado } from "./mira.js?v=12";
+import { Moveis, TORRADOS, decoraParedes, situa } from "./moveis.js?v=12";
+import { em, queimados } from "./apuros.js?v=12";
+import { fase, dizIdade } from "./idades.js?v=12";
+import { Camera } from "./camera.js?v=12";
+import { Pessoa } from "./gente.js?v=12";
+import { Efeitos } from "./efeitos.js?v=12";
+import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=12";
+import { Tela, faixa } from "./tela.js?v=12";
+import { Obra } from "./obra.js?v=12";
+import { escolheComeco, escolheGente, comeca } from "./comeco.js?v=12";
+import { abreCarteira, pintaCarteira } from "./carteira.js?v=12";
+import { abreSonho, pintaSonho } from "./sonhar.js?v=12";
+import { abreLembrancas } from "./lembrar.js?v=12";
+import { sobre, guarda } from "./memorias.js?v=12";
+import { pode as sonha, atual as sonhoDe } from "./sonhos.js?v=12";
+import { familiaNova, nasce, daVida } from "./fichas.js?v=12";
+import { som } from "./som.js?v=12";
+import { Bairro } from "./bairro.js?v=12";
+import { abreDois, abreJanela } from "./dois.js?v=12";
 
 const $ = id => document.getElementById(id), respira = () => new Promise(r => setTimeout(r, 0)), G = {}; const cv = $("cena");
 
@@ -48,7 +48,7 @@ function estadoGuardado(){ try { const e = JSON.parse(guardado.le("familia")), i
 
 // a primeira manhã: a família que acabou de ser criada, ou a que já vem pronta
 function familia(q, inicio){ if (q) try { const L = familiaNova(q); return comeca(nasce(Vida.nova(L), L, q.lacos), inicio); } catch (e){ console.warn("a família criada não abriu", e); } return comeca(Vida.nova(FAMILIA, CASAIS), inicio); }
-function mudaGente(id){ if (G.teste || G.morto || G.criando || emObra() || naRua() || G.vida.pede) return; if (G.vida.e.onde) return G.tela.aviso("casinha", "Pra mudar a família, voltem pra casa primeiro"); salva(); import("./criador.js?v=11").then(c => c.editaFamilia(G, manda, id || G.sel)).catch(e => { console.warn(e); G.criando = false; G.tela.aviso("raio", "O criador não abriu. Tente de novo"); }); }
+function mudaGente(id){ if (G.teste || G.morto || G.criando || emObra() || naRua() || G.vida.pede) return; if (G.vida.e.onde) return G.tela.aviso("casinha", "Pra mudar a família, voltem pra casa primeiro"); salva(); import("./criador.js?v=12").then(c => c.editaFamilia(G, manda, id || G.sel)).catch(e => { console.warn(e); G.criando = false; G.tela.aviso("raio", "O criador não abriu. Tente de novo"); }); }
 
 async function abre(){
   let r; try { r = new WebGLRenderer({ canvas: cv, antialias: guardado.le("nivel") !== "leve", powerPreference: "high-performance", stencil: false }); } catch (e){ window.casinhaErro("Este aparelho não conseguiu ligar o 3D. Atualize o navegador ou confira se a aceleração de vídeo está ligada nas configurações dele."); return; }

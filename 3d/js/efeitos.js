@@ -1,15 +1,15 @@
 // Casinha 3D · o que aparece e some: quem está escolhido, coberta de quem dorme, comida servida, vapor, notas, corações e água.
 // Nada aqui sabe como é a casa: olha quem está fazendo o quê e em que móvel. Quando a casa muda, refaz() troca as cobertas de lugar.
-import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=11";
-import { Molde, claro, mesclar } from "./formas.js?v=11";
-import { material } from "./materiais.js?v=11";
-import { PAD } from "./padroes.js?v=11";
-import { CAT, medida, usoDe } from "./catalogo.js?v=11";
-import { P, nivel, lugar } from "./planta.js?v=11";
-import { BRIGA } from "./acoes.js?v=11";
-import { Desastres } from "./desastres.js?v=11";
-import { paleta } from "./tintas.js?v=11";
-import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=11";
+import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=12";
+import { Molde, claro, mesclar } from "./formas.js?v=12";
+import { material } from "./materiais.js?v=12";
+import { PAD } from "./padroes.js?v=12";
+import { CAT, medida, usoDe } from "./catalogo.js?v=12";
+import { P, nivel, lugar } from "./planta.js?v=12";
+import { BRIGA } from "./acoes.js?v=12";
+import { Desastres } from "./desastres.js?v=12";
+import { paleta } from "./tintas.js?v=12";
+import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=12";
 
 function figura(fn){ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); fn(g); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
 const FIG_CORA = (g, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(32, 56); g.bezierCurveTo(-4, 32, 8, 4, 32, 20); g.bezierCurveTo(56, 4, 68, 32, 32, 56); g.fill(); };
@@ -48,6 +48,7 @@ const bolo = n => m => {
 // as velas de aniversário, no meio do bolo
 const velas = n => m => { bolo(n)(m); for (let i = 0; i < 5; i++){ const a = i / 5 * TAU, x = Math.sin(a) * .045, z = Math.cos(a) * .045; m.cilindro(.006, .006, .06, x, .113, z, ["#5fc4b5", "#ffc233", "#8d74c4", "#ef7f6d", "#8fd0f0"][i], { n: 7, r: .001 }); m.bola(.009, .016, .009, x, .19, z, "#ffb03c", { nu: 7, nv: 5, ao: 0 }); } };
 const COMIDA = {
+  folha: m => { m.caixa(.21, .003, .15, 0, .002, 0, "#fffdf8", { r: 0, ao: 0 }); m.bola(.02, .002, .02, .055, .005, -.035, "#f2b441", { nu: 9, nv: 3, ao: 0 }); m.caixa(.055, .002, .04, -.03, .005, .015, "#ef7f6d", { r: 0, ao: 0 }); m.caixa(.07, .002, .012, -.03, .005, -.014, "#8d74c4", { r: 0, ao: 0 }); m.caixa(.15, .002, .008, 0, .005, .05, "#6fae5c", { r: 0, ao: 0 }); }, // o desenho ou a lição na frente da criança
   fatia: m => { prato(m); m.em(.0, .012, -.045, k => { const A = TAU / 8; for (const [a, b, c] of [[0, .034, "#dfa463"], [.034, .043, "#fff3e0"], [.043, .076, "#dfa463"], [.076, .09, "#f59bb0"]]){ k.superficie((u, v) => [Math.sin((u - .5) * A) * .125, mist(a, b, v), Math.cos((u - .5) * A) * .125], 4, 1, c, { meio: [0, (a + b) / 2, 0], ao: 0 }); for (const s of [-1, 1]){ const w = s * A / 2, x = Math.sin(w) * .125, z = Math.cos(w) * .125, N = [Math.cos(w) * s, 0, -Math.sin(w) * s]; k.poe([0, a, 0, x, a, z, x, b, z, 0, b, 0], [...N, ...N, ...N, ...N], [0, 1, 2, 0, 2, 3], c, { ao: 0 }); } } k.superficie((u, v) => [Math.sin((u - .5) * A) * .125 * v, .09, Math.cos((u - .5) * A) * .125 * v], 4, 1, "#f8abbd", { meio: [0, -2, 0], ao: 0 }); k.bola(.015, .016, .015, 0, .103, .088, "#d9402f", { nu: 7, nv: 5 }); }, .5); },
   prato: m => { prato(m); m.bola(.034, .024, .034, -.03, .022, 0, "#f2b441", { nu: 8, nv: 5 }); m.bola(.03, .026, .028, .03, .02, .02, "#8fc45a", { nu: 8, nv: 5 }); m.bola(.028, .02, .032, .012, .022, -.038, "#c9694f", { nu: 8, nv: 5 }); },
   sanduba: m => { prato(m); for (const [y, h, cor, w] of [[.012, .02, "#e0b070", .1], [.032, .008, "#8fc45a", .11], [.04, .008, "#e4513f", .1], [.048, .024, "#e0b070", .1]]) m.caixa(w, h, w * .85, 0, y, 0, cor, { r: h * .4 }); },
@@ -123,7 +124,7 @@ export class Efeitos {
       const D = this.deles(g), bo = bonecos.get(g.id), no = g.gesto === "banho" && !g.desliza; D.espK = perseguir(D.espK, no ? 1 : 0, 3, pr); if (no && !D.esp) D.esp = this.espuma(); if (D.esp) D.esp.forEach((m, i) => { m.visible = D.espK > .05; if (!m.visible) return; if (no){ const E = bo.E; bo.topo(m.position); m.position.y -= i ? .06 : E.cab - E.pesc + E.cr[1] + .06; m.rotation.y = g.ry; m.scale.setScalar(D.espK * (E.ombro / 1.205 * .5 + .5) * (1 + Math.sin(t * 5 + i) * .014)); } else m.scale.setScalar(D.espK * .9); });
       if (g.sobe > .03){ if (!D.banco) D.banco = this.banquinho(); const k = g.sobe / .3, q = Math.sin(g.ry) * .16, w = Math.cos(g.ry) * .16; D.banco.position.set(g.x + q, nivel(g.x, g.z), g.z + w); D.banco.rotation.y = g.ry; D.banco.scale.setScalar(clamp(k, .05, 1)); } if (D.banco) D.banco.visible = g.sobe > .03;
       // sentado na mesa: o prato fica na mesa, e na mão só o garfo
-      const o = g.vaga && !g.desliza ? g.vaga : null, M = o && o.mesa && vida.mv.get(o.mesa), it = g.item || "", qn = !M ? null : it.startsWith("prato") ? "prato" : it === "sanduba" || it === "fatia" ? it : null; for (const k in D.mesa) D.mesa[k].visible = k === qn; if (qn){ const [x, z] = paraMundo(o, 0, .42), qual = D.mesa[qn] || (D.mesa[qn] = this.solto(qn)); qual.visible = true; qual.position.set(x, nivel(M.x, M.z) + (CAT[M.t].topo ? CAT[M.t].topo[0] : medida(M)[2]) + .008, z); qual.rotation.y = o.ry; }
+      const o = g.vaga && !g.desliza ? g.vaga : null, M = o && o.mesa && vida.mv.get(o.mesa), it = g.item || "", qn = !M ? null : it.startsWith("prato") ? "prato" : it === "sanduba" || it === "fatia" ? it : it === "lapis" ? "folha" : null; for (const k in D.mesa) D.mesa[k].visible = k === qn; if (qn){ const [x, z] = paraMundo(o, 0, .42), qual = D.mesa[qn] || (D.mesa[qn] = this.solto(qn)); qual.visible = true; qual.position.set(x, nivel(M.x, M.z) + (CAT[M.t].topo ? CAT[M.t].topo[0] : medida(M)[2]) + .008, z); qual.rotation.y = o.ry; }
       if (!vivo || g.desliza) continue; const f = g.faz || {}, mv = vida.emUso(g), k = g.id; // no máximo uma nuvenzinha por vez de cada coisa
       if (f.fumaca && mv) this.aCada("f" + k, .32, dt, () => this.solta("vapor", mv.x + (r() - .5) * .2, mv.y + 1.12, mv.z, { vy: .42, vx: (r() - .5) * .1 }));
       if (f.banho && mv) this.aCada("b" + k, .26, dt, () => this.solta("vapor", mv.x + (r() - .5) * .6, mv.y + 1.45, mv.z + (r() - .5) * .5, { s0: .25, s1: .6, dur: 2, vy: .3 }));

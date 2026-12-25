@@ -1,13 +1,13 @@
 // Casinha 3D · as pessoas: um corpo de massinha com esqueleto, montado a partir de uma ficha (pele, cabelo, roupa, idade).
 // Nenhuma animação gravada: cada pose é uma conta (poses.js) e o corpo persegue a pose, então toda troca sai macia.
-import { SkinnedMesh, Skeleton, Bone, Group, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture, Vector3 } from "./tres.js?v=11";
-import { Molde, cor, mesclar, escuro, claro, vivo } from "./formas.js?v=11";
-import { material } from "./materiais.js?v=11";
-import { TAU, clamp, mist, suave, perseguir, difAng, girarPara } from "./base.js?v=11";
-import { C as K, N_CANAIS, posar } from "./poses.js?v=11";
-import { D } from "./pecas.js?v=11";
-import { BASE, comPaleta } from "./tintas.js?v=11";
-import "./pecas2.js?v=11";
+import { SkinnedMesh, Skeleton, Bone, Group, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture, Vector3 } from "./tres.js?v=12";
+import { Molde, cor, mesclar, escuro, claro, vivo } from "./formas.js?v=12";
+import { material } from "./materiais.js?v=12";
+import { TAU, clamp, mist, suave, perseguir, difAng, girarPara } from "./base.js?v=12";
+import { C as K, N_CANAIS, posar } from "./poses.js?v=12";
+import { D } from "./pecas.js?v=12";
+import { BASE, comPaleta } from "./tintas.js?v=12";
+import "./pecas2.js?v=12";
 
 export const O = { quadril: 0, tronco: 1, cabeca: 2, bracoE: 3, anteE: 4, bracoD: 5, anteD: 6, coxaE: 7, canelaE: 8, coxaD: 9, canelaD: 10, peE: 11, peD: 12, olhos: 13, sorriso: 14, boca: 15, sobE: 16, sobD: 17, cabelo: 18, saiaF: 19, saiaT: 20 };
 const PAI = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9, 8, 10, 2, 2, 2, 2, 2, 2, 0, 0];
@@ -173,6 +173,7 @@ const ITENS = {
   rodo: m => { m.capsula([0, -.88, 0], [0, .42, 0], .013, .013, "#e6bd8c", { nu: 6 }); m.capsula([0, .3, 0], [0, .42, 0], .017, .017, "#2f8f8a", { nu: 6 }); m.caixa(.34, .035, .05, 0, -.92, 0, "#2f8f8a", { r: .012 }); m.caixa(.32, .03, .014, 0, -.95, 0, "#3b3450", { r: .004 }); },
   regador: m => { m.cilindro(.07, .075, .13, 0, -.16, .02, "#2f8f8a", { n: 12 }); m.capsula([0, -.12, .08], [0, -.03, .22], .014, .012, "#2f8f8a", { nu: 6 }); m.cilindro(.014, .034, .03, 0, -.03, .22, "#f2b441", { n: 10, rx: .9 }); m.capsula([0, -.03, .06], [0, .01, .0], .01, .01, "#256f6c", { nu: 5 }); m.capsula([0, .01, .0], [0, -.04, -.05], .01, .01, "#256f6c", { nu: 5 }); },
   pincel: m => { m.capsula([0, -.03, 0], [0, .05, .09], .006, .006, "#c98f5c", { nu: 5 }); m.bola(.011, .02, .011, 0, .06, .1, "#ef7f6d", { nu: 6, nv: 5 }); },
+  lapis: m => { m.capsula([0, -.03, 0], [0, .035, .075], .0065, .0065, "#f2b441", { nu: 6 }); m.capsula([0, -.03, 0], [0, -.045, -.017], .006, .002, "#3b3450", { nu: 5 }); m.bola(.009, .009, .009, 0, .038, .08, "#ef7f6d", { nu: 6, nv: 4 }); },
   escova: m => { m.caixa(.012, .012, .13, 0, 0, .04, "#5a8fd6", { r: .005 }); m.caixa(.013, .018, .03, 0, .01, .09, "#fffaf2", { r: .003 }); },
   pipoca: m => { m.cilindro(.045, .066, .11, 0, -.03, 0, "#fff6ea", { n: 14, r: .004 }); for (let i = 0; i < 7; i++){ const a = i / 7 * TAU; m.caixa(.024, .108, .006, Math.sin(a) * .056, -.028, Math.cos(a) * .056, "#e4513f", { r: 0, ry: a, rx: -.19, ao: 0 }); } for (let i = 0; i < 15; i++){ const a = i * 2.4, r = Math.sqrt(i / 15) * .056; m.bola(.02, .017, .02, Math.sin(a) * r, .086 + (1 - i / 15) * .022, Math.cos(a) * r, i % 3 ? "#fff3cf" : "#ffe08a", { nu: 6, nv: 4 }); } },
   fatia: m => { m.torno([[0, 0, 0, -1], [.05, 0, 0, -1], [.09, .015, .5, .8], [.05, .008, 0, 1], [0, .008, 0, 1]], 0, 0, 0, "#fffaf2", { n: 12 }); for (const [y, h, c] of [[.012, .02, "#c98f5c"], [.032, .008, "#fff3e0"], [.04, .02, "#c98f5c"], [.06, .012, "#f59bb0"]]) m.caixa(.05, h, .095, 0, y, 0, c, { r: .003 }); m.bola(.013, .013, .013, 0, .08, .02, "#d9402f", { nu: 7, nv: 5 }); },
