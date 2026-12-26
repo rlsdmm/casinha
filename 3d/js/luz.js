@@ -24,6 +24,7 @@ const HORAS = [
   [24,   "#8fa0ff", .62, "#5a62b8", "#2f2960", 1.05, "#2a2450", 1]
 ].map(h => [h[0], new Color(h[1]), h[2], new Color(h[3]), new Color(h[4]), h[5], new Color(h[6]), h[7]]);
 
+const CINZA = new Color("#cdd8e6"), CLARAO = new Color("#e4ecff"), cinza = new Color();
 const MW = 256, MH = Math.round(MW * (LOTE.z1 - LOTE.z0) / (LOTE.x1 - LOTE.x0));
 
 export class Luz {
@@ -85,10 +86,12 @@ export class Luz {
     for (let k = 0, n = MW * MH; k < n; k++){ const a = k * 3, b = k * 4; d[b] = Math.min(255, soma[a] * 170); d[b + 1] = Math.min(255, soma[a + 1] * 170); d[b + 2] = Math.min(255, soma[a + 2] * 170); }
     this.tex.needsUpdate = true;
   }
-  atualiza(min, dt){
+  atualiza(min, dt, foto){ // foto = retrato e vitrine: sempre com tempo bom
     const h = min / 60 % 24; let i = 0; while (i < HORAS.length - 2 && HORAS[i + 1][0] <= h) i++;
     const a = HORAS[i], b = HORAS[i + 1], k = clamp((h - a[0]) / (b[0] - a[0]), 0, 1);
     this.sol.color.lerpColors(a[1], b[1], k); this.sol.intensity = mist(a[2], b[2], k); this.ceu.color.lerpColors(a[3], b[3], k); this.ceu.groundColor.lerpColors(a[4], b[4], k); this.ceu.intensity = mist(a[5], b[5], k); this.fundo.lerpColors(a[6], b[6], k); this.lamp = mist(a[7], b[7], k);
+    const c = foto ? null : this.tempo; U.uNeve.value = c ? c.neve : 0; U.uMolha.value = c ? c.molhado : 0; if (c){ U.uEstG.value.set(...c.g); U.uEstF.value.set(...c.f); } else U.uEstG.value.w = U.uEstF.value.w = 0;
+    if (c && c.n + c.raio + c.neve > .001){ const n = c.n, F = this.fundo, l = F.r * .3 + F.g * .59 + F.b * .11, dia = 1 - this.lamp; this.sol.intensity *= 1 - .66 * n; this.ceu.intensity *= 1 - .1 * n * dia; this.ceu.color.lerp(CINZA, n * .55 * dia); F.lerp(cinza.setRGB(l * .8, l * .87, l * .98), n * .8); this.lamp = Math.max(this.lamp, n * .34); if (c.raio){ this.ceu.intensity += c.raio * 1.5; F.lerp(CLARAO, c.raio * .3); } }
     U.uLamp.value = 2.6 * this.lamp; U.uAro.value.copy(this.ceu.color);
     // o sol nasce no leste (direita), passa pela frente da casa e some no oeste; de noite quem alumia é a lua, parada
     const dia = h > 5.2 && h < 19.4, t = clamp((h - 5.2) / 14.2, 0, 1), az = mist(1.25, -1.25, t), el = mist(.42, 1.0, Math.sin(t * Math.PI));

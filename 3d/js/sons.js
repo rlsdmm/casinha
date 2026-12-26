@@ -88,6 +88,7 @@ export const COISAS = {
   mola(o, s, t){ o.nota(s, t, { f: 170, f2: 420, d: .16, a: .01, v: .13, tipo: "triangle" }); o.chiado(s, t, { f: 500, d: .07, v: .12 }); },
   range(o, s, t, x){ const f = x.volta ? 520 : 610; o.nota(s, t, { f, f2: f * 1.12, d: .26, a: .07, v: .035, tipo: "sawtooth", corte: 1800 }); },
   espirra(o, s, t){ o.chiado(s, t, { f: 1500 * var1(.2), f2: 700, q: .6, d: .32, a: .012, v: .22 }); for (let i = 0; i < 4; i++) o.nota(s, t + .12 + R() * .3, { f: 700 * var1(.4), f2: 1300, d: .035, v: .035 }); },
+  trovao(o, s, t){ o.chiado(s, t, { f: 900, f2: 160, q: .5, d: .5, a: .02, v: .2 }); o.chiado(s, t + .08, { f: 190, f2: 60, q: .6, d: 2.6, a: .12, v: .6, marrom: 1 }); o.chiado(s, t + .9, { f: 120, f2: 50, q: .7, d: 2.4, a: .4, v: .42, marrom: 1 }); },
   gota(o, s, t){ o.nota(s, t, { f: 620 * var1(.15), f2: 1250, d: .06, v: .14 }); },
   soco(o, s, t){ o.nota(s, t, { f: 170 * var1(.2), f2: 52, d: .12, v: .42 }); o.chiado(s, t, { f: 900 * var1(.3), d: .05, v: .22 }); if (R() < .3) o.sininho(s, t + .06, { f: 880 * var1(.2), v: .08, d: .4 }); },
   choque(o, s, t){ for (let i = 0; i < 12; i++) o.nota(s, t + i * .05, { f: 95 * var1(.3), tipo: "sawtooth", d: .035, v: .15, corte: 3500 }); o.chiado(s, t, { f: 4200, d: .55, v: .1 }); },
@@ -120,7 +121,7 @@ export const TOQUES = {
 };
 
 // ---- o que não para: água, fritura, fogo. Devolve { g, para }
-const FIO = { torneira: [["branco", "highpass", 1500, .7, .05], ["branco", "bandpass", 520, 1.5, .07]], chuveiro: [["branco", "bandpass", 3300, .5, .1], ["marrom", "lowpass", 700, .5, .09]], regador: [["branco", "bandpass", 4200, .8, .07]], fritura: [["branco", "highpass", 4600, .5, .035], ["marrom", "bandpass", 420, 1, .05]], fogo: [["marrom", "lowpass", 380, .6, .3], ["branco", "bandpass", 1500, .5, .012]], extintor: [["branco", "bandpass", 2300, .4, .2]], ar: [["marrom", "lowpass", 420, .3, .05]] };
+const FIO = { torneira: [["branco", "highpass", 1500, .7, .05], ["branco", "bandpass", 520, 1.5, .07]], chuveiro: [["branco", "bandpass", 3300, .5, .1], ["marrom", "lowpass", 700, .5, .09]], regador: [["branco", "bandpass", 4200, .8, .07]], fritura: [["branco", "highpass", 4600, .5, .035], ["marrom", "bandpass", 420, 1, .05]], fogo: [["marrom", "lowpass", 380, .6, .3], ["branco", "bandpass", 1500, .5, .012]], extintor: [["branco", "bandpass", 2300, .4, .2]], ar: [["marrom", "lowpass", 420, .3, .05]], chuva: [["branco", "bandpass", 5200, .35, .055], ["branco", "bandpass", 1300, .6, .03], ["marrom", "lowpass", 520, .4, .12]], vento: [["marrom", "bandpass", 300, 1.2, .16]] };
 export function continuo(o, s, nome){
   const g = o.c.createGain(), L = []; g.gain.value = 0; g.connect(s); for (const [b, tipo, f, q, v] of FIO[nome]){ const n = o.c.createBufferSource(), c = o.c.createBiquadFilter(), k = o.c.createGain(); n.buffer = o[b]; n.loop = true; n.playbackRate.value = var1(.05); c.type = tipo; c.frequency.value = f; c.Q.value = q; k.gain.value = v; n.connect(c); c.connect(k); k.connect(g); n.start(0, R() * 1.5); L.push(n); }
   return { g, para: t => { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0, t, .12); for (const n of L) n.stop(t + .7); } };

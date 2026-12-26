@@ -83,6 +83,10 @@ const G = {
     const b = t * TAU * 1.02, s = sin(b), d = abs(sin(b)), n = Math.floor(t / 4 + (e.sem || 0)) % 4, q = e.E.quadril / .82; T[Y] += (-.055 + .05 * d) * q; T[kE] = T[kD] = .38 - .3 * d; T[cEx] = T[cDx] = -.2 + .16 * d; T[pE] = T[pD] = -.16 + .14 * d; T[RZ] = .07 * s; T[TZ] = -.12 * s; T[HZ] = .1 * s; T[RY] = .3 * sin(b / 2); T[TY] = -.2 * sin(b / 2); T[sorriso] = 1; T[boca] = max(0, sin(b / 4)) * .5; T[cEz] = .1 + .06 * s; T[cDz] = -.1 + .06 * s;
     if (n === 0){ T[bEx] = -.5 - .4 * s; T[bDx] = -.5 + .4 * s; T[aEx] = T[aDx] = -1.6; } else if (n === 1){ T[bEz] = 2.35 + .25 * s; T[bDz] = -2.35 + .25 * s; T[aEz] = .5 * s; T[aDz] = .5 * s; T[aEx] = T[aDx] = -.3; } else if (n === 2){ T[bEx] = -1.35; T[bDx] = -1.35; T[aEx] = -.9 + .5 * s; T[aDx] = -.9 - .5 * s; T[bEz] = .2; T[bDz] = -.2; } else { T[bDz] = -2.5; T[aDx] = -.2; T[aDz] = .4 * s; T[bEz] = .75; T[aEz] = -1.5; T[aEx] = -.4; T[RY] = b * .25 % TAU > PI ? .5 * s : -.5 * s; }
   },
+  // guerra de bola de neve: recua o braço e arremessa
+  arremessa(T, t){ const k = (t * .57) % 1, r = suave(0, .35, k) * (1 - suave(.42, .55, k)), j = suave(.42, .55, k) * (1 - suave(.7, 1, k)); T[bDx] = -.4 - 2.1 * r - 1.1 * j; T[aDx] = -.5 - 1.2 * r + .3 * j; T[bDz] = -.2 - .3 * r; T[TY] = -.35 * r + .3 * j; T[TX] += -.08 * r + .2 * j; T[bEx] = -.7 * r - .1; T[aEx] = -.6; T[cEx] = -.22 * r; T[kE] = .3 * r; T[boca] = .7; T[sorriso] = 1; T[sob] = .5; },
+  // ajeitando com as duas mãos uma coisa que está na frente
+  arruma2(T, t){ const s = sin(t * 3); T[bEx] = -.9 + .14 * s; T[bDx] = -.9 - .14 * s; T[aEx] = T[aDx] = -.55; T[bEz] = .16; T[bDz] = -.16; T[aEz] = -.3; T[aDz] = .3; T[TX] += .22; T[HX] += .24; T[HZ] = .08 * sin(t * 1.4); T[sorriso] = 1; },
   da(T, t){ T[bEx] = T[bDx] = -.95; T[aEx] = T[aDx] = -.7 + .05 * sin(t * 3); T[aEz] = -.2; T[aDz] = .2; T[TX] += .18; T[HX] += .22; T[sorriso] = 1; },
   // ---- com o bebê
   nina(T, t){ const s = sin(t * 1.7); G.leva(T, t); T[RZ] += .05 * s; T[RY] = .1 * s; T[X] = .03 * s; T[HX] += .3; T[HZ] = .1; T[olho] = .55; T[sorriso] = 1; T[boca] = .3 * max(0, sin(t * 2.2)); },
@@ -174,6 +178,6 @@ export function posar(T, e){
   if (e.humor != null && !g){ T[sorriso] = clamp((e.humor - .34) / .32, -.8, 1); if (e.humor < .3){ T[triste] = .7; T[HX] += .12; } }
   if (e.empurra && !g){ T[bEx] = T[bDx] = -.78; T[aEx] = T[aDx] = -.72; T[bEz] = .06; T[bDz] = -.06; T[TX] += .06; return; }
   if (e.leva && !g){ G.leva(T, t); return; }
-  if (e.item && !g){ const q = e.item; if (q.startsWith("violao")){ G.violao(T, 0, e); T[boca] = 0; T[HY] = T[HZ] = 0; T[HX] = 0; return; } if (/prato|sanduba|fatia|pipoca/.test(q)){ T[bEx] = -.35; T[aEx] = -1.25; T[aEz] = -.2; } if (/regador|caneca|copo/.test(q)){ T[bDx] = -.2; T[aDx] = q.includes("regador") ? -.5 : -1.2; } if (/livro/.test(q)){ T[bEx] = -.2; T[aEx] = -1.0; } if (q === "flores"){ T[bDx] = -.45; T[aDx] = -1.35; T[aDz] = .2; } if (q === "bolo" || q === "bandeja"){ T[bEx] = T[bDx] = -.42; T[aEx] = T[aDx] = -1.12; T[aEz] = -.3; T[aDz] = .3; } }
+  if (e.item && !g){ const q = e.item; if (q.startsWith("violao")){ G.violao(T, 0, e); T[boca] = 0; T[HY] = T[HZ] = 0; T[HX] = 0; return; } if (/prato|sanduba|fatia|pipoca/.test(q)){ T[bEx] = -.35; T[aEx] = -1.25; T[aEz] = -.2; } if (/regador|caneca|copo/.test(q)){ T[bDx] = -.2; T[aDx] = q.includes("regador") ? -.5 : -1.2; } if (/livro/.test(q)){ T[bEx] = -.2; T[aEx] = -1.0; } if (q.startsWith("guardachuva")){ T[bDx] = -.62; T[aDx] = -1.5; T[bDz] = -.04; T[aDz] = .12; } if (q === "flores"){ T[bDx] = -.45; T[aDx] = -1.35; T[aDz] = .2; } if (q === "bolo" || q === "bandeja"){ T[bEx] = T[bDx] = -.42; T[aEx] = T[aDx] = -1.12; T[aEz] = -.3; T[aDz] = .3; } }
 }
 export const GESTOS = Object.keys(G);

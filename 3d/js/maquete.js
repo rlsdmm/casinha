@@ -131,7 +131,7 @@ export class Maquete {
   }
   // o mapa de luz e o brilho de escolhido são os mesmos do jogo: trocados só na hora de desenhar e devolvidos em seguida
   desenha(r){
-    const { uMapa, uLamp, uSel, uSelF } = U, a = [uMapa.value, uLamp.value, uSel.value, uSelF.value], S = r.shadowMap, au = S.autoUpdate; uMapa.value = this.escuro; uLamp.value = 0; uSel.value = this.quem == null ? -1 : this.quem; uSelF.value = this.brilho || 0;
-    S.autoUpdate = false; if (this.sombra){ this.sombra--; S.needsUpdate = true; } r.info.render.frame++; r.render(this.cena, this.cam); S.autoUpdate = au; [uMapa.value, uLamp.value, uSel.value, uSelF.value] = a;
+    const { uMapa, uLamp, uSel, uSelF, uDentro } = U, a = [uMapa.value, uLamp.value, uSel.value, uSelF.value], dn = uDentro.value, S = r.shadowMap, au = S.autoUpdate; uMapa.value = uDentro.value = this.escuro; uLamp.value = 0; uSel.value = this.quem == null ? -1 : this.quem; uSelF.value = this.brilho || 0;
+    S.autoUpdate = false; if (this.sombra){ this.sombra--; S.needsUpdate = true; } r.info.render.frame++; r.render(this.cena, this.cam); S.autoUpdate = au; [uMapa.value, uLamp.value, uSel.value, uSelF.value] = a; uDentro.value = dn;
   }
 }

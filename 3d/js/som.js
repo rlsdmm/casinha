@@ -59,7 +59,7 @@ class Som {
     for (const [k, q] of S){ let m = this.vivos.get(k); if (!m){ const pan = c.createStereoPanner ? c.createStereoPanner() : c.createGain(); pan.connect(this.bus[q.bus]); m = { nome: q.nome, pan, som: q.bus === "musica" ? new Musica(this.o, pan, q.nome) : continuo(this.o, pan, q.nome) }; this.vivos.set(k, m); } m.som.g.gain.setTargetAtTime(q.v, t, .15); if (m.pan.pan) m.pan.pan.setTargetAtTime(q.lado, t, .1); if (m.som.passo) m.som.passo(); }
   }
   ambiente(dt, v){
-    const h = v.hora(), dia = h > 6 && h < 18.3, on = v.fator() > 0 && !v.travado; this.pede("ar", "ar", null, "casa", dia ? .5 : .4); if (!on) return; if (dia ? this.cada("passaro", h < 10 ? 3.6 : 7, dt) : (h > 19 || h < 5) && this.cada("grilo", 1.5, dt)) this.coisa(dia ? "passaro" : "grilo", this.G.cam.x + (Math.random() - .5) * 14, this.G.cam.z + (Math.random() - .5) * 8, NADA, .8);
+    const h = v.hora(), dia = h > 6 && h < 18.3, on = v.fator() > 0 && !v.travado; this.pede("ar", "ar", null, "casa", dia ? .5 : .4); const C = this.G.ceu, k = C && C.agora; if (k && k.f > .03) this.pede("ceu", k.k === "neve" ? "vento" : "chuva", null, "casa", k.k === "neve" ? .5 * k.f : (k.k === "temporal" ? 1.25 : .85) * k.f); if (!on) return; if (C && C.troa > 0 && (C.troa -= dt) <= 0) this.coisa("trovao", this.G.cam.x, this.G.cam.z, NADA, 1.1); if (k && (k.f > .2 || k.neve > .5)) return; if (dia ? this.cada("passaro", h < 10 ? 3.6 : 7, dt) : (h > 19 || h < 5) && this.cada("grilo", 1.5, dt)) this.coisa(dia ? "passaro" : "grilo", this.G.cam.x + (Math.random() - .5) * 14, this.G.cam.z + (Math.random() - .5) * 8, NADA, .8);
   }
   casa(dt, v, fator){
     const G = this.G, e = v.e, calmo = fator > 1.5 ? .6 : 1, vozes = fator < 5, vistos = new Set();
