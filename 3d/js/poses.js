@@ -7,6 +7,7 @@ const NOMES = "x y z rx ry rz trx try trz cax cay caz bEx bEy bEz aEx aEy aEz bD
 export const C = Object.fromEntries(NOMES.map((n, i) => [n, i])); export const N_CANAIS = NOMES.length;
 const { sin, cos, abs, max, min, PI } = Math, TAU = PI * 2;
 const { x: X, y: Y, z: Z, rx: RX, ry: RY, rz: RZ, trx: TX, try: TY, trz: TZ, cax: HX, cay: HY, caz: HZ, bEx, bEy, bEz, aEx, aEy, aEz, bDx, bDy, bDz, aDx, aDy, aDz, cEx, cEz, kE, cDx, cDz, kD, pE, pD, boca, sorriso, olho, sob, triste, olhoG } = C;
+export const CHUTE = 2.4, CHUTOU = { k: 0, x: 0, z: 0 }; // em que ponto está o chute de agora: a bola do gol acompanha
 const lombo = (t, f) => max(0, sin(t * f)); // de vez em quando
 const fala = t => (sin(t * 12.4) * .5 + .5) * (sin(t * 1.9) + sin(t * 2.7) > -.7 ? .85 : 0);
 
@@ -87,6 +88,8 @@ const G = {
   bchora(T, t){ const a = sin(t * 9); T[cEx] += .22 * a; T[cDx] -= .22 * a; T[aEz] += .22 * a; T[aDz] += .22 * a; T[bEx] += .12 * a; T[bDx] -= .12 * a; T[boca] = .85 + .25 * sin(t * 5); T[olho] = .06; T[triste] = 1; T[sob] = .3; T[sorriso] = -1; T[HX] += -.06; },
   bbrinca(T, t){ const s = sin(t * 5); T[bEx] = -1.1 - .45 * s; T[bDx] = -1.1 + .45 * s; T[aEx] = T[aDx] = -.4; T[bEz] = .3; T[bDz] = -.3; T[boca] = .6 + .4 * max(0, sin(t * 2)); T[sorriso] = 1; T[sob] = .6; T[HZ] = .1 * sin(t * 2.2); },
   // sorvete e bilhete
+  chuta(T, t, e){ // recua a perna, chuta e volta; os braços equilibram. Uma volta a cada CHUTE segundos, a mesma conta da bola do gol
+    CHUTOU.x = e.x; CHUTOU.z = e.z; const k = CHUTOU.k = t % CHUTE, r = suave(0, .45, k) * (1 - suave(.5, .66, k)), c = suave(.5, .66, k) * (1 - suave(.72, 1.22, k)), g = k > 1.3 ? lombo(k - 1.3, 2.85) : 0; T[cDx] = .62 * r - 1.05 * c; T[kD] = .12 + 1.05 * r + .1 * c; T[pD] = .3 * c; T[cEx] = -.06; T[kE] = .16 + .1 * r; T[TX] += .14 * r - .16 * c; T[bEx] = -.7 * r + .5 * c - 1.5 * g; T[bDx] = .5 * r - .5 * c - 1.5 * g; T[bEz] = .42 + .5 * g; T[bDz] = -.42 - .5 * g; T[aEx] = -.5; T[aDx] = -.5; T[HX] += .16 * r; T[sorriso] = 1; T[boca] = .5 * g; },
   lambe(T, t){ const k = lombo(t, 1.5); T[bDx] = -.62 - .15 * k; T[aDx] = -1.75 - .35 * k; T[bDz] = -.14; T[aDz] = .34; T[HX] += .08 - .06 * k; T[boca] = k > .7 ? .5 : 0; T[sorriso] = 1; T[olho] = 1 - .4 * k; T[HY] += .1 * sin(t * .7); },
   le2(T, t){ T[bDx] = -.45; T[aDx] = -1.5; T[aDz] = .4; T[bEx] = -.4; T[aEx] = -1.4; T[aEz] = -.45; T[HX] += .36; T[sorriso] = 1; T[sob] = .6; T[RZ] = .03 * sin(t * 2.2); },
   coladinho(T, t){ const s = sin(t * 1.5); T[bEx] = -.95; T[bDx] = -.95; T[bEz] = .1; T[bDz] = -.1; T[aEx] = -.75; T[aDx] = -.75; T[aEz] = -.5; T[aDz] = .5; T[RZ] = .05 * s; T[X] = .03 * s; T[HZ] = .16; T[TX] += .05; T[olho] = .25; T[sorriso] = 1; T[cEx] = -.12 * max(0, s); T[kE] = .22 * max(0, s); T[cDx] = -.12 * max(0, -s); T[kD] = .22 * max(0, -s); },
