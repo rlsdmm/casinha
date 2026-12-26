@@ -2,8 +2,8 @@
 //  · e.mem = { l: { id: [lembranças] }, o: { id: [assuntos já conhecidos] }, seg: [traições que ainda ninguém descobriu], dia }
 //  · lembrança = { k: tipo, q: com quem, y: a terceira pessoa, m: quando, p: 1 perdoou } · só entra o que importa, e cada pessoa guarda no máximo CABE
 //  · as lembranças seguram ou empurram a amizade: rivalidade dura anos, quem ajudou é lembrado, e o que ninguém cuida esfria
-import { hash, clamp } from "./base.js?v=16";
-import { genero } from "./lacos.js?v=16";
+import { hash, clamp } from "./base.js?v=17";
+import { genero } from "./lacos.js?v=17";
 
 const DIA = 1440, CABE = 9, hoje = v => Math.floor((v.e.min - 300) / DIA), g = (f, o, a) => genero(f) === "a" ? a : o;
 // peso = o quanto marca: 8 ou mais nunca some; o resto dura peso × 3 dias · am = pra onde puxa a amizade (de -1 a 1)
@@ -12,6 +12,7 @@ export const TIPOS = {
   beijo: { peso: 6, am: .4, ic: "beijo", t: n => "O primeiro beijo com " + n }, namoro: { peso: 6, am: .4, ic: "flores", t: n => "Comecei a namorar " + n }, noivos: { peso: 7, am: .5, ic: "alianca", t: n => "Noivado com " + n }, casados: { peso: 10, am: .6, ic: "alianca", t: n => "O casamento com " + n },
   terminei: { peso: 7, am: -.2, ic: "partido", t: n => "Terminei com " + n }, terminou: { peso: 8, am: -.5, ic: "partido", t: n => n + " terminou comigo" }, traiu: { peso: 10, am: -1, ic: "partido", t: (n, y) => n + " me traiu com " + y }, roubou: { peso: 8, am: -.9, ic: "partido", t: (n, y) => n + " se meteu entre mim e " + y },
   fora: { peso: 3, am: -.25, ic: "duvida", t: n => "Levei um fora de " + n }, humilhou: { peso: 5, am: -.6, ic: "raio", t: (n, y, u) => n + " falou coisas horríveis pra mim" + (u ? " na frente dos outros" : "") }, briga: { peso: 6, am: -.7, ic: "briga", t: n => "A briga feia com " + n },
+  mimo: { peso: 4, am: .3, ic: "coracao", t: (n, y, u) => "Um carinho de " + n + ": " + (u || "uma surpresa") },
   festa: { peso: 5, am: .2, ic: "bolo", t: (n, y, u) => "Uma festa nossa que deu o que falar: " + (u || "a festa") },
   adotou: { peso: 10, am: .8, ic: "blocos", t: n => "O dia em que " + n + " chegou na família" }, nasceu: { peso: 10, am: .8, ic: "bebe", t: n => "O dia em que " + n + " nasceu" }, gravidez: { peso: 7, am: .4, ic: "bebe", t: n => "Descobrir que vinha um bebê, com " + n }, andou: { peso: 7, am: .4, ic: "pes", t: n => "Os primeiros passos de " + n }, falou: { peso: 7, am: .4, ic: "balao", t: n => "A primeira palavra de " + n }, namorico: { peso: 6, am: .3, ic: "carta", t: n => "O primeiro bilhete de " + n }, conto: { peso: 5, am: .3, ic: "arvoregen", t: (n, y, u) => n + " me contou: " + u }, ganhei: { peso: 10, am: .6, ic: "presente", t: (n, y, u) => "Ganhei " + u + " de " + n }, saudade: { peso: 10, am: .3, ic: "saudade", t: n => "A despedida de " + n }, chegou: { peso: 6, am: 0, ic: "casinha", t: () => "O dia em que vim morar nesta casa" }, sonho: { peso: 10, am: 0, ic: "estrela", t: (n, y, u) => "Realizei meu sonho" + (u ? ": " + u : "") }, fogo: { peso: 5, am: 0, ic: "fogo", t: () => "O dia em que a casa pegou fogo" }, cresci: { peso: 8, am: 0, ic: "bolo", t: () => "A festa de quando eu cresci" }
 };

@@ -1,10 +1,10 @@
 // Casinha 3D · os desenhos que vieram com o modo Construir: móveis, brinquedos, quintal, enfeites e o que vai pendurado na parede.
 // Peça de parede: y = 0 é a parte de baixo dela e z = 0 é a parede.
-import { mesclar, escuro, claro, cor } from "./formas.js?v=16";
-import { PAD } from "./padroes.js?v=16";
-import { C, BASE, VIVAS } from "./tintas.js?v=16";
-import { D, pes, cuba, torneira, livros, folha, vaso, abajur, almofada } from "./pecas.js?v=16";
-import { TAU, sorteio, hash } from "./base.js?v=16";
+import { mesclar, escuro, claro, cor } from "./formas.js?v=17";
+import { PAD } from "./padroes.js?v=17";
+import { C, BASE, VIVAS } from "./tintas.js?v=17";
+import { D, pes, cuba, torneira, livros, folha, vaso, abajur, almofada } from "./pecas.js?v=17";
+import { TAU, sorteio, hash } from "./base.js?v=17";
 
 const { sin, cos, PI } = Math, TEC = { camada: PAD.tecido }, MAD = { camada: PAD.madeira }, ESPELHO = "#d9f0f4", AGUA = "#8fd3ea";
 const roda = (n, fn, a0 = 0) => { for (let i = 0; i < n; i++){ const a = a0 + i / n * TAU; fn(sin(a), cos(a), i, a); } };
@@ -43,6 +43,7 @@ Object.assign(D, {
   mesapequena(m){ m.caixa(.8, .045, .8, 0, .712, 0, C.mad, { r: .022, ...MAD }); m.caixa(.66, .06, .66, 0, .655, 0, C.madE, { r: .01 }); pes(m, .64, .64, .67, .034, C.mad); },
   cadeira2(m){ pes(m, .34, .34, .4, .022, C.madE); m.fofo(.48, .13, .47, 0, .37, 0, C.rosa, { e: .35, f: .5, nu: 18, ...TEC }); m.fofo(.46, .5, .1, 0, .46, -.2, C.rosa, { e: .5, f: .5, rx: -.12, nu: 18, ...TEC }); for (const [x, y] of [[-.1, .62], [.1, .62], [0, .75]]) m.bola(.014, .014, .01, x, y + .03, -.165 - (y - .5) * .12, escuro(C.rosa, .3), { nu: 5, nv: 3 }); },
   microondas(m){ m.caixa(.48, .27, .32, 0, .012, 0, C.branco, { r: .025 }); for (const x of [-.18, .18]) m.caixa(.04, .02, .24, x, 0, 0, BASE.graf, { r: 0 }); m.caixa(.3, .19, .012, -.06, .05, .16, BASE.graf, { r: .012 }); m.caixa(.24, .13, .006, -.06, .08, .167, "#5b4d74", { r: .01 }); m.caixa(.07, .03, .008, .175, .2, .163, "#9ff0c8", { r: .002, ao: 0 }); for (let i = 0; i < 6; i++) m.caixa(.018, .018, .008, .155 + (i % 2) * .035, .155 - (i / 2 | 0) * .035, .163, BASE.cinza, { r: .003 }); m.capsula([.105, .08, .185], [.105, .21, .185], .009, .009, BASE.aco, { nu: 5 }); },
+  maqalgodao(m){ const c = C.rosa; m.caixa(.36, .15, .36, 0, 0, 0, c, { r: .04, topo: claro(c, .2) }); m.caixa(.3, .035, .008, 0, .055, .181, "#fffaf2", { r: .004 }); m.cilindro(.018, .018, .014, -.09, .11, .184, "#ffd34a", { n: 10, rx: Math.PI / 2, r: .003 }); m.torno([[.1, .15, 0, -1], [.13, .15, 0, -1], [.225, .245, 1, -.2], [.222, .252, 0, 1], [.215, .245, -1, .2], [.12, .165, 0, 1], [0, .165, 0, 1]], 0, 0, 0, "#dfe6ee", { n: 26 }); m.cilindro(.045, .035, .07, 0, .165, 0, BASE.aco, { n: 14, r: .008 }); m.torno([[.19, .2, -.3, 1], [.13, .225, -.2, 1], [.07, .2, .4, 1]], 0, 0, 0, "#ffc8e0", { n: 22, ao: 0 }); },
   cafeteira(m){ const c = C.coral; m.caixa(.2, .03, .24, 0, 0, 0, BASE.graf, { r: .01 }); m.caixa(.2, .31, .09, 0, .02, -.07, c, { r: .025 }); m.caixa(.2, .09, .22, 0, .24, 0, c, { r: .03, topo: claro(c, .25) }); m.cilindro(.045, .03, .03, 0, .215, .04, BASE.graf, { n: 10 }); m.torno([[0, 0, 0, -1], [.055, 0, 0, -1], [.066, .03, 1, 0], [.06, .1, 1, .2], [.045, .12, .4, .9], [0, .12, 0, 1]], 0, .03, .04, "#6b4a3a", { n: 12 }); m.torno([[.024, 0, -1, 0], [.032, 0, 0, 1], [.04, 0, 1, 0]], .072, .09, .04, BASE.graf, { n: 8, rx: PI / 2 }); m.bola(.012, .012, .01, .06, .29, .108, "#9ff0c8", { nu: 6, nv: 4, ao: 0 }); },
   // ---- sala
   sofa2(m){

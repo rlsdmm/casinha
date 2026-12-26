@@ -1,13 +1,13 @@
 // Casinha 3D · a adolescência: humor que muda, vontade própria, pedidos, amizade e o primeiro namorico. Só regra, sem desenho.
 //  · e.jov = { id: { d: dia, h: -1 de mal, 0, 1 de bem, neg: 1 já disse não hoje, ped: { k, ate } | null, pd: dia do último pedido, raiva: { q, t } } }
 //  · namorico = R.nam = 1 num laço entre dois adolescentes que não são parentes: bilhete, sorvete e mais nada. Quando um deles vira adulto, vira amizade
-import { ehJovem, ehAdulto } from "./fases.js?v=16";
-import { genero, quimica, par } from "./lacos.js?v=16";
-import { reais } from "./precos.js?v=16";
-import { hash } from "./base.js?v=16";
-import { marca } from "./memorias.js?v=16";
-import { some } from "./bebes.js?v=16";
-import * as ID from "./idades.js?v=16";
+import { ehJovem, ehAdulto } from "./fases.js?v=17";
+import { genero, quimica, par } from "./lacos.js?v=17";
+import { reais } from "./precos.js?v=17";
+import { hash } from "./base.js?v=17";
+import { marca } from "./memorias.js?v=17";
+import { some } from "./bebes.js?v=17";
+import * as ID from "./idades.js?v=17";
 
 const DIA = 1440, MESADA = 40, TAREFA = new Set("lavarlouca levarlixo varrer licao cozinhar secar regar regarhorta arrumar".split(" ")), CORES = ["#e2588a", "#4fa8c9", "#8d6cc9", "#5aa469", "#ef7f3a", "#2b2440"];
 const dia = v => Math.floor((v.e.min - 300) / DIA), um = (v, l) => l[Math.floor(v.sorte() * l.length)];

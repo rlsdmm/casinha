@@ -2,22 +2,23 @@
 //  · vizinho só tem corpo enquanto está no terreno: entra por uma ponta da calçada e some pela outra. Fora daí ele é um nome na lista de moradores
 //  · s.pl = o plano de quem é de fora: passa (atravessa a calçada), vem (a caminho da porta), toca (esperando abrirem), visita (dentro de casa, decide sozinho) e sai
 //  · tudo que precisa ser guardado mora em vida.e.rua, sem função nem referência: dá pra virar JSON
-import { estuda, menor } from "./fases.js?v=16";
-import * as MM from "./memorias.js?v=16";
-import { amanhece, nova } from "./novidades.js?v=16";
-import { emVisita, podeVisitar, quemVai } from "./visita.js?v=16";
-import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=16";
-import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=16";
-import { TRACOS } from "./acoes.js?v=16";
-import * as TR from "./empregos.js?v=16";
-import { trabalha } from "./apuros.js?v=16";
-import * as ES from "./escola.js?v=16";
-import * as LU from "./lugares.js?v=16";
-import * as NG from "./negocio.js?v=16";
-import * as FE from "./festas.js?v=16";
-import { P, LOTE, lugar } from "./planta.js?v=16";
-import { CAT } from "./catalogo.js?v=16";
-import { clamp, hash } from "./base.js?v=16";
+import { estuda, menor } from "./fases.js?v=17";
+import * as MM from "./memorias.js?v=17";
+import { amanhece, nova } from "./novidades.js?v=17";
+import { emVisita, podeVisitar, quemVai } from "./visita.js?v=17";
+import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=17";
+import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=17";
+import { TRACOS } from "./acoes.js?v=17";
+import * as TR from "./empregos.js?v=17";
+import { trabalha } from "./apuros.js?v=17";
+import * as ES from "./escola.js?v=17";
+import * as LU from "./lugares.js?v=17";
+import * as NG from "./negocio.js?v=17";
+import * as FE from "./festas.js?v=17";
+import * as CA from "./carinhos.js?v=17";
+import { P, LOTE, lugar } from "./planta.js?v=17";
+import { CAT } from "./catalogo.js?v=17";
+import { clamp, hash } from "./base.js?v=17";
 
 export const CABEM = 6; // quanta gente mora numa casa só
 const DE_FORA = 4, NOS = CASAS_DA_RUA.findIndex(c => c.id === "nos"), DIA = 1440;
@@ -100,7 +101,7 @@ export class Rua {
   segue(p, x, z, h){ const v = this.v; if (!p.cam){ p.cam = v.rota(p, x, z); if (!p.cam) return true; } return v.anda(p, h); }
   // o que faz quem está na calçada ou na porta
   vive(p, h){
-    const v = this.v, pl = p.s.pl; if (pl.k === "posto") return LU.vive(this, p, h); if (p.vaga) return v.levanta(p, p.x, p.z + 1); p.pose = "pe"; p.gesto = null; p.item = pl.bolo ? "bolo" : null; if (pl.k === "servico") return trabalha(v, p, h); const mira = q => v.vira(p, Math.atan2(q.x - p.x, q.z - p.z), h);
+    const v = this.v, pl = p.s.pl; if (pl.k === "posto") return LU.vive(this, p, h); if (p.vaga) return v.levanta(p, p.x, p.z + 1); p.pose = "pe"; p.gesto = null; p.item = pl.bolo ? "bolo" : null; if (pl.k === "servico") return trabalha(v, p, h); if (pl.k === "doceira") return CA.vende(this, p, h); const mira = q => v.vira(p, Math.atan2(q.x - p.x, q.z - p.z), h);
     const q = v.gente.find(q => q.par && q.par.a === q && q.par.b === p && q.par.fase === "chega"); if (q && dist(p, q) < 9 && (pl.esp = (pl.esp || 0) + h) < 45){ p.cam = null; p.olha = q.id; mira(q); return; } p.olha = null; // alguém vem falar comigo: paro e espero
     if (p.acena > 0){ p.acena -= h; const g = v.de.get(p.viu); if (g){ mira(g); p.olha = g.id; } p.gesto = p.cara || "aceno"; if (p.acena <= 0) p.cam = null; return; }
     if (pl.k === "passa"){

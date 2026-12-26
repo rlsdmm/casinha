@@ -1,17 +1,17 @@
 // Casinha 3D · o que aparece e some: quem está escolhido, coberta de quem dorme, comida servida, vapor, notas, corações e água.
 // Nada aqui sabe como é a casa: olha quem está fazendo o quê e em que móvel. Quando a casa muda, refaz() troca as cobertas de lugar.
-import { pequeno } from "./fases.js?v=16";
-import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=16";
-import { Molde, claro, mesclar } from "./formas.js?v=16";
-import { material } from "./materiais.js?v=16";
-import { PAD } from "./padroes.js?v=16";
-import { CAT, medida, usoDe } from "./catalogo.js?v=16";
-import { P, nivel, lugar } from "./planta.js?v=16";
-import { BRIGA } from "./acoes.js?v=16";
-import { Desastres } from "./desastres.js?v=16";
-import { Arrumacao } from "./arrumacao.js?v=16";
-import { paleta } from "./tintas.js?v=16";
-import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=16";
+import { pequeno } from "./fases.js?v=17";
+import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=17";
+import { Molde, claro, mesclar } from "./formas.js?v=17";
+import { material } from "./materiais.js?v=17";
+import { PAD } from "./padroes.js?v=17";
+import { CAT, medida, usoDe } from "./catalogo.js?v=17";
+import { P, nivel, lugar } from "./planta.js?v=17";
+import { BRIGA } from "./acoes.js?v=17";
+import { Desastres } from "./desastres.js?v=17";
+import { Arrumacao } from "./arrumacao.js?v=17";
+import { paleta } from "./tintas.js?v=17";
+import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=17";
 
 function figura(fn){ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); fn(g); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
 const FIG_CORA = (g, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(32, 56); g.bezierCurveTo(-4, 32, 8, 4, 32, 20); g.bezierCurveTo(56, 4, 68, 32, 32, 56); g.fill(); };
@@ -59,6 +59,14 @@ const COMIDA = {
 };
 function salada(m){ m.torno([[0, 0, 0, -1], [.07, 0, .3, -1], [.14, .08, 1, .2], [.13, .085, 0, 1], [.06, .02, 0, 1], [0, .02, 0, 1]], .24, 0, 0, LOUCA, { n: 16 }); for (let i = 0; i < 12; i++){ const a = i * 2.4, r = .025 + (i % 4) * .025; m.bola(.035, .025, .035, .24 + Math.sin(a) * r, .075 + (i % 3) * .012, Math.cos(a) * r, i % 4 === 3 ? "#e4513f" : i % 2 ? "#8fc45a" : "#6fa84a", { nu: 6, nv: 4 }); } }
 
+// o carrinho de algodão doce: listrado, com toldo, roda e os algodões espetados em cima
+function carrinho(m){
+  m.caixa(.62, .5, .78, 0, .3, 0, "#fff6ea", { r: .04 }); for (let i = 0; i < 5; i++) for (const s of [-1, 1]) m.caixa(.008, .44, .075, s * .312, .33, -.3 + i * .15, "#ff9ec4", { r: 0, ao: 0 }); m.caixa(.7, .05, .86, 0, .8, 0, "#f0648c", { r: .02 });
+  for (const s of [-1, 1]){ m.cilindro(.2, .2, .04, s * .35, .2, -.12, "#8d5a3c", { n: 22, rz: Math.PI / 2, r: .008 }); m.cilindro(.05, .05, .06, s * .36, .2, -.12, "#ffd34a", { n: 12, rz: Math.PI / 2, r: .006 }); m.capsula([s * .24, .62, -.38], [s * .24, .82, -.66], .016, .016, "#8d5a3c", { nu: 7 }); } m.capsula([-.24, .82, -.66], [.24, .82, -.66], .02, .02, "#8d5a3c", { nu: 7 }); m.capsula([0, .3, .32], [0, .02, .36], .022, .022, "#8d5a3c", { nu: 7 });
+  for (const x of [-.3, .3]) for (const z of [-.36, .36]) m.cilindro(.014, .014, .82, x, .84, z, "#fffaf2", { n: 8, r: 0 }); for (let i = 0; i < 6; i++) m.caixa(.13, .03, .92, -.325 + i * .13, 1.66 + (i === 0 || i === 5 ? -.045 : i === 1 || i === 4 ? -.012 : 0), 0, i % 2 ? "#fff6ea" : "#ff9ec4", { r: .012, camada: PAD.tecido, rz: (2.5 - i) * .11 });
+  m.torno([[.1, .85, 0, -1], [.24, .93, 1, -.2], [.23, .94, 0, 1], [.1, .87, 0, 1], [0, .87, 0, 1]], 0, 0, -.12, "#dfe6ee", { n: 24 }); for (let i = 0; i < 5; i++){ const x = -.24 + i * .12, c = i % 2 ? ["#bfe3ff", "#d5eeff"] : ["#ffb3d4", "#ffc8e0"]; m.cilindro(.007, .007, .22, x, .85, .27, "#fff6ea", { n: 6, r: 0 }); for (let k = 0; k < 7; k++){ const y = 1 - k / 3, a = k * 2.4, r = Math.sqrt(Math.max(0, 1 - y * y)); m.bola(.05, .046, .05, x + Math.sin(a) * r * .045, 1.14 + y * .055, .27 + Math.cos(a) * r * .045, c[k % 2], { nu: 8, nv: 6, ao: 0 }); } }
+}
+
 export class Efeitos {
   constructor(cena){
     this.grupo = new Group(); cena.add(this.grupo); this.mat = material(); this.tex = {}; for (const k in FIG) this.tex[k] = figura(FIG[k]);
@@ -103,13 +111,22 @@ export class Efeitos {
     const alt = (x, w, z) => (.272 - .055 * w) * (1 - Math.pow(Math.abs(x), 4.4)) * suave(-.03, .06, w) * (1 - Math.pow(w, fim)) + Math.sin(z * 9 + x * 2) * .007 * (1 - x * x);
     const me = this.malha(m => { m.marca = mv.n; m.camada = PAD.tecido; const pano = (za, zb, dy, c, nv) => m.superficie((u, v) => { const x = (u - .5) * 2, z = mist(za, zb, v), w = clamp((z - z0) / (z1 - z0), 0, 1); return [cx + x * W * .5 * (1 + dy * .5), .02 + Math.max(0, alt(x, w, z)) + dy * (1 - Math.pow(Math.abs(x), 6)), z]; }, 18, nv, c, { meio: [cx, -.6, .2], topo: claro(c, .1), ao: 0 });
       pano(z0, z1, 0, cor, 20); pano(z0 - .03, z0 + .17, .016, pal[C.coberta[1]], 5); if (mv.t === "camasolteiro") for (const [x, z, s] of [[-.5, .02, .055], [.42, .2, .07], [-.24, .42, .065], [.5, .6, .05], [-.55, .7, .045]]){ const w = (z - z0) / (z1 - z0); m.cilindro(s, s, .008, x * W / 2, .022 + alt(x, w, z), z, "#ffe08a", { n: 5, r: .002, ry: x * 9, rz: -Math.pow(Math.abs(x), 3.4) * Math.sign(x) * .9, ao: 0 }); } });
-    me.position.set(mv.x, mv.y + g.h - .015, mv.z); me.rotation.y = mv.ry; this.cobertas.push({ me, k: k0, so: !casal, alta: 1, chave: mv.id + ":" + v });
+    me.position.set(mv.x, mv.y + g.h - .015, mv.z); me.rotation.y = mv.ry; this.cobertas.push({ me, x0: mv.x, z0: mv.z, k: k0, so: !casal, alta: 1, chave: mv.id + ":" + v });
   }
   solta(tipo, x, y, z, o = {}){ const p = this.parts.find(q => q.t >= q.dur); if (!p) return; Object.assign(p, { t: 0, dur: 1.6, x, y, z, vx: 0, vy: .4, vz: 0, s0: .16, s1: .34, op: .55, g: 0, esp: 0 }, o); p.s.material.map = this.tex[tipo]; p.s.visible = !p.esp; }
   // chuva de papel picado em volta de quem acabou de mudar de idade
   papel(x, y, z, o){ this.solta("papel" + Math.floor(Math.random() * 4), x, y, z, Object.assign({ g: 2.6, s0: .075, s1: .06, op: 1, dur: 1.7 }, o)); }
   festa(p){ const r = Math.random; for (let i = 0; i < 26; i++){ const a = r() * TAU, k = .5 + r() * 1.1; this.papel(p.x + Math.sin(a) * .15, (p.y || 0) + .7 + r() * .7, p.z + Math.cos(a) * .15, { vx: Math.sin(a) * k, vz: Math.cos(a) * k, vy: 1 + r() * 1.5 }); } }
   aCada(k, cada, dt, fn){ this.rel[k] = (this.rel[k] || 0) + dt; if (this.rel[k] > cada){ this.rel[k] = 0; fn(); } }
+  // manta na grama, velas no jantar a dois, pétalas no chão do banho pronto e o carrinho de quem vende algodão doce
+  mimos(vida, t){
+    const Q = this.mim || (this.mim = { manta: this.malha(m => { m.superficie((u, v) => [(u - .5) * 1.62, .014 + Math.sin(u * 9 + v * 5) * .004, (v - .5) * 2.05], 14, 16, "#ef7f6d", { camada: PAD.tecido, topo: "#f59b8c", ao: 0 }); for (const s of [-1, 1]) for (const k of [.55, .72]) m.caixa(.07, .004, 2.04, s * k, .017, 0, k > .6 ? "#fff6ea" : "#f2b441", { r: 0, ao: 0 }); for (const s of [-1, 1]) m.fofo(.5, .1, .28, s * .36, .02, -.84, s < 0 ? "#8fd0f0" : "#f59bb0", { e: .5, f: .5, camada: PAD.tecido }); }),
+      velas: this.malha(m => { for (const [x, z, h] of [[-.05, 0, .17], [.05, .03, .12], [.02, -.06, .09]]){ m.cilindro(.03, .034, .01, x, 0, z, "#f2b441", { n: 12, r: .002 }); m.cilindro(.013, .014, h, x, .01, z, "#fff6ea", { n: 9, r: .003 }); } for (let i = 0; i < 7; i++) m.bola(.016, .004, .011, Math.sin(i * 2.4) * .12, .003, Math.cos(i * 2.4) * .1, "#ef5f7f", { nu: 6, nv: 3, ry: i }); }), carro: this.malha(carrinho) });
+    let ma = null, ve = null; for (const g of vida.gente){ const f = g.faz || {}; if (g.desliza || g.vel > .02) continue; if (f.canga) ma = f.canga; if (f.vela && vida.mv.has(f.vela)) ve = vida.mv.get(f.vela); }
+    Q.manta.visible = !!ma; if (ma) Q.manta.position.set(ma[0], nivel(ma[0], ma[1]), ma[1] + .02);
+    if (!Q.luz){ Q.luz = [0, 1, 2].map(() => { const s = new Sprite(new SpriteMaterial({ map: this.tex.brasa, transparent: true, depthWrite: false })); s.visible = false; this.grupo.add(s); return s; }); } Q.velas.visible = !!ve; Q.luz.forEach((s, i) => { s.visible = !!ve; if (!ve) return; const [x, z, h] = [[-.05, 0, .17], [.05, .03, .12], [.02, -.06, .09]][i], y = nivel(ve.x, ve.z) + (CAT[ve.t].topo ? CAT[ve.t].topo[0] : medida(ve)[2]) + .008; if (!i){ Q.velas.position.set(ve.x, y, ve.z); } s.position.set(ve.x + x, y + h + .035, ve.z + z); s.scale.setScalar(.075 + Math.sin(t * 11 + i * 2) * .008); });
+    const d = vida.gente.find(g => g.id === "doceira"); Q.carro.visible = !!d && d.esc > .4; if (d){ const s = Math.sin(d.ry), c = Math.cos(d.ry), pl = d.s.pl, para = pl && pl.k === "doceira" && pl.x == null, x = para ? d.x + .85 : d.x + s * .8, z = para ? d.z - .1 : d.z + c * .8, k = this.carK = perseguir(this.carK == null ? 0 : this.carK, para ? 1 : 0, 4, .05); const p = Q.carro.position; if (!Q.carroV){ p.set(x, 0, z); Q.carroV = 1; } p.x += (x - p.x) * .2; p.z += (z - p.z) * .2; p.y = nivel(p.x, p.z); Q.carro.rotation.y = para ? 0 : d.ry; } else Q.carroV = 0;
+  }
   // a travessa: no meio do tampo, desviando do que já está em cima
   mesaPosta(vida){
     const c = vida.e.comida, M = c && c.n > 0 && vida.comidaEm(), J = this.jantar, qual = M && (c.bolo ? (c.velas ? "velas" : "bolo") + clamp(c.n, 1, 8) : c.churras ? "churras" : "jantar"); for (const k in J) J[k].visible = false; if (M && !J[qual]) J[qual] = this.malha((c.velas ? velas : bolo)(clamp(c.n, 1, 8))); const me = M && J[qual]; this.quente = null; if (!M) return; const T = CAT[M.t].topo, [, , h] = medida(M), y = nivel(M.x, M.z) + (T ? T[0] : h); this.quente = [M.x, y + .14, M.z]; if (!T) return; // ficou na panela
@@ -120,8 +137,8 @@ export class Efeitos {
   atualiza(dt, t, vida, sel, bonecos, fator, real = dt){
     if (this.versao !== vida.versao) this.confere(vida); const pr = this.pronto ? real : 9; this.pronto = true; // na primeira vez tudo já nasce no lugar
     const lutas = vida.pares.filter(o => o.tipo === "brigar" && o.fase === "faz" && o.c && o.t < BRIGA.nuvem), p = vida.de.get(sel), b = bonecos.get(sel); { const o = this.outro && !this.quieto ? vida.de.get(this.outro) : null, k = o && pequeno(o) ? .8 : 1; this.anel2.visible = !!o && !o.desliza && (!o.vaga || o.vaga.pose === "pe") && !(o.par && lutas.includes(o.par)); if (this.anel2.visible){ this.anel2.position.set(o.x, o.y + .021, o.z); this.anel2.scale.set(k, k, 1); } } this.anel.visible = this.cora.visible = !!p && !this.quieto; if (p && !this.quieto){ const pe = !p.vaga || p.vaga.pose === "pe"; const luta = !!p.par && lutas.includes(p.par); this.anel.visible = pe && !p.desliza && !luta; this.anel.position.set(p.x, p.y + .022, p.z); const s = 1 + Math.sin(t * 3) * .04; this.anel.scale.set(s * (pequeno(p) ? .8 : 1), s * (pequeno(p) ? .8 : 1), 1); b.topo(this.v); this.cora.position.set(this.v.x, this.v.y + .1 + Math.sin(t * 2.6) * .025, this.v.z); this.cora.rotation.y = t * 1.4; this.cora.visible = !p.balao && !luta; }
-    for (const c of this.cobertas){ const q = vida.gente.find(q => q.vaga && q.vaga.k === c.chave && q.v && q.v.coberto); if (q) c.alta = c.so && q.idade === "adulto" ? 1.2 : 1; c.k = perseguir(c.k, q ? 1 : 0, 5, pr); c.me.visible = c.k > .03; if (c.me.visible) c.me.scale.y = Math.max(.02, c.k * c.alta * (1 + Math.sin(t * 1.05) * .018)); }
-    this.mesaPosta(vida); const r = Math.random, vivo = fator > 0 && dt > 0;
+    for (const c of this.cobertas){ const q = vida.gente.find(q => q.vaga && q.vaga.k === c.chave && q.v && q.v.coberto); const cc = q && q.v.concha; if (q) c.alta = cc ? cc.maior ? 1.72 : 1.66 : c.so && q.idade === "adulto" ? 1.2 : 1; if (!c.so){ const w = cc ? q.v.x - q.x : 0, u = cc ? q.v.z - q.z : 0; c.me.position.x = c.x0 + w; c.me.position.z = c.z0 + u; } c.k = perseguir(c.k, q ? 1 : 0, 5, pr); c.me.visible = c.k > .03; if (c.me.visible) c.me.scale.y = Math.max(.02, c.k * c.alta * (1 + Math.sin(t * 1.05) * .018)); }
+    this.mimos(vida, t); this.mesaPosta(vida); const r = Math.random, vivo = fator > 0 && dt > 0;
     for (const g of vida.gente){
       const D = this.deles(g), bo = bonecos.get(g.id), no = g.gesto === "banho" && !g.desliza; D.espK = perseguir(D.espK, no ? 1 : 0, 3, pr); if (no && !D.esp) D.esp = this.espuma(); if (D.esp) D.esp.forEach((m, i) => { m.visible = D.espK > .05; if (!m.visible) return; if (no){ const E = bo.E; bo.topo(m.position); m.position.y -= i ? .06 : E.cab - E.pesc + E.cr[1] + .06; m.rotation.y = g.ry; m.scale.setScalar(D.espK * (E.ombro / 1.205 * .5 + .5) * (1 + Math.sin(t * 5 + i) * .014)); } else m.scale.setScalar(D.espK * .9); });
       if (g.sobe > .03){ if (!D.banco) D.banco = this.banquinho(); const k = g.sobe / .3, q = Math.sin(g.ry) * .16, w = Math.cos(g.ry) * .16; D.banco.position.set(g.x + q, nivel(g.x, g.z), g.z + w); D.banco.rotation.y = g.ry; D.banco.scale.setScalar(clamp(k, .05, 1)); } if (D.banco) D.banco.visible = g.sobe > .03;
@@ -131,6 +148,9 @@ export class Efeitos {
       if (f.fumaca && mv) this.aCada("f" + k, .32, dt, () => this.solta("vapor", mv.x + (r() - .5) * .2, mv.y + 1.12, mv.z, { vy: .42, vx: (r() - .5) * .1 }));
       if (f.banho && mv) this.aCada("b" + k, .26, dt, () => this.solta("vapor", mv.x + (r() - .5) * .6, mv.y + 1.45, mv.z + (r() - .5) * .5, { s0: .25, s1: .6, dur: 2, vy: .3 }));
       if (f.vapor && mv) this.aCada("v" + k, .5, dt, () => { const [x, z] = paraMundo(mv, (r() - .5) * 1.1, (r() - .5) * .4); this.solta("vapor", x, mv.y + .72, z, { s0: .16, s1: .42, dur: 2.2, vy: .22, op: .4 }); });
+      if (f.petala && mv) this.aCada("pe" + k, .42, dt, () => { const [x, z] = paraMundo(mv, (r() - .5) * 1, (r() - .5) * .4); this.solta("petala", x, mv.y + 1.3, z, { vy: -.34, vx: (r() - .5) * .12, vz: (r() - .5) * .12, s0: .07, s1: .075, op: 1, dur: 2 }); });
+      if (f.ceu) this.aCada("ce" + k, 1.5, dt, () => this.solta("estrela", g.x + (r() - .5) * 1.6, g.y + 1.2 + r() * .8, g.z + (r() - .5) * 1.4, { vy: .1, s0: .03, s1: .1, op: .95, dur: 1.8 }));
+      if (g.gesto === "enrola" && mv) this.aCada("al" + k, .3, dt, () => this.solta("vapor", mv.x + (r() - .5) * .25, mv.y + .3, mv.z + (r() - .5) * .25, { s0: .08, s1: .2, vy: .16, op: .6, dur: 1 }));
       if (f.festa && !D.fes && g.acao && g.acao.a === "realizou") this.festa(g); D.fes = !!f.festa;
       if (f.festa) this.aCada("pp" + k, .07, dt, () => this.papel(g.x + (r() - .5) * 1.7, g.y + 2.4 + r() * .3, g.z + (r() - .5) * 1.7, { vx: (r() - .5) * .3, vz: (r() - .5) * .3, vy: -.3, g: .5, dur: 2.2 }));
       if (f.musica) this.aCada("n" + k, .62, dt, () => { const m = f.musica === "eu" ? null : vida.mv.get(f.musica); this.nota(m ? m.x : g.x, m ? m.y + (usoDe(m) === "piano" ? 1.3 : 1.12) : g.y + 1.15, m ? m.z : g.z); });

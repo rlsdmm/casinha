@@ -2,17 +2,17 @@
 // em = pra que serve o móvel onde a opção aparece · serve = confere se aquele móvel em particular dá · quem = "adulto" ou "crianca" (vazio = todos) · nec = quanto rende
 // passos: ir (até a vaga de um móvel), irx (até um ponto do chão), faz (pose por tantos minutos do jogo), ev (acontece algo na casa)
 // Nenhuma receita sabe onde as coisas ficam: ela pergunta pra vida qual é a geladeira mais perto, a pia perto do fogão, a cadeira na frente do computador.
-import * as FE from "./festas.js?v=16";
-import { temFruta, usoDe } from "./catalogo.js?v=16";
-import * as AP from "./apuros.js?v=16";
-import { temLicao } from "./escola.js?v=16";
-import { reais } from "./precos.js?v=16";
-import * as BB from "./bebes.js?v=16";
-import * as JV from "./jovens.js?v=16";
-import * as FM from "./geracoes.js?v=16";
-import * as LI from "./limpeza.js?v=16";
-import { clamp } from "./base.js?v=16";
-import * as CO from "./contas.js?v=16";
+import * as FE from "./festas.js?v=17";
+import { temFruta, usoDe } from "./catalogo.js?v=17";
+import * as AP from "./apuros.js?v=17";
+import { temLicao } from "./escola.js?v=17";
+import { reais } from "./precos.js?v=17";
+import * as BB from "./bebes.js?v=17";
+import * as JV from "./jovens.js?v=17";
+import * as FM from "./geracoes.js?v=17";
+import * as LI from "./limpeza.js?v=17";
+import { clamp } from "./base.js?v=17";
+import * as CO from "./contas.js?v=17";
 
 export const NEC = [
   { id: "fome", nome: "Fome", cor: "#ef9f27", hora: -6.4, peso: 1.3 }, { id: "energia", nome: "Energia", cor: "#4a90e2", hora: -5.2, peso: 1.25 }, { id: "banheiro", nome: "Banheiro", cor: "#9b7be0", hora: -9.5, peso: 1.5 },
@@ -30,10 +30,10 @@ export const TRACOS = {
 // o que uma visita faz sozinha na casa dos outros (não toma banho, não mexe na geladeira, não deita na cama de ninguém)
 export const DE_VISITA = new Set("comer pipoca bolo fruta laranja cafezinho xixi maos tv ler jogar brincar piano violao dancar ouvir fliper balancar pulacama piscina sol estrelas lareira peixes moeda urso sombra sentar cheirar celular pensar pular festadata espreguicar apagar vergonha".split(" "));
 
-const faz = (pose, gesto, min, nec, o) => Object.assign({ k: "faz", pose, gesto, min, nec }, o), noite = (h, a, b) => a < b ? h >= a && h < b : h >= a || h < b, jantar = v => v.e.comida && !v.e.comida.bolo; // bolo de visita na mesa não impede ninguém de cozinhar
-const vai = (v, p, tipos, o) => { const a = v.vagaLivre(p, tipos, o); return a && { k: "ir", m: a.m, v: a.v }; };
+export const faz = (pose, gesto, min, nec, o) => Object.assign({ k: "faz", pose, gesto, min, nec }, o), noite = (h, a, b) => a < b ? h >= a && h < b : h >= a || h < b, jantar = v => v.e.comida && !v.e.comida.bolo; // bolo de visita na mesa não impede ninguém de cozinhar
+export const vai = (v, p, tipos, o) => { const a = v.vagaLivre(p, tipos, o); return a && { k: "ir", m: a.m, v: a.v }; };
 // o móvel em que clicaram vale primeiro; sem clique, o mais perto
-const nele = (v, p, a, tipos, o) => (a && a.movel && v.serveDe(a.movel, tipos) && vai(v, p, tipos, Object.assign({}, o, { so: a.movel }))) || vai(v, p, tipos, o);
+export const nele = (v, p, a, tipos, o) => (a && a.movel && v.serveDe(a.movel, tipos) && vai(v, p, tipos, Object.assign({}, o, { so: a.movel }))) || vai(v, p, tipos, o);
 const FILA = { espera: 1 }, SENTAR = ["cadeira", "sofa", "poltrona", "pufe", "banco"], MACIO = ["sofa", "poltrona", "pufe"], com = (s, o) => Object.assign(s, o);
 const lavaPrato = (v, p, perto) => { const s = vai(v, p, ["pia"], { perto, raio: 7 }); return !s ? [{ k: "ev", ev: "prato" }] : LI.lavaJa(v, p) ? [s, faz("pe", "lava", 3, null, { som: "agua" })] : [s, faz("pe", "baixo", 1.2), { k: "ev", ev: "prato" }]; };
 const alvoLixo = (v, m) => m || LI.lixeira(v), limpando = (v, p, a) => v.gente.some(q => q !== p && q.acao && q.acao.a === a) ? "Já tem gente fazendo isso" : true;
@@ -191,4 +191,4 @@ export const JUNTOS = {
   brigar: { cat: "mal", ad: 1, base: .02, nome: "Partir pra briga", frase: "Brigar com %", ic: "briga", nec: {}, am: -18, ro: -14, min: 8.5, perto: .5, folga: .42, quer: (v, p, q, R) => R.am < -62 ? .3 : 0, some: (v, p, q, R) => !v.podeBrigar(p, q, R) }
 };
 export const BRIGA = { rola: 6, nuvem: 6.7 }; // até quando os dois rolam no chão, e até quando fica a nuvem de poeira
-export const ABAS = [["bem", "Amigável"], ["amor", "Romântico"], ["mal", "Maldoso"]];
+export const ABAS = [["bem", "Amigável"], ["mimo", "Carinhos"], ["amor", "Romântico"], ["mal", "Maldoso"]];

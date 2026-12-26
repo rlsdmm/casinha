@@ -1,51 +1,52 @@
 // Casinha 3D · a partida: monta tudo, junta a vida (regras) com o desenho e cuida de cada quadro.
-import { abreArvore } from "./arvore.js?v=16";
-import { WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, PCFShadowMap } from "./tres.js?v=16";
-import { clamp, perseguir, difAng, paraLocal, guardado, TAU } from "./base.js?v=16";
-import { P, CERCAS, LOTE, CHAO_FORA, PE_DIREITO, casaDoComeco, carrega, serializa, OX, OZ, NI, Q } from "./planta.js?v=16";
-import { casaDaRua } from "./casas.js?v=16";
-import { CAT, VAOS, nomeDe } from "./catalogo.js?v=16";
-import { corDe } from "./tintas.js?v=16";
-import { FAMILIA, CASAIS } from "./familia.js?v=16";
-import { Mapa } from "./mapa.js?v=16";
-import { Vida } from "./vida.js?v=16";
-import { ABAS } from "./acoes.js?v=16";
-import { falta, turnoDe } from "./empregos.js?v=16";
-import { doTurno } from "./tarefas.js?v=16";
-import { lugarDoTrabalho, podeTurno } from "./lugares.js?v=16";
-import { estuda } from "./fases.js?v=16";
-import { dizLaco } from "./lacos.js?v=16";
-import { jeito } from "./rua.js?v=16";
-import { U } from "./materiais.js?v=16";
-import { texturaDePadroes } from "./padroes.js?v=16";
-import { Luz } from "./luz.js?v=16";
-import { Casa } from "./casa.js?v=16";
-import { caixa, noChao, tapado } from "./mira.js?v=16";
-import { Moveis, TORRADOS, decoraParedes, situa } from "./moveis.js?v=16";
-import { em, queimados } from "./apuros.js?v=16";
-import { fase, dizIdade } from "./idades.js?v=16";
-import { Camera } from "./camera.js?v=16";
-import { Pessoa } from "./gente.js?v=16";
-import { Efeitos } from "./efeitos.js?v=16";
-import { Enfeites } from "./enfeites.js?v=16";
-import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=16";
-import { Tela, faixa } from "./tela.js?v=16";
-import { Obra } from "./obra.js?v=16";
-import { escolheComeco, escolheGente, comeca } from "./comeco.js?v=16";
-import { abreCarteira, pintaCarteira } from "./carteira.js?v=16";
-import { abreLoja, pintaLoja } from "./loja.js?v=16";
-import { veste as vesteLoja, temLoja, dentro } from "./negocio.js?v=16";
-import { abreSonho, pintaSonho } from "./sonhar.js?v=16";
-import { abreDia, pintaDia } from "./dia.js?v=16";
-import { abreAgenda, pintaAgenda } from "./agenda.js?v=16";
-import { pertoDe } from "./limpeza.js?v=16";
-import { abreLembrancas } from "./lembrar.js?v=16";
-import { sobre, guarda } from "./memorias.js?v=16";
-import { pode as sonha, atual as sonhoDe } from "./sonhos.js?v=16";
-import { familiaNova, nasce, daVida } from "./fichas.js?v=16";
-import { som } from "./som.js?v=16";
-import { Bairro } from "./bairro.js?v=16";
-import { abreDois, abreJanela } from "./dois.js?v=16";
+import { abreArvore } from "./arvore.js?v=17";
+import { WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, PCFShadowMap } from "./tres.js?v=17";
+import { clamp, perseguir, difAng, paraLocal, guardado, TAU } from "./base.js?v=17";
+import { P, CERCAS, LOTE, CHAO_FORA, PE_DIREITO, casaDoComeco, carrega, serializa, OX, OZ, NI, Q } from "./planta.js?v=17";
+import { casaDaRua } from "./casas.js?v=17";
+import { CAT, VAOS, nomeDe } from "./catalogo.js?v=17";
+import { corDe } from "./tintas.js?v=17";
+import { FAMILIA, CASAIS } from "./familia.js?v=17";
+import { Mapa } from "./mapa.js?v=17";
+import { Vida } from "./vida.js?v=17";
+import { ABAS, JUNTOS } from "./acoes.js?v=17";
+import { escreveBilhete, abreBilhetes, temBilhete } from "./bilhetes.js?v=17";
+import { falta, turnoDe } from "./empregos.js?v=17";
+import { doTurno } from "./tarefas.js?v=17";
+import { lugarDoTrabalho, podeTurno } from "./lugares.js?v=17";
+import { estuda } from "./fases.js?v=17";
+import { dizLaco } from "./lacos.js?v=17";
+import { jeito } from "./rua.js?v=17";
+import { U } from "./materiais.js?v=17";
+import { texturaDePadroes } from "./padroes.js?v=17";
+import { Luz } from "./luz.js?v=17";
+import { Casa } from "./casa.js?v=17";
+import { caixa, noChao, tapado } from "./mira.js?v=17";
+import { Moveis, TORRADOS, decoraParedes, situa } from "./moveis.js?v=17";
+import { em, queimados } from "./apuros.js?v=17";
+import { fase, dizIdade } from "./idades.js?v=17";
+import { Camera } from "./camera.js?v=17";
+import { Pessoa } from "./gente.js?v=17";
+import { Efeitos } from "./efeitos.js?v=17";
+import { Enfeites } from "./enfeites.js?v=17";
+import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=17";
+import { Tela, faixa } from "./tela.js?v=17";
+import { Obra } from "./obra.js?v=17";
+import { escolheComeco, escolheGente, comeca } from "./comeco.js?v=17";
+import { abreCarteira, pintaCarteira } from "./carteira.js?v=17";
+import { abreLoja, pintaLoja } from "./loja.js?v=17";
+import { veste as vesteLoja, temLoja, dentro } from "./negocio.js?v=17";
+import { abreSonho, pintaSonho } from "./sonhar.js?v=17";
+import { abreDia, pintaDia } from "./dia.js?v=17";
+import { abreAgenda, pintaAgenda } from "./agenda.js?v=17";
+import { pertoDe } from "./limpeza.js?v=17";
+import { abreLembrancas } from "./lembrar.js?v=17";
+import { sobre, guarda } from "./memorias.js?v=17";
+import { pode as sonha, atual as sonhoDe } from "./sonhos.js?v=17";
+import { familiaNova, nasce, daVida } from "./fichas.js?v=17";
+import { som } from "./som.js?v=17";
+import { Bairro } from "./bairro.js?v=17";
+import { abreDois, abreJanela } from "./dois.js?v=17";
 
 const $ = id => document.getElementById(id), respira = () => new Promise(r => setTimeout(r, 0)), G = {}; const cv = $("cena");
 
@@ -58,7 +59,15 @@ function estadoGuardado(){ try { const e = JSON.parse(guardado.le("familia")), i
 
 // a primeira manhã: a família que acabou de ser criada, ou a que já vem pronta
 function familia(q, inicio){ if (q) try { const L = familiaNova(q); return comeca(nasce(Vida.nova(L), L, q.lacos), inicio); } catch (e){ console.warn("a família criada não abriu", e); } return comeca(Vida.nova(FAMILIA, CASAIS), inicio); }
-function mudaGente(id){ if (G.teste || G.morto || G.criando || emObra() || naRua() || G.vida.pede) return; if (G.vida.e.onde) return G.tela.aviso("casinha", "Pra mudar a família, voltem pra casa primeiro"); salva(); import("./criador.js?v=16").then(c => c.editaFamilia(G, manda, id || G.sel)).catch(e => { console.warn(e); G.criando = false; G.tela.aviso("raio", "O criador não abriu. Tente de novo"); }); }
+function mudaGente(id){ if (G.teste || G.morto || G.criando || emObra() || naRua() || G.vida.pede) return; if (G.vida.e.onde) return G.tela.aviso("casinha", "Pra mudar a família, voltem pra casa primeiro"); salva(); import("./criador.js?v=17").then(c => c.editaFamilia(G, manda, id || G.sel)).catch(e => { console.warn(e); G.criando = false; G.tela.aviso("raio", "O criador não abriu. Tente de novo"); }); }
+
+// jogando a dois, quem escolheu o seu personagem comanda só ele, e as crianças. Os outros adultos são de quem está do outro lado
+const meu = () => G.dois ? G.dois.meu : null, posso = id => { const m = meu(); if (!m || id === m) return true; const f = G.vida.ficha(id); return !f || f.idade !== "adulto"; };
+const naoPosso = id => { G.tela.aviso("dois", "Você cuida de " + G.vida.nome(meu()) + ". Pra comandar " + G.vida.nome(id) + ", mude em Jogar a dois"); return false; };
+const MEUS = new Set(["fazer", "ir", "cancelar", "roupa", "bilhetinho"]);
+function mudaMeu(){ if (posso(G.sel)) return; G.sel = meu(); guardado.grava("quem", G.sel); G.pintar = 1; G.suja = 5; }
+const bilhetes = () => ({ vida: G.vida, manda, ap: G.dois && G.dois.ap });
+function trocaRoupa(id, m){ if (G.teste || G.morto || G.criando || emObra() || naRua() || G.vida.pede) return; import("./criador.js?v=17").then(c => c.escolheRoupa(G, manda, id, m)).catch(e => { console.warn(e); G.criando = false; G.tela.aviso("raio", "O guarda-roupa não abriu. Tente de novo"); }); }
 
 async function abre(){
   let r; try { r = new WebGLRenderer({ canvas: cv, antialias: guardado.le("nivel") !== "leve", powerPreference: "high-performance", stencil: false }); } catch (e){ window.casinhaErro("Este aparelho não conseguiu ligar o 3D. Atualize o navegador ou confira se a aceleração de vídeo está ligada nas configurações dele."); return; }
@@ -71,7 +80,7 @@ async function abre(){
   G.tela = new Tela({ vida, manda, escolhe, desempenho: G.des, gira: d => { G.cam.gira(-d * Math.PI / 4); }, zoom: f => G.cam.zoom(f), paredes: () => { const o = ["auto", "baixas", "inteiras"]; casa.modo = G.modoParede = o[(o.indexOf(casa.modo) + 1) % 3]; guardado.grava("paredes", casa.modo); G.suja = 60; }, constroi, rua, agenda: q => abreAgenda({ vida, manda, foto }, q), dia: () => abreDia({ vida: G.vida, manda, foto }, G.sel), sonho: () => abreSonho({ vida, manda, foto }, G.sel), volta: () => manda({ t: "voltar" }), cima: () => G.obra.cima(), noite: () => { G.obra.noite = !G.obra.noite; G.luzT = 0; G.suja = 40; }, foto, dois: () => abreJanela(G), sala: () => G.dois, segue: () => segue(!G.cam.seguir), centro: () => centro(), testa, din: quem => abreCarteira({ vida, manda, foto, loja }, quem), familia: () => mudaGente(), recomeca: () => { try { const q = daVida(G.vida); guardado.grava("personagens-antes", JSON.stringify(q)); } catch (e){ console.warn(e); } guardado.grava("familia", null); guardado.grava("comeco", null); guardado.grava("personagens", null); G.semSalvar = true; location.reload(); }, fechou: () => { G.preso = null; } });
   const pw = guardado.le("paredes"); if (["auto", "baixas", "inteiras"].includes(pw)) casa.modo = pw; G.modoParede = casa.modo; $("tela").hidden = false; tamanho(true); addEventListener("resize", () => tamanho(true)); if (typeof ResizeObserver === "function") G.mede = new ResizeObserver(() => tamanho()); if (G.mede) G.mede.observe(document.querySelector(".familia"));
   centro(true); atualizaCasa(0, true); await respira(); retratos(); teclado(); addEventListener("pagehide", salva); document.addEventListener("visibilitychange", () => { if (document.hidden) salva(); G.ant = 0; G.des.pula(); }); cv.addEventListener("webglcontextlost", e => { e.preventDefault(); salva(); window.casinhaAbriu = false; $("abre").classList.remove("foi"); window.casinhaErro("O vídeo do aparelho deu uma travada. Recarregue a página pra voltar: a família está guardada."); G.morto = true; }); cv.addEventListener("webglcontextrestored", () => location.reload());
-  som.liga(G); window.casinhaAbriu = true; $("abre").classList.add("foi"); setTimeout(() => $("abre").remove(), 600); const viu = guardado.le("viu"); if (viu !== "2") G.tela.dica(matchMedia("(pointer: coarse)").matches, () => guardado.grava("viu", "2"), viu === "1"); setTimeout(adianta, 4000); if (G.dois) G.dois.comeca(G, { monta, salva, aviso: (ic, t) => G.tela.aviso(ic, t), emObra, saiObra: () => { if (emObra()) G.obra.sai(); }, pinta: () => G.tela.pintaDois() }); G.tela.pintaDois(); if (inicio === "terreno") constroi(); requestAnimationFrame(quadro);
+  som.liga(G); window.casinhaAbriu = true; $("abre").classList.add("foi"); setTimeout(() => $("abre").remove(), 600); const viu = guardado.le("viu"); if (viu !== "2") G.tela.dica(matchMedia("(pointer: coarse)").matches, () => guardado.grava("viu", "2"), viu === "1"); setTimeout(adianta, 4000); if (G.dois) G.dois.comeca(G, { monta, salva, aviso: (ic, t) => G.tela.aviso(ic, t), emObra, saiObra: () => { if (emObra()) G.obra.sai(); }, pinta: () => G.tela.pintaDois(), mudaMeu }); mudaMeu(); G.tela.pintaDois(); if (inicio === "terreno") constroi(); requestAnimationFrame(quadro);
 }
 
 // ---- a casa mudou (ou acabou de abrir): refaz tudo que sai da planta. na = Set de peças que estão na mão de quem constrói
@@ -97,7 +106,7 @@ function arrumaGente(){
     const f = v.ficha(id); if (!f || (b.etapa === fase(f) && b.rv === (f.rv || 0))) continue; const p = v.de.get(id), n = p ? p.s.roupa || 0 : 0, virou = b.etapa !== fase(f); b.etapa = fase(f); b.rv = f.rv || 0; b.ficha = Object.assign({}, f, { ap: veste(f, n) }); b.roupa = String(n); b.monta(b.ficha.ap); G.fotos.delete(id); if (M === G.bonecos){ if (G.nivel) sombraDe(b); if (virou) G.efeitos.festa(p || b.grupo.position); }
   }
   for (const p of v.gente) corpoDe(p.id); for (const [id, b] of G.bonecos) if (!v.de.has(id)){ G.cena.remove(b.grupo); G.bonecos.delete(id); G.guardados.set(id, b); }
-  if (!G.tela) return; if (G.tela.refaz()) retratos(); const L = v.daqui(); if (L.length && !L.some(p => p.id === G.sel)) G.sel = L[0].id; G.pintar = 1;
+  if (!G.tela) return; if (G.tela.refaz()) retratos(); const L = v.daqui(); if (L.length && !L.some(p => p.id === G.sel)) G.sel = (L.find(p => posso(p.id)) || L[0]).id; G.pintar = 1;
 }
 const emObra = () => !!G.obra && G.obra.on, naRua = () => !!G.bairro && G.bairro.on;
 // ---- a rua e as visitas. A planta de vocês fica em G.nossa enquanto a família está na casa dos outros
@@ -119,8 +128,8 @@ function aplicaNivel(n, e){
 }
 function centro(ja){ const tel = G.w <= 700 && G.h > G.w; if (ja){ G.cam.gaz = tel ? 1.12 : .62; G.cam.gel = tel ? .86 : .78; } const [a, b, c, d] = area(); G.cam.enquadra(tel ? [a + .2, b + .2, c - .2, d + .4] : [a - .6, b - .4, c + .8, d + .8], ja); }
 function segue(liga){ G.cam.seguir = liga ? () => G.vida.de.get(G.sel) : null; if (liga && G.cam.gd > 20) G.cam.gd = 15; }
-function escolhe(id, botao){ const p = G.vida.quem(id); if (!p || !p.nosso) return; if (p.longe){ G.sel = id; guardado.grava("quem", id); G.pintar = 1; return; } const igual = id === G.sel; G.sel = id; guardado.grava("quem", id); const v = G.cam.naTela(G.v3.set(p.x, p.y + .8, p.z)); if ((igual && botao) || v[0] < 30 || v[0] > G.w - 30 || v[1] < 60 || v[1] > G.h - G.cam.margem.b){ const s = G.cam.seguir; G.cam.gx = p.x; G.cam.gz = p.z; if (igual && botao) G.cam.gd = Math.min(G.cam.gd, 14); G.cam.seguir = s; } G.pintar = 1; G.suja = 5; }
-function manda(c){ if (G.dois && G.dois.dono && G.dois.ocupada(c)) return false; const k = G.vida.aplicar(c); G.pintar = 1; G.suja = 5; return k; }
+function escolhe(id, botao){ const p = G.vida.quem(id); if (!p || !p.nosso) return; if (!posso(id)) return naoPosso(id); if (p.longe){ G.sel = id; guardado.grava("quem", id); G.pintar = 1; return; } const igual = id === G.sel; G.sel = id; guardado.grava("quem", id); const v = G.cam.naTela(G.v3.set(p.x, p.y + .8, p.z)); if ((igual && botao) || v[0] < 30 || v[0] > G.w - 30 || v[1] < 60 || v[1] > G.h - G.cam.margem.b){ const s = G.cam.seguir; G.cam.gx = p.x; G.cam.gz = p.z; if (igual && botao) G.cam.gd = Math.min(G.cam.gd, 14); G.cam.seguir = s; } G.pintar = 1; G.suja = 5; }
+function manda(c){ if (MEUS.has(c.t) && c.p && !posso(c.p)) return naoPosso(c.p); if (G.dois && G.dois.dono && G.dois.ocupada(c)) return false; const k = G.vida.aplicar(c); G.pintar = 1; G.suja = 5; return k; }
 function salva(){ if (!G.vida || G.semSalvar || G.teste || (G.dois && !G.dois.dono)) return; const ob = emObra(), e = G.vida.e, vel = e.vel; if (ob){ e.vel = G.obra.vel; G.obra.salva(); } const t = G.vida.salva(); guardado.grava("familia", t); if (G.dois) G.dois.guarda(t); e.vel = vel; } // construindo, o relógio está parado só por enquanto
 
 // ---- quem está embaixo do dedo: gente, móvel ou chão
@@ -132,10 +141,10 @@ function pega(px, py, dedo){
   return tapado(ra, t, G.casa.cortes) ? null : r;
 }
 function toque(x, y, e){
-  if (G.teste) return; const T = G.tela, V = G.vida, a = pega(x, y, e.tipo !== "mouse"); if (!a) return T.fechaMenu(); if (V.de.has(G.sel) && V.de.get(G.sel).idade === "bebe"){ const q = V.nossos().filter(q => q.idade !== "bebe").sort((a, b) => (b.idade === "adulto") - (a.idade === "adulto") || a.dormindo - b.dormindo)[0]; if (q) escolhe(q.id); } const p = V.de.get(G.sel), faz = o => ({ nome: o.nome, ic: o.ic, pode: o.pode, motivo: o.motivo, certeza: o.certeza, sim: o.sim, fn: () => manda({ t: "fazer", p: p.id, a: o.a, m: o.m, com: o.com }) });
-  if (!p){ const w = V.onde(G.sel); return T.menu(V.nome(G.sel), [...(V.ficha(G.sel) && V.e.p[G.sel] ? irJunto({ id: G.sel, f: V.ficha(G.sel) }) : []), ...V.nossos().map(q => ({ nome: "Comandar " + q.nome, ic: "certo", fn: () => escolhe(q.id) }))], x, y, { so: 1, sub: w ? w.nome + ". " + w.volta : "", diz: V.vazia() ? "Todo mundo saiu. O tempo corre até alguém voltar." : "" }); }
+  if (G.teste) return; const T = G.tela, V = G.vida, a = pega(x, y, e.tipo !== "mouse"); if (!a) return T.fechaMenu(); if (V.de.has(G.sel) && V.de.get(G.sel).idade === "bebe"){ const q = V.nossos().filter(q => q.idade !== "bebe" && posso(q.id)).sort((a, b) => (b.idade === "adulto") - (a.idade === "adulto") || a.dormindo - b.dormindo)[0]; if (q) escolhe(q.id); } const p = V.de.get(G.sel), faz = o => ({ nome: o.nome, ic: o.ic, pode: o.pode, motivo: o.motivo, certeza: o.certeza, sim: o.sim, fn: () => (JUNTOS[o.a] || 0).janela ? escreveBilhete(bilhetes(), p.id, o.com) : o.a === "roupa" && !V.e.onde ? trocaRoupa(p.id, o.m) : manda({ t: "fazer", p: p.id, a: o.a, m: o.m, com: o.com }) });
+  if (!p){ const w = V.onde(G.sel); return T.menu(V.nome(G.sel), [...(V.ficha(G.sel) && V.e.p[G.sel] ? irJunto({ id: G.sel, f: V.ficha(G.sel) }) : []), ...V.nossos().filter(q => posso(q.id)).map(q => ({ nome: "Comandar " + q.nome, ic: "certo", fn: () => escolhe(q.id) }))], x, y, { so: 1, sub: w ? w.nome + ". " + w.volta : "", diz: V.vazia() ? "Todo mundo saiu. O tempo corre até alguém voltar." : "" }); }
   if (a.chao){ const vai = () => manda({ t: "ir", p: p.id, x: a.chao[0], z: a.chao[1] }); if (e.botao === 2) return vai(); G.preso = null; const V2 = pertoDe(V, a.chao[0], a.chao[1]) ? V.opcoes(p.id, { eu: 1 }).filter(o => o.a === "varrer").map(faz) : []; return T.menu("Chão", [...V2, { nome: p.nome + " vem pra cá", ic: "pes", fn: vai }], x, y); }
-  if (a.pessoa){ const q = V.de.get(a.pessoa); if (q === p) return T.menu(p.nome, [...noTurno(p).map(faz), ...sonhar(p), diaDe(p), ...trabalho(p), ...irJunto(p), lembrar(p), daFamilia(p.id), { nome: "Mudar a aparência", ic: "espelho", fn: () => mudaGente(p.id) }, ...V.opcoes(p.id, { eu: 1 }).map(faz)], x, y, { sub: dizTurno(p) || dizIdade(V, p.id) }); const ops = V.opcoes(p.id, { pessoa: q.id }); return T.menu(q.nome, q.idade === "bebe" ? q.nosso ? [daFamilia(q.id), { nome: "Mudar a aparência", ic: "espelho", fn: () => mudaGente(q.id) }] : [] : q.nosso ? [{ nome: "Comandar " + q.nome, ic: "certo", fn: () => escolhe(q.id) }, daFamilia(q.id)] : V.conhece(p, q) && !q.f.servico && !q.f.lugar ? [lembrar(q), daFamilia(q.id)] : [], x, y, Object.assign(quemE(p, q), { abas: ABAS.map(([id, nome]) => [id, nome, ops.filter(o => o.cat === id).map(faz)]).filter(a => a[2].length) })); }
+  if (a.pessoa){ const q = V.de.get(a.pessoa); if (q === p) return T.menu(p.nome, [...noTurno(p).map(faz), ...sonhar(p), diaDe(p), ...trabalho(p), ...irJunto(p), lembrar(p), daFamilia(p.id), ...(temBilhete(V, p.id) ? [{ nome: "Bilhetes guardados", ic: "carta", fn: () => abreBilhetes(bilhetes(), p.id) }] : []), { nome: "Mudar a aparência", ic: "espelho", fn: () => mudaGente(p.id) }, ...V.opcoes(p.id, { eu: 1 }).map(faz)], x, y, { sub: dizTurno(p) || dizIdade(V, p.id) }); const ops = V.opcoes(p.id, { pessoa: q.id }); return T.menu(q.nome, q.idade === "bebe" ? q.nosso ? [daFamilia(q.id), { nome: "Mudar a aparência", ic: "espelho", fn: () => mudaGente(q.id) }] : [] : q.nosso ? [...(posso(q.id) ? [{ nome: "Comandar " + q.nome, ic: "certo", fn: () => escolhe(q.id) }] : []), daFamilia(q.id)] : V.conhece(p, q) && !q.f.servico && !q.f.lugar ? [lembrar(q), daFamilia(q.id)] : [], x, y, Object.assign(quemE(p, q), { abas: ABAS.map(([id, nome]) => [id, nome, ops.filter(o => o.cat === id).map(faz)]).filter(a => a[2].length) })); }
   const m = V.mv.get(a.movel), ops = V.opcoes(p.id, { movel: m.id }); G.preso = m.n; T.menu(nomeDe(m), ops.map(faz), x, y, { sub: { quebrado: "Precisa de conserto", queimado: "Queimou", fogo: "Pegando fogo!", semluz: "Sem luz: tem conta atrasada" }[em(V, m.id)] || "" });
 }
 const sonhar = p => sonha(G.vida, p.id) ? [{ nome: sonhoDe(G.vida, p.id) ? "Ver o sonho de vida" : "Escolher um sonho", ic: "estrela", fn: () => abreSonho({ vida: G.vida, manda, foto }, p.id) }] : [];
@@ -156,7 +165,7 @@ function quemE(p, q){
   const sabe = !q.nosso && V.rua ? V.rua.sabe(q.id).map(t => jeito(q.f, t)) : []; return { sub: conhece ? laco : "Ainda não se conhecem", idade: q.f.servico ? "" : dizIdade(V, q.id), diz: sabe.length ? sabe.join(", ").replace(/, ([^,]*)$/, " e $1").toLowerCase().replace(/^./, c => c.toUpperCase()) : "", laco: conhece ? L : null, lembra: conhece ? sobre(V, q.id, p.id) : "", ferida: guarda(V, q.id, p.id) };
 }
 function teclado(){
-  addEventListener("keydown", e => { const T = e.target; if ($("ajustes").open || $("junto").open || $("trabalho").open || G.criando || G.teste || (T.closest && T.closest("input, textarea"))) return; if (naRua()) return G.bairro.tecla(e); const ob = emObra(); if (ob && G.obra.tecla(e)) return; if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), emBotao = T.closest && T.closest("button"), c = G.cam; if (k === "m") return G.tela.mudaSom(); if (k === "b") return ob ? G.obra.sai() : constroi(); if (ob && " 0123fnr".includes(k)) return; if (k === "r") return rua(); if (k === " " && !emBotao){ e.preventDefault(); manda({ t: "vel", v: G.vida.e.vel ? 0 : G.velAnt || 1 }); } else if (k === "1" || k === "2" || k === "3") manda({ t: "vel", v: +k }); else if (k === "0") manda({ t: "vel", v: 0 }); else if (k === "q") c.gira(-.4); else if (k === "e") c.gira(.4); else if (k === "+" || k === "=") c.zoom(.85); else if (k === "-") c.zoom(1.18); else if (k === "f") segue(!c.seguir); else if (k === "n"){ const g = G.vida.daqui(), i = g.findIndex(p => p.id === G.sel); escolhe(g[(i + 1) % g.length].id); } else if (!emBotao && ["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)){ e.preventDefault(); c.arrasta(k === "arrowleft" ? 60 : k === "arrowright" ? -60 : 0, k === "arrowup" ? 60 : k === "arrowdown" ? -60 : 0); } });
+  addEventListener("keydown", e => { const T = e.target; if ($("ajustes").open || $("junto").open || $("trabalho").open || G.criando || G.teste || (T.closest && T.closest("input, textarea"))) return; if (naRua()) return G.bairro.tecla(e); const ob = emObra(); if (ob && G.obra.tecla(e)) return; if (e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toLowerCase(), emBotao = T.closest && T.closest("button"), c = G.cam; if (k === "m") return G.tela.mudaSom(); if (k === "b") return ob ? G.obra.sai() : constroi(); if (ob && " 0123fnr".includes(k)) return; if (k === "r") return rua(); if (k === " " && !emBotao){ e.preventDefault(); manda({ t: "vel", v: G.vida.e.vel ? 0 : G.velAnt || 1 }); } else if (k === "1" || k === "2" || k === "3") manda({ t: "vel", v: +k }); else if (k === "0") manda({ t: "vel", v: 0 }); else if (k === "q") c.gira(-.4); else if (k === "e") c.gira(.4); else if (k === "+" || k === "=") c.zoom(.85); else if (k === "-") c.zoom(1.18); else if (k === "f") segue(!c.seguir); else if (k === "n"){ const g = G.vida.daqui().filter(p => posso(p.id)), i = g.findIndex(p => p.id === G.sel); escolhe(g[(i + 1) % g.length].id); } else if (!emBotao && ["arrowup", "arrowdown", "arrowleft", "arrowright"].includes(k)){ e.preventDefault(); c.arrasta(k === "arrowleft" ? 60 : k === "arrowright" ? -60 : 0, k === "arrowup" ? 60 : k === "arrowdown" ? -60 : 0); } });
 }
 
 // O three só recalcula o esqueleto uma vez por número de quadro, e a sombra do desenho anterior já gastou o número atual: sem somar 1 aqui, a pessoa sai na pose (e no lugar) de antes.

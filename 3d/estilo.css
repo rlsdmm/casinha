@@ -379,3 +379,10 @@ body.obra #festa, body.rua #festa { display: none; }
 .horas .linha { align-items: center; } .horas .linha + .linha { margin-top: 4px; } .horas .linha > span { width: 62px; font-size: 14px; color: var(--tinta2); } #trabalho .horas button { min-width: 50px; padding: 0 10px; margin: 0; } #trabalho button:disabled { opacity: .45; cursor: default; }
 @media (max-width: 560px) { .tiposfesta { grid-template-columns: 1fr; } .festa ul { grid-template-columns: auto; } .horas .linha > span { width: 100%; } }
 @media (max-height: 500px) { .festa ul { display: none; } }
+/* bilhetinhos: papel de carta de verdade, com a letra de quem escreveu ocupando o lugar principal */
+#trabalho .bilhetinho textarea { display: block; width: 100%; padding: 12px 14px; border: 2px solid var(--beira); border-radius: 12px; background: #fff; color: var(--tinta); font: inherit; font-size: 17px; line-height: 1.4; resize: none; user-select: text; -webkit-user-select: text; } #trabalho .bilhetinho .linha { margin-top: 12px; align-items: center; } #trabalho .bilhetinho small { font-size: 14px; color: var(--tinta2); }
+.bilhetes { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; } .bilhetes li { padding: 14px 16px 12px; background: #fff; border-radius: 4px 14px 14px 14px; box-shadow: 0 2px 0 var(--beira); } #trabalho .bilhetes p { margin: 0 0 6px; font-size: 17px; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; } .bilhetes small { font-size: 14px; color: var(--tinta2); }
+.campainha.achado p { font-size: 15px; font-weight: 500; } .campainha.achado p q { display: block; margin-top: 4px; quotes: none; font-size: 17px; font-weight: 600; white-space: pre-line; overflow-wrap: anywhere; } .retrato.naomeu:not([aria-pressed=true]) { opacity: .72; }
+#junto .atvs + p { margin: 10px 0 0; font-size: 14px; color: var(--tinta2); }
+#menu:has(.abas button:nth-child(4)) { width: 296px; max-width: calc(100vw - 16px); }
+#menu .abas:has(button:nth-child(4)) { grid-auto-columns: auto; justify-content: space-between; gap: 0; padding: 0 6px; } #menu .abas:has(button:nth-child(4)) button { padding: 0 6px; font-size: 13px; letter-spacing: -.01em; }

@@ -1,5 +1,5 @@
 // Casinha 3D · as janelas de jogar a dois: chamar alguém, entrar pelo convite, ver quem está aqui e voltar pra casa de antes.
-import { I } from "./icones.js?v=16";
+import { I } from "./icones.js?v=17";
 
 const novo = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const botao = (cls, txt, fn) => { const b = novo("button", cls, txt); b.type = "button"; b.addEventListener("click", fn); return b; };
@@ -28,5 +28,9 @@ export function janelaSemSala(erro){
 export function janelaSala({ dois, link, sai }){
   const c = janela("Jogar a dois", true), L = dois.outros(), st = novo("p", "", L.length ? L.map(o => o.nome).join(" e ") + (L.length > 1 ? " estão" : " está") + " na casa com você." : "Só você está aqui agora. Se a outra pessoa sair, o jogo continua com quem ficou."); c.append(st);
   const s = novo("section"); s.append(novo("h3", "", "Link da casa"), novo("p", "", "Mande pra quem vai jogar com você. O mesmo link serve sempre, então vale guardar.")); const i = novo("input", "link"); i.readOnly = true; i.value = link; i.setAttribute("aria-label", "Link da casa"); i.addEventListener("focus", () => i.select()); const l = novo("div", "linha"), b = botao("cheio", "Copiar link", async () => { let ok = false; try { await navigator.clipboard.writeText(link); ok = true; } catch (e){ i.select(); try { ok = document.execCommand("copy"); } catch (x){} } b.textContent = ok ? "Copiado" : "Segure no link pra copiar"; setTimeout(() => { b.textContent = "Copiar link"; }, 2200); }); l.append(b); if (navigator.share) l.append(botao("leve", "Enviar", () => { navigator.share({ title: "Casinha 3D", text: "Vem cuidar da casinha comigo", url: link }).catch(() => {}); })); s.append(i, l); D().append(s);
+  const V = dois.G.vida, F = V.e.fam.map(id => V.ficha(id)).filter(q => q && q.idade === "adulto"); if (F.length > 1){
+    const m = novo("section"), g = novo("div", "atvs"), dz = novo("p"), pinta = () => { const eu = dois.meu, q = L.find(o => o.meu && F.some(f => f.id === o.meu)); for (const b of g.children) b.setAttribute("aria-pressed", (b.dataset.p || null) === eu); dz.textContent = (eu ? "Neste aparelho, você comanda só " + V.nome(eu) + " e as crianças. " : "Você comanda a família inteira. ") + (q ? q.nome + " cuida de " + V.nome(q.meu) + ". " : "") + "Quando um chamar o personagem do outro pra dançar, namorar ou fazer algo junto, aparece um convite na tela de quem cuida dele."; }; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Seu personagem");
+    for (const [id, n] of [[null, "Todo mundo"], ...F.map(f => [f.id, f.nome])]){ const b = botao("", n, () => { dois.escolheMeu(id); pinta(); }); if (id) b.dataset.p = id; g.append(b); } pinta(); m.append(novo("h3", "", "Seu personagem"), g, dz); D().append(m);
+  }
   const f = novo("section"), re = () => { f.textContent = ""; f.append(botao("leve", "Voltar pra casa de antes", () => { f.textContent = ""; const n = novo("div", "linha"); n.append(botao("cheio", "Voltar pra casa de antes", sai), botao("leve", "Ficar aqui", re)); f.append(novo("p", "", "Você volta pra casa que tinha neste aparelho. A casa de vocês dois continua guardada, e o link abre ela de novo."), n); })); }; re(); D().append(f);
 }

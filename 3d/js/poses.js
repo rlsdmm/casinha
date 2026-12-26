@@ -1,7 +1,7 @@
 // Casinha 3D · as poses. Cada uma escreve em T os ângulos (radianos) que o corpo deve perseguir; nada aqui é gravado, tudo é conta.
 // base (pé, andando, sentado, chão, deitado, balanço) cuida das pernas e do tronco; o gesto cuida dos braços, da cabeça e da cara.
 // Sinais: perna e braço pra frente = x negativo; joelho dobra com x positivo; abrir o braço esquerdo (lado +x) = z positivo, o direito = z negativo.
-import { clamp, mist, suave, difAng } from "./base.js?v=16";
+import { clamp, mist, suave, difAng } from "./base.js?v=17";
 
 const NOMES = "x y z rx ry rz trx try trz cax cay caz bEx bEy bEz aEx aEy aEz bDx bDy bDz aDx aDy aDz cEx cEy cEz kE cDx cDy cDz kD pE pD boca sorriso olho sob triste olhoG".split(" ");
 export const C = Object.fromEntries(NOMES.map((n, i) => [n, i])); export const N_CANAIS = NOMES.length;
@@ -41,6 +41,14 @@ const BASES = {
   },
   deita(T, t, e){
     const E = e.E, r = sin(t * 1.05); T[RX] = -PI / 2; T[Y] = (e.h || .5) + E.prof[1] * .92 - E.quadril - (e.coberto ? .055 : 0); T[Z] = (e.trav || 0) + (E.cab - E.quadril); T[TX] = .03 + r * .018; T[HX] = .16; T[bEx] = -.12; T[bEz] = .16; T[aEx] = -.35; T[bDx] = -.42; T[aDx] = -1.62; T[aDz] = .42; T[bDz] = -.12; T[cEz] = .07; T[cDz] = -.05; T[kE] = .1; T[pE] = T[pD] = e.coberto ? .75 : .35;
+  },
+  // sentado na cama, encostado na cabeceira, pernas esticadas debaixo da bandeja
+  nacama(T, t, e){ const E = e.E; T[Y] = (e.h || .5) + E.prof[0] * .8 - E.quadril; T[Z] = (e.trav || 0) + .34; T[TX] = -.16; T[HX] = .16; T[cEx] = T[cDx] = -1.5; T[cEz] = .1; T[cDz] = -.1; T[kE] = T[kD] = .06; T[pE] = T[pD] = .1; T[bEx] = T[bDx] = -.5; T[aEx] = T[aDx] = -.9; },
+  // de conchinha: os dois de lado, virados pro mesmo rumo; o de trás passa o braço por cima
+  concha(T, t, e){
+    const E = e.E, C = e.concha, d = C.rumo, r = sin(t * 1.05), m = C.maior; T[RX] = 0; T[RY] = d * PI / 2; T[RZ] = -d * PI / 2; T[Y] = (e.h || .5) + E.larg[4] * .98 - E.quadril; T[Z] = (e.trav || 0) + (E.cab - E.quadril) + (m ? 0 : .06); T[TX] = .1 + r * .016; T[HX] = m ? .1 : .24;
+    const [cx, cz, ax, az] = d > 0 ? [bDx, bDz, aDx, aDz] : [bEx, bEz, aEx, aEz], [ux, uz, vx] = d > 0 ? [bEx, bEz, aEx] : [bDx, bDz, aDx], s = d > 0 ? -1 : 1; // c = o braço de cima, u = o de baixo
+    T[cx] = m ? -1.28 : -.75; T[cz] = s * (m ? .2 : .02); T[ax] = m ? -.42 + r * .02 : -1.5; T[az] = -s * (m ? .25 : .3); T[ux] = m ? -1.5 : -1; T[uz] = 0; T[vx] = m ? -1.9 : -1.9; T[cEx] = d > 0 ? -.3 : -.42; T[cDx] = d > 0 ? -.42 : -.3; T[kE] = T[kD] = .6; T[pE] = T[pD] = .75; T[sorriso] = 1;
   },
   // ---- bebê
   engatinha(T, t, e){ const f = e.fase * 1.5, s = sin(f), E = e.E; T[RX] = 1.32; T[Y] = .125 - E.quadril; T[Z] = -.09; T[cEx] = -1.35 + .42 * s; T[cDx] = -1.35 - .42 * s; T[kE] = 1.5; T[kD] = 1.5; T[cEz] = .12; T[cDz] = -.12; T[pE] = T[pD] = .7; T[bEx] = -1.35 - .42 * s; T[bDx] = -1.35 + .42 * s; T[aEx] = T[aDx] = -.08; T[bEz] = .12; T[bDz] = -.12; T[HX] = -1; T[RZ] = .07 * s; T[sorriso] = .9; },
@@ -148,6 +156,8 @@ const G = {
   },
   // consertando agachado: uma mão segura, a outra gira a chave
   conserta(T, t, e){ const s = sin(t * 6.5), q = e.E.quadril / .82; T[Y] += -.2 * q; T[cEx] = T[cDx] = -1.0; T[kE] = T[kD] = 1.75; T[pE] = T[pD] = -.6; T[TX] += .4; T[bDx] = -1.0 + .1 * s; T[aDx] = -.55 + .26 * s; T[aDz] = .3 * s; T[bEx] = -.95; T[aEx] = -.6; T[aEz] = -.2; T[HX] += .16; T[HZ] = .1 * sin(t * .9); T[sob] = -.35; T[sorriso] = .1; },
+  // girando o palito dentro da máquina de algodão doce
+  enrola(T, t){ const s = sin(t * 3.4), c = cos(t * 3.4); T[bDx] = -1.05 + .12 * s; T[aDx] = -.62 + .1 * c; T[bDz] = -.02 + .12 * c; T[aDz] = .14; T[bEx] = -.5; T[aEx] = -1.1; T[aEz] = -.3; T[TX] += .14; T[HX] += .2; T[HZ] = .06 * s; T[sorriso] = 1; T[sob] = .5; },
   // extintor nas duas mãos, varrendo de um lado pro outro
   apaga(T, t){ const s = sin(t * 2); T[TY] = .24 * s; T[TX] += .1; T[bDx] = -.62; T[aDx] = -.78; T[bDz] = .04; T[aDz] = .2; T[bEx] = -.95; T[aEx] = -.62; T[bEz] = -.02; T[aEz] = -.62; T[cEx] = -.3; T[kE] = .3; T[cDx] = .16; T[kD] = .2; T[HX] += .04; T[sob] = -.8; T[sorriso] = -.3; T[boca] = .25 * lombo(t, 3); },
   varre(T, t){ G.esfrega(T, t * .8); }, ginastica(T, t){ const m = Math.pow(sin(t * 2.5), 2); T[bEz] = .15 + 2.5 * m; T[bDz] = -.15 - 2.5 * m; T[aEx] = T[aDx] = -.15; T[Y] += .05 * abs(sin(t * 5)); T[kE] = T[kD] = .22 * (1 - abs(sin(t * 5))); T[cEx] = T[cDx] = -.11 * (1 - abs(sin(t * 5))); T[sorriso] = .5; },
@@ -162,7 +172,8 @@ export function posar(T, e){
   if (e.curva && (e.pose === "pe" || e.pose === "anda")){ T[TX] += .13 * e.curva; T[HX] -= .1 * e.curva; T[bEx] -= .07 * e.curva; T[bDx] -= .07 * e.curva; T[kE] += .1 * e.curva; T[kD] += .1 * e.curva; T[cEx] -= .06 * e.curva; T[cDx] -= .06 * e.curva; T[Y] -= .012 * e.curva; } // idoso: costas um pouco curvadas e joelho que não estica todo
   if (e.fala){ T[boca] = Math.max(T[boca] * .3, fala(t)); T[HZ] += .05 * sin(t * 3.1); T[sob] = .4 * max(0, sin(t * 2)); }
   if (e.humor != null && !g){ T[sorriso] = clamp((e.humor - .34) / .32, -.8, 1); if (e.humor < .3){ T[triste] = .7; T[HX] += .12; } }
+  if (e.empurra && !g){ T[bEx] = T[bDx] = -.78; T[aEx] = T[aDx] = -.72; T[bEz] = .06; T[bDz] = -.06; T[TX] += .06; return; }
   if (e.leva && !g){ G.leva(T, t); return; }
-  if (e.item && !g){ const q = e.item; if (q.startsWith("violao")){ G.violao(T, 0, e); T[boca] = 0; T[HY] = T[HZ] = 0; T[HX] = 0; return; } if (/prato|sanduba|fatia|pipoca/.test(q)){ T[bEx] = -.35; T[aEx] = -1.25; T[aEz] = -.2; } if (/regador|caneca|copo/.test(q)){ T[bDx] = -.2; T[aDx] = q.includes("regador") ? -.5 : -1.2; } if (/livro/.test(q)){ T[bEx] = -.2; T[aEx] = -1.0; } if (q === "flores"){ T[bDx] = -.45; T[aDx] = -1.35; T[aDz] = .2; } if (q === "bolo"){ T[bEx] = T[bDx] = -.42; T[aEx] = T[aDx] = -1.12; T[aEz] = -.3; T[aDz] = .3; } }
+  if (e.item && !g){ const q = e.item; if (q.startsWith("violao")){ G.violao(T, 0, e); T[boca] = 0; T[HY] = T[HZ] = 0; T[HX] = 0; return; } if (/prato|sanduba|fatia|pipoca/.test(q)){ T[bEx] = -.35; T[aEx] = -1.25; T[aEz] = -.2; } if (/regador|caneca|copo/.test(q)){ T[bDx] = -.2; T[aDx] = q.includes("regador") ? -.5 : -1.2; } if (/livro/.test(q)){ T[bEx] = -.2; T[aEx] = -1.0; } if (q === "flores"){ T[bDx] = -.45; T[aDx] = -1.35; T[aDz] = .2; } if (q === "bolo" || q === "bandeja"){ T[bEx] = T[bDx] = -.42; T[aEx] = T[aDx] = -1.12; T[aEz] = -.3; T[aDz] = .3; } }
 }
 export const GESTOS = Object.keys(G);

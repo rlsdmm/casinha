@@ -1,14 +1,14 @@
 // Casinha 3D · o criador de personagens: tela cheia, com a pessoa num palquinho e as escolhas ao lado. Só tela: as regras moram em fichas.js.
 //  · criaFamilia() = família nova, do zero (devolve { L, lacos } ou nada, se voltou) · editaFamilia(G, manda, id) = muda quem já mora na casa ou traz gente nova
-import { pequeno } from "./fases.js?v=16";
-import { I } from "./icones.js?v=16";
-import { novo, botao } from "./carteira.js?v=16";
-import { Palco } from "./palco.js?v=16";
-import { jeito, CABEM } from "./rua.js?v=16";
-import { SO_ADULTO } from "./vizinhos.js?v=16";
-import { som } from "./som.js?v=16";
-import { guardado } from "./base.js?v=16";
-import * as F from "./fichas.js?v=16";
+import { pequeno } from "./fases.js?v=17";
+import { I } from "./icones.js?v=17";
+import { novo, botao } from "./carteira.js?v=17";
+import { Palco } from "./palco.js?v=17";
+import { jeito, CABEM } from "./rua.js?v=17";
+import { SO_ADULTO } from "./vizinhos.js?v=17";
+import { som } from "./som.js?v=17";
+import { guardado } from "./base.js?v=17";
+import * as F from "./fichas.js?v=17";
 
 const ABAS = [["quem", "Quem é", "balao", "corpo"], ["corpo", "Corpo", "mao", "corpo"], ["rosto", "Rosto", "piscada", "rosto"], ["cabelo", "Cabelo", "espelho", "rosto"], ["roupa", "Roupas", "camiseta", "corpo"], ["familia", "Família", "dois", "corpo"]];
 let S = null; const D = () => document.getElementById("criador"), liga = (e, k, v) => e.setAttribute(k, v), ao = (f, o, a) => f.g === "a" ? a : o;
@@ -19,14 +19,18 @@ export async function editaFamilia(G, manda, id){
   const v = G.vida, q = F.daVida(v), antes = new Map(q.L.map(f => [f.id, JSON.stringify(f)])); G.criando = true; let r; try { r = await abre({ L: q.L, lacos: q.lacos, sel: id, casa: new Set(antes.keys()) }); } finally { G.criando = false; G.ant = 0; G.suja = 60; } if (!r) return;
   for (const f of r.L) if (antes.has(f.id) && JSON.stringify(f) !== antes.get(f.id)) manda({ t: "ficha", p: f.id, f }); for (const f of r.L) if (!antes.has(f.id)) manda({ t: "chega", f, l: r.lacos.filter(l => l.includes(f.id)) });
 }
+// no guarda-roupa: a mesma janela, só com as roupas. Quem veste é o boneco, quando chega lá
+export async function escolheRoupa(G, manda, id, m){
+  const v = G.vida, p = v.de.get(id), f = v.ficha(id); if (!p || !f) return; G.criando = true; let r; try { r = await abre({ L: copia([f]), lacos: [], sel: id, casa: new Set([id]), so: 1, look: p.s.roupa || 0 }); } finally { G.criando = false; G.ant = 0; G.suja = 60; } if (r) manda({ t: "roupa", p: id, m, n: r.look, f: { ap: r.L[0].ap, roupas: r.L[0].roupas } });
+}
 function abre(o){
   return new Promise(ok => {
     const d = D(); d.textContent = ""; S = Object.assign({ aba: "quem", look: 0, casa: null, pinta: [] }, o); if (!S.L.some(f => f.id === S.sel)) S.sel = S.L[0].id; const ini = JSON.stringify([S.L, S.lacos]);
-    const esq = novo("div", "cPalco"), cv = novo("canvas"), gente = novo("div", "cGente"), dir = novo("div", "cLado"), h = novo("header"), t = novo("h2", "", o.nova ? "Criar a família" : "Mudar a família"), abas = novo("nav", "cAbas"), P = novo("div", "cPainel"), pe = novo("footer"), av = novo("p", "cAviso"), x = botao("fecha", "", () => sai(null)); t.id = "tcriador"; x.innerHTML = I(o.nova ? "volta" : "fecha"); liga(x, "aria-label", o.nova ? "Voltar" : "Fechar sem guardar"); av.setAttribute("role", "status"); liga(cv, "aria-label", "A pessoa que está sendo criada. Arraste pra girar"); cv.setAttribute("role", "img");
-    if (o.nova) h.append(x, t); else h.append(t, x); h.classList.toggle("comvolta", !!o.nova); const certo = botao("cheio", o.nova ? "Escolher a casa" : "Guardar", () => { const e = falta(); if (e){ av.textContent = e; som.toque("nao"); return; } sai({ L: S.L, lacos: F.arrumaLacos(S.L, S.lacos) }); }); pe.append(av, certo); dir.append(h, abas, P, pe); esq.append(cv, gente); d.append(esq, dir);
+    const esq = novo("div", "cPalco"), cv = novo("canvas"), gente = novo("div", "cGente"), dir = novo("div", "cLado"), h = novo("header"), t = novo("h2", "", o.so ? "Trocar de roupa" : o.nova ? "Criar a família" : "Mudar a família"), abas = novo("nav", "cAbas"), P = novo("div", "cPainel"), pe = novo("footer"), av = novo("p", "cAviso"), x = botao("fecha", "", () => sai(null)); t.id = "tcriador"; x.innerHTML = I(o.nova ? "volta" : "fecha"); liga(x, "aria-label", o.nova ? "Voltar" : "Fechar sem guardar"); av.setAttribute("role", "status"); liga(cv, "aria-label", "A pessoa que está sendo criada. Arraste pra girar"); cv.setAttribute("role", "img");
+    if (o.nova) h.append(x, t); else h.append(t, x); h.classList.toggle("comvolta", !!o.nova); const certo = botao("cheio", o.so ? "Vestir" : o.nova ? "Escolher a casa" : "Guardar", () => { const e = !o.so && falta(); if (e){ av.textContent = e; som.toque("nao"); return; } sai({ L: S.L, lacos: F.arrumaLacos(S.L, S.lacos), look: S.look }); }); pe.append(av, certo); dir.append(h, abas, P, pe); esq.append(cv, gente); d.append(esq, dir);
     S.ui = { gente, abas, P, av }; try { d.showModal(); } catch (e){ d.setAttribute("open", ""); } d.tabIndex = -1; d.focus(); S.palco = new Palco(cv, guardado.le("qualidade") === "leve" || guardado.le("nivel") === "leve"); S.palco.faz("aceno"); let pergunta = false;
     const sai = r => { if (!r && !pergunta && JSON.stringify([S.L, S.lacos]) !== ini && (S.casa || S.L.length > 1)){ pergunta = true; av.textContent = "As mudanças se perdem. Toque de novo pra sair."; setTimeout(() => { pergunta = false; }, 5000); return; } S.palco.fecha(); d.oncancel = null; d.close(); d.textContent = ""; S = null; ok(r); }; d.oncancel = e => { e.preventDefault(); sai(null); };
-    for (const [id, nome, ic] of ABAS){ const b = botao("", "", () => vai(id)); b.innerHTML = I(ic); b.append(novo("span", "", nome)); b.dataset.a = id; abas.append(b); } vai("quem");
+    for (const [id, nome, ic] of ABAS){ const b = botao("", "", () => vai(id)); b.innerHTML = I(ic); b.append(novo("span", "", nome)); b.dataset.a = id; abas.append(b); } abas.hidden = gente.hidden = !!o.so; vai(o.so ? "roupa" : "quem");
   });
 }
 function falta(){ if (!S.L.some(f => f.idade === "adulto")) return "Precisa de pelo menos um adulto na casa."; const ruim = S.L.find(f => !f.nome || f.nome === "Sem nome"); if (ruim){ escolhe(ruim.id); vai("quem"); return "Falta um nome."; } const n = S.L.map(f => f.nome.toLowerCase()), i = n.findIndex((x, i) => n.indexOf(x) !== i); return i > 0 ? "Tem duas pessoas com o nome " + S.L[i].nome + "." : ""; }
@@ -37,7 +41,7 @@ function cena(){ const p = S.palco; p.olha(ABAS.find(a => a[0] === S.aba)[3]); p
 function escolhe(id){ S.sel = id; S.look = 0; S.ui.av.textContent = ""; cena(); painel(); }
 function lista(){
   const g = S.ui.gente, rolou = g.scrollLeft; g.textContent = ""; for (const f of S.L){ const b = botao("cPessoa", "", () => escolhe(f.id)), cv = novo("canvas"), p = novo("span", "porta"); p.append(cv); b.append(p, novo("b", "", f.nome || "Sem nome")); liga(b, "aria-pressed", f.id === S.sel); g.append(b); S.palco.amostra(cv, veste(f, 0), "cara"); }
-  if (S.L.length < CABEM){ const b = botao("cPessoa mais", "", () => { S.ui.av.textContent = ""; const so = !S.L.some(f => f.idade === "adulto") || S.L.length < 2; nasce(so ? "adulto" : "crianca"); }), p = novo("span", "porta"); p.innerHTML = I("mais"); b.append(p, novo("b", "", "Mais alguém")); g.append(b); }
+  if (S.L.length < CABEM && !S.so){ const b = botao("cPessoa mais", "", () => { S.ui.av.textContent = ""; const so = !S.L.some(f => f.idade === "adulto") || S.L.length < 2; nasce(so ? "adulto" : "crianca"); }), p = novo("span", "porta"); p.innerHTML = I("mais"); b.append(p, novo("b", "", "Mais alguém")); g.append(b); }
   g.scrollLeft = rolou; const s = g.querySelector("[aria-pressed=true]"); if (s && (s.offsetLeft < g.scrollLeft || s.offsetLeft + s.offsetWidth > g.scrollLeft + g.clientWidth)) g.scrollLeft = s.offsetLeft - (g.clientWidth - s.offsetWidth) / 2;
 }
 function nasce(idade){
@@ -69,6 +73,7 @@ const PAINEL = {
     bloco("Tratar por", segmento("Tratar por", [["a", "Ela"], ["o", "Ele"]], () => eu().g, v => { eu().g = v; painel(); }));
     const T = F.jeitosDe(f.idade), g = novo("div", "cJeitos"), diz = novo("p", "miudo"), max = Math.max(F.MAX_JEITOS, fixo ? f.tracos.length : 0), conta = n => n >= max ? "Pra trocar, tire um dos escolhidos." : `Escolha até ${max}.`; diz.textContent = conta(f.tracos.length);
     for (const t of T){ const b = botao("", jeito(f, t), () => { const q = eu(), tem = q.tracos.includes(t); if (tem) q.tracos = q.tracos.filter(x => x !== t); else if (q.tracos.length >= max){ diz.textContent = "Já são " + max + ". Tire um pra pôr esse."; return som.toque("nao"); } else if (!F.combinam(q.tracos, t)){ diz.textContent = jeito(q, t) + " não combina com o que já foi escolhido."; return som.toque("nao"); } else q.tracos = [...q.tracos, t]; diz.textContent = tem ? conta(q.tracos.length) : jeito(q, t) + ". " + F.DIZ[t]; som.toque("clique"); p(); }); b.dataset.t = t; b.title = F.DIZ[t]; g.append(b); } const p = () => { for (const b of g.children) liga(b, "aria-pressed", eu().tracos.includes(b.dataset.t)); }; p(); diz.setAttribute("role", "status"); bloco("Jeito de ser", diz, g);
+    if (f.idade !== "bebe"){ const g = novo("div", "cJeitos"), dz = novo("p", "miudo", "Quem ganha o seu fica bem mais feliz. Escolha até 2."), p = () => { for (const b of g.children) liga(b, "aria-pressed", (eu().doces || []).includes(b.dataset.d)); }; for (const d in F.DOCES){ const b = botao("", F.DOCES[d], () => { const q = eu(), L = q.doces || [], tem = L.includes(d); if (!tem && L.length >= 2){ dz.textContent = "Já são 2. Tire um pra pôr esse."; return som.toque("nao"); } const n = tem ? L.filter(x => x !== d) : [...L.filter(x => !(d === "arroz" && x === "canela" || d === "canela" && x === "arroz")), d]; if (n.length) q.doces = n; else delete q.doces; som.toque("clique"); p(); }); b.dataset.d = d; g.append(b); } p(); bloco("Doce preferido", dz, g); }
     const v = segmento("Voz", [[-1, "Grave"], [0, "Média"], [1, "Aguda"]], () => eu().voz, x => { eu().voz = x; for (const p of S.pinta) p(); som.dizOi(eu()); S.palco.faz("aceno"); }); bloco("Voz", v);
     if (S.L.length > 1 && !fixo) bloco("", botao("leve", "Tirar " + (f.nome || "essa pessoa") + " da família", () => { S.L = S.L.filter(q => q.id !== f.id); S.lacos = F.arrumaLacos(S.L, S.lacos); som.toque("derruba"); escolhe(S.L[0].id); }));
   },
@@ -87,8 +92,8 @@ const PAINEL = {
     bloco("Elástico e enfeites", cores("Elástico e enfeites", F.PANO, () => eu().ap.cabelo.laco, v => muda(f => { f.ap.cabelo.laco = v; })), novo("p", "miudo", "Aparece no rabo, no coque, nos puffs, nas tranças e nos dreads."));
   },
   roupa(){
-    const R = f => S.look ? f.roupas[S.look] : f.ap, r = () => R(eu()), t = () => r().cima.manga === "longa" ? "longa" : r().cima.t, poe = fn => muda(f => fn(R(f))); bloco("", segmento("Conjunto de roupa", [[0, "Roupa 1"], [1, "Roupa 2"], [2, "Roupa 3"]], () => S.look, v => { S.look = v; cena(); painel(); }), novo("p", "miudo", "No jogo, a troca é no guarda-roupa."));
-    const peca = (R, v) => { const c = R.cima, n = { t: v === "longa" ? "camiseta" : v, c: c.c }; if (v === "longa") n.manga = "longa"; if (["vestido", "macacao", "jaqueta"].includes(v)) n.c2 = c.c2 || "#fff6ea"; for (const k of ["listra", "gola", "estampa"]) if (c[k]) n[k] = c[k]; R.cima = n; return R; };
+    const R = f => S.look ? f.roupas[S.look] : f.ap, r = () => R(eu()), t = () => r().cima.manga === "longa" ? "longa" : r().cima.t, poe = fn => muda(f => fn(R(f))); bloco("", segmento("Conjunto de roupa", [[0, "Roupa 1"], [1, "Roupa 2"], [2, "Roupa 3"]], () => S.look, v => { S.look = v; cena(); painel(); }), novo("p", "miudo", S.so ? "São três conjuntos. " + eu().nome + " veste o que estiver na tela." : "No jogo, a troca é no guarda-roupa."));
+    const peca = (R, v) => { const c = R.cima, n = { t: v === "longa" ? "camiseta" : v, c: c.c }; if (v === "longa") n.manga = "longa"; if (["vestido", "macacao", "jaqueta"].includes(v)) n.c2 = c.c2 || "#fff6ea"; for (const k of ["listra", "gola", "estampa"]) if (c[k]) n[k] = c[k]; R.cima = n; if (!R.baixo) R.baixo = copia(eu().ap.baixo || { t: "calca", c: "#4a5f9e" }); return R; };
     bloco("Parte de cima", grade("Parte de cima", F.CIMAS, t, v => { poe(R => peca(R, v)); painel(); }, v => peca(Object.assign({}, veste(eu(), S.look), { chapeu: null }), v), "cima")); bloco("Cor", cores("Cor da parte de cima", F.PANO, () => r().cima.c, v => poe(R => { R.cima = Object.assign({}, R.cima, { c: v }); })));
     if (["vestido", "macacao", "jaqueta"].includes(r().cima.t)) bloco({ vestido: "Faixa da cintura", macacao: "Blusa por baixo", jaqueta: "Camiseta por baixo" }[r().cima.t], cores("Segunda cor", F.PANO, () => r().cima.c2, v => poe(R => { R.cima = Object.assign({}, R.cima, { c2: v }); })));
     if (!["jaqueta"].includes(r().cima.t)){ const det = () => ["listra", "estampa", "gola"].find(k => r().cima[k]) || ""; const troca = (v, c) => poe(R => { const n = Object.assign({}, R.cima); for (const k of ["listra", "estampa", "gola"]) delete n[k]; if (v) n[v] = c || (n.c === "#fff6ea" ? "#ef7f6d" : "#fff6ea"); R.cima = n; }); bloco("Detalhe", segmento("Detalhe", [["", "Lisa"], ["listra", "Listra"], ["estampa", "Coração"], ["gola", "Gola"]], det, v => { troca(v, r().cima[det()]); painel(); })); if (det()) bloco("Cor do detalhe", cores("Cor do detalhe", F.PANO, () => r().cima[det()], v => troca(det(), v))); }

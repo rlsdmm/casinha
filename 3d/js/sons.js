@@ -1,6 +1,6 @@
 // Casinha 3D · os instrumentos: todo som do jogo é feito na hora, por conta, sem nenhum arquivo. Aqui só se fabrica; quem decide o que toca é som.js.
 //  · o = Oficina(contexto) · cada receita é (o, s, t, x): s = saída, t = quando, x = ajustes ({ tom, h, ... })
-import { clamp } from "./base.js?v=16";
+import { clamp } from "./base.js?v=17";
 
 const R = Math.random, var1 = (k = .06) => 1 + (R() - .5) * 2 * k;
 export const hz = n => 440 * Math.pow(2, (n - 69) / 12); // nota (60 = dó do meio) em hertz
@@ -132,6 +132,7 @@ export const TEMAS = {
   obra: { bpm: 84, seq: [["F7", "Em7", "Dm7", "G7"], ["C7", "Am7", "Dm7", "G7"], ["Dm7", "G7", "C7", "Am7"], ["F7", "G7", "Em7", "Am7"]], solta: .42, v: .8 },
   radio: { bpm: 112, seq: [["C", "Am", "F", "G"], ["F", "G", "C", "Am"], ["C", "F", "Am", "G"]], solta: .62, v: 1 },
   lenta: { bpm: 66, seq: [["C7", "Am7", "F7", "G7"], ["F7", "Em7", "Dm7", "G7"]], solta: .4, v: .9 },
+  caixinha: { bpm: 104, seq: [["C", "G", "C", "F"], ["F", "C", "G", "C"], ["C", "Am", "F", "G"]], solta: .85, v: 1 },
   piano: { bpm: 92, seq: [["C", "G", "Am", "F"], ["C7", "Am7", "Dm7", "G7"], ["Am", "F", "C", "G"]], solta: .7, v: 1 },
   violao: { bpm: 88, seq: [["Am", "F", "C", "G"], ["C", "G", "Am", "F"], ["Dm7", "G", "C", "Am"]], solta: .5, v: 1 }
 };
@@ -147,6 +148,7 @@ export class Musica {
     const o = this.o, s = this.g, A = this.ac, n = this.mel[i], f = n == null ? 0 : hz(ESCALA[n]), v = this.T.v;
     if (this.nome === "obra" || this.nome === "lenta"){ const len = this.nome === "lenta"; if (i === 0 || (i === 3 && !len)) for (const k of A.slice(1)) o.tecla(s, t + R() * .012, { f: hz(k), v: .045 * v, d: i ? 1 : 2.2 }); if (i === 0 || i === 4 || i === 7 && !len) o.nota(s, t, { f: hz(i === 4 ? A[0] + 7 : A[0]), d: m * 2.2, a: .012, v: .17 * v, tipo: "triangle", corte: 420 }); if (!len) o.chiado(s, t, { f: 7000, q: .8, d: .035, a: .01, v: i % 2 ? .012 : .02 }); if (f) o.tecla(s, t, { f: f * (len ? 1 : 2), v: .07 * v, d: 1.1 }); }
     else if (this.nome === "radio"){ if (i % 4 === 0) o.nota(s, t, { f: 130, f2: 46, d: .13, v: .48 }); if (i % 4 === 2){ o.chiado(s, t, { f: 1700, d: .08, v: .192 }); } o.chiado(s, t, { f: 8500, q: 1, d: .025, v: i % 2 ? .056 : .032 }); if (i % 2 === 0 || i === 7) o.nota(s, t, { f: hz(A[0] + (i === 6 ? 7 : 0)), d: m * .9, a: .008, v: .272, tipo: "sawtooth", corte: 480 }); if (i % 4 === 1 || i === 6) for (const k of A.slice(1, 4)) o.nota(s, t, { f: hz(k), d: .16, v: .056, tipo: "square", corte: 1700 }); if (f) o.nota(s, t, { f, d: m * 1.1, a: .01, v: .136, tipo: "triangle", vib: .006 }); }
+    else if (this.nome === "caixinha"){ if (f) o.tecla(s, t, { f: f * 2, v: .12, d: .9 }); if (i % 4 === 0) o.tecla(s, t, { f: hz(A[1] + 12), v: .07, d: .8 }); else if (i % 2 === 0) for (const k of A.slice(2, 4)) o.tecla(s, t, { f: hz(k + 12), v: .035, d: .5 }); }
     else if (this.nome === "piano"){ if (i % 2 === 0) o.tecla(s, t, { f: hz(i === 0 ? A[0] : A[1 + (i / 2) % 3]), v: i ? .1 : .16, d: 1.3 }); if (f) o.tecla(s, t, { f, v: .2, d: 1.5 }); if (f && i === 0 && R() < .5) o.tecla(s, t, { f: f * 2, v: .08, d: 1 }); }
     else { const k = [0, 2, 3, 4, 1, 4, 3, 2][i]; o.corda(s, t, { f: hz(A[k]), v: i ? .22 : .34, d: 1.7 }); if (f && i % 2 === 0) o.corda(s, t, { f, v: .28, d: 1.6 }); }
   }

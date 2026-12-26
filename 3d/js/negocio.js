@@ -2,11 +2,11 @@
 //  · e.neg = { t: tipo, nome, nv: tamanho (1 a 3), p: preço (0 barato, 1 justo, 2 caro), est: [[na prateleira, no depósito] de cada produto], f: fama (0 a 100), func: [{ id, xp, dev }], auto: repõe sozinha, inv: quanto já custou, dia: { d, v: vendas, r: entrou, c: custo do que saiu, per: clientes perdidos, fim }, hist: [{ d, l: lucro, v }] }
 //  · com a família lá dentro, os clientes são gente de verdade: olham a prateleira, fazem fila e pagam a quem estiver no caixa. Longe dali, as mesmas contas andam por minuto
 //  · quem cuida da loja tem o "emprego" c: "loja" (empregos.js): sem salário, fica com o lucro. A planta está em cidade.js e as tarefas, em tarefas.js
-import { clamp, hash } from "./base.js?v=16";
-import { CAT } from "./catalogo.js?v=16";
-import { paraMundo } from "./base.js?v=16";
-import { reais } from "./precos.js?v=16";
-import * as EC from "./economia.js?v=16";
+import { clamp, hash } from "./base.js?v=17";
+import { CAT } from "./catalogo.js?v=17";
+import { paraMundo } from "./base.js?v=17";
+import { reais } from "./precos.js?v=17";
+import * as EC from "./economia.js?v=17";
 
 const DIA = 1440, H0 = 9, H1 = 18, hoje = v => Math.floor(v.e.min / DIA);
 export const TIPOS = {

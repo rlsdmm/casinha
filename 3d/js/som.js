@@ -1,16 +1,16 @@
 // Casinha 3D · o diretor do som: olha a cena e decide o que toca, de onde vem e com que força. Vale igual pra quem simula e pra quem só assiste (jogando a dois), porque só olha o que está acontecendo.
 //  · nada toca antes do primeiro toque na tela (o navegador não deixa) · tempo parado cala a casa · na velocidade máxima ninguém fala
-import { pequeno } from "./fases.js?v=16";
-import { guardado, hash, clamp } from "./base.js?v=16";
-import { genero } from "./lacos.js?v=16";
-import { lugar } from "./planta.js?v=16";
-import { Oficina, VOZES, COISAS, TOQUES, continuo, Musica } from "./sons.js?v=16";
+import { pequeno } from "./fases.js?v=17";
+import { guardado, hash, clamp } from "./base.js?v=17";
+import { genero } from "./lacos.js?v=17";
+import { lugar } from "./planta.js?v=17";
+import { Oficina, VOZES, COISAS, TOQUES, continuo, Musica } from "./sons.js?v=17";
 
 const PADRAO = { on: 1, casa: .8, vozes: .7, musica: .6 }, NADA = {}, MAX = 9;
 // recados: o desenho do recado já diz o clima dele
 const DO_AVISO = { moeda: "moeda", estrela: "festa", trofeu: "festa", alianca: "coracao", coracao: "coracao", beijo: "coracao", flores: "coracao", fogo: "perigo", extintor: "recado", nuvem: "triste", coracaopartido: "triste", duvida: "nao", relogio: "nao", raio: "nao" };
 // gestos que se repetem: [som, de quanto em quanto tempo]
-const GESTO = { corta: ["corta", .3], cozinha: ["mexe", .75], come: ["mastiga", 1.1], bebe: ["gole", 1.7], escova: ["escova", .27], digita: ["digita", .17], fliper: ["jogo", .5], le: ["pagina", 7], pinta: ["pincel", .75], esfrega: ["esfrega", .5], varre: ["esfrega", .62], conserta: ["ferramenta", .55], arruma: ["pano", .9], palmas: ["palma", .33], brinca: ["bloco", .8], espirra: ["espirra", 1.5], briga: ["soco", .28], celular: ["bip", .7], dorme: ["respira", 4.4], pega: ["pega", 99], bbrinca: ["bloco", 1.1], sopra: ["sopro", 99], cheira: ["cheira", 1.6], choque: ["choque", 99], abraca: ["pano", 99], espreguica: null };
+const GESTO = { corta: ["corta", .3], cozinha: ["mexe", .75], come: ["mastiga", 1.1], bebe: ["gole", 1.7], escova: ["escova", .27], digita: ["digita", .17], fliper: ["jogo", .5], le: ["pagina", 7], pinta: ["pincel", .75], esfrega: ["esfrega", .5], varre: ["esfrega", .62], conserta: ["ferramenta", .55], arruma: ["pano", .9], palmas: ["palma", .33], brinca: ["bloco", .8], espirra: ["espirra", 1.5], briga: ["soco", .28], celular: ["bip", .7], dorme: ["respira", 4.4], pega: ["pega", 99], enrola: ["mexe", .9], lambe: null, bbrinca: ["bloco", 1.1], sopra: ["sopro", 99], cheira: ["cheira", 1.6], choque: ["choque", 99], abraca: ["pano", 99], espreguica: null };
 const VOZ = { ri: ["ri", 2.4], viva: ["viva", 2.2], surpresa: ["oh", 99], espanto: ["susto", 2.6], triste: ["suspiro", 4], chora: ["choro", 2.2], bchora: ["choro", 1.5], bmexe: ["oi", 9], bbrinca: ["ri", 6], levanta: ["ri", 3], nina: ["lalala", 3.2], regra: ["bravo", 4], espreguica: ["bocejo", 99], aceno: ["oi", 5], abraco: ["hmm", 99], cafune: ["hmm", 4], beijo: ["beijo", 1.3], emburra: ["bravo", 5], derrete: ["suspiro", 5] };
 const FALANDO = new Set(["fala", "fofoca", "paquera", "verdades", "provoca", "bravo", "joelho", "alianca", "flores"]); // em cena, é o gesto que diz quem está com a palavra
 const JEITO = { verdades: "brava", reclamar: "brava", provocar: "brava", fofocar: "segredo", paquerar: "doce", cantada: "doce", beijar: "doce", namorar: "doce", pedircasamento: "doce", casar: "doce", consolar: "doce", cafune: "doce", desculpa: "triste", terminar: "triste", piada: "alegre", cumprimentar: "alegre", brincarjunto: "alegre", elogiar: "alegre" };
@@ -74,9 +74,10 @@ class Som {
       const O = p.par, fala = !W && g !== "beijo" && (p.fala > 0 || !!O && O.fase !== "chega" && FALANDO.has(g)); if (fala && vozes && (M.cala || 0) <= this.t){ const j = g === "bravo" || g === "verdades" || g === "provoca" ? "brava" : O && JEITO[O.tipo] || "calma"; M.cala = this.t + this.voz("fala", p, { jeito: j }, .9) + .25 + Math.random() * .5; }
       if (g === "sino" && trocou) this.coisa("campainha", p.x, p.z, NADA, 1.6); if (a === "bombeiros" || a === "tecnico") if (g === "celular" && trocou) this.coisa("liga", p.x, p.z);
       // o que não para enquanto a pessoa está ali
+      if (p.id === "doceira" && !p.some) this.pede("carrinho", "caixinha", p, "musica", 1.2 * calmo);
       if (f.som === "agua" || g === "lava") this.pede("ag" + p.id, "torneira", p, "casa", calmo); if (g === "banho" || f.vapor && f.t < 6) this.pede("ag" + p.id, "chuveiro", p, "casa", calmo); if (g === "rega") this.pede("ag" + p.id, "regador", p, "casa", calmo); if (g === "cozinha") this.pede("fr" + p.id, "fritura", p, "casa", calmo); if (g === "apaga") this.pede("ex", "extintor", p, "casa"); if (g === "aquece") this.pede("la", "fogo", p, "casa", .5);
       if (f.tv || g === "tv"){ const T = f.tv && v.mv.get(f.tv) || p; if (this.cada("tv" + (f.tv || p.id), 1.7, dt)) this.tv(T, calmo); }
-      if (f.musica && !anda){ const m = f.musica === "eu" ? p : v.mv.get(f.musica) || p; this.pede("mu" + (f.musica === "eu" ? p.id : f.musica), g === "piano" ? "piano" : g === "violao" ? "violao" : "radio", m, "musica", 1.1 * calmo); } if (O && O.fase === "faz" && p === O.a && (O.tipo === "dancarjunto" || O.tipo === "casar")) this.pede("mupar", "lenta", p, "musica", 1);
+      if (f.musica && !anda){ const m = f.musica === "eu" ? p : v.mv.get(f.musica) || p; this.pede("mu" + (f.musica === "eu" ? p.id : f.musica), g === "piano" ? "piano" : g === "violao" ? "violao" : f.tom || "radio", m, "musica", 1.1 * calmo); } if (O && O.fase === "faz" && p === O.a && (O.tipo === "dancarjunto" || O.tipo === "casar")) this.pede("mupar", "lenta", p, "musica", 1);
       const pose = p.vaga && p.vaga.pose; if (!anda && !p.desliza && pose === "balanco" && this.cada("ba" + p.id, 1.15, dt)) this.coisa("range", p.x, p.z, { volta: (M.volta = !M.volta) }); if (!anda && !p.desliza && a === "pulacama" && p.vaga && this.cada("mo" + p.id, .62, dt)) this.coisa("mola", p.x, p.z);
       if (M.priv && a === "xixi" && !f.priv) this.coisa("descarga", p.x, p.z); if (f.festa && !M.festa) this.coisa("confete", p.x, p.z, NADA, 1.3); M.festa = f.festa; M.priv = f.priv; M.g = g; M.a = a;
     }

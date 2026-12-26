@@ -1,15 +1,15 @@
 // Casinha 3D · as pessoas: um corpo de massinha com esqueleto, montado a partir de uma ficha (pele, cabelo, roupa, idade).
 // Nenhuma animação gravada: cada pose é uma conta (poses.js) e o corpo persegue a pose, então toda troca sai macia.
-import { pequeno } from "./fases.js?v=16";
-import { SkinnedMesh, Skeleton, Bone, Group, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture, Vector3 } from "./tres.js?v=16";
-import { Molde, cor, mesclar, escuro, claro, vivo } from "./formas.js?v=16";
-import { material } from "./materiais.js?v=16";
-import { TAU, clamp, mist, suave, perseguir, difAng, girarPara } from "./base.js?v=16";
-import { C as K, N_CANAIS, posar } from "./poses.js?v=16";
-import { D } from "./pecas.js?v=16";
-import { BASE, comPaleta } from "./tintas.js?v=16";
-import "./pecas2.js?v=16";
-import "./pecas3.js?v=16";
+import { pequeno } from "./fases.js?v=17";
+import { SkinnedMesh, Skeleton, Bone, Group, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture, Vector3 } from "./tres.js?v=17";
+import { Molde, cor, mesclar, escuro, claro, vivo } from "./formas.js?v=17";
+import { material } from "./materiais.js?v=17";
+import { TAU, clamp, mist, suave, perseguir, difAng, girarPara } from "./base.js?v=17";
+import { C as K, N_CANAIS, posar } from "./poses.js?v=17";
+import { D } from "./pecas.js?v=17";
+import { BASE, comPaleta } from "./tintas.js?v=17";
+import "./pecas2.js?v=17";
+import "./pecas3.js?v=17";
 
 export const O = { quadril: 0, tronco: 1, cabeca: 2, bracoE: 3, anteE: 4, bracoD: 5, anteD: 6, coxaE: 7, canelaE: 8, coxaD: 9, canelaD: 10, peE: 11, peD: 12, olhos: 13, sorriso: 14, boca: 15, sobE: 16, sobD: 17, cabelo: 18, saiaF: 19, saiaT: 20 };
 const PAI = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9, 8, 10, 2, 2, 2, 2, 2, 2, 0, 0];
@@ -200,9 +200,15 @@ Object.assign(ITENS, {
   fralda: m => { m.fofo(.12, .07, .05, 0, -.05, .03, "#fffaf2", { e: .5, f: .5 }); m.caixa(.12, .018, .052, 0, .012, .03, "#9fdcd2", { r: .006 }); },
   bilhete: m => { m.caixa(.095, .075, .008, 0, -.02, .02, "#fffaf2", { r: .003 }); m.coracao(.02, 0, -.018, .028, "#ef5f7f", { nv: 3 }); },
   sorvete: m => { m.cilindro(.006, .03, .1, 0, -.06, .01, "#e0a765", { n: 10, r: .003 }); m.bola(.036, .034, .036, 0, .062, .01, "#f59bb0", { nu: 10, nv: 8 }); m.bola(.028, .026, .028, .004, .1, .01, "#fff3dc", { nu: 9, nv: 7 }); },
+  algodao: m => { m.cilindro(.006, .006, .15, 0, -.1, .01, "#fff6ea", { n: 7, r: .001 }); for (let i = 0; i < 13; i++){ const y = 1 - i / 12 * 2, a = i * 2.4, r = Math.sqrt(1 - y * y); m.bola(.04, .037, .04, Math.sin(a) * r * .042, .108 + y * .052, .01 + Math.cos(a) * r * .042, i % 3 ? "#ffb3d4" : "#ffc8e0", { nu: 9, nv: 6, ao: 0 }); } },
+  palito: m => { m.cilindro(.006, .006, .15, 0, -.1, .01, "#fff6ea", { n: 7, r: .001 }); m.bola(.024, .034, .024, 0, .06, .01, "#ffc8e0", { nu: 8, nv: 6 }); },
+  arrozdoce: m => tigela(m, 0), arrozcanela: m => tigela(m, 1),
+  brigadeiro: m => { m.torno([[0, 0, 0, -1], [.05, 0, 0, -1], [.1, .018, .5, .8], [.098, .02, 0, 1], [.05, .008, 0, 1], [0, .008, 0, 1]], 0, 0, 0, "#fffaf2", { n: 14 }); for (let i = 0; i < 6; i++){ const a = i * 1.257, r = i < 5 ? .05 : 0, x = Math.sin(a) * r, z = Math.cos(a) * r; m.cilindro(.014, .022, .012, x, .01, z, ["#f59bb0", "#ffd34a", "#8fd0f0"][i % 3], { n: 9, r: .002 }); m.bola(.021, .02, .021, x, .034, z, "#4a2a1e", { nu: 9, nv: 6 }); for (let k = 0; k < 4; k++) m.bola(.0045, .0035, .0045, x + Math.sin(k * 2 + i) * .013, .05, z + Math.cos(k * 2 + i) * .013, k % 2 ? "#6e4631" : "#8a5a3c", { nu: 5, nv: 3, ao: 0 }); } },
+  bandeja: m => { m.caixa(.4, .016, .26, 0, -.02, .02, "#c98f5c", { r: .012 }); for (const s of [-1, 1]) m.caixa(.018, .035, .24, s * .195, -.01, .02, "#a8693f", { r: .006 }); m.torno([[0, 0, 0, -1], [.045, 0, 0, -1], [.08, .012, .5, .8], [.045, .006, 0, 1], [0, .006, 0, 1]], -.075, -.004, .03, "#fffaf2", { n: 14 }); m.fofo(.075, .03, .055, -.075, .022, .03, "#e0b070", { e: .6, f: .6 }); m.cilindro(.03, .034, .07, .08, -.004, .05, "#ef7f6d", { n: 11 }); m.cilindro(.028, .028, .004, .08, .062, .05, "#5a3626", { n: 11, r: 0, ao: 0 }); m.cilindro(.014, .018, .06, .13, -.004, -.05, "#bfe6f5", { n: 9 }); m.capsula([.13, .05, -.05], [.13, .11, -.05], .004, .004, "#6fae5c", { nu: 5 }); m.bola(.02, .017, .02, .13, .12, -.05, "#f0648c", { nu: 8, nv: 5 }); },
   presente: m => { m.caixa(.13, .1, .1, 0, -.06, .04, "#5fc4b5", { r: .01 }); m.caixa(.024, .104, .104, 0, -.061, .04, "#ffd34a", { r: .004 }); for (const s of [-1, 1]) m.bola(.024, .013, .014, s * .022, .05, .04, "#ffd34a", { nu: 7, nv: 5 }); }
 });
-const NA_ESQ = { prato: 1, sanduba: 1, pipoca: 1, fatia: 1, livro: 2 }; // 1 = mão esquerda, 2 = no meio das duas
+const tigela = (m, canela) => { m.torno([[0, 0, 0, -1], [.034, 0, 0, -1], [.074, .045, 1, .2], [.069, .047, 0, 1], [.03, .014, 0, 1], [0, .014, 0, 1]], 0, -.01, 0, "#8fd0f0", { n: 16 }); m.torno([[.067, .03, .3, 1], [.035, .042, .2, 1], [0, .046, 0, 1]], 0, -.01, 0, "#fff7e4", { n: 16 }); for (let i = 0; i < 9; i++){ const a = i * 2.4, r = Math.sqrt(i / 9) * .055; m.bola(.006, .004, .009, Math.sin(a) * r, .034, Math.cos(a) * r, "#ffffff", { nu: 5, nv: 3, ry: a }); } if (canela) for (let i = 0; i < 14; i++){ const a = i * 2.4, r = Math.sqrt(i / 14) * .042; m.bola(.0042, .002, .0042, Math.sin(a) * r, .0385, Math.cos(a) * r, "#9a5a30", { nu: 5, nv: 3, ao: 0 }); } };
+const NA_ESQ = { arrozdoce: 1, arrozcanela: 1, brigadeiro: 1, prato: 1, sanduba: 1, pipoca: 1, fatia: 1, livro: 2 }; // 1 = mão esquerda, 2 = no meio das duas
 const geosItem = {}; let matItem = null, texSombra = null;
 const pegaItem = n => geosItem[n] || (geosItem[n] = (() => { const m = new Molde(), i = n.indexOf("#"); ITENS[i > 0 ? n.slice(0, i) : n](m, i > 0 ? n.slice(i) : null); return m.geo(); })());
 
@@ -224,7 +230,7 @@ export class Pessoa {
   }
   // violão vai no colo; bolo, na frente do corpo, com as duas mãos; o resto, na mão
   segura(item){
-    if (item === this.item) return; this.item = item; const { E: e, D: d, C: c } = this.maos; e.visible = d.visible = c.visible = false; if (!item) return; if (item.startsWith("violao") || item === "bolo"){ const v = item !== "bolo"; c.geometry = pegaItem(item); c.visible = true; c.userData.bolo = !v; c.rotation.set(v ? -.08 : 0, v ? .1 : 0, v ? -1.2 : 0); c.scale.setScalar(v ? this.E.quadril < .6 ? .7 : .92 : 1); return; } const [a, b] = item.split("+");
+    if (item === this.item) return; this.item = item; const { E: e, D: d, C: c } = this.maos; e.visible = d.visible = c.visible = false; if (!item) return; if (item.startsWith("violao") || item === "bolo" || item === "bandeja"){ const v = item.startsWith("violao"); c.geometry = pegaItem(item); c.visible = true; c.userData.bolo = !v; c.rotation.set(v ? -.08 : 0, v ? .1 : 0, v ? -1.2 : 0); c.scale.setScalar(v ? this.E.quadril < .6 ? .7 : .92 : 1); return; } const [a, b] = item.split("+");
     for (const n of [a, b]) if (n){ const g = NA_ESQ[n] ? e : d; g.geometry = pegaItem(n); g.visible = true; g.rotation.set(0, 0, 0); g.scale.setScalar((n === "rodo" || n === "vassoura") && this.E.quadril < .6 ? .62 : 1); g.userData.nome = n; }
   }
   // e = { pose, gesto, x, y, z, ry, vel, h, olha: [x, y, z] | null, ... }
@@ -237,7 +243,7 @@ export class Pessoa {
     this.pisca -= dt; if (this.pisca < 0) this.pisca = 1.6 + Math.random() * 3.6; const fecha = this.pisca < .11 ? 0 : 1; this.olhoK = perseguir(this.olhoK, Math.min(fecha, T[K.olho]), 34, dt);
     this.velC = perseguir(this.velC, clamp(difAng(this.dirAnt, e.ry) / Math.max(dt, .008), -4, 4), 6, dt); this.dirAnt = e.ry; this.aplica(e.pose === "anda" ? 1 : .3); this.segura(e.item || null); const d = this.maos.D, es = this.maos.E, co = this.maos.C; if (co.visible && co.userData.bolo){ co.position.set(0, .07 * this.E.quadril / .825, this.E.prof[3] + .22); co.rotation.x = -A[K.trx] - A[K.rx]; } else if (co.visible){ const k = this.E.quadril / .825; co.position.set(-.235 * k, (e.pose === "senta" ? .035 : -.055) * k, this.E.prof[3] + .05); } // prato fica deitado, não importa o braço
     if (es.visible){ const n = es.userData.nome, q = A[K.bEx] + A[K.aEx] + A[K.trx] + A[K.rx]; es.rotation.set(-q + (n === "livro" ? .75 : 0), 0, 0); es.position.x = n === "livro" ? -.13 : .004; es.position.z = n === "livro" ? .1 : this.E.mao * .5; }
-    if (d.visible){ const n = d.userData.nome, q = A[K.bDx] + A[K.aDx] + A[K.trx] + A[K.rx]; d.rotation.set(n === "flores" || n === "alianca" ? -q * .9 + (n === "flores" ? .22 : 0) : n === "rodo" || n === "vassoura" ? -q - .42 : n === "extintor" ? -q * .9 : n === "sorvete" || n === "bilhete" || n === "presente" ? -q : n === "mamadeira" ? -q + 2.1 : n === "copo" || n === "caneca" || n === "regador" ? -q * .85 + (e.verte || 0) : n === "celular" ? 1.3 : 0, 0, 0); }
+    if (d.visible){ const n = d.userData.nome, q = A[K.bDx] + A[K.aDx] + A[K.trx] + A[K.rx]; d.rotation.set(n === "flores" || n === "alianca" ? -q * .9 + (n === "flores" ? .22 : 0) : n === "rodo" || n === "vassoura" ? -q - .42 : n === "extintor" ? -q * .9 : n === "sorvete" || n === "algodao" || n === "palito" || n === "bilhete" || n === "presente" ? -q : n === "mamadeira" ? -q + 2.1 : n === "copo" || n === "caneca" || n === "regador" ? -q * .85 + (e.verte || 0) : n === "celular" ? 1.3 : 0, 0, 0); }
     this.sombra.position.y = (e.chaoY || 0) - (e.y || 0) + .012;
   }
   pose(e){ e.t = 2; e.fase = 0; e.E = this.E; posar(this.T, e); this.T[K.cay] = this.T[K.cax] = 0; this.A.set(this.T); this.olhoK = 1; this.grupo.position.set(e.x, e.y, e.z); this.grupo.rotation.y = e.ry; this.segura(null); this.aplica(0); }

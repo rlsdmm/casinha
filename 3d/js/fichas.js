@@ -1,11 +1,11 @@
 // Casinha 3D · as fichas que o jogador cria: o que pode, como limpar o que chega de fora, e como uma ficha entra na vida. Só regra, sem desenho.
 //  · ficha = { id, nome, idade, fase, tracos, ap, roupas, g: "a" ou "o" (como tratar), voz: -1, 0 ou 1, rv: quantas vezes já foi mudada }
 //  · laços = [[a, b, tipo]] · casados, namoro, irmaos, amigos, colegas · filho = a é filho(a) de b
-import { hash } from "./base.js?v=16";
-import { par, parentesco, lacoDe, podeAmar } from "./lacos.js?v=16";
-import { geraPessoa, mix, JEITOS, NAO_JUNTO, SO_ADULTO } from "./vizinhos.js?v=16";
-import { troca } from "./idades.js?v=16";
-import { CABEM } from "./rua.js?v=16";
+import { hash } from "./base.js?v=17";
+import { par, parentesco, lacoDe, podeAmar } from "./lacos.js?v=17";
+import { geraPessoa, mix, JEITOS, NAO_JUNTO, SO_ADULTO } from "./vizinhos.js?v=17";
+import { troca } from "./idades.js?v=17";
+import { CABEM } from "./rua.js?v=17";
 
 export const CABELOS = [["curto", "Curto"], ["raspado", "Raspado"], ["franja", "Franja"], ["moicano", "Moicano"], ["cacheado", "Cacheado"], ["black", "Black"], ["chanel", "Chanel"], ["rabo", "Rabo"], ["coque", "Coque"], ["puffs", "Dois puffs"], ["trancas", "Tranças"], ["dreads", "Dreads"], ["longo", "Longo"], ["ondulado", "Ondulado"], ["cachos", "Cachos longos"], ["careca", "Careca"]];
 export const CIMAS = [["camiseta", "Camiseta"], ["longa", "Manga longa"], ["regata", "Regata"], ["moletom", "Moletom"], ["jaqueta", "Jaqueta"], ["vestido", "Vestido"], ["macacao", "Macacão"]], BAIXOS = [["calca", "Calça"], ["short", "Short"], ["saia", "Saia"]], CHAPEUS = [["", "Nenhum"], ["bone", "Boné"], ["pescador", "Bucket"], ["palha", "Palha"]];
@@ -14,6 +14,8 @@ export const PELE = ["#f8dcc4", "#f4cfb0", "#efc49c", "#e0a67c", "#c98f62", "#b6
 export const PANO = ["#fff6ea", "#33384f", "#ef7f6d", "#d94f70", "#ffc233", "#ef8a3a", "#5fae7c", "#5fc4b5", "#2f8f8a", "#8fd0f0", "#4f6fb0", "#8d74c4", "#ffd6e4", "#8f5f41", "#e9d8bd", "#5a5f7a"];
 export const DIZ = { romantico: "Gosta de beijo, abraço e dança a dois.", preguicoso: "Prefere sofá e televisão. Cansa mais rápido.", cozinheiro: "Vive na cozinha e quase nunca queima nada.", organizado: "Limpa, seca e conserta sem ninguém pedir.", bagunceiro: "Suja mais e quebra mais.", brincalhao: "Vive de piada e videogame.", caseiro: "Feliz em casa, sem precisar de muito.", aventureiro: "Cansa de ficar parado e topa tudo.", artista: "Adora pintar e tocar.", nerd: "Lê, conserta coisas e olha estrelas.", dorminhoco: "Precisa dormir mais que os outros.", comilao: "Sente fome antes de todo mundo.", sociavel: "Precisa de gente por perto.", timido: "Fica bem sem companhia.", jardineiro: "Cuida das plantas por gosto.", fofoqueiro: "Sabe de tudo e conta pra todos.", rabugento: "Reclama, provoca e fala na lata.", paquerador: "Joga charme até quando não devia.", ciumento: "Sofre quando vê o par com outra pessoa." };
 
+// doce preferido: quem ganha o seu fica bem mais feliz. A canela só entra pra quem gosta dela
+export const DOCES = { algodao: "Algodão doce", arroz: "Arroz doce sem canela", canela: "Arroz doce com canela", brigadeiro: "Brigadeiro" };
 const COR = /^#[0-9a-f]{6}$/i, cor = (c, p) => typeof c === "string" && COR.test(c) ? c.toLowerCase() : p, um = (x, L, p) => L.some(l => l[0] === x) ? x : p;
 export const limpaNome = t => String(t == null ? "" : t).replace(/[<>&"|%$`\\\u0000-\u001f\u200b-\u200f\u2028-\u202e]/g, "").replace(/\s+/g, " ").trim().slice(0, NOME_MAX).trim();
 export const combinam = (T, t) => !NAO_JUNTO.some(([a, b]) => (t === a && T.includes(b)) || (t === b && T.includes(a)));
@@ -29,7 +31,7 @@ export function limpa(f, era){
   const idade = ["bebe", "crianca", "jovem"].includes(f.idade) ? f.idade : "adulto", jv = idade === "jovem", idoso = idade === "adulto" && f.fase === "idoso", a = f.ap || {}, cr = idade === "crianca" || idade === "bebe", R = Array.isArray(f.roupas) ? f.roupas : [{}], cb = a.cabelo || {};
   const ap = { idade: jv ? "adulto" : idade, corpo: a.corpo === "m" ? "m" : "f", pele: cor(a.pele, PELE[4]), olho: cor(a.olho, OLHO[0]), cabelo: { t: um(cb.t, CABELOS, "curto"), c: cor(cb.c, CABELO[1]), laco: cor(cb.laco, "#ef7f6d") } }; if (a.cilios) ap.cilios = 1; for (const k of ["oculos", "brinco", "relogio"]) if (a[k] && cor(a[k])) ap[k] = cor(a[k]); if (!cr){ for (const k of ["barba", "bigode"]) if (a[k]) ap[k] = cor(a[k], ap.cabelo.c); ap.alt = Math.round((jv ? Math.min(.97, Math.max(.88, +a.alt || .93)) : Math.min(1.09, Math.max(.9, +a.alt || 1))) * 1000) / 1000; if (jv) ap.jovem = 1; if (["magro", "forte", "cheio"].includes(a.porte)) ap.porte = a.porte; } if (idoso) ap.idoso = 1;
   const roupas = [0, 1, 2].map(i => roupa(Object.assign({}, a, R[i] || {}))); Object.assign(ap, roupas[0]); roupas[0] = {};
-  const n = Object.assign({}, era || {}, { id: String(f.id), nome: limpaNome(f.nome) || "Sem nome", idade, tracos: limpaJeitos(f.tracos, idade).slice(0, Math.max(MAX_JEITOS, era ? era.tracos.length : 0)), ap, roupas, g: f.g === "o" ? "o" : "a", voz: [-1, 0, 1].includes(f.voz) ? f.voz : 0 }); if (idoso) n.fase = "idoso"; else delete n.fase; delete n.comeca; return n;
+  const n = Object.assign({}, era || {}, { id: String(f.id), nome: limpaNome(f.nome) || "Sem nome", idade, tracos: limpaJeitos(f.tracos, idade).slice(0, Math.max(MAX_JEITOS, era ? era.tracos.length : 0)), ap, roupas, g: f.g === "o" ? "o" : "a", voz: [-1, 0, 1].includes(f.voz) ? f.voz : 0 }); if (idoso) n.fase = "idoso"; else delete n.fase; delete n.comeca; const dc = (Array.isArray(f.doces) ? f.doces : []).filter((d, i, L) => DOCES[d] && L.indexOf(d) === i).slice(0, 2); if (dc.length) n.doces = dc; else delete n.doces; return n;
 }
 let conta = 0; const novoId = () => "e" + Date.now().toString(36) + (++conta).toString(36);
 // alguém sorteado, pra servir de ponto de partida

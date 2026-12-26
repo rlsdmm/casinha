@@ -2,15 +2,15 @@
 //  · e.trab[id] = { c: profissão, n: nível, d: desempenho (0 a 100), de: primeiro dia, falta: dia em que não vai } · e.p[id].fora = { k: "trab" ou "escola", ate, de } enquanto está fora de casa
 //  · quem trabalha sai a pé pela calçada, some na ponta e volta do mesmo jeito. Só existe com dinheiro ligado (e.din)
 //  · criança nunca fica sozinha em casa: o emprego que deixaria isso acontecer nem pode ser aceito, e na dúvida o adulto fica
-import { estuda, ehAdulto, foraComigo } from "./fases.js?v=16";
-import * as ES from "./escola.js?v=16";
-import { capricho } from "./lugares.js?v=16";
-import { noTrabalho, doTrabalho, saber } from "./saberes.js?v=16";
-import { genero } from "./lacos.js?v=16";
-import * as NG from "./negocio.js?v=16";
-import * as EC from "./economia.js?v=16";
-import { reais } from "./precos.js?v=16";
-import { clamp, hash } from "./base.js?v=16";
+import { estuda, ehAdulto, foraComigo } from "./fases.js?v=17";
+import * as ES from "./escola.js?v=17";
+import { capricho } from "./lugares.js?v=17";
+import { noTrabalho, doTrabalho, saber } from "./saberes.js?v=17";
+import { genero } from "./lacos.js?v=17";
+import * as NG from "./negocio.js?v=17";
+import * as EC from "./economia.js?v=17";
+import { reais } from "./precos.js?v=17";
+import { clamp, hash } from "./base.js?v=17";
 
 const DIA = 1440, ESCOLA = [7.6, 12], BUSCAR = 18.5, TURNO_EXTRA = 25, ANDANDO = .25;
 const g = (o, a) => [o, a], j = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];

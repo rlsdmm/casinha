@@ -2,13 +2,13 @@
 //  · o saldo sai de duas contas que nunca brigam: e.din.g (tudo que a família já ganhou, guardado com a família) menos P.gasto (tudo que já foi gasto na casa, guardado com a casa)
 //  · sem e.din o jogo é livre: nada tem preço, ninguém trabalha e o gasto da casa não muda
 //  · construindo, a conta é sempre a diferença entre a casa de quando a obra começou e a de agora: desfazer, ou tirar o que acabou de pôr, devolve tudo
-import { CAT, lerOp } from "./catalogo.js?v=16";
+import { CAT, lerOp } from "./catalogo.js?v=17";
 
 export const COMECO = { terreno: 8500, casinha: 2000, ligar: 2000 }; // com quanto se começa: terreno vazio, casinha simples, ou ligando o dinheiro numa família que já existia
 const VOLTA = .6, MURO = 30, TINTA = 4, VAOS = { porta: 180, portafrente: 260, portavidro: 520, passagem: 60, janela: 130, janelao: 340, janelinha: 80 };
 const CHAO = { tabua: 5, espinha: 9, azulejo: 6, ladrilho: 9, pastilha: 8, marmore: 16, caquinho: 4, xadrez: 6, tecido: 6, pedra: 9, tijolo: 6, cimento: 3 };
 const PRECO = {
-  geladeira: 620, geladeira2: 2100, balcao: 180, ilha: 780, fogao: 480, fogaolenha: 1250, pia: 260, armarioalto: 420, lixeira: 40, mesa: 320, mesaredonda: 280, mesapequena: 150, cadeira: 60, cadeira2: 160, microondas: 290, cafeteira: 210,
+  geladeira: 620, geladeira2: 2100, balcao: 180, ilha: 780, fogao: 480, fogaolenha: 1250, pia: 260, armarioalto: 420, lixeira: 40, mesa: 320, mesaredonda: 280, mesapequena: 150, cadeira: 60, cadeira2: 160, microondas: 290, maqalgodao: 240, cafeteira: 210,
   sofa: 1450, sofa2: 620, poltrona: 580, poltrona2: 340, pufe: 110, mesinha: 180, mesinha2: 90, tv: 1650, tv2: 390, estante: 640, estante2: 290, aparador: 360, som: 720, piano: 4200, violao: 380, lareira: 1900, aquario: 850, fliperama: 2600, relogiope: 780, biombo: 220,
   capacho: 30, privada: 230, piabanheiro: 190, chuveiro: 380, banheira: 1600, cesto: 45, armariobanheiro: 160, camacasal: 1450, camacasal2: 560, berco: 380, trocador: 290, camasolteiro: 620, camasolteiro2: 290, criado: 90, comoda: 430, penteadeira: 690, espelhope: 210, guardaroupa: 760, arara: 170,
   mesapc: 1950, mesapc2: 1200, cadeirapc: 240, brinquedos: 120, casaboneca: 260, cabana: 230, trem: 190, bau: 140, estantinha: 160, cavalete: 260, ursao: 180,

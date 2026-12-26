@@ -1,20 +1,21 @@
 // Casinha 3D · a tela por cima da casa: relógio, retratos, necessidades, fila, menus, avisos e ajustes. HTML comum, sem desenhar nada em 3D.
-import { diasDeVelhice } from "./geracoes.js?v=16";
-import { PEDIDOS, pedido } from "./jovens.js?v=16";
-import { NOME_MAX } from "./fichas.js?v=16";
-import { lista, QUANTOS } from "./desejos.js?v=16";
-import { I } from "./icones.js?v=16";
-import { NEC } from "./acoes.js?v=16";
-import { VELS, diaDaSemana } from "./vida.js?v=16";
-import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=16";
-import { reais } from "./precos.js?v=16";
-import { som } from "./som.js?v=16";
-import { RITMOS, dias } from "./idades.js?v=16";
-import { atual, conta, pode, PRESENTES } from "./sonhos.js?v=16";
-import { cartao } from "./historias.js?v=16";
-import { convite, metas, naoDa, quemIria, rolando, TIPOS } from "./festas.js?v=16";
-import { jeito } from "./rua.js?v=16";
-import { guardado, clamp } from "./base.js?v=16";
+import { diasDeVelhice } from "./geracoes.js?v=17";
+import { PEDIDOS, pedido } from "./jovens.js?v=17";
+import { NOME_MAX } from "./fichas.js?v=17";
+import { lista, QUANTOS } from "./desejos.js?v=17";
+import { I } from "./icones.js?v=17";
+import { NEC } from "./acoes.js?v=17";
+import { VELS, diaDaSemana } from "./vida.js?v=17";
+import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=17";
+import { reais } from "./precos.js?v=17";
+import { som } from "./som.js?v=17";
+import { RITMOS, dias } from "./idades.js?v=17";
+import { atual, conta, pode, PRESENTES } from "./sonhos.js?v=17";
+import { cartao } from "./historias.js?v=17";
+import { convite, metas, naoDa, quemIria, rolando, TIPOS } from "./festas.js?v=17";
+import { jeito } from "./rua.js?v=17";
+import { dizConvite } from "./carinhos.js?v=17";
+import { guardado, clamp } from "./base.js?v=17";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
@@ -47,7 +48,7 @@ export class Tela {
   }
   // jogando a dois: quem está aqui, e em qual retrato a outra pessoa está
   pintaDois(){
-    const d = this.o.sala && this.o.sala(), s = d ? d.situacao() : { v: "", t: "Jogar a dois" }, b = $("dois"); poe(b.lastChild, s.t); liga(b, "aria-label", d ? "Jogar a dois: " + s.t : s.t); b.title = s.t; liga(b, "data-v", s.v); for (const f of this.fichas){ const e = !!d && !!d.deles && f.p.id === d.deles; f.b.classList.toggle("deles", e); f.b.title = e ? f.p.nome + ", com " + d.delesN : ""; }
+    const d = this.o.sala && this.o.sala(), s = d ? d.situacao() : { v: "", t: "Jogar a dois" }, b = $("dois"); poe(b.lastChild, s.t); liga(b, "aria-label", d ? "Jogar a dois: " + s.t : s.t); b.title = s.t; liga(b, "data-v", s.v); for (const f of this.fichas){ const e = !!d && !!d.deles && f.p.id === d.deles; const m = d && d.meu, x = !!m && m !== f.p.id && f.p.idade === "adulto"; f.b.classList.toggle("naomeu", x); f.b.classList.toggle("deles", e); f.b.title = e ? f.p.nome + ", com " + d.delesN : ""; }
   }
   // de visita: a placa diz em que casa vocês estão, e no lugar de construir entra o caminho de volta
   placa(t, cor){ const L = $("lugar"); L.hidden = !t; if (!t) return; poe(L, t); L.style.setProperty("--cp", cor[0]); L.style.setProperty("--ct", cor[1]); }
@@ -57,8 +58,15 @@ export class Tela {
   }
   // alguém na porta: quem é, o que veio fazer, e a escolha. Se ninguém escolher, a família atende sozinha
   campainha(){
-    const R = this.vida.rua, F = this.vida.e.fogo, L = R && !F ? R.naPorta() : [], C = $("campainha"), J = !F && !L.length && this.vida.e.ida && this.vida.e.ida.jeito, Q = J && Object.keys(J).find(id => this.vida.e.fam.includes(id)), S = !Q && !F && !L.length && this.vida.e.son && this.vida.e.son.pres, fez = id => { const p = this.vida.de.get(id); return !!(p && p.acao && p.acao.a === "realizou"); }, Z = S && Object.keys(S).find(id => this.vida.e.fam.includes(id) && !fez(id)), livre = !F && !L.length && !Q && !Z, NB = livre && this.vida.e.nome && Object.keys(this.vida.e.nome).find(id => this.vida.e.fam.includes(id)), PD = livre && !NB && pedido(this.vida), CV = livre && !NB && !PD && this.vida.rua && convite(this.vida), HI = livre && !NB && !PD && !CV && this.vida.rua && cartao(this.vida), k = CV ? "convite" + CV.id + CV.k : HI ? "hist" + HI.id + HI.op.map(o => +o.pode).join("") : NB ? "nome" + NB : PD ? "pede" + PD.id + PD.k : Q ? "jeito" + Q : Z ? "pres" + Z : F ? "fogo" + (F.bomb ? 1 : 0) + (this.vida.de.has("bombeira") ? 1 : 0) : L.map(p => p.id).join(); if (k === (this.tocou || "")) return; this.tocou = k; C.hidden = !k; C.classList.toggle("alerta", !!F); C.classList.toggle("cresceu", !!(Q || Z || NB || PD || HI)); if (CV) return this.convite(C, CV); if (HI) return this.historia(C, HI); if (NB) return this.nomear(C, NB); if (PD) return this.pede(C, PD); if (F) return this.incendio(C, F); if (Q) return this.cresceu(C, Q, J[Q]); if (Z) return this.presente(C, Z, S[Z]); if (!L.length) return; C.textContent = ""; const p = L[0], f = novo("div", "quemveio"); for (const q of L.slice(0, 2)){ const s = novo("span", "", PORTINHA); this.o.foto(q.id, s.querySelector("canvas")); f.append(s); }
+    if (this.recados()) return; const R = this.vida.rua, F = this.vida.e.fogo, L = R && !F ? R.naPorta() : [], C = $("campainha"), J = !F && !L.length && this.vida.e.ida && this.vida.e.ida.jeito, Q = J && Object.keys(J).find(id => this.vida.e.fam.includes(id)), S = !Q && !F && !L.length && this.vida.e.son && this.vida.e.son.pres, fez = id => { const p = this.vida.de.get(id); return !!(p && p.acao && p.acao.a === "realizou"); }, Z = S && Object.keys(S).find(id => this.vida.e.fam.includes(id) && !fez(id)), livre = !F && !L.length && !Q && !Z, NB = livre && this.vida.e.nome && Object.keys(this.vida.e.nome).find(id => this.vida.e.fam.includes(id)), PD = livre && !NB && pedido(this.vida), CV = livre && !NB && !PD && this.vida.rua && convite(this.vida), HI = livre && !NB && !PD && !CV && this.vida.rua && cartao(this.vida), k = CV ? "convite" + CV.id + CV.k : HI ? "hist" + HI.id + HI.op.map(o => +o.pode).join("") : NB ? "nome" + NB : PD ? "pede" + PD.id + PD.k : Q ? "jeito" + Q : Z ? "pres" + Z : F ? "fogo" + (F.bomb ? 1 : 0) + (this.vida.de.has("bombeira") ? 1 : 0) : L.map(p => p.id).join(); if (k === (this.tocou || "")) return; this.tocou = k; C.hidden = !k; C.classList.remove("achado"); C.classList.toggle("alerta", !!F); C.classList.toggle("cresceu", !!(Q || Z || NB || PD || HI)); if (CV) return this.convite(C, CV); if (HI) return this.historia(C, HI); if (NB) return this.nomear(C, NB); if (PD) return this.pede(C, PD); if (F) return this.incendio(C, F); if (Q) return this.cresceu(C, Q, J[Q]); if (Z) return this.presente(C, Z, S[Z]); if (!L.length) return; C.textContent = ""; const p = L[0], f = novo("div", "quemveio"); for (const q of L.slice(0, 2)){ const s = novo("span", "", PORTINHA); this.o.foto(q.id, s.querySelector("canvas")); f.append(s); }
     const t = novo("p"); t.textContent = junta(L.map(q => q.nome)) + R.motivo(p); const l = novo("div", "linha"); l.append(botao("cheio", "Mandar entrar", "", () => this.o.manda({ t: "porta", quem: p.id, abre: true })), botao("leve", "Agora não", "", () => this.o.manda({ t: "porta", quem: p.id, abre: false }))); C.append(f, t, l);
+  }
+  // convite de quem joga junto, e bilhete achado: passam na frente do resto, menos do fogo e de quem está na porta
+  recados(){
+    const v = this.vida, e = v.e, d = this.o.sala && this.o.sala(), C = $("campainha"), K = e.conv, livre = !e.fogo && !(v.rua && v.rua.naPorta().length), meu = d && K && K.para === d.eu, foi = d && K && K.de === d.eu && !meu, B = (e.achou || []).find(b => !d || !b.ap || b.ap !== d.ap), k = e.fogo ? "" : meu ? "topa" + K.n : !livre ? "" : foi ? "foi" + K.n : B ? "achou" + B.id : ""; if (!k) return false; if (k === this.tocou) return true; this.tocou = k; C.hidden = false; C.className = C.className.replace(/ ?(alerta|cresceu|achado)/g, ""); C.textContent = "";
+    const f = novo("div", "quemveio"), t = novo("p"), l = novo("div", "linha"), cara = id => { const s = novo("span", "", PORTINHA); this.o.foto(id, s.querySelector("canvas")); f.append(s); }, vai = sim => () => this.o.manda({ t: "topa", n: K.n, sim });
+    if (meu){ cara(K.c.p); cara(K.c.com); t.textContent = dizConvite(v, K); l.append(botao("cheio", "Aceitar", "", vai(1)), botao("leve", "Agora não", "", vai(0))); } else if (foi){ const q = (d.outros().find(o => o.id === K.para) || {}).nome || "a outra pessoa"; cara(K.c.com); t.textContent = "Convite enviado. Esperando " + q + " responder"; l.append(botao("leve", "Deixar pra lá", "", vai(-1))); }
+    else { C.classList.add("achado"); cara(B.para); t.textContent = v.nome(B.para) + " achou um bilhete de " + v.nome(B.de) + ":"; t.append(novo("q", "", B.txt)); l.append(botao("cheio", "Guardar", "", () => this.o.manda({ t: "li", id: B.id }))); } C.append(f, t, l); return true;
   }
   // quem cresceu ganha mais um jeito, e quem escolhe é o jogador. O cartão espera
   cresceu(C, id, L){
