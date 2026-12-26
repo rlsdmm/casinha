@@ -14,7 +14,7 @@ const PRECO = {
   mesapc: 1950, mesapc2: 1200, cadeirapc: 240, brinquedos: 120, casaboneca: 260, cabana: 230, trem: 190, bau: 140, estantinha: 160, cavalete: 260, ursao: 180,
   arvore: 160, pinheiro: 150, arbusto: 50, buxinho: 60, canteiro: 60, horta: 210, balanco: 640, escorregador: 590, gangorra: 310, mesaxadrez: 460, piquenique: 70, gol: 180, lousa: 240, carteira: 150, gondola: 380, hortifruti: 340, freezer: 890, caixa: 720, bancaloja: 260, manequim: 180, baldesflor: 120, vitrinepao: 980, fornopao: 2900, mesacafe: 220, sorveteiro: 1350, mesaprof: 460, armarios: 390, maca: 740, armariomedico: 520, copiadora: 1450, arquivo: 270, letreiro: 160, trampolim: 980, banco: 190, mesajardim: 420, cadeirajardim: 90, espreguicadeira: 280, churrasqueira: 690, fonte: 1700, piscininha: 540, poste: 240, varal: 130, lanterna: 45, cerquinha: 25, pisantes: 60, flamingo: 55, anao: 70, correio: 80,
   planta: 65, vasoflor: 45, suculenta: 20, portaretrato: 30, pilhalivros: 35, globo: 85, vela: 20, gatinho: 40, fruteira: 50, bolo: 45, abajurpe: 160, abajurarco: 340, abajurmesa: 85, foguete: 70,
-  armarioparede: 190, prateleira: 80, prateleira2: 95, relogio: 60, quadro: 75, fotos: 60, espelhooval: 110, espelhosol: 190, toalheiro: 35, bandeirinhas: 30, arandela: 95, numero: 25, trepadeira: 55
+  armarioparede: 190, prateleira: 80, prateleira2: 95, relogio: 60, quadro: 75, fotos: 60, espelhooval: 110, espelhosol: 190, toalheiro: 35, bandeirinhas: 30, arandela: 95, numero: 25, alarme: 340, trepadeira: 55
 };
 // o que a peça melhor faz a mais: quanto rende cada necessidade, e a frase que explica
 const BOA = {

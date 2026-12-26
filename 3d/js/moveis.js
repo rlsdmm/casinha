@@ -34,7 +34,7 @@ export function forma(mv){
   const chave = mv.t + JSON.stringify(mv.o || 0); let g = formas.get(chave); if (!g){ const m = new Molde(); comPaleta(paleta(mv), () => D[mv.t](m, mv.o || {})); g = m.solta(); if (formas.size > 260) formas.delete(formas.keys().next().value); formas.set(chave, g); } return g;
 }
 // o que pegou fogo fica tostado até alguém recuperar: a mesma forma, com a cor quase carvão. TORRADOS = os móveis assim agora (quem preenche é o jogo.js)
-export const TORRADOS = new Set(), carvao = new Map();
+export const TORRADOS = new Set(), carvao = new Map(), SUMIDOS = new Set(); // SUMIDOS = fora do lugar agora: no saco do ladrão, ou o carro que saiu
 function formaDe(mv){
   const f = forma(mv); if (!TORRADOS.has(mv.id)) return f; let g = carvao.get(f); if (g) return g; const c = new Float32Array(f.c.length); for (let i = 0; i < c.length; i += 3){ const x = f.p[i], y = f.p[i + 1], z = f.p[i + 2], q = Math.sin(x * 6.1 + y * 4.3 + 1) * Math.cos(z * 7 - y * 5.2 + x), k = clamp(.8 + .45 * q + (y - .5) * .2, .3, .97), cinza = q > .55 ? .1 : 0, l = cinza + (f.c[i] * .3 + f.c[i + 1] * .59 + f.c[i + 2] * .11) * .1; c[i] = mist(f.c[i], .026 + l, k); c[i + 1] = mist(f.c[i + 1], .021 + l, k); c[i + 2] = mist(f.c[i + 2], .026 + l, k); }
   g = Object.assign({}, f, { c }); if (carvao.size > 20) carvao.clear(); carvao.set(f, g); return g;
@@ -89,7 +89,7 @@ export class Moveis {
   }
   // lista = P.moveis. Quem está na mão fica de fora da malha grande
   refaz(lista, lampadas){
-    this.lista = lista; situa(lista); const na = this.mao ? new Set(this.mao.ids) : null, itens = lista.filter(mv => !CAT[mv.t].parede && !(na && na.has(mv.id))).map(mv => [mv, formaDe(mv), mv.n]);
+    this.lista = lista; situa(lista); const na = this.mao || SUMIDOS.size ? new Set([...(this.mao ? this.mao.ids : []), ...SUMIDOS]) : null, itens = lista.filter(mv => !CAT[mv.t].parede && !(na && na.has(mv.id))).map(mv => [mv, formaDe(mv), mv.n]);
     this.malha.geometry.dispose(); this.malha.visible = itens.length > 0; this.malha.geometry = itens.length ? junta(itens) : vazia(); this.triangulos = itens.reduce((s, [, f]) => s + f.i.length / 3, 0);
     for (const s of this.soltas) this.larga(s); this.soltas = []; for (const mv of lista) if (!(na && na.has(mv.id))){ const s = this.solta(mv, mv.n); if (s){ s.obj.position.set(mv.x, mv.y, mv.z); s.obj.rotation.y = mv.ry; this.grupo.add(s.obj); this.soltas.push(s); } }
     if (lampadas) this.claroes(lampadas);

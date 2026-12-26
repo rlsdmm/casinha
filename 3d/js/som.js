@@ -8,7 +8,7 @@ import { Oficina, VOZES, COISAS, TOQUES, continuo, Musica } from "./sons.js?v=18
 
 const PADRAO = { on: 1, casa: .8, vozes: .7, musica: .6 }, NADA = {}, MAX = 9;
 // recados: o desenho do recado já diz o clima dele
-const DO_AVISO = { moeda: "moeda", estrela: "festa", trofeu: "festa", alianca: "coracao", coracao: "coracao", beijo: "coracao", flores: "coracao", fogo: "perigo", extintor: "recado", nuvem: "triste", coracaopartido: "triste", duvida: "nao", relogio: "nao", raio: "nao" };
+const DO_AVISO = { moeda: "moeda", estrela: "festa", trofeu: "festa", alianca: "coracao", coracao: "coracao", beijo: "coracao", flores: "coracao", fogo: "perigo", mascara: "perigo", distintivo: "recado", extintor: "recado", nuvem: "triste", coracaopartido: "triste", duvida: "nao", relogio: "nao", raio: "nao" };
 // gestos que se repetem: [som, de quanto em quanto tempo]
 const GESTO = { corta: ["corta", .3], cozinha: ["mexe", .75], come: ["mastiga", 1.1], bebe: ["gole", 1.7], escova: ["escova", .27], digita: ["digita", .17], fliper: ["jogo", .5], le: ["pagina", 7], pinta: ["pincel", .75], esfrega: ["esfrega", .5], varre: ["esfrega", .62], conserta: ["ferramenta", .55], arruma: ["pano", .9], palmas: ["palma", .33], brinca: ["bloco", .8], espirra: ["espirra", 1.5], briga: ["soco", .28], celular: ["bip", .7], dorme: ["respira", 4.4], pega: ["pega", 99], enrola: ["mexe", .9], lambe: null, bbrinca: ["bloco", 1.1], sopra: ["sopro", 99], cheira: ["cheira", 1.6], choque: ["choque", 99], abraca: ["pano", 99], espreguica: null };
 const VOZ = { ri: ["ri", 2.4], viva: ["viva", 2.2], surpresa: ["oh", 99], espanto: ["susto", 2.6], triste: ["suspiro", 4], chora: ["choro", 2.2], bchora: ["choro", 1.5], bmexe: ["oi", 9], bbrinca: ["ri", 6], levanta: ["ri", 3], nina: ["lalala", 3.2], regra: ["bravo", 4], espreguica: ["bocejo", 99], aceno: ["oi", 5], abraco: ["hmm", 99], cafune: ["hmm", 4], beijo: ["beijo", 1.3], emburra: ["bravo", 5], derrete: ["suspiro", 5] };
@@ -37,6 +37,7 @@ class Som {
   // ---- sons de um lugar da casa: mais forte de perto, e do lado certo da tela
   onde(x, z){ const c = this.G.cam, dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz) / (c.d * .35 + 2.2); return [Math.pow(clamp(13 / c.d, .28, 1), .75) / (1 + r * r), clamp((dx * Math.cos(c.az) - dz * Math.sin(c.az)) / (c.d * .42), -.75, .75)]; }
   saida(x, z, bus, v = 1){ const [k, lado] = this.onde(x, z); if (k * v < .035) return null; const c = this.c, g = c.createGain(); g.gain.value = k * v; if (c.createStereoPanner){ const p = c.createStereoPanner(); p.pan.value = lado; g.connect(p); p.connect(this.bus[bus]); } else g.connect(this.bus[bus]); return g; }
+  temAlarme(v){ return v.moveis.some(m => m.t === "alarme"); }
   coisa(n, x, z, a = NADA, v = 1){ const s = this.saida(x, z, "casa", v); if (s) COISAS[n](this.o, s, this.c.currentTime + .01, a); }
   voz(n, p, a, v = 1){ const s = this.saida(p.x, p.z, "vozes", v); return s ? VOZES[n](this.o, s, this.c.currentTime + .01, Object.assign({}, this.garganta(p), a)) || .3 : .5; }
   // cada pessoa tem a própria voz, sempre a mesma
@@ -85,6 +86,7 @@ class Som {
     for (const p of G.casa.portas){ const k = p.k > .5, a = this.portas.get(p.chave); if (a !== undefined && a !== k) this.coisa(k ? "porta" : "fecha", p.x, p.z, NADA, .8); this.portas.set(p.chave, k); }
     if (e.comida && !this.mesa && this.mesa !== undefined && G.efeitos.quente) this.coisa("pratos", G.efeitos.quente[0], G.efeitos.quente[2]); this.mesa = !!e.comida;
     if (!e.onde) for (const m in e.pocas || NADA){ const q = e.pocas[m]; if (this.cada("po" + m, 1.3, dt)) this.coisa("gota", q.x, q.z); }
+    const RB = !e.onde && e.roubo; if (RB && RB.sab && this.temAlarme(v) && this.cada("alarme", 2.2, dt)) this.coisa("alarme", 6, 6, NADA, .9); if (RB && RB.pol && this.pol !== RB.pol) this.coisa("sirene", G.cam.x + 5, G.cam.z + 8, NADA, .9); this.pol = RB ? RB.pol : null;
     const F = !e.onde && e.fogo; if (F){ let forte = 0; for (const f of F.f){ const m = v.mv.get(f.m); if (!m) continue; forte = Math.max(forte, f.k); this.pede("fo" + f.m, "fogo", m, "casa", .6 + f.k); if (this.cada("es" + f.m, .16, dt)) this.coisa("estalo", m.x, m.z); } const m = v.mv.get(F.f[0] && F.f[0].m); if (m && this.cada("alarme", 3.4, dt)) this.coisa("alarme", m.x, m.z, NADA, .9); if (F.bomb && this.bomb !== F.bomb) this.coisa("sirene", G.cam.x + 5, G.cam.z + 8, NADA, .9); this.bomb = F.bomb; }
   }
   // a televisão: gente falando abafado, lá de dentro da caixa

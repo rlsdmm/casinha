@@ -11,6 +11,7 @@ import { lugar } from "./planta.js?v=18";
 import { clamp, difAng, girarPara } from "./base.js?v=18";
 import { genero } from "./lacos.js?v=18";
 import { semLuz } from "./contas.js?v=18";
+import * as RO from "./roubo.js?v=18";
 import { mao as mestre } from "./saberes.js?v=18";
 
 const DIA = 1440, NADA = {};
@@ -28,10 +29,11 @@ export const SERVICO = [
   { id: BOMB, nome: "Sargento Rute", servico: 1, idade: "adulto", tracos: ["aventureiro"], prof: "Bombeira", ap: { idade: "adulto", corpo: "f", alt: 1.04, porte: "forte", pele: "#8a5a3c", cabelo: { t: "curto", c: "#231a1c" }, cilios: 1, chapeu: { t: "pescador", c: "#e4513f", fita: "#ffd84a" }, cima: { t: "moletom", c: "#d8402f" }, baixo: { t: "calca", c: "#3b3450" }, sapato: "#231a1c", sola: "#f2b441" } }
 ,
   { id: "doceira", nome: "Dona Neide", servico: 1, idade: "adulto", tracos: ["sociavel"], prof: "Vende algodão doce", ap: { idade: "adulto", corpo: "f", alt: .98, porte: "cheio", pele: "#b67a4e", cabelo: { t: "chanel", c: "#5c3524" }, cilios: 1, chapeu: { t: "palha", c: "#f3dfa8", fita: "#f0648c" }, cima: { t: "vestido", c: "#ff9ec4", c2: "#fff6ea" }, baixo: { t: "saia", c: "#ff9ec4" }, sapato: "#fff6ea", sola: "#f0648c" } }
-];
+, ...RO.GENTE];
 
 // ---- perguntas
-export const em = (v, id) => v.e.onde ? null : v.e.fogo && v.e.fogo.f.some(f => f.m === id) ? "fogo" : v.e.ruim && v.e.ruim[id] ? v.e.ruim[id].k : semLuz(v) && v.mv.has(id) && (QUEBRA[usoDe(v.mv.get(id))] || NADA)[0] === "luz" ? "semluz" : null; // conta atrasada: aparelho nenhum liga
+export const sumiu = (v, id) => !!(v.e.roubo && v.e.roubo.pego && v.e.roubo.m === id || v.e.levado && v.e.levado.includes(id)); // está no saco do ladrão, ou já foi
+export const em = (v, id) => v.e.onde ? null : sumiu(v, id) ? "levado" : v.e.fogo && v.e.fogo.f.some(f => f.m === id) ? "fogo" : v.e.ruim && v.e.ruim[id] ? v.e.ruim[id].k : semLuz(v) && v.mv.has(id) && (QUEBRA[usoDe(v.mv.get(id))] || NADA)[0] === "luz" ? "semluz" : null; // conta atrasada: aparelho nenhum liga
 export const uso = (v, mv) => em(v, mv.id) || usoDe(mv);
 export const usos = (v, mv) => [uso(v, mv), ...(!v.e.onde && v.e.pocas && v.e.pocas[mv.id] ? ["poca"] : [])];
 export const tipoDe = mv => (QUEBRA[usoDe(mv)] || NADA)[0] || "";
@@ -61,10 +63,11 @@ export function seca(v, id){ if (v.e.pocas && v.e.pocas[id]) v.e.pocas = tira(v.
 
 // ---- o que está fora de uso sai das listas de "onde tem fogão, onde tem sofá". Roda a cada passo, mas só trabalha quando algo mudou
 export function confere(v){
-  const e = v.e, on = !!e.onde; if (v._rm === v.moveis && v._ro === on && v._ru === e.ruim && v._rc === semLuz(v) && v._rp === e.pocas && v._rf === e.fogo) return; const novo = v._rm !== v.moveis; v._rm = v.moveis; v._ro = on;
+  const e = v.e, on = !!e.onde; if (v._rm === v.moveis && v._ro === on && v._ru === e.ruim && v._rc === semLuz(v) && v._rp === e.pocas && v._rf === e.fogo && v._rr === e.roubo && v._rl === e.levado) return; v._rr = e.roubo; v._rl = e.levado; const novo = v._rm !== v.moveis; v._rm = v.moveis; v._ro = on;
   if (!on && !v.longe){ for (const id in e.ruim || NADA) if (!v.mv.has(id)) conserta(v, id); for (const id in e.pocas || NADA) if (!v.mv.has(id)) seca(v, id); if (e.fogo && e.fogo.f.some(f => !v.mv.has(f.m))){ const f = e.fogo.f.filter(f => v.mv.has(f.m)); e.fogo = f.length ? Object.assign({}, e.fogo, { f }) : null; } }
-  v._ru = e.ruim; const corte = semLuz(v), caiu = corte && !v._rc; v._rc = corte; v._rp = e.pocas; v._rf = e.fogo; const s = on ? "" : Object.keys(e.ruim || NADA).map(i => i + e.ruim[i].k).join() + "/" + Object.keys(e.pocas || NADA).join() + "/" + (e.fogo ? e.fogo.f.map(f => f.m).join() : "") + (corte ? "/luz" : ""); if (s === v._rs && !novo) return; v._rs = s; v.reparte(); if (caiu && !on) for (const o of [...v.gente]) if (o.acao && [o.faz && o.faz.liga, o.faz && o.faz.tv, o.faz && o.faz.musica, o.vaga && o.vaga.pc].some(i => i && em(v, i) === "semluz")) v.larga(o);
+  v._ru = e.ruim; const corte = semLuz(v), caiu = corte && !v._rc; v._rc = corte; v._rp = e.pocas; v._rf = e.fogo; const s = on ? "" : Object.keys(e.ruim || NADA).map(i => i + e.ruim[i].k).join() + "/" + Object.keys(e.pocas || NADA).join() + "/" + (e.fogo ? e.fogo.f.map(f => f.m).join() : "") + (corte ? "/luz" : "") + sumidos(v); if (s === v._rs && !novo) return; v._rs = s; v.reparte(); if (caiu && !on) for (const o of [...v.gente]) if (o.acao && [o.faz && o.faz.liga, o.faz && o.faz.tv, o.faz && o.faz.musica, o.vaga && o.vaga.pc].some(i => i && em(v, i) === "semluz")) v.larga(o);
 }
+export const sumidos = v => v.e.onde ? "" : [...(v.e.levado || []), ...(v.e.roubo && v.e.roubo.pego ? [v.e.roubo.m] : [])].join();
 export const queimados = v => v.e.onde ? "" : Object.keys(v.e.ruim || NADA).filter(id => v.e.ruim[id].k === "queimado").sort().join();
 
 // ---- acabou de usar um aparelho
@@ -148,5 +151,5 @@ export function trabalha(v, p, h){
   const a = Math.atan2(M.x - p.x, M.z - p.z); p.ry = girarPara(p.ry, a, 9, h); if (Math.abs(difAng(p.ry, a)) > .3) return; if (B){ p.gesto = "apaga"; apaga(v, p, pl.m, h, 2.6); return; } p.gesto = "conserta"; if ((pl.t += h) > 13){ pronto(); vai(); }
 }
 // ligar e desligar os imprevistos. Desligou: o que estava com problema volta a funcionar
-export function calma(v, sim){ const e = v.e; if (!!e.calmo === !!sim) return false; e.calmo = sim ? 1 : null; if (sim){ e.ruim = e.pocas = e.fogo = e.tec = null; confere(v); for (const p of v.gente) if (p.acao && ["apagarfogo", "fugir", "consertar", "restaurar", "secar"].includes(p.acao.a)) v.larga(p); } else { e.azar = Math.round(e.min + 300); e.semfogo = Math.round(e.min + DIA); } return true; }
+export function calma(v, sim){ const e = v.e; if (!!e.calmo === !!sim) return false; e.calmo = sim ? 1 : null; if (sim){ e.ruim = e.pocas = e.fogo = e.tec = null; RO.calma(v); confere(v); for (const p of v.gente) if (p.acao && ["apagarfogo", "fugir", "consertar", "restaurar", "secar"].includes(p.acao.a)) v.larga(p); } else { e.azar = Math.round(e.min + 300); e.semfogo = Math.round(e.min + DIA); } return true; }
 const EVS = new Set(["bombeiros", "tecnico", "secou", "consertou"]); export const meu = ev => EVS.has(ev);
