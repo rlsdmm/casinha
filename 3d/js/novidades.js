@@ -52,7 +52,7 @@ export function amanhece(R, d){
   }
 
   // ---- a rua se renova: quem cresceu arranja o próprio canto, e casa só de idosos, quando já tem muitos na rua, troca a cidade pela praia
-  const solo = gente.find(id => { const f = F(id); return f.cresceu != null && d - f.cresceu > 2 && !PAR.has(id) && !v.de.has(id) && M[R.casaDe(id)].some(q => (f.pais || []).includes(q) || v.parente(id, q)); }), canto = solo && vaga(); if (canto && r() < .3){ muda([solo], canto); conta("casinha", `${N(solo)} saiu da casa da família e foi morar na ${casa(canto)}`, [solo]); }
+  const solo = gente.find(id => { const f = F(id); return f.idade === "adulto" && f.cresceu != null && d - f.cresceu > 2 && !PAR.has(id) && !v.de.has(id) && M[R.casaDe(id)].some(q => (f.pais || []).includes(q) || v.parente(id, q)); }), canto = solo && vaga(); if (canto && r() < .3){ muda([solo], canto); conta("casinha", `${N(solo)} saiu da casa da família e foi morar na ${casa(canto)}`, [solo]); }
   const velhos = gente.filter(id => F(id).fase === "idoso"); if (velhos.length > Math.max(2, gente.length * .3) && r() < .5){
     const c = Object.keys(M).filter(c => M[c].length && M[c].every(id => F(id).fase === "idoso" && !v.de.has(id) && (!PAR.has(id) || M[c].includes(PAR.get(id))) && !nossos.some(f => { const x = e.rel[par(id, f)]; return x && (x.casal || x.am > 45) || v.parente(id, f); })))[0];
     if (c){ const L = [...M[c]]; M[c] = []; conta("sol", `${junta(L.map(N))} ${L.length > 1 ? "se despediram e foram" : "se despediu e foi"} morar na praia`, L); }

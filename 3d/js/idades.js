@@ -62,7 +62,7 @@ export function cresce(v, id, quieto){
   troca(v, id); if (p) v.arrumaCamas(); if (p && !quieto) v.sente(p, "Que festa boa", 12, 1200);
 }
 // três jeitos que a pessoa ainda não tem e que não brigam com os dela
-function opcoes(v, id){ const f = v.ficha(id), L = JEITOS.filter(t => (f.idade !== "crianca" || !SO_ADULTO.includes(t)) && !f.tracos.includes(t) && !NAO_JUNTO.some(([a, b]) => (t === a && f.tracos.includes(b)) || (t === b && f.tracos.includes(a)))), r = []; while (r.length < 3 && L.length) r.push(L.splice(Math.floor(v.sorte() * L.length), 1)[0]); return r; }
+function opcoes(v, id){ const f = v.ficha(id), L = JEITOS.filter(t => (f.idade === "adulto" || !SO_ADULTO.includes(t)) && !f.tracos.includes(t) && !NAO_JUNTO.some(([a, b]) => (t === a && f.tracos.includes(b)) || (t === b && f.tracos.includes(a)))), r = []; while (r.length < 3 && L.length) r.push(L.splice(Math.floor(v.sorte() * L.length), 1)[0]); return r; }
 
 // quem foi embora da rua e não é mãe, pai nem amigo de ninguém daqui sai da memória: o jogo guardado não cresce pra sempre
 function esquece(v, T){
