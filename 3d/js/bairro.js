@@ -2,21 +2,21 @@
 //  · é por aqui que a família vai e volta: o telhado cai na casa de agora, a câmera anda pela rua e o telhado da outra levanta
 //  · enquanto a rua está aberta (this.on) o tempo da família fica parado e quem é desenhada é a maquete, não a casa
 //  · fases: desce (o telhado caindo na casa de verdade), rua (escolhendo), anda (mudando de casa), chega (a câmera voltando pro lugar) e sobe (o telhado indo embora, com o jogo já andando)
-import { Mesh } from "./tres.js?v=17";
-import { I } from "./icones.js?v=17";
-import { Maquete } from "./maquete.js?v=17";
-import { CASAS_DA_RUA } from "./vizinhos.js?v=17";
-import { casaDaRua } from "./casas.js?v=17";
-import { podeVisitar, quemVai } from "./visita.js?v=17";
-import { dizLaco, lacoDe, par } from "./lacos.js?v=17";
-import { jeito } from "./rua.js?v=17";
-import { LUGARES, lugarDe, eh, podeIr, podeTurno, lugarDoTrabalho, horario, aberto, destino, ondeAnda, equipe } from "./lugares.js?v=17";
-import * as NG from "./negocio.js?v=17";
-import { diz } from "./economia.js?v=17";
-import { serializa } from "./planta.js?v=17";
-import { tira } from "./vitrine.js?v=17";
-import { U } from "./materiais.js?v=17";
-import { difAng } from "./base.js?v=17";
+import { Mesh } from "./tres.js?v=18";
+import { I } from "./icones.js?v=18";
+import { Maquete } from "./maquete.js?v=18";
+import { CASAS_DA_RUA } from "./vizinhos.js?v=18";
+import { casaDaRua } from "./casas.js?v=18";
+import { podeVisitar, quemVai } from "./visita.js?v=18";
+import { dizLaco, lacoDe, par } from "./lacos.js?v=18";
+import { jeito } from "./rua.js?v=18";
+import { LUGARES, lugarDe, eh, podeIr, podeTurno, lugarDoTrabalho, horario, aberto, destino, ondeAnda, equipe } from "./lugares.js?v=18";
+import * as NG from "./negocio.js?v=18";
+import { diz } from "./economia.js?v=18";
+import { serializa } from "./planta.js?v=18";
+import { tira } from "./vitrine.js?v=18";
+import { U } from "./materiais.js?v=18";
+import { difAng } from "./base.js?v=18";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };

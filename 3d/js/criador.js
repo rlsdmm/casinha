@@ -1,14 +1,14 @@
 // Casinha 3D · o criador de personagens: tela cheia, com a pessoa num palquinho e as escolhas ao lado. Só tela: as regras moram em fichas.js.
 //  · criaFamilia() = família nova, do zero (devolve { L, lacos } ou nada, se voltou) · editaFamilia(G, manda, id) = muda quem já mora na casa ou traz gente nova
-import { pequeno } from "./fases.js?v=17";
-import { I } from "./icones.js?v=17";
-import { novo, botao } from "./carteira.js?v=17";
-import { Palco } from "./palco.js?v=17";
-import { jeito, CABEM } from "./rua.js?v=17";
-import { SO_ADULTO } from "./vizinhos.js?v=17";
-import { som } from "./som.js?v=17";
-import { guardado } from "./base.js?v=17";
-import * as F from "./fichas.js?v=17";
+import { pequeno } from "./fases.js?v=18";
+import { I } from "./icones.js?v=18";
+import { novo, botao } from "./carteira.js?v=18";
+import { Palco } from "./palco.js?v=18";
+import { jeito, CABEM } from "./rua.js?v=18";
+import { SO_ADULTO } from "./vizinhos.js?v=18";
+import { som } from "./som.js?v=18";
+import { guardado } from "./base.js?v=18";
+import * as F from "./fichas.js?v=18";
 
 const ABAS = [["quem", "Quem é", "balao", "corpo"], ["corpo", "Corpo", "mao", "corpo"], ["rosto", "Rosto", "piscada", "rosto"], ["cabelo", "Cabelo", "espelho", "rosto"], ["roupa", "Roupas", "camiseta", "corpo"], ["familia", "Família", "dois", "corpo"]];
 let S = null; const D = () => document.getElementById("criador"), liga = (e, k, v) => e.setAttribute(k, v), ao = (f, o, a) => f.g === "a" ? a : o;
