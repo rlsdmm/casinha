@@ -3,7 +3,7 @@
 //  · estampas do padroes.js escolhidas por vértice
 //  · parede que abaixa: cada grupo de parede (deitada ou em pé, com rua ou cômodo de cada lado) tem a sua altura de corte
 //  · brilho na peça que está embaixo do mouse ou do dedo
-import { MeshLambertMaterial, MeshDepthMaterial, Color, Vector4, DoubleSide, FrontSide } from "./tres.js?v=17";
+import { MeshLambertMaterial, MeshStandardMaterial, MeshDepthMaterial, Color, Vector4, DoubleSide, FrontSide } from "./tres.js?v=17";
 import { PAD } from "./padroes.js?v=17";
 
 export const GRUPOS = 8;
@@ -18,10 +18,12 @@ function remendo(sh, o){
   for (const k in U) sh.uniforms[k] = U[k];
   sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>
 attribute vec2 aInfo; uniform vec4 uOrigem; varying vec3 vLuz;
+${o.pessoa ? "varying float vMolhado;" : ""}
 #define FOLHA_ ${PAD.folha}.
 ${o.gente ? "" : "varying vec3 vPad; varying float vSel; uniform float uSel;"}
 ${o.parede ? `uniform float uCorte[${GRUPOS}];` : ""}`)
     .replace("#include <begin_vertex>", `#include <begin_vertex>
+${o.pessoa ? "vMolhado = aInfo.x;" : ""}
 ${o.parede ? CORTE : ""}`)
     .replace("#include <worldpos_vertex>", `#include <worldpos_vertex>
 { vec4 mp_ = modelMatrix * vec4(transformed, 1.); vec3 mn_ = normalize(mat3(modelMatrix) * objectNormal);
@@ -29,7 +31,10 @@ ${o.parede ? CORTE : ""}`)
   ${o.gente ? "" : `vec3 an_ = abs(mn_); vPad = vec3((abs(aInfo.y - FOLHA_) < .5 ? mp_.xz + mp_.y * vec2(.62, .78) : an_.y > .6 ? mp_.xz : an_.x > an_.z ? mp_.zy : mp_.xy) * .5, aInfo.y); vSel = ${o.parede ? "abs(fract(aInfo.y) * 4096. - uSel - 1.) < .5 ? 1. : 0." : "abs(aInfo.x - uSel) < .5 ? 1. : 0."};`} }`);
   sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
 uniform sampler2D uMapa; uniform float uLamp; varying vec3 vLuz; uniform vec3 uAro;
+${o.pessoa ? "varying float vMolhado;" : ""}
 ${o.gente ? "" : "uniform mediump sampler2DArray uPadroes; varying vec3 vPad; varying float vSel; uniform float uSelF; uniform vec3 uCorSel;"}`)
+    .replace("#include <roughnessmap_fragment>", `#include <roughnessmap_fragment>
+${o.pessoa ? "roughnessFactor = mix(roughnessFactor, .16, clamp(vMolhado, 0., 1.));" : ""}`)
     .replace("#include <color_fragment>", `#include <color_fragment>
 ${o.gente ? "" : "diffuseColor.rgb *= texture(uPadroes, vec3(vPad.xy, floor(vPad.z + .01))).r * 2.;"}`)
     .replace("#include <opaque_fragment>", `
@@ -40,9 +45,10 @@ ${o.gente ? "" : "diffuseColor.rgb *= texture(uPadroes, vec3(vPad.xy, floor(vPad
   ${o.gente ? "outgoingLight += diffuseColor.rgb * uAro * aro_ * .55;" : "outgoingLight = mix(outgoingLight, uCorSel, vSel * uSelF * (.16 + aro_ * .6));"} }
 #include <opaque_fragment>`);
 }
+// pessoa: pele, cabelo e roupa foscos (aspereza .86); só o olho (marca 1 no vértice) fica liso e pega brilho
 export function material(o = {}){
-  const m = new MeshLambertMaterial({ vertexColors: true, side: o.dupla ? DoubleSide : FrontSide, transparent: !!o.vidro, opacity: o.vidro || 1, depthWrite: !o.vidro });
-  m.onBeforeCompile = sh => remendo(sh, o); m.customProgramCacheKey = () => "casinha-" + (o.parede ? "p" : "") + (o.gente ? "g" : "");
+  const m = o.pessoa ? new MeshStandardMaterial({ vertexColors: true, roughness: .86, metalness: 0 }) : new MeshLambertMaterial({ vertexColors: true, side: o.dupla ? DoubleSide : FrontSide, transparent: !!o.vidro, opacity: o.vidro || 1, depthWrite: !o.vidro });
+  m.onBeforeCompile = sh => remendo(sh, o); m.customProgramCacheKey = () => "casinha-" + (o.parede ? "p" : "") + (o.gente ? "g" : "") + (o.pessoa ? "v" : "");
   return m;
 }
 // a sombra da parede também abaixa
