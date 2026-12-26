@@ -2,6 +2,7 @@
 //  · e.trab[id] = { c: profissão, n: nível, d: desempenho (0 a 100), de: primeiro dia, falta: dia em que não vai } · e.p[id].fora = { k: "trab" ou "escola", ate, de } enquanto está fora de casa
 //  · quem trabalha sai a pé pela calçada, some na ponta e volta do mesmo jeito. Só existe com dinheiro ligado (e.din)
 //  · criança nunca fica sozinha em casa: o emprego que deixaria isso acontecer nem pode ser aceito, e na dúvida o adulto fica
+import * as CR from "./carro.js?v=18";
 import { estuda, ehAdulto, foraComigo } from "./fases.js?v=18";
 import * as ES from "./escola.js?v=18";
 import { capricho } from "./lugares.js?v=18";
@@ -44,7 +45,7 @@ export function turnoDe(v, id, d = diaDe(v.e.min)){ const e = v.e; if (!e.din ||
 export const temEmprego = (v, id) => !!(v.e.din && v.e.trab && v.e.trab[id]);
 // sai já já? devolve em quantos minutos começa o próximo horário de hoje
 export function falta(v, id){ const t = turnoDe(v, id), s = v.e.p[id]; if (!t || !s || s.fora || (s.foiDia === diaDe(v.e.min))) return null; const m = t[0] * 60 - v.e.min % DIA; return m > -60 ? m : null; }
-export const ondeEsta = (v, id) => { const s = v.e.p[id], f = s && s.fora; return f ? { nome: { escola: "Na escola", hospital: "No hospital", creche: "Na creche", festa: "Numa festa" }[f.k] || "No trabalho", volta: f.espera ? "Espera alguém chegar em casa" : "Volta às " + horas(f.ate % DIA / 60) } : null; };
+export const ondeEsta = (v, id) => { const s = v.e.p[id], f = s && s.fora; return f ? { nome: { escola: "Na escola", hospital: "No hospital", creche: "Na creche", festa: "Numa festa", carro: "Passeando de carro" }[f.k] || "No trabalho", volta: f.espera ? "Espera alguém chegar em casa" : "Volta às " + horas(f.ate % DIA / 60) } : null; };
 const emCasa = v => v.e.onde ? v.e.fam.filter(id => !v.e.onde.quem.includes(id) && !v.e.p[id].fora) : v.e.fam.filter(id => !v.e.p[id].fora && !(v.de.get(id) && v.de.get(id).s.pl && v.de.get(id).s.pl.k === "trab")), adultoEmCasa = v => emCasa(v).some(id => adulto(v, id));
 
 // "" = pode aceitar; senão, o porquê
@@ -79,7 +80,7 @@ export function tique(R){
   }
 }
 const lado = (v, id) => { const t = v.e.trab[id]; return escolar(v, id) ? 1 : hash(t ? t.c : id) % 2 ? 1 : -1; };
-function sai(R, p, t){ const v = R.v; R.solta(p); p.s.fila = p.par ? p.s.fila : []; const c = R.ponta(lado(v, p.id), p.i % 3) || [6.5, 12.5]; p.s.pl = { k: "trab", x: c[0], z: c[1], n: 0, lim: Math.round(v.e.min + 45) }; p.cam = null; v.pensa(p, p.idade !== "adulto" ? "livro" : "relogio", 2.5); }
+function sai(R, p, t){ const v = R.v; R.solta(p); p.s.fila = p.par ? p.s.fila : []; const c = CR.levaPraoTrabalho(v, p) || R.ponta(lado(v, p.id), p.i % 3) || [6.5, 12.5]; p.s.pl = { k: "trab", x: c[0], z: c[1], n: 0, lim: Math.round(v.e.min + 45) }; p.cam = null; v.pensa(p, p.idade !== "adulto" ? "livro" : "relogio", 2.5); }
 // saiu de cena
 export function partiu(R, id){
   const v = R.v, e = v.e, s = e.p[id], d = diaDe(e.min), t = turnoDe(v, id, d), cr = escolar(v, id), p = v.de.get(id); if (!t){ if (p) desiste(v, p); return; } if (p){ p.s.pl = null; v.salva(); v.tiraGente(id, true); } delete s.pl; s.vaga = null; s.fila = []; s.foiDia = d; const T = e.trab[id];
@@ -109,8 +110,8 @@ function paga(v, id, fo){
 function orgulho(v, id){ const s = v.e.p[id], t = "Fui promovid" + genero(v.ficha(id)); s.sent = [...(s.sent || []).filter(x => x.t !== t), { t, v: 14, ate: v.e.min + 1440 }].slice(-6); }
 // de novo em casa: entra pela ponta da calçada. ja = aparece direto (o dinheiro foi desligado)
 export function volta(v, id, ja){
-  const e = v.e, s = e.p[id], R = v.rua; s.fora = null; s.vaga = null; s.fila = []; if (e.onde || v.de.has(id)) return; const c = R && R.ponta(e.trab ? lado(v, id) : 1, 0), d = R && R.entrada(0) || [6.5, 10.9, Math.PI]; if (c && !ja){ s.x = c[0]; s.z = c[1]; s.pl = { k: "vem", x: d[0], z: d[1], ry: d[2], por: "casa" }; } else [s.x, s.z, s.ry] = d;
-  const p = v.poeGente(id); p.mora = true; if (c && !ja) p.esc = 0; v.arrumaCamas();
+  const e = v.e, s = e.p[id], R = v.rua; s.fora = null; s.vaga = null; s.fila = []; if (e.onde || v.de.has(id)) return; const cr = CR.desce(v, id), c = cr || R && R.ponta(e.trab ? lado(v, id) : 1, 0), d = R && R.entrada(0) || [6.5, 10.9, Math.PI]; if (c && !ja){ s.x = c[0]; s.z = c[1]; s.pl = { k: "vem", x: d[0], z: d[1], ry: d[2], por: "casa" }; } else [s.x, s.z, s.ry] = d;
+  const p = v.poeGente(id); p.mora = true; if (c && !ja) p.esc = 0; if (cr) CR.chegou(v, id, p); v.arrumaCamas();
 }
 // veio morar com a família: quem trabalhava continua trabalhando
 const DO_PROF = [[/padeir|sorvet|mercad/i, "padaria"], [/m[úu]sic/i, "musica"], [/m[ée]dic|enferm|veterin|dentist/i, "hospital"], [/professor/i, "escola"], [/flor/i, "jardim"], [/ilustr|fot[óo]g|costur|marcen/i, "arte"], [/arquit|jornal/i, "escritorio"], [/astr[ôo]n/i, "computador"]];

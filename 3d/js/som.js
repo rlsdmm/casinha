@@ -3,6 +3,7 @@
 import { pequeno } from "./fases.js?v=18";
 import { guardado, hash, clamp } from "./base.js?v=18";
 import { genero } from "./lacos.js?v=18";
+import { lugarDoCarro, VAGA } from "./carro.js?v=18";
 import { lugar } from "./planta.js?v=18";
 import { Oficina, VOZES, COISAS, TOQUES, continuo, Musica } from "./sons.js?v=18";
 
@@ -86,6 +87,7 @@ class Som {
     for (const p of G.casa.portas){ const k = p.k > .5, a = this.portas.get(p.chave); if (a !== undefined && a !== k) this.coisa(k ? "porta" : "fecha", p.x, p.z, NADA, .8); this.portas.set(p.chave, k); }
     if (e.comida && !this.mesa && this.mesa !== undefined && G.efeitos.quente) this.coisa("pratos", G.efeitos.quente[0], G.efeitos.quente[2]); this.mesa = !!e.comida;
     if (!e.onde) for (const m in e.pocas || NADA){ const q = e.pocas[m]; if (this.cada("po" + m, 1.3, dt)) this.coisa("gota", q.x, q.z); }
+    if (e.saiu){ const L = lugarDoCarro(e); if (L && L.v > .05 && this.cada("motor", .3, dt)) this.coisa("motor", L.x, VAGA.z, null, 1); if (e.saiu.fase !== this.fc && e.saiu.fase === "fora" && this.fc) this.coisa("buzina", VAGA.x, VAGA.z, null, 1); } this.fc = e.saiu ? e.saiu.fase : "";
     if (!e.onde && e.bic) for (const q of e.bpos || NADA_L){ const b = e.bic.find(x => x.id === q[0]); if (!b) continue; const cao = b.e === "cachorro", g = { g: 1 + ((b.c * 7 + b.id.charCodeAt(1)) % 5 - 2) * .06 }, k = q[0]; if (q[5] === "late"){ if (this.cada("bl" + k, .85, dt)) this.coisa("late", q[1], q[2], g, .9); } else if (q[5] === "pede" || q[5] === "festa"){ if (this.cada("bl" + k, cao ? 2.6 : 3.4, dt)) this.coisa(cao ? "late" : "mia", q[1], q[2], cao ? { g: g.g * 1.25 } : g, cao ? .5 : .8); } else if (q[5] === "mimo" && !cao){ if (this.cada("bl" + k, .56, dt)) this.coisa("ronrona", q[1], q[2], g, .8); } else if (q[5] === "come"){ if (this.cada("bl" + k, .5, dt)) this.coisa("croc", q[1], q[2], g, .7); } }
     const RB = !e.onde && e.roubo; if (RB && RB.sab && this.temAlarme(v) && this.cada("alarme", 2.2, dt)) this.coisa("alarme", 6, 6, NADA, .9); if (RB && RB.pol && this.pol !== RB.pol) this.coisa("sirene", G.cam.x + 5, G.cam.z + 8, NADA, .9); this.pol = RB ? RB.pol : null;
     const F = !e.onde && e.fogo; if (F){ let forte = 0; for (const f of F.f){ const m = v.mv.get(f.m); if (!m) continue; forte = Math.max(forte, f.k); this.pede("fo" + f.m, "fogo", m, "casa", .6 + f.k); if (this.cada("es" + f.m, .16, dt)) this.coisa("estalo", m.x, m.z); } const m = v.mv.get(F.f[0] && F.f[0].m); if (m && this.cada("alarme", 3.4, dt)) this.coisa("alarme", m.x, m.z, NADA, .9); if (F.bomb && this.bomb !== F.bomb) this.coisa("sirene", G.cam.x + 5, G.cam.z + 8, NADA, .9); this.bomb = F.bomb; }

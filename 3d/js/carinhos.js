@@ -120,6 +120,7 @@ export function depois(v, o){
   const { a, b, tipo } = o, T = JUNTOS[tipo], e = v.e;
   if (T.mimo && T.b){ b.nec.fome = Math.min(100, b.nec.fome + (T.fome || 0)); const ama = T.doce && gosta(b.f, T.doce); v.sente(b, ama ? a.nome + " trouxe meu doce preferido" : a.nome + " " + T.b[0], ama ? 17 : T.b[1], ama ? 900 : T.b[2]); if (ama){ v.sinal(a, b, v.mexe(a, b, 6, v.rel(a, b).casal ? 6 : 0)); v.pensa(b, "coracao", 4); if (a.nosso && !a.acao.auto) v.avisa(T.ic, b.nome + " amou: é o doce preferido " + dela(b.f) + "!", b); } if (v.rel(a, b).casal && !(a.acao && a.acao.auto)) MM.marca(v, b.id, "mimo", a.id, null, T.nome.toLowerCase().replace("fazer ", "").replace("cozinhar só pra essa pessoa", "um jantar só pra mim").replace("levar ", "")); }
   if (tipo === "banhopra" && e.ban && e.ban.para === b.id){ v.sente(b, a.nome + " preparou um banho pra mim", 6, 300); (v.duos || (v.duos = [])).push({ so: b.id, m: e.ban.m }); }
+  if (tipo === "passeiocarro") CR.sai(v, a.id, [b.id]);
   if (T.duo) (v.duos || (v.duos = [])).push({ a: a.id, b: b.id, duo: T.duo, auto: a.acao && a.acao.auto });
 }
 function combina(v, d){ // os dois toparam: cada um vai pro seu canto

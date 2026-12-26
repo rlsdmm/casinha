@@ -12,6 +12,7 @@ import { TRACOS } from "./acoes.js?v=18";
 import * as TR from "./empregos.js?v=18";
 import { trabalha } from "./apuros.js?v=18";
 import { vive as ronda } from "./roubo.js?v=18";
+import * as CR from "./carro.js?v=18";
 import * as ES from "./escola.js?v=18";
 import * as LU from "./lugares.js?v=18";
 import * as NG from "./negocio.js?v=18";
@@ -102,7 +103,7 @@ export class Rua {
   segue(p, x, z, h){ const v = this.v; if (!p.cam){ p.cam = v.rota(p, x, z); if (!p.cam) return true; } return v.anda(p, h); }
   // o que faz quem está na calçada ou na porta
   vive(p, h){
-    const v = this.v, pl = p.s.pl; if (pl.k === "posto") return LU.vive(this, p, h); if (p.vaga) return v.levanta(p, p.x, p.z + 1); p.pose = "pe"; p.gesto = null; p.item = pl.bolo ? "bolo" : null; if (pl.k === "servico") return trabalha(v, p, h); if (pl.k === "roubo" || pl.k === "policia") return ronda(this, p, h); if (pl.k === "doceira") return CA.vende(this, p, h); const mira = q => v.vira(p, Math.atan2(q.x - p.x, q.z - p.z), h);
+    const v = this.v, pl = p.s.pl; if (pl.k === "posto") return LU.vive(this, p, h); if (p.vaga) return v.levanta(p, p.x, p.z + 1); p.pose = "pe"; p.gesto = null; p.item = pl.bolo ? "bolo" : null; if (pl.k === "servico") return trabalha(v, p, h); if (pl.k === "carro") return CR.vive(this, p, h); if (pl.k === "roubo" || pl.k === "policia") return ronda(this, p, h); if (pl.k === "doceira") return CA.vende(this, p, h); const mira = q => v.vira(p, Math.atan2(q.x - p.x, q.z - p.z), h);
     const q = v.gente.find(q => q.par && q.par.a === q && q.par.b === p && q.par.fase === "chega"); if (q && dist(p, q) < 9 && (pl.esp = (pl.esp || 0) + h) < 45){ p.cam = null; p.olha = q.id; mira(q); return; } p.olha = null; // alguém vem falar comigo: paro e espero
     if (p.acena > 0){ p.acena -= h; const g = v.de.get(p.viu); if (g){ mira(g); p.olha = g.id; } p.gesto = p.cara || "aceno"; if (p.acena <= 0) p.cam = null; return; }
     if (pl.k === "passa"){

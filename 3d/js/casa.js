@@ -108,7 +108,7 @@ export class Casa {
     const borda = (deitada, n, linhas, parede, piso) => { for (let l = 0; l <= linhas; l++){ let r = null; for (let k = 0; k <= n; k++){ const A = k < n && piso(k, l - 1), B = k < n && piso(k, l), e = k < n && !!A !== !!B, d = A ? 1 : -1, w = e && parede(k, l), c = e ? w ? "" : (A || B) : null; if (r && (!e || r.d !== d || r.c !== c)){ this.saia(m, deitada, l, r.k, k, r.d, r.c, F); r = null; } if (e && !r) r = { k, d, c }; } } };
     borda(true, NI, NJ, temH, (k, l) => pisoDe(k, l)); borda(false, NJ, NI, (k, l) => temV(l, k), (k, l) => pisoDe(l, k));
     // florzinhas soltas na grama, só onde ainda tem grama
-    const rnd = sorteio(5), mov = P.moveis.filter(v => !temPiso(v.x, v.z)); for (let i = 0; i < 46; i++){ const x = LOTE.x0 + .5 + rnd() * 19, z = LOTE.z0 + .4 + rnd() * 13.4; if (z > 11.2 || [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].some(([a, b]) => temPiso(x + a, z + b)) || mov.some(v => Math.hypot(v.x - x, v.z - z) < .75)) continue; const c = ["#fff6ea", "#ffd65c", "#f59bb0", "#c7b2e8"][i % 4]; m.bola(.035, .02, .035, x, F + .05, z, c, { nu: 6, nv: 3 }); m.bola(.045, .03, .045, x + .02, F + .012, z, "#5f9a4c", { nu: 6, nv: 3 }); }
+    const rnd = sorteio(5), mov = P.moveis.filter(v => !temPiso(v.x, v.z)); for (let i = 0; i < 46; i++){ const x = LOTE.x0 + .5 + rnd() * 19, z = -2 + rnd() * 13.4; if (z > 11.2 || [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].some(([a, b]) => temPiso(x + a, z + b)) || mov.some(v => Math.hypot(v.x - x, v.z - z) < .75)) continue; const c = ["#fff6ea", "#ffd65c", "#f59bb0", "#c7b2e8"][i % 4]; m.bola(.035, .02, .035, x, F + .05, z, c, { nu: 6, nv: 3 }); m.bola(.045, .03, .045, x + .02, F + .012, z, "#5f9a4c", { nu: 6, nv: 3 }); }
   }
   saia(m, deitada, l, a, b, d, c, F){
     const s0 = (deitada ? OX : OZ) + a * Q, s1 = (deitada ? OX : OZ) + b * Q, f = (deitada ? OZ : OX) + l * Q, muro = !c, e = estilo(c || "tijolo" + RODAPE_FORA), pt = muro ? E + .04 : 0, L = s1 - s0 + (deitada ? pt * 2 : pt * 2 - .001), o = f + d * (muro ? E + .02 : -.02); // o tijolo passa por fora da parede e fecha a quina
@@ -118,8 +118,8 @@ export class Casa {
     const F = CHAO_FORA; laje(m, LOTE.x0, LOTE.z0, LOTE.x1, LOTE.z1, .7, F - .1, F, "#7a5a44", { topo: "#79b560", camada: PAD.grama });
     // calçada e rua
     m.camada = PAD.cimento; m.caixa(LOTE.x1 - LOTE.x0 - .5, .05, 1.05, (LOTE.x0 + LOTE.x1) / 2, F - .012, 12.38, "#cfc8c4", { r: .015 });
-    m.placa(LOTE.x1 - LOTE.x0 - 1.3, .46, (LOTE.x0 + LOTE.x1) / 2, F + .004, 13.14, "#6b6478", {}); m.camada = 0;
-    for (let i = 0; i < 9; i++) m.placa(.9, .06, LOTE.x0 + 1.9 + i * 2.05, F + .008, 13.2, "#f7e9c4", {});
+    m.placa(LOTE.x1 - LOTE.x0 - 1.0, 1.4, (LOTE.x0 + LOTE.x1) / 2, F + .004, 13.62, "#6b6478", {}); m.camada = 0;
+    for (let i = 0; i < 9; i++) m.placa(.9, .06, LOTE.x0 + 1.9 + i * 2.05, F + .008, 14.16, "#f7e9c4", {});
     for (let i = 1; i < 14; i++) m.placa(.02, 1.0, LOTE.x0 + .25 + i * 1.45, F + .0395, 12.38, "#aaa19f", {});
     // cerquinha branca com portão aberto
     const cerca = (x0, x1) => { m.caixa(x1 - x0, .05, .025, (x0 + x1) / 2, F + .2, PORTAO.z, BRANCO, { r: .008 }); m.caixa(x1 - x0, .05, .025, (x0 + x1) / 2, F + .44, PORTAO.z, BRANCO, { r: .008 }); const n = Math.round((x1 - x0) / .19); for (let i = 0; i <= n; i++) m.caixa(.085, .62, .03, x0 + (x1 - x0) * i / n, F, PORTAO.z + .025, BRANCO, { r: .02 }); };

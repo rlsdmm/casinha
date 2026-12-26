@@ -104,6 +104,8 @@ export const COISAS = {
   mia(o, s, t, a = {}){ const g = (a.g || 1) * var1(.08); o.nota(s, t, { f: 620 * g, f2: 880 * g, d: .16, a: .05, v: .07, tipo: "sawtooth", corte: 2100 }); o.nota(s, t + .17, { f: 880 * g, f2: 520 * g, d: .3, a: .03, v: .075, tipo: "sawtooth", corte: 1700 }); },
   ronrona(o, s, t){ for (let i = 0; i < 9; i++) o.chiado(s, t + i * .055, { f: 190, q: 1.4, d: .035, a: .008, v: .13 }); },
   croc(o, s, t){ for (let i = 0; i < 3; i++) o.chiado(s, t + i * .11, { f: 2100 * var1(.3), q: 2.2, d: .025, v: .1 }); },
+  motor(o, s, t){ o.nota(s, t, { f: 68, f2: 92, d: .34, a: .05, v: .13, tipo: "sawtooth", corte: 380 }); o.chiado(s, t, { f: 240, q: .8, d: .3, a: .05, v: .07 }); },
+  buzina(o, s, t){ for (const u of [0, .2]){ o.nota(s, t + u, { f: 415, d: .12, a: .01, v: .06, tipo: "triangle" }); o.nota(s, t + u, { f: 523, d: .12, a: .01, v: .06, tipo: "triangle" }); } },
   alarme(o, s, t){ for (let i = 0; i < 3; i++) o.nota(s, t + i * .22, { f: 2350, d: .1, v: .07, tipo: "triangle" }); },
   sirene(o, s, t){ for (let i = 0; i < 4; i++){ o.nota(s, t + i * .9, { f: 620, f2: 900, d: .5, a: .06, v: .11, tipo: "triangle" }); o.nota(s, t + .45 + i * .9, { f: 900, f2: 620, d: .5, a: .06, v: .11, tipo: "triangle" }); } },
   passaro(o, s, t){ const b = 2300 + R() * 1500, n = 2 + Math.floor(R() * 4), up = R() < .5; for (let i = 0; i < n; i++) o.nota(s, t + i * (.11 + R() * .05), { f: b * var1(.07), f2: b * (up ? 1.28 : .8), d: .06, a: .012, v: .045 }); },

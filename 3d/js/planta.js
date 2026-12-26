@@ -6,7 +6,7 @@ import { paraMundo } from "./base.js?v=18";
 
 const N = Math.PI, L = Math.PI / 2, S = 0, O = -Math.PI / 2;
 export const PE_DIREITO = 2.5, ESPESSURA = .16, ALT_PORTA = 2.05, JANELA = [.88, 2.05];
-export const LOTE = { x0: -3.6, z0: -2.4, x1: 16.4, z1: 13.4 };
+export const LOTE = { x0: -3.6, z0: -2.4, x1: 16.4, z1: 14.4 };
 export const CHAO_FORA = -.07; // o quintal fica um degrauzinho abaixo do piso
 export const PORTAO = { z: 11.6, x0: 5.8, x1: 7.2 }; // a cerca da frente e o vão do caminho
 export const CERCAS = [[LOTE.x0 + .3, PORTAO.z - .05, PORTAO.x0, PORTAO.z + .05], [PORTAO.x1, PORTAO.z - .05, LOTE.x1 - .3, PORTAO.z + .05]];
