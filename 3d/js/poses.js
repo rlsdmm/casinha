@@ -43,7 +43,7 @@ const BASES = {
     const E = e.E, r = sin(t * 1.05); T[RX] = -PI / 2; T[Y] = (e.h || .5) + E.prof[1] * .92 - E.quadril - (e.coberto ? .055 : 0); T[Z] = (e.trav || 0) + (E.cab - E.quadril); T[TX] = .03 + r * .018; T[HX] = .16; T[bEx] = -.12; T[bEz] = .16; T[aEx] = -.35; T[bDx] = -.42; T[aDx] = -1.62; T[aDz] = .42; T[bDz] = -.12; T[cEz] = .07; T[cDz] = -.05; T[kE] = .1; T[pE] = T[pD] = e.coberto ? .75 : .35;
   },
   // sentado na cama, encostado na cabeceira, pernas esticadas debaixo da bandeja
-  nacama(T, t, e){ const E = e.E; T[Y] = (e.h || .5) + E.prof[0] * .8 - E.quadril; T[Z] = (e.trav || 0) + .34; T[TX] = -.16; T[HX] = .16; T[cEx] = T[cDx] = -1.5; T[cEz] = .1; T[cDz] = -.1; T[kE] = T[kD] = .06; T[pE] = T[pD] = .1; T[bEx] = T[bDx] = -.5; T[aEx] = T[aDx] = -.9; },
+  nacama(T, t, e){ const E = e.E; T[Y] = (e.h || .5) + E.prof[0] * .8 + .035 - E.quadril; T[Z] = (e.trav || 0) + .34; T[TX] = -.16; T[HX] = .16; T[cEx] = T[cDx] = -1.6; T[cEz] = .1; T[cDz] = -.1; T[kE] = T[kD] = .03; T[pE] = T[pD] = .1; T[bEx] = T[bDx] = -.5; T[aEx] = T[aDx] = -.9; },
   // de conchinha: os dois de lado, virados pro mesmo rumo; o de trás passa o braço por cima
   concha(T, t, e){
     const E = e.E, C = e.concha, d = C.rumo, r = sin(t * 1.05), m = C.maior; T[RX] = 0; T[RY] = d * PI / 2; T[RZ] = -d * PI / 2; T[Y] = (e.h || .5) + E.larg[4] * .98 - E.quadril; T[Z] = (e.trav || 0) + (E.cab - E.quadril) + (m ? 0 : .06); T[TX] = .1 + r * .016; T[HX] = m ? .1 : .24;
