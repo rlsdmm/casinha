@@ -1,4 +1,5 @@
 // Casinha 3D · a janela do dinheiro e do trabalho: quanto a família tem, o emprego de cada adulto e as vagas.
+import { estuda } from "./fases.js?v=13";
 import { I } from "./icones.js?v=13";
 import { reais } from "./precos.js?v=13";
 import { PROFISSOES, ajudaDe, profissao, cargo, salario, horario, podeEmprego, falta, ondeEsta } from "./empregos.js?v=13";
@@ -34,7 +35,7 @@ function geral(){
     if (f.fase !== "idoso"){ l.append(botao(t ? "leve" : "cheio", t ? "Trocar de emprego" : "Procurar emprego", () => vagas(id))); const m = t && falta(v, id); if (m != null && m !== false && m < 600) l.append(botao("leve", "Faltar hoje", () => { if (o.manda({ t: "faltar", p: id }) !== false) setTimeout(geral, 60); })); if (t && !on) l.append(botao("leve", "Pedir demissão", () => sai(id))); x.append(l); } d.append(a);
   }
   for (const id of v.e.fam){ // a escola das crianças
-    const f = v.ficha(id); if (f.idade !== "crianca" || !v.e.p[id]) continue; const a = novo("section", "quemtrab"), ft = novo("span", "porta"), cv = novo("canvas"), x = novo("div"), on = ondeEsta(v, id), n = nota(v, id), b = novo("i", "rumo"); cv.width = 200; cv.height = 236; ft.append(cv); o.foto(id, cv); a.append(ft, x);
+    const f = v.ficha(id); if (!estuda(f) || !v.e.p[id]) continue; const a = novo("section", "quemtrab"), ft = novo("span", "porta"), cv = novo("canvas"), x = novo("div"), on = ondeEsta(v, id), n = nota(v, id), b = novo("i", "rumo"); cv.width = 200; cv.height = 236; ft.append(cv); o.foto(id, cv); a.append(ft, x);
     b.style.setProperty("--v", n / 100); b.setAttribute("role", "meter"); b.setAttribute("aria-valuemin", 0); b.setAttribute("aria-valuemax", 10); b.setAttribute("aria-valuenow", (n / 10).toFixed(1)); b.setAttribute("aria-label", "Nota na escola"); b.classList.toggle("ruim", n < 45);
     x.append(novo("h3", "", f.nome), novo("p", "", chama(f) + ", nota " + mostra(n) + ". " + como(n)), novo("p", "leve2", on ? on.nome + ". " + on.volta : temLicao(v, id) ? "Tem lição pra fazer. Precisa de uma mesa com cadeira." : "Sem lição pra fazer agora."), b, novo("p", "leve2", "O boletim chega na sexta. Fazer a lição sobe a nota, e a ajuda de um adulto sobe mais.")); d.append(a);
   }

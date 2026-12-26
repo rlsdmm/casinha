@@ -2,6 +2,7 @@
 //  · vizinho só tem corpo enquanto está no terreno: entra por uma ponta da calçada e some pela outra. Fora daí ele é um nome na lista de moradores
 //  · s.pl = o plano de quem é de fora: passa (atravessa a calçada), vem (a caminho da porta), toca (esperando abrirem), visita (dentro de casa, decide sozinho) e sai
 //  · tudo que precisa ser guardado mora em vida.e.rua, sem função nem referência: dá pra virar JSON
+import { estuda, menor } from "./fases.js?v=13";
 import * as MM from "./memorias.js?v=13";
 import { amanhece, nova } from "./novidades.js?v=13";
 import { emVisita, podeVisitar, quemVai } from "./visita.js?v=13";
@@ -44,7 +45,7 @@ export class Rua {
     const v = this.v, f = v.ficha(id), H = v.hora(), cr = f.idade === "crianca"; if (this.r.saiu[id] > v.e.min) return "saiu";
     const [a, b] = f.sono || (cr ? [21, 7] : f.fase === "idoso" ? [22, 6] : [23.3, 7]); if (a < b ? H >= a && H < b : H >= a || H < b) return "dorme"; const t = this.turno(f); return t && H >= t[0] && H < t[1] ? "saiu" : "casa";
   }
-  turno(f){ if (this.v.e.fam.includes(f.id)) return TR.turnoDe(this.v, f.id); const d = Math.floor(this.v.e.min / DIA) % 7; if (d > 4) return null; return f.idade === "crianca" ? [7.6, 12] : f.fase === "idoso" ? null : f.trab === undefined ? [9, 17] : f.trab; }
+  turno(f){ if (this.v.e.fam.includes(f.id)) return TR.turnoDe(this.v, f.id); const d = Math.floor(this.v.e.min / DIA) % 7; if (d > 4) return null; return estuda(f) ? [7.6, 12] : f.fase === "idoso" ? null : f.trab === undefined ? [9, 17] : f.trab; }
   // o melhor laço entre um vizinho e alguém da casa
   melhor(id){ let am = -100, ro = 0, com = null, con = 0; for (const f of this.v.e.fam){ const R = this.v.e.rel[par(id, f)]; if (!R || !R.con) continue; con = 1; if (R.am > am){ am = R.am; com = f; } if (R.ro > ro) ro = R.ro; } return { am: con ? am : 0, ro, com, con }; }
 
@@ -132,7 +133,7 @@ export class Rua {
   zanga(p, com){ const on = this.v.e.onde; if (on && p.mora){ if (com.nosso && p.idade === "adulto") on.zangou = p.id; return; } if (!this.deVisita(p)) return; for (const q of this.grupo(p)) q.s.pl.ate = Math.min(q.s.pl.ate, this.v.e.min + 3); p.s.pl.zangou = 1; }
   // motivo pra ir embora, ou nada
   vaiEmbora(p){
-    const v = this.v, H = v.hora(), pl = p.s.pl, N = v.nossos(); if (v.e.min > pl.ate) return pl.zangou ? "zangou" : "deu a hora"; if (H < 6.5 || H >= (this.grupo(p).every(q => q.idade === "crianca") ? 20 : 22.5)) return "tarde"; if (N.every(q => q.dormindo)) return "dormiram"; if (p.nec.banheiro < 5 && !p.tranca) return "banheiro"; if (p.nec.energia < 12) return "sono"; return "";
+    const v = this.v, H = v.hora(), pl = p.s.pl, N = v.nossos(); if (v.e.min > pl.ate) return pl.zangou ? "zangou" : "deu a hora"; if (H < 6.5 || H >= (this.grupo(p).every(q => q.idade !== "adulto") ? 20 : 22.5)) return "tarde"; if (N.every(q => q.dormindo)) return "dormiram"; if (p.nec.banheiro < 5 && !p.tranca) return "banheiro"; if (p.nec.energia < 12) return "sono"; return "";
   }
   // ---- convite e porta (comandos do jogador)
   podeConvidar(id){
@@ -148,7 +149,7 @@ export class Rua {
   }
 
   // ---- morar junto
-  dependentes(id){ const v = this.v, c = this.casaDe(id), L = this.r.mora[c] || []; if (L.some(q => q !== id && v.ficha(q).idade === "adulto")) return []; return L.filter(q => v.ficha(q).idade === "crianca"); } // criança não fica sozinha: vem junto
+  dependentes(id){ const v = this.v, c = this.casaDe(id), L = this.r.mora[c] || []; if (L.some(q => q !== id && v.ficha(q).idade === "adulto")) return []; return L.filter(q => menor(v.ficha(q)) || estuda(v.ficha(q))); } // criança não fica sozinha: vem junto
   travaMorar(p, q){ const v = this.v, com = v.parDe(q.id), R = v.rel(p, q); if (com && !v.e.fam.includes(com)) return q.nome + " mora com " + v.nome(com); if (v.e.fam.length + 1 + this.dependentes(q.id).length > CABEM) return "Não cabe mais gente nessa casa"; if (!R.casal && R.am < 60) return "Ainda não têm intimidade pra isso"; return ""; }
   topaMorar(a, b){ const R = this.v.rel(a, b); return R.casal ? R.ro > 40 : R.am + quimica(a.f, b.f) * 15 > 62; }
   travaCasar(p, q){ return ""; }

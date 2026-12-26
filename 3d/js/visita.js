@@ -20,7 +20,7 @@ function cuida(e, on){
 // ---- antes de ir
 // criança não fica sozinha em casa: se nenhum adulto fica, ela vai junto. De uma casa pra outra vai todo mundo que estava na visita
 export function quemVai(R, ids){
-  const v = R.v, on = v.e.onde, cr = id => v.ficha(id).idade === "crianca"; if (on) return { ids: [...on.quem], junto: [] };
+  const v = R.v, on = v.e.onde, cr = id => v.ficha(id).idade !== "adulto"; if (on) return { ids: [...on.quem], junto: [] };
   const F = v.e.fam.filter(id => !(v.e.p[id] && v.e.p[id].fora)), L = F.filter(id => (ids || []).includes(id)), fica = F.filter(id => !L.includes(id)); return !L.length || !fica.length || !fica.every(cr) ? { ids: L, junto: [] } : { ids: [...L, ...fica], junto: fica };
 }
 // "" = pode; senão, o porquê
@@ -29,7 +29,7 @@ export function podeVisitar(R, casa, quem){
   if (v.e.onde && v.e.onde.casa === casa) return "Vocês já estão aí"; if (v.e.fogo) return "Agora não: tem fogo em casa"; if (!mora.length) return "Ninguém mora aí por enquanto"; const ta = em("casa");
   if (!ta.length){ const a = em("aqui").filter(id => { const p = v.de.get(id); return p.mora || (p.s.pl && !["passa", "sai"].includes(p.s.pl.k)); }), d = em("dorme"), um = l => junta(l.map(N)) + (l.length > 1 ? " estão " : " está "); return a.length ? um(a) + "na casa de vocês" : d.length ? um(d) + "dormindo" : mora.some(id => R.onde(id) === "casa") ? "Só tem criança em casa agora" : "Não tem ninguém em casa agora"; }
   if (H < 8) return "É cedo demais pra bater na porta dos outros"; if (H >= 21.5) return "É tarde demais pra bater na porta dos outros";
-  const { ids, junto } = quemVai(R, quem); if (!ids.length) return "Escolha quem vai"; const tr = quemSai(v, 70); if (tr) return "Daqui a pouco " + N(tr) + (adulto(tr) ? " sai pro trabalho" : " vai pra escola"); const zz = ids.find(id => v.de.has(id) && v.de.get(id).dormindo); if (zz) return N(zz) + " está dormindo" + (junto.includes(zz) ? " e não pode ficar sem um adulto" : "");
+  const { ids, junto } = quemVai(R, quem); if (!ids.length) return "Escolha quem vai"; const tr = quemSai(v, 70); if (tr) return "Daqui a pouco " + N(tr) + (adulto(tr) ? " sai pro trabalho" : " vai pra escola"); const zz = ids.find(id => v.de.has(id) && v.de.get(id).dormindo && v.de.get(id).idade !== "bebe"); if (zz) return N(zz) + " está dormindo" + (junto.includes(zz) ? " e não pode ficar sem um adulto" : "");
   const bravo = id => { const L = ids.map(q => v.rel(id, q)).filter(x => x.con); return L.length && Math.max(...L.map(x => x.am)) < -40; }, b = ta.filter(bravo); return b.length === ta.length ? junta(b.map(N)) + (b.length > 1 ? " não querem" : " não quer") + " ver vocês nem de longe" : "";
 }
 
@@ -68,10 +68,10 @@ export function emVisita(R){
   const v = R.v, e = v.e, r = R.r, on = e.onde, H = v.hora(); if (v.pede) return;
   for (const id of [...(r.mora[on.casa] || [])]){ // quem mora aqui sai pro trabalho e volta da escola como em qualquer dia
     const p = v.de.get(id), a = R.agenda(id); if (!p){ if (a !== "saiu"){ delete r.saiu[id]; R.chega([id], R.lado(id), () => { const c = R.entrada(0) || [6.5, 10.9, Math.PI]; return { k: "vem", x: c[0], z: c[1], ry: c[2], por: "casa" }; }); } continue; }
-    if (!p.mora || a !== "saiu" || p.par || p.tranca || p.desliza) continue; const t = R.turno(p.f), indo = t && H >= t[0] && H < t[1]; v.avisa("aceno", p.nome + (indo ? p.idade === "crianca" ? " foi pra escola" : " saiu pro trabalho" : " precisou dar uma saída"), p); p.mora = false; p.s.pl = { k: "visita", g: ++r.veio, n: 0 }; R.despede(p);
+    if (!p.mora || a !== "saiu" || p.par || p.tranca || p.desliza) continue; const t = R.turno(p.f), indo = t && H >= t[0] && H < t[1]; v.avisa("aceno", p.nome + (indo ? p.idade !== "adulto" ? " foi pra escola" : " saiu pro trabalho" : " precisou dar uma saída"), p); p.mora = false; p.s.pl = { k: "visita", g: ++r.veio, n: 0 }; R.despede(p);
   }
   if (on.ate != null){ if (e.min >= on.ate) v.pede = { casa: null, por: on.por }; return; }
   const ad = v.gente.filter(p => p.mora && !p.nosso && p.idade === "adulto"), ac = ad.filter(p => !p.dormindo), resta = !(r.mora[on.casa] || []).length ? "vazia" : on.zangou ? "zangou" : quemSai(v, 45) ? "trabalho" : !ad.length ? "sairam" : !ac.length ? "dormiram" : H >= 22.4 || H < 7 ? "tarde" : ""; if (!resta) return;
   on.por = resta; on.ate = Math.round(e.min + (resta === "zangou" ? 4 : resta === "vazia" ? 10 : 18)); const d = ac[0] || ad[0];
-  v.avisa({ zangou: "raio", vazia: "casinha", sairam: "porta", trabalho: "relogio" }[resta] || "lua", { zangou: v.nome(on.zangou) + " mandou vocês embora", trabalho: resta === "trabalho" && "Está quase na hora de " + v.nome(quemSai(v, 45)) + (v.ficha(quemSai(v, 45)).idade === "crianca" ? " ir pra escola" : " ir trabalhar") + ": daqui a pouco vocês voltam", vazia: "A casa ficou vazia: daqui a pouco vocês voltam", sairam: "Não ficou nenhum adulto em casa: daqui a pouco vocês voltam", dormiram: d && d.nome + " pegou no sono: daqui a pouco vocês voltam", tarde: d && "Já é tarde e " + d.nome + " precisa dormir: daqui a pouco vocês voltam" }[resta], d || null);
+  v.avisa({ zangou: "raio", vazia: "casinha", sairam: "porta", trabalho: "relogio" }[resta] || "lua", { zangou: v.nome(on.zangou) + " mandou vocês embora", trabalho: resta === "trabalho" && "Está quase na hora de " + v.nome(quemSai(v, 45)) + (v.ficha(quemSai(v, 45)).idade !== "adulto" ? " ir pra escola" : " ir trabalhar") + ": daqui a pouco vocês voltam", vazia: "A casa ficou vazia: daqui a pouco vocês voltam", sairam: "Não ficou nenhum adulto em casa: daqui a pouco vocês voltam", dormiram: d && d.nome + " pegou no sono: daqui a pouco vocês voltam", tarde: d && "Já é tarde e " + d.nome + " precisa dormir: daqui a pouco vocês voltam" }[resta], d || null);
 }

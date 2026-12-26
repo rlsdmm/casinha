@@ -30,7 +30,7 @@ export const feitos = (v, id) => (v.e.fel && v.e.fel[id] || 0) % QUANTOS, temMai
 
 function sorteia(v, id){
   const f = v.ficha(id), casa = v.e.fam.filter(q => q !== id && v.ficha(q)), ontem = (v.e.des && v.e.des[id] && v.e.des[id].L || []).map(x => x.k), C = [];
-  for (const k in D){ const W = D[k]; if (ontem.includes(k) || (W.quem && W.quem !== f.idade) || (W.em && !W.em.some(t => v.tem(t))) || (W.usa && !v.tem(W.usa)) || (W.se && !W.se(v, id))) continue; let com = null;
+  for (const k in D){ const W = D[k]; if (ontem.includes(k) || f.idade === "bebe" || (W.quem && W.quem !== f.idade) || (W.em && !W.em.some(t => v.tem(t))) || (W.usa && !v.tem(W.usa)) || (W.se && !W.se(v, id))) continue; let com = null;
     if (W.par){ const L = casa.filter(q => { const R = v.e.rel[id < q ? id + "|" + q : q + "|" + id]; return R && (W.casal ? R.casal : R.am > 5) && (!W.adulto || v.ficha(q).idade === "adulto"); }); if (!L.length) continue; com = L[Math.floor(v.sorte() * L.length)]; }
     C.push([(1 + (W.gosta ? f.tracos.filter(t => W.gosta.includes(t)).length * 1.6 : 0)) * (.3 + v.sorte()), k, com]); }
   C.sort((a, b) => b[0] - a[0]); const L = []; let pares = 0; for (const [, k, com] of C){ if (L.length >= 3) break; if (com && ++pares > 1) continue; L.push(com ? { k, com } : { k }); } return { d: hoje(v), L };

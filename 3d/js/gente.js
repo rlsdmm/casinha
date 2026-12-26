@@ -1,5 +1,6 @@
 // Casinha 3D · as pessoas: um corpo de massinha com esqueleto, montado a partir de uma ficha (pele, cabelo, roupa, idade).
 // Nenhuma animação gravada: cada pose é uma conta (poses.js) e o corpo persegue a pose, então toda troca sai macia.
+import { pequeno } from "./fases.js?v=13";
 import { SkinnedMesh, Skeleton, Bone, Group, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture, Vector3 } from "./tres.js?v=13";
 import { Molde, cor, mesclar, escuro, claro, vivo } from "./formas.js?v=13";
 import { material } from "./materiais.js?v=13";
@@ -18,9 +19,10 @@ const PORTE = { // do quadril pro ombro: quanto engorda de lado e de fundo · pe
 };
 export function medidas(ap){
   const E = medidasDe(ap), s = ap.alt || 1, p = PORTE[ap.porte]; if (s !== 1) for (const k in E) if (k !== "cr" && k !== "mao") E[k] = Array.isArray(E[k]) ? E[k].map(v => v * (k === "larg" || k === "prof" || k === "perna" || k === "braco" ? .5 + s / 2 : s)) : E[k] * s;
-  if (p){ for (const k of ["larg", "prof"]) E[k] = E[k].map((v, i) => v * p[k][i]); E.perna = E.perna.map((v, i) => v * mist(p.perna, 1, i * .3)); E.braco = E.braco.map((v, i) => v * mist(p.braco, 1, i * .2)); E.ox += p.ombro * (ap.idade === "crianca" ? .5 : 1); E.qx *= mist(1, p.perna, .7); } return E;
+  if (p){ for (const k of ["larg", "prof"]) E[k] = E[k].map((v, i) => v * p[k][i]); E.perna = E.perna.map((v, i) => v * mist(p.perna, 1, i * .3)); E.braco = E.braco.map((v, i) => v * mist(p.braco, 1, i * .2)); E.ox += p.ombro * (pequeno(ap) ? .5 : 1); E.qx *= mist(1, p.perna, .7); } return E;
 }
 function medidasDe(ap){
+  if (ap.idade === "bebe") return { torn: .034, joelho: .112, quadril: .2, cintura: .258, peito: .318, ombro: .362, pesc: .394, cab: .505, cr: [.116, .12, .113], qx: .042, ox: .07, larg: [.076, .084, .08, .078, .072, .062], prof: [.06, .074, .072, .066, .058, .05], perna: [.04, .036, .028], braco: [.028, .025, .021], pe: [.05, .042, .082], mao: .024, cotovelo: .29, pulso: .215 };
   if (ap.idade === "crianca") return { torn: .055, joelho: .255, quadril: .465, cintura: .56, peito: .67, ombro: .728, pesc: .79, cab: .95, cr: [.16, .172, .158], qx: .056, ox: .106, larg: [.092, .1, .088, .097, .1, .09], prof: [.064, .086, .076, .078, .078, .068], perna: [.052, .044, .034], braco: [.034, .03, .025], pe: [.075, .06, .15], mao: .031, cotovelo: .6, pulso: .455 };
   const f = ap.corpo === "f"; return { torn: .075, joelho: .44, quadril: .825, cintura: .965, peito: 1.11, ombro: 1.205, pesc: 1.305, cab: 1.48, cr: [.168, .186, .166], qx: f ? .078 : .08, ox: f ? .152 : .182, larg: f ? [.132, .146, .108, .128, .142, .128] : [.134, .142, .13, .154, .172, .16], prof: f ? [.084, .116, .088, .11, .104, .082] : [.086, .11, .1, .112, .112, .088], perna: f ? [.076, .052, .035] : [.077, .058, .041], braco: f ? [.041, .035, .028] : [.05, .042, .033], pe: f ? [.085, .065, .205] : [.095, .07, .225], mao: f ? .038 : .043, cotovelo: 1.0, pulso: .775 };
 }
@@ -32,14 +34,14 @@ const curva = (t, v) => { // valores igualmente espaçados, ligados numa curva m
 const pot = (v, e) => Math.sign(v) * Math.pow(Math.abs(v), e);
 
 export function corpo(ap){
-  const E = medidas(ap), m = new Molde(), pele = ap.pele, crian = ap.idade === "crianca", q = E.cr[0] / .165; m.camada = 0;
+  const E = medidas(ap), m = new Molde(), pele = ap.pele, be = ap.idade === "bebe", crian = pequeno(ap), q = E.cr[0] / .165; m.camada = 0;
   const so = i => () => [i, i, 0], junta = (i, j, y, d) => (_, yy) => [i, j, suave(y + d, y - d, yy)];
   const ys = [E.quadril - (crian ? .035 : .065), E.quadril + .02, E.cintura, (E.cintura + E.peito) / 2 + .01, E.peito + .03, E.ombro - .005], corTorso = (y, k) => curva(k, clamp(inv(ys, y), 0, 1));
   function inv(t, y){ for (let i = 0; i < t.length - 1; i++) if (y <= t[i + 1]) return (i + (y - t[i]) / (t[i + 1] - t[i])) / (t.length - 1); return 1; }
   const casca = (y0, y1, folga, c, nv, o = {}) => m.superficie((u, v) => { const y = mist(y0, y1, v), a = u * TAU, w = corTorso(y, E.larg) + folga + (o.abre || 0) * (1 - v), d = corTorso(y, E.prof) + folga + (o.abre || 0) * (1 - v) * .9; return [pot(Math.sin(a), .88) * w, y, pot(Math.cos(a), .88) * d]; }, 18, nv, c, Object.assign({ meio: [0, (y0 + y1) / 2, 0], ao: .06 }, o));
   const doTorso = junta(O.tronco, O.quadril, E.cintura - .01, crian ? .05 : .08);
   // ---- perna, meia, sapato
-  const { cima = {}, baixo = {}, sapato = "#fff6ea" } = ap, vest = cima.t === "vestido", maca = cima.t === "macacao", cb = vest || maca ? cima.c : baixo.c, comp = vest ? "saia" : maca ? "calca" : baixo.t;
+  const roupinha = (ap.cima && ap.cima.c) || "#f7c9d6", { cima, baixo, sapato } = be ? { cima: { t: "camiseta", manga: "longa", c: roupinha, estampa: claro(roupinha, .5) }, baixo: { t: "calca", c: roupinha }, sapato: claro(roupinha, .35) } : { cima: ap.cima || {}, baixo: ap.baixo || {}, sapato: ap.sapato || "#fff6ea" }, vest = cima.t === "vestido", maca = cima.t === "macacao", cb = vest || maca ? cima.c : baixo.c, comp = vest ? "saia" : maca ? "calca" : baixo.t;
   for (const s of [1, -1]){
     const cx = s > 0 ? O.coxaE : O.coxaD, ca = s > 0 ? O.canelaE : O.canelaD, pe = s > 0 ? O.peE : O.peD, A = [s * E.qx, E.quadril - .01, 0], J = [s * E.qx * 1.02, E.joelho, .004], T = [s * E.qx * 1.02, E.torn + .02, -.008], [r0, r1, r2] = E.perna;
     const f = junta(cx, ca, E.joelho, .05), perna = (P, Q, a, b, c, nm = 3) => { m.osso = f; m.capsula(P, Q, a, b, c, { nu: 10, nm, nv: 2, ao: .05 }); };
@@ -67,6 +69,7 @@ export function corpo(ap){
   if (cima.t === "moletom"){ m.osso = so(O.tronco); m.fofo(E.ox * 1.25, .11, .1, 0, E.ombro - .02, -E.prof[4] * .72, escuro(c1, .08), { e: .8, f: .8 }); m.osso = doTorso; m.fofo(E.larg[2] * 1.35, .085, .022, 0, E.cintura - .03, E.prof[2] + .012, escuro(c1, .1), { e: .5, f: .5 }); }
   if (cima.gola){ m.osso = so(O.tronco); for (const s of [-1, 1]) m.caixa(.062, .034, .016, s * .036, E.pesc - .032, E.prof[5] * .72, cima.gola, { r: .006, rz: -s * .5, rx: -.6 }); }
   if (cima.estampa){ m.osso = doTorso; m.coracao(crian ? .03 : .042, 0, (E.cintura + E.peito) / 2 + .06, corTorso((E.cintura + E.peito) / 2 + .06, E.prof) + .006, cima.estampa, { nv: 4 }); }
+  if (ap.barriga && !crian){ const b = ap.barriga, w = corTorso(E.cintura, E.larg), d = corTorso(E.cintura, E.prof); m.osso = doTorso; m.bola(w * (.72 + .26 * b), .1 + .035 * b, d * .55 + .085 * b, 0, E.cintura + .012, d * .5 + .035 * b, maca ? cima.c : c1, { nu: 18, nv: 12, ao: 0 }); }
   // ---- braço e mão
   for (const s of [1, -1]){
     const b = s > 0 ? O.bracoE : O.bracoD, a = s > 0 ? O.anteE : O.anteD, A = [s * E.ox, E.ombro - (crian ? .03 : .046), 0], J = [s * (E.ox + .012), E.cotovelo, 0], P = [s * (E.ox + .016), E.pulso, .006], [r0, r1, r2] = E.braco, f = junta(b, a, E.cotovelo, .04), longa = cima.t === "moletom" || jaq || cima.manga === "longa";
@@ -114,6 +117,7 @@ function cabelo(m, ap, h, so){
     const g = mist(a0, 360 - a0, u) * G, pt = Math.sin(Math.min(u, 1 - u) * Math.PI), frente = 1 - suave(0, .16, Math.min(u, 1 - u)), y = mist(cy + (o.y0 || .115) * q, y1 + Math.sin(g * (o.pontas || 9)) * .018 * q + frente * (o.sobe || 0) * q, v), on = Math.sin(v * (o.onda || 0) * TAU + (u < .5 ? 0 : 1)) * .013 * q * Math.min(1, v * 3) + Math.sin(g * 11 + v * 5) * .0045 * q * v, esp = av ? -.034 * q * pot(Math.min(1, pt * 6), .5) : 0, e = (y - cy) / (ry * 1.1), R = (y > cy ? 1.108 * Math.sqrt(Math.max(.05, 1 - e * e)) : 1.108) * mist(.97, 1, suave(0, .09, v)) + larg * suave(.1, .62, v) * Math.sin(Math.min(1, v * 1.1) * Math.PI * .62) - (o.fecha || 0) * v * v;
     return [Math.sin(g) * (rx * R + on + esp), y, Math.cos(g) * (rz * (R + .02) + on + esp) - .006 * q - v * .028 * q + frente * v * .02 * q]; }, 34, 12, c, { meio: [0, cy - .1, .02], topo: cl, ao: .2, dentro: av });
   };
+  if (ap.idade === "bebe"){ touca(36, 16, -20, .02); for (const [x, z] of [[-.012, .35], [.016, .3], [.002, .42]]) m.capsula([x * .5, cy + ry * .96, rz * .2], [x * 2.2, cy + ry * 1.13, rz * z], .02 * q, .009 * q, cl, { nu: 7, nv: 2, ao: 0 }); return; }
   if (t === "careca") return;
   if (t === "longo" || t === "ondulado"){
     const on = t === "ondulado"; touca(35, 12, -30, .1, { lado: 8 }); m.osso = solto; manto(58, cy - (on ? .33 : .4) * q, on ? .2 : .1, { onda: on ? 1.6 : 0, sobe: on ? .06 : .04, fecha: on ? 0 : .06 }); m.osso = H;
@@ -188,6 +192,13 @@ const ITENS = {
   bolo: m => { m.torno([[0, 0, 0, -1], [.08, 0, 0, -1], [.15, .018, .5, .8], [.146, .022, 0, 1], [.07, .008, 0, 1], [0, .008, 0, 1]], 0, -.02, 0, "#fffaf2", { n: 18 }); m.cilindro(.112, .112, .07, 0, -.01, 0, "#c98f5c", { n: 18, r: .008 }); m.cilindro(.115, .115, .024, 0, .042, 0, "#f59bb0", { n: 18, r: .008 }); for (let i = 0; i < 7; i++){ const a = i / 7 * TAU; m.bola(.014, .014, .014, Math.sin(a) * .08, .074, Math.cos(a) * .08, "#d9402f", { nu: 7, nv: 5 }); } },
   sacola: m => { m.caixa(.2, .26, .1, 0, -.3, 0, "#f2b441", { r: .02 }); m.capsula([-.05, -.05, 0], [0, 0, 0], .006, .006, "#8f5f41", { nu: 4 }); m.capsula([.05, -.05, 0], [0, 0, 0], .006, .006, "#8f5f41", { nu: 4 }); }
 };
+Object.assign(ITENS, {
+  mamadeira: m => { m.cilindro(.026, .026, .085, 0, -.05, .02, "#fff6ea", { n: 12, r: .008 }); m.cilindro(.027, .027, .022, 0, .035, .02, "#5fc4b5", { n: 12, r: .004 }); m.bola(.013, .02, .013, 0, .066, .02, "#f0b67a", { nu: 8, nv: 6 }); },
+  fralda: m => { m.fofo(.12, .07, .05, 0, -.05, .03, "#fffaf2", { e: .5, f: .5 }); m.caixa(.12, .018, .052, 0, .012, .03, "#9fdcd2", { r: .006 }); },
+  bilhete: m => { m.caixa(.095, .075, .008, 0, -.02, .02, "#fffaf2", { r: .003 }); m.coracao(.02, 0, -.018, .028, "#ef5f7f", { nv: 3 }); },
+  sorvete: m => { m.cilindro(.006, .03, .1, 0, -.06, .01, "#e0a765", { n: 10, r: .003 }); m.bola(.036, .034, .036, 0, .062, .01, "#f59bb0", { nu: 10, nv: 8 }); m.bola(.028, .026, .028, .004, .1, .01, "#fff3dc", { nu: 9, nv: 7 }); },
+  presente: m => { m.caixa(.13, .1, .1, 0, -.06, .04, "#5fc4b5", { r: .01 }); m.caixa(.024, .104, .104, 0, -.061, .04, "#ffd34a", { r: .004 }); for (const s of [-1, 1]) m.bola(.024, .013, .014, s * .022, .05, .04, "#ffd34a", { nu: 7, nv: 5 }); }
+});
 const NA_ESQ = { prato: 1, sanduba: 1, pipoca: 1, fatia: 1, livro: 2 }; // 1 = mão esquerda, 2 = no meio das duas
 const geosItem = {}; let matItem = null, texSombra = null;
 const pegaItem = n => geosItem[n] || (geosItem[n] = (() => { const m = new Molde(), i = n.indexOf("#"); ITENS[i > 0 ? n.slice(0, i) : n](m, i > 0 ? n.slice(i) : null); return m.geo(); })());
@@ -202,7 +213,7 @@ export class Pessoa {
   }
   monta(ap){
     if (this.malha){ this.grupo.remove(this.malha); this.malha.geometry.dispose(); this.malha.skeleton.dispose(); }
-    const { m, E } = corpo(ap), crian = ap.idade === "crianca"; this.E = E; this.triangulos = m.triangulos; const P = [[0, E.quadril, 0], [0, E.cintura, 0], [0, E.pesc, 0], [E.ox, E.ombro - (crian ? .03 : .046), 0], [E.ox + .012, E.cotovelo, 0], [-E.ox, E.ombro - (crian ? .03 : .046), 0], [-E.ox - .012, E.cotovelo, 0], [E.qx, E.quadril - .01, 0], [E.qx * 1.02, E.joelho, 0], [-E.qx, E.quadril - .01, 0], [-E.qx * 1.02, E.joelho, 0], [E.qx * 1.02, E.torn, -.008], [-E.qx * 1.02, E.torn, -.008], [0, E.cab + .006, 0], [0, E.cab - .078 * E.cr[0] / .165, E.cr[2] * .8], [0, E.cab - .076 * E.cr[0] / .165, E.cr[2] * .8], [.064 * E.cr[0] / .165, E.cab + .06, E.cr[2] * .85], [-.064 * E.cr[0] / .165, E.cab + .06, E.cr[2] * .85], [0, E.cab + .05, -E.cr[2] * .5], [0, E.quadril - .01, 0], [0, E.quadril - .01, 0]];
+    const { m, E } = corpo(ap), crian = pequeno(ap); this.E = E; this.triangulos = m.triangulos; const P = [[0, E.quadril, 0], [0, E.cintura, 0], [0, E.pesc, 0], [E.ox, E.ombro - (crian ? .03 : .046), 0], [E.ox + .012, E.cotovelo, 0], [-E.ox, E.ombro - (crian ? .03 : .046), 0], [-E.ox - .012, E.cotovelo, 0], [E.qx, E.quadril - .01, 0], [E.qx * 1.02, E.joelho, 0], [-E.qx, E.quadril - .01, 0], [-E.qx * 1.02, E.joelho, 0], [E.qx * 1.02, E.torn, -.008], [-E.qx * 1.02, E.torn, -.008], [0, E.cab + .006, 0], [0, E.cab - .078 * E.cr[0] / .165, E.cr[2] * .8], [0, E.cab - .076 * E.cr[0] / .165, E.cr[2] * .8], [.064 * E.cr[0] / .165, E.cab + .06, E.cr[2] * .85], [-.064 * E.cr[0] / .165, E.cab + .06, E.cr[2] * .85], [0, E.cab + .05, -E.cr[2] * .5], [0, E.quadril - .01, 0], [0, E.quadril - .01, 0]];
     const B = this.ossos = P.map(() => new Bone()); P.forEach((p, i) => { const a = PAI[i] < 0 ? [0, 0, 0] : P[PAI[i]]; B[i].position.set(p[0] - a[0], p[1] - a[1], p[2] - a[2]); B[i].rotation.order = "YXZ"; if (PAI[i] >= 0) B[PAI[i]].add(B[i]); }); this.repouso = P;
     B[0].updateMatrixWorld(true); const s = new SkinnedMesh(m.geo(), this.mat); s.add(B[0]); s.bind(new Skeleton(B)); s.castShadow = true; s.receiveShadow = true; s.frustumCulled = false; this.malha = s; this.grupo.add(s);
     for (const l of ["E", "D"]){ const g = new Mesh(pegaItem("copo"), matItem); g.visible = false; g.castShadow = true; g.position.set((l === "E" ? 1 : -1) * .004, E.pulso - E.cotovelo - E.mao * 1.1, E.mao * .5); B[l === "E" ? O.anteE : O.anteD].add(g); this.maos[l] = g; } const colo = this.maos.C = new Mesh(pegaItem("copo"), matItem); colo.visible = false; colo.castShadow = true; colo.scale.setScalar(crian ? .7 : .92); colo.rotation.set(-.08, .1, -1.2); B[O.tronco].add(colo); // o violão vai no colo, não na mão
@@ -223,7 +234,7 @@ export class Pessoa {
     this.pisca -= dt; if (this.pisca < 0) this.pisca = 1.6 + Math.random() * 3.6; const fecha = this.pisca < .11 ? 0 : 1; this.olhoK = perseguir(this.olhoK, Math.min(fecha, T[K.olho]), 34, dt);
     this.velC = perseguir(this.velC, clamp(difAng(this.dirAnt, e.ry) / Math.max(dt, .008), -4, 4), 6, dt); this.dirAnt = e.ry; this.aplica(e.pose === "anda" ? 1 : .3); this.segura(e.item || null); const d = this.maos.D, es = this.maos.E, co = this.maos.C; if (co.visible && co.userData.bolo){ co.position.set(0, .07 * this.E.quadril / .825, this.E.prof[3] + .22); co.rotation.x = -A[K.trx] - A[K.rx]; } else if (co.visible){ const k = this.E.quadril / .825; co.position.set(-.235 * k, (e.pose === "senta" ? .035 : -.055) * k, this.E.prof[3] + .05); } // prato fica deitado, não importa o braço
     if (es.visible){ const n = es.userData.nome, q = A[K.bEx] + A[K.aEx] + A[K.trx] + A[K.rx]; es.rotation.set(-q + (n === "livro" ? .75 : 0), 0, 0); es.position.x = n === "livro" ? -.13 : .004; es.position.z = n === "livro" ? .1 : this.E.mao * .5; }
-    if (d.visible){ const n = d.userData.nome, q = A[K.bDx] + A[K.aDx] + A[K.trx] + A[K.rx]; d.rotation.set(n === "flores" || n === "alianca" ? -q * .9 + (n === "flores" ? .22 : 0) : n === "rodo" || n === "vassoura" ? -q - .42 : n === "extintor" ? -q * .9 : n === "copo" || n === "caneca" || n === "regador" ? -q * .85 + (e.verte || 0) : n === "celular" ? 1.3 : 0, 0, 0); }
+    if (d.visible){ const n = d.userData.nome, q = A[K.bDx] + A[K.aDx] + A[K.trx] + A[K.rx]; d.rotation.set(n === "flores" || n === "alianca" ? -q * .9 + (n === "flores" ? .22 : 0) : n === "rodo" || n === "vassoura" ? -q - .42 : n === "extintor" ? -q * .9 : n === "sorvete" || n === "bilhete" || n === "presente" ? -q : n === "mamadeira" ? -q + 2.1 : n === "copo" || n === "caneca" || n === "regador" ? -q * .85 + (e.verte || 0) : n === "celular" ? 1.3 : 0, 0, 0); }
     this.sombra.position.y = (e.chaoY || 0) - (e.y || 0) + .012;
   }
   pose(e){ e.t = 2; e.fase = 0; e.E = this.E; posar(this.T, e); this.T[K.cay] = this.T[K.cax] = 0; this.A.set(this.T); this.olhoK = 1; this.grupo.position.set(e.x, e.y, e.z); this.grupo.rotation.y = e.ry; this.segura(null); this.aplica(0); }

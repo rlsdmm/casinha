@@ -1,5 +1,6 @@
 // Casinha 3D · o criador de personagens: tela cheia, com a pessoa num palquinho e as escolhas ao lado. Só tela: as regras moram em fichas.js.
 //  · criaFamilia() = família nova, do zero (devolve { L, lacos } ou nada, se voltou) · editaFamilia(G, manda, id) = muda quem já mora na casa ou traz gente nova
+import { pequeno } from "./fases.js?v=13";
 import { I } from "./icones.js?v=13";
 import { novo, botao } from "./carteira.js?v=13";
 import { Palco } from "./palco.js?v=13";
@@ -63,7 +64,7 @@ const PAINEL = {
   quem(f){
     const fixo = S.casa && S.casa.has(f.id), l = novo("label", "campo"), i = novo("input"); i.type = "text"; i.maxLength = F.NOME_MAX; i.value = f.nome; i.autocomplete = "off"; i.spellcheck = false; i.addEventListener("input", () => { eu().nome = F.limpaNome(i.value); S.ui.av.textContent = ""; clearTimeout(espera); espera = setTimeout(() => S && lista(), 300); }); l.append(novo("span", "", "Nome"), i);
     const dado = botao("leve comic", "", () => { const n = F.sorteia({ id: f.id, idade: f.fase === "idoso" ? "idoso" : f.idade, usados: S.L.map(q => q.nome) }); if (fixo) n.nome = eu().nome; S.L[S.L.findIndex(q => q.id === f.id)] = fixo ? Object.assign(n, { tracos: eu().tracos }) : n; delete n.pais; S.palco.faz("viva", 1); som.toque("pinta"); cena(); painel(); }); dado.innerHTML = I("blocos") + "<span>Sortear</span>"; const s = bloco("", l, dado); s.classList.add("cNome");
-    if (fixo) bloco("Idade", novo("p", "miudo", "A idade de quem já mora aqui muda com o tempo do jogo.")); else bloco("Idade", segmento("Idade", [["crianca", "Criança"], ["adulto", "Adult" + ao(f, "o", "a")], ["idoso", "Idos" + ao(f, "o", "a")]], () => eu().fase === "idoso" ? "idoso" : eu().idade, v => idade(v)));
+    if (fixo) bloco("Idade", novo("p", "miudo", "A idade de quem já mora aqui muda com o tempo do jogo.")); else bloco("Idade", segmento("Idade", [["bebe", "Bebê"], ["crianca", "Criança"], ["jovem", "Adolescente"], ["adulto", "Adult" + ao(f, "o", "a")], ["idoso", "Idos" + ao(f, "o", "a")]], () => eu().fase === "idoso" ? "idoso" : eu().idade, v => idade(v)));
     bloco("Corpo", segmento("Corpo", [["f", "Feminino"], ["m", "Masculino"]], () => eu().ap.corpo, v => { if (eu().ap.corpo === v) return; muda(f => { f.ap.corpo = v; f.g = v === "m" ? "o" : "a"; if (v === "m") delete f.ap.cilios; else { f.ap.cilios = 1; delete f.ap.barba; delete f.ap.bigode; } }); painel(); }));
     bloco("Tratar por", segmento("Tratar por", [["a", "Ela"], ["o", "Ele"]], () => eu().g, v => { eu().g = v; painel(); }));
     const T = F.jeitosDe(f.idade), g = novo("div", "cJeitos"), diz = novo("p", "miudo"), max = Math.max(F.MAX_JEITOS, fixo ? f.tracos.length : 0), conta = n => n >= max ? "Pra trocar, tire um dos escolhidos." : `Escolha até ${max}.`; diz.textContent = conta(f.tracos.length);
@@ -72,14 +73,14 @@ const PAINEL = {
     if (S.L.length > 1 && !fixo) bloco("", botao("leve", "Tirar " + (f.nome || "essa pessoa") + " da família", () => { S.L = S.L.filter(q => q.id !== f.id); S.lacos = F.arrumaLacos(S.L, S.lacos); som.toque("derruba"); escolhe(S.L[0].id); }));
   },
   corpo(f){
-    bloco("Tom de pele", cores("Tom de pele", F.PELE, () => eu().ap.pele, v => muda(f => { f.ap.pele = v; }))); if (f.idade === "crianca") return bloco("", novo("p", "miudo", "Altura e porte aparecem quando a criança crescer."));
+    bloco("Tom de pele", cores("Tom de pele", F.PELE, () => eu().ap.pele, v => muda(f => { f.ap.pele = v; }))); if (pequeno(f)) return bloco("", novo("p", "miudo", f.idade === "bebe" ? "Precisa de um berço, e de um adulto sempre por perto." : "Altura e porte aparecem quando a criança crescer."));
     bloco("Porte", grade("Porte", F.PORTES, () => eu().ap.porte || "", v => muda(f => { if (v) f.ap.porte = v; else delete f.ap.porte; }), v => Object.assign(veste(eu(), 0), { porte: v || undefined }), "corpo"));
     const i = novo("input"), l = novo("label", "cRegua"); i.type = "range"; i.min = 90; i.max = 109; i.value = Math.round((f.ap.alt || 1) * 100); i.addEventListener("input", () => muda(f => { f.ap.alt = i.value / 100; })); liga(i, "aria-label", "Altura"); l.append(novo("span", "", "Baix" + ao(f, "o", "a")), i, novo("span", "", "Alt" + ao(f, "o", "a"))); bloco("Altura", l);
   },
   rosto(f){
     const ap = k => [() => eu().ap[k] || null, v => muda(f => { if (v) f.ap[k] = v; else delete f.ap[k]; })]; bloco("Cor dos olhos", cores("Cor dos olhos", F.OLHO, () => eu().ap.olho, v => muda(f => { f.ap.olho = v; }))); bloco("", chave("Cílios marcados", () => eu().ap.cilios, v => muda(f => { if (v) f.ap.cilios = 1; else delete f.ap.cilios; })));
     bloco("Óculos", cores("Óculos", ["#2b2440", "#8c4a6b", "#f2b441", "#d94f70", "#2f8f8a", "#c0c6d2"], ...ap("oculos"), "Sem óculos")); bloco("Brincos", cores("Brincos", ["#f2b441", "#c0c6d2", "#ef7f6d", "#5fc4b5", "#d94f70", "#fff6ea"], ...ap("brinco"), "Sem brincos"));
-    if (f.idade !== "crianca") bloco("Barba e bigode", grade("Barba e bigode", [["", "Sem barba"], ["bigode", "Bigode"], ["barba", "Barba"], ["os dois", "Os dois"]], () => { const a = eu().ap; return a.barba && a.bigode ? "os dois" : a.barba ? "barba" : a.bigode ? "bigode" : ""; }, v => muda(f => pelo(f.ap, v)), v => pelo(veste(eu(), 0), v), "cara"));
+    if (f.idade === "adulto") bloco("Barba e bigode", grade("Barba e bigode", [["", "Sem barba"], ["bigode", "Bigode"], ["barba", "Barba"], ["os dois", "Os dois"]], () => { const a = eu().ap; return a.barba && a.bigode ? "os dois" : a.barba ? "barba" : a.bigode ? "bigode" : ""; }, v => muda(f => pelo(f.ap, v)), v => pelo(veste(eu(), 0), v), "cara"));
   },
   cabelo(){
     bloco("Corte", grade("Corte", F.CABELOS, () => eu().ap.cabelo.t, v => muda(f => { f.ap.cabelo.t = v; }), v => { const a = veste(eu(), 0); return Object.assign(a, { cabelo: Object.assign({}, a.cabelo, { t: v }), chapeu: null }); }, "cara")); bloco("Cor", cores("Cor do cabelo", F.CABELO, () => eu().ap.cabelo.c, v => muda(f => { f.ap.cabelo.c = v; for (const k of ["barba", "bigode"]) if (f.ap[k]) f.ap[k] = v; })));
@@ -105,5 +106,5 @@ const PAINEL = {
 };
 function pelo(ap, v){ delete ap.barba; delete ap.bigode; const c = ap.cabelo.c; if (v === "barba" || v === "os dois") ap.barba = c; if (v === "bigode" || v === "os dois") ap.bigode = c; return ap; }
 function idade(v){
-  const f = eu(), era = f.fase === "idoso" ? "idoso" : f.idade; if (era === v) return; const i = S.L.indexOf(f); let n = copia(f); n.idade = n.ap.idade = v === "crianca" ? "crianca" : "adulto"; delete n.fase; delete n.ap.idoso; if (v === "crianca") n.tracos = n.tracos.filter(t => !SO_ADULTO.includes(t)); if (era === "idoso" && f.corAntes){ n.ap.cabelo.c = f.corAntes; } if (v === "idoso"){ const c = n.ap.cabelo.c; F.grisalha(n); n = F.limpa(n); n.corAntes = c; } else { n = F.limpa(n); } S.L[i] = n; S.lacos = F.arrumaLacos(S.L, S.lacos); for (const q of S.L) if (q !== n && !F.lacoEntre(S.lacos, n.id, q.id)) S.lacos = F.poeLaco(S.L, S.lacos, n.id, q.id, "amigos"); cena(); painel();
+  const f = eu(), era = f.fase === "idoso" ? "idoso" : f.idade; if (era === v) return; const i = S.L.indexOf(f); let n = copia(f); n.idade = v === "idoso" ? "adulto" : v; n.ap.idade = v === "bebe" || v === "crianca" ? v : "adulto"; delete n.ap.jovem; n.ap.alt = v === "jovem" ? .93 : era === "jovem" ? 1 : n.ap.alt; if (v !== "adulto" && v !== "idoso") for (const k of ["barba", "bigode"]) delete n.ap[k]; delete n.fase; delete n.ap.idoso; if (v !== "adulto" && v !== "idoso") n.tracos = n.tracos.filter(t => !SO_ADULTO.includes(t)); if (era === "idoso" && f.corAntes){ n.ap.cabelo.c = f.corAntes; } if (v === "idoso"){ const c = n.ap.cabelo.c; F.grisalha(n); n = F.limpa(n); n.corAntes = c; } else { n = F.limpa(n); } S.L[i] = n; S.lacos = F.arrumaLacos(S.L, S.lacos); for (const q of S.L) if (q !== n && !F.lacoEntre(S.lacos, n.id, q.id)) S.lacos = F.poeLaco(S.L, S.lacos, n.id, q.id, "amigos"); cena(); painel();
 }

@@ -6,7 +6,7 @@ import { troca } from "./idades.js?v=13";
 import { difAng, clamp } from "./base.js?v=13";
 import { chao } from "./planta.js?v=13";
 
-const LISO = ["x", "z", "ry", "y"], CAMPOS = ["vel", "k", "tranca", "pose", "gesto", "item", "olha", "com", "dormindo", "sobe", "some", "esc", "mora", "usa", "para", "vaga", "desliza", "balao", "faz", "acao", "passos", "par", "i"];
+const LISO = ["x", "z", "ry", "y"], CAMPOS = ["vel", "k", "tranca", "pose", "gesto", "item", "olha", "com", "dormindo", "sobe", "some", "esc", "mora", "usa", "para", "vaga", "desliza", "balao", "faz", "acao", "passos", "par", "i", "colo", "bbAnda"];
 const CONTA = new Set(["t", "ini", "ate"]), num = v => Math.round(v * 100) / 100;
 const semDeFora = new Set(["lida"]); // novidade lida é de cada aparelho
 

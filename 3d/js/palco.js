@@ -24,7 +24,7 @@ export class Palco {
   olha(f){ this.foco = f; if (f !== "corpo") this.gira = Math.round(this.gira / TAU) * TAU + .3; }
   amostra(cv, ap, foco){ this.fila = this.fila.filter(q => q[0] !== cv); this.fila.push([cv, ap, foco]); }
   mira(cam, ap, foco, asp, x = 0, larg = 0){
-    const cr = ap.idade === "crianca", k = cr ? .68 : ap.alt || 1, [y0, alto0, largo0] = FOCO[foco], cab = foco === "rosto" || foco === "cara", y = (cab ? cr ? .94 : 1.46 * k : y0 * k) + (foco === "corpo" ? .04 : 0), alto = (cab ? alto0 : alto0 * k) , largo = Math.max(largo0 * (cab ? 1 : k), larg), d = Math.max(alto, largo / asp) / 2 / Math.tan(cam.fov * Math.PI / 360) + .3; return [x, y, d];
+    const be = ap.idade === "bebe", cr = be || ap.idade === "crianca", k = be ? .44 : cr ? .68 : ap.alt || 1, [y0, alto0, largo0] = FOCO[foco], cab = foco === "rosto" || foco === "cara", y = (cab ? be ? .5 : cr ? .94 : 1.46 * k : y0 * k) + (foco === "corpo" ? .04 : 0), alto = (cab ? alto0 : alto0 * k) , largo = Math.max(largo0 * (cab ? 1 : k), larg), d = Math.max(alto, largo / asp) / 2 / Math.tan(cam.fov * Math.PI / 360) + .3; return [x, y, d];
   }
   aponta(cam, [x, y, d], asp){ cam.aspect = asp; cam.updateProjectionMatrix(); cam.position.set(x, Y + y + d * .1, d); cam.lookAt(x, Y + y, 0); cam.updateMatrixWorld(); }
   desenha(){ const l = U.uLamp.value, s = U.uSelF.value; U.uLamp.value = 0; U.uSelF.value = 0; this.r.render(this.cena, this.cam); U.uLamp.value = l; U.uSelF.value = s; }

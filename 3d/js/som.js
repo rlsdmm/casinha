@@ -1,5 +1,6 @@
 // Casinha 3D · o diretor do som: olha a cena e decide o que toca, de onde vem e com que força. Vale igual pra quem simula e pra quem só assiste (jogando a dois), porque só olha o que está acontecendo.
 //  · nada toca antes do primeiro toque na tela (o navegador não deixa) · tempo parado cala a casa · na velocidade máxima ninguém fala
+import { pequeno } from "./fases.js?v=13";
 import { guardado, hash, clamp } from "./base.js?v=13";
 import { genero } from "./lacos.js?v=13";
 import { lugar } from "./planta.js?v=13";
@@ -9,8 +10,8 @@ const PADRAO = { on: 1, casa: .8, vozes: .7, musica: .6 }, NADA = {}, MAX = 9;
 // recados: o desenho do recado já diz o clima dele
 const DO_AVISO = { moeda: "moeda", estrela: "festa", trofeu: "festa", alianca: "coracao", coracao: "coracao", beijo: "coracao", flores: "coracao", fogo: "perigo", extintor: "recado", nuvem: "triste", coracaopartido: "triste", duvida: "nao", relogio: "nao", raio: "nao" };
 // gestos que se repetem: [som, de quanto em quanto tempo]
-const GESTO = { corta: ["corta", .3], cozinha: ["mexe", .75], come: ["mastiga", 1.1], bebe: ["gole", 1.7], escova: ["escova", .27], digita: ["digita", .17], fliper: ["jogo", .5], le: ["pagina", 7], pinta: ["pincel", .75], esfrega: ["esfrega", .5], varre: ["esfrega", .62], conserta: ["ferramenta", .55], arruma: ["pano", .9], palmas: ["palma", .33], brinca: ["bloco", .8], espirra: ["espirra", 1.5], briga: ["soco", .28], celular: ["bip", .7], dorme: ["respira", 4.4], pega: ["pega", 99], sopra: ["sopro", 99], cheira: ["cheira", 1.6], choque: ["choque", 99], abraca: ["pano", 99], espreguica: null };
-const VOZ = { ri: ["ri", 2.4], viva: ["viva", 2.2], surpresa: ["oh", 99], espanto: ["susto", 2.6], triste: ["suspiro", 4], chora: ["choro", 2.2], espreguica: ["bocejo", 99], aceno: ["oi", 5], abraco: ["hmm", 99], cafune: ["hmm", 4], beijo: ["beijo", 1.3], emburra: ["bravo", 5], derrete: ["suspiro", 5] };
+const GESTO = { corta: ["corta", .3], cozinha: ["mexe", .75], come: ["mastiga", 1.1], bebe: ["gole", 1.7], escova: ["escova", .27], digita: ["digita", .17], fliper: ["jogo", .5], le: ["pagina", 7], pinta: ["pincel", .75], esfrega: ["esfrega", .5], varre: ["esfrega", .62], conserta: ["ferramenta", .55], arruma: ["pano", .9], palmas: ["palma", .33], brinca: ["bloco", .8], espirra: ["espirra", 1.5], briga: ["soco", .28], celular: ["bip", .7], dorme: ["respira", 4.4], pega: ["pega", 99], bbrinca: ["bloco", 1.1], sopra: ["sopro", 99], cheira: ["cheira", 1.6], choque: ["choque", 99], abraca: ["pano", 99], espreguica: null };
+const VOZ = { ri: ["ri", 2.4], viva: ["viva", 2.2], surpresa: ["oh", 99], espanto: ["susto", 2.6], triste: ["suspiro", 4], chora: ["choro", 2.2], bchora: ["choro", 1.5], bmexe: ["oi", 9], bbrinca: ["ri", 6], levanta: ["ri", 3], nina: ["lalala", 3.2], regra: ["bravo", 4], espreguica: ["bocejo", 99], aceno: ["oi", 5], abraco: ["hmm", 99], cafune: ["hmm", 4], beijo: ["beijo", 1.3], emburra: ["bravo", 5], derrete: ["suspiro", 5] };
 const FALANDO = new Set(["fala", "fofoca", "paquera", "verdades", "provoca", "bravo", "joelho", "alianca", "flores"]); // em cena, é o gesto que diz quem está com a palavra
 const JEITO = { verdades: "brava", reclamar: "brava", provocar: "brava", fofocar: "segredo", paquerar: "doce", cantada: "doce", beijar: "doce", namorar: "doce", pedircasamento: "doce", casar: "doce", consolar: "doce", cafune: "doce", desculpa: "triste", terminar: "triste", piada: "alegre", cumprimentar: "alegre", brincarjunto: "alegre", elogiar: "alegre" };
 
@@ -40,7 +41,7 @@ class Som {
   voz(n, p, a, v = 1){ const s = this.saida(p.x, p.z, "vozes", v); return s ? VOZES[n](this.o, s, this.c.currentTime + .01, Object.assign({}, this.garganta(p), a)) || .3 : .5; }
   // cada pessoa tem a própria voz, sempre a mesma
   dizOi(f){ this.acorda(); if (!this.pronto) return; VOZES.oi(this.o, this.bus.vozes, this.c.currentTime + .03, Object.assign({ jeito: "alegre" }, this.garganta({ id: f.id, f }))); }
-  garganta(p){ const f = p.f, h = hash(p.id) % 100 / 100, cr = f.idade === "crianca", ela = genero(f) === "a", k = (f.fase === "idoso" ? .9 : 1) * [.84, 1, 1.2][(f.voz || 0) + 1]; return { tom: (cr ? 285 + h * 60 : ela ? 188 + h * 52 : 104 + h * 38) * k, boca: cr ? 1.28 : ela ? 1.12 + h * .06 : .94 + h * .08 }; }
+  garganta(p){ const f = p.f, h = hash(p.id) % 100 / 100, cr = pequeno(f), ela = genero(f) === "a", k = (f.fase === "idoso" ? .9 : 1) * [.84, 1, 1.2][(f.voz || 0) + 1]; if (f.idade === "bebe") return { tom: 420 + h * 60, boca: 1.45 }; return { tom: (cr ? 285 + h * 60 : ela ? 188 + h * 52 : 104 + h * 38) * k, boca: cr ? 1.28 : ela ? 1.12 + h * .06 : .94 + h * .08 }; }
   cada(k, seg, dt){ const t = this.falta[k] = (this.falta[k] === undefined ? 0 : this.falta[k]) - dt; if (t > 0) return false; this.falta[k] = seg * (.88 + Math.random() * .24); return true; }
 
   // ---- cada quadro
@@ -65,7 +66,7 @@ class Som {
     for (const p of v.gente){
       vistos.add(p.id); let M = this.gente.get(p.id); const f = p.faz || NADA, b = G.bonecos.get(p.id), a = p.acao && p.acao.a, anda = p.vel > .02, novo = !M; if (novo) this.gente.set(p.id, M = { g: p.gesto, pe: 0, a, priv: 0 });
       // passos: junto com o pé do boneco
-      if (anda && b){ const n = Math.floor(b.fase / Math.PI); if (n !== M.pe){ M.pe = n; if (this.cada("pe" + p.id, .16, dt)) this.coisa("passo", p.x, p.z, { fora: lugar(p.x, p.z) < 0 }, (p.idade === "crianca" ? .6 : .8) * calmo); } } if (this.falta["pe" + p.id] > 0) this.falta["pe" + p.id] -= dt;
+      if (anda && b){ const n = Math.floor(b.fase / Math.PI); if (n !== M.pe){ M.pe = n; if (this.cada("pe" + p.id, .16, dt)) this.coisa("passo", p.x, p.z, { fora: lugar(p.x, p.z) < 0 }, (p.idade === "bebe" ? .3 : p.idade === "crianca" ? .6 : .8) * calmo); } } if (this.falta["pe" + p.id] > 0) this.falta["pe" + p.id] -= dt;
       const g = anda || p.desliza ? null : p.gesto, k = p.id + g, trocou = !novo && g !== M.g; if (trocou) delete this.falta["g" + k];
       const S = g && GESTO[g]; if (S && this.cada("g" + k, S[1] * (g === "digita" ? .4 + Math.random() * 1.3 : 1), dt)) this.coisa(g === "come" && f.item === "pipoca" || f.item === "maca" ? "crocante" : g === "digita" && a === "jogar" && Math.random() < .06 ? "ponto" : S[0], p.x, p.z, NADA, calmo);
       const W = g && VOZ[g]; if (vozes && W && this.cada("v" + k, W[1], dt)) this.voz(W[0], p, NADA, W[1] > 90 || trocou ? .9 : .7); if (a === "parabens" && vozes && g === "palmas" && this.cada("canta" + p.id, 2.1, dt)) this.voz("lalala", p, NADA, .7);

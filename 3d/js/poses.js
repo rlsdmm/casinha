@@ -41,6 +41,11 @@ const BASES = {
   deita(T, t, e){
     const E = e.E, r = sin(t * 1.05); T[RX] = -PI / 2; T[Y] = (e.h || .5) + E.prof[1] * .92 - E.quadril - (e.coberto ? .055 : 0); T[Z] = (e.trav || 0) + (E.cab - E.quadril); T[TX] = .03 + r * .018; T[HX] = .16; T[bEx] = -.12; T[bEz] = .16; T[aEx] = -.35; T[bDx] = -.42; T[aDx] = -1.62; T[aDz] = .42; T[bDz] = -.12; T[cEz] = .07; T[cDz] = -.05; T[kE] = .1; T[pE] = T[pD] = e.coberto ? .75 : .35;
   },
+  // ---- bebê
+  engatinha(T, t, e){ const f = e.fase * 1.5, s = sin(f), E = e.E; T[RX] = 1.32; T[Y] = .125 - E.quadril; T[Z] = -.09; T[cEx] = -1.35 + .42 * s; T[cDx] = -1.35 - .42 * s; T[kE] = 1.5; T[kD] = 1.5; T[cEz] = .12; T[cDz] = -.12; T[pE] = T[pD] = .7; T[bEx] = -1.35 - .42 * s; T[bDx] = -1.35 + .42 * s; T[aEx] = T[aDx] = -.08; T[bEz] = .12; T[bDz] = -.12; T[HX] = -1; T[RZ] = .07 * s; T[sorriso] = .9; },
+  bebedeita(T, t, e){ const E = e.E, r = sin(t * 1.5); T[RX] = -PI / 2; T[Y] = (e.h || 0) + E.prof[1] * 1.05 - E.quadril; T[Z] = (e.trav || 0) + (E.cab - E.quadril); T[TX] = .03 + r * .02; T[HX] = .1; T[HY] = .12 * sin(t * .3); T[bEz] = 1.75; T[bDz] = -1.75; T[aEz] = .9; T[aDz] = -.9; T[aEx] = T[aDx] = -.3; T[cEx] = T[cDx] = -.7; T[cEz] = .55; T[cDz] = -.55; T[kE] = T[kD] = 1.15; T[pE] = T[pD] = .3; },
+  bercado(T, t, e){ T[RX] = -1.22; T[Y] = -e.E.quadril; T[Z] = .1; T[HX] = .3; T[bEx] = -.7; T[bDx] = -.7; T[aEx] = T[aDx] = -1.5; T[aEz] = -.4; T[aDz] = .4; T[cEx] = -.9; T[cDx] = -.8; T[kE] = 1.1; T[kD] = 1; T[cEz] = .18; T[cDz] = -.18; T[TX] = .12 + sin(t * 1.5) * .02; },
+  colo(T, t){ T[cEx] = T[cDx] = -1; T[cEz] = .42; T[cDz] = -.42; T[kE] = T[kD] = 1.05; T[bEx] = T[bDx] = -1.2; T[aEx] = T[aDx] = -.55; T[bEz] = .3; T[bDz] = -.3; T[TX] = .08; T[HY] = .3 * sin(t * .5); T[HX] = -.04; },
   balanco(T, t, e){ // e.ang = ângulo da corda
     const E = e.E, a = e.ang || 0, R = 1.62, alt = 2.1; BASES.senta(T, t, { E, h: .46 }); T[Y] = alt - R * cos(a) + E.perna[0] - E.quadril; T[Z] = -R * sin(a); T[RX] = a * .9; T[TX] = -.08 - a * .35; T[kE] = T[kD] = clamp(.95 + a * 1.3, .15, 1.7); T[pE] = T[pD] = .3; T[bEx] = T[bDx] = -.95; T[bEz] = .32; T[bDz] = -.32; T[aEx] = T[aDx] = -1.25; T[HX] = -a * .5; T[sorriso] = 1; T[boca] = max(0, sin(t * .9)) * .6;
   }
@@ -69,6 +74,21 @@ const G = {
     const b = t * TAU * 1.02, s = sin(b), d = abs(sin(b)), n = Math.floor(t / 4 + (e.sem || 0)) % 4, q = e.E.quadril / .82; T[Y] += (-.055 + .05 * d) * q; T[kE] = T[kD] = .38 - .3 * d; T[cEx] = T[cDx] = -.2 + .16 * d; T[pE] = T[pD] = -.16 + .14 * d; T[RZ] = .07 * s; T[TZ] = -.12 * s; T[HZ] = .1 * s; T[RY] = .3 * sin(b / 2); T[TY] = -.2 * sin(b / 2); T[sorriso] = 1; T[boca] = max(0, sin(b / 4)) * .5; T[cEz] = .1 + .06 * s; T[cDz] = -.1 + .06 * s;
     if (n === 0){ T[bEx] = -.5 - .4 * s; T[bDx] = -.5 + .4 * s; T[aEx] = T[aDx] = -1.6; } else if (n === 1){ T[bEz] = 2.35 + .25 * s; T[bDz] = -2.35 + .25 * s; T[aEz] = .5 * s; T[aDz] = .5 * s; T[aEx] = T[aDx] = -.3; } else if (n === 2){ T[bEx] = -1.35; T[bDx] = -1.35; T[aEx] = -.9 + .5 * s; T[aDx] = -.9 - .5 * s; T[bEz] = .2; T[bDz] = -.2; } else { T[bDz] = -2.5; T[aDx] = -.2; T[aDz] = .4 * s; T[bEz] = .75; T[aEz] = -1.5; T[aEx] = -.4; T[RY] = b * .25 % TAU > PI ? .5 * s : -.5 * s; }
   },
+  da(T, t){ T[bEx] = T[bDx] = -.95; T[aEx] = T[aDx] = -.7 + .05 * sin(t * 3); T[aEz] = -.2; T[aDz] = .2; T[TX] += .18; T[HX] += .22; T[sorriso] = 1; },
+  // ---- com o bebê
+  nina(T, t){ const s = sin(t * 1.7); G.leva(T, t); T[RZ] += .05 * s; T[RY] = .1 * s; T[X] = .03 * s; T[HX] += .3; T[HZ] = .1; T[olho] = .55; T[sorriso] = 1; T[boca] = .3 * max(0, sin(t * 2.2)); },
+  mamadeira(T, t){ const s = sin(t * 1.1); G.leva(T, t); T[bDx] = -.95; T[aDx] = -1.2 + .03 * s; T[bDz] = .2; T[aDz] = .5; T[HX] += .34; T[HZ] = .08; T[olho] = .7; T[sorriso] = 1; },
+  ncolo(T, t){ G.leva(T, t); const s = sin(t * 2.4); T[RZ] += .035 * s; T[Y] += .008 * s; T[sorriso] = 1; T[boca] = fala(t) * .6 * (sin(t * .6) > 0 ? 1 : 0); },
+  leva(T){ T[bEx] = -.62; T[bDx] = -.62; T[bEz] = .06; T[bDz] = -.06; T[aEx] = -1.2; T[aDx] = -1.2; T[aEz] = -.75; T[aDz] = .75; T[TX] += -.04; T[HX] += .06; },
+  levanta(T, t){ const s = sin(t * 3); T[bEx] = T[bDx] = -1.95 + .1 * s; T[aEx] = T[aDx] = -.3; T[bEz] = .02; T[bDz] = -.02; T[aEz] = -.1; T[aDz] = .1; T[HX] += -.3; T[TX] += -.05; T[boca] = .5 + .5 * max(0, s); T[sorriso] = 1; T[sob] = .7; },
+  troca(T, t){ const s = sin(t * 4.4); T[bEx] = T[bDx] = -.95; T[aEx] = -.6 + .14 * s; T[aDx] = -.6 - .14 * s; T[aEz] = -.25; T[aDz] = .25; T[TX] += .22; T[HX] += .4; T[sorriso] = .7; T[boca] = fala(t) * .4; },
+  troca2(T, t, e){ G.baixo(T, t, e); const s = sin(t * 4.4); T[aEx] = -.45 + .16 * s; T[aDx] = -.45 - .16 * s; T[HX] += .15; },
+  bmexe(T, t){ const a = sin(t * 3.1), b = sin(t * 2.3 + 1); T[cEx] += .28 * a; T[cDx] += .28 * b; T[kE] += .3 * b; T[kD] += .3 * a; T[bEx] += -.3 * b; T[bDx] += -.3 * a; T[aEz] += .3 * a; T[aDz] += .3 * b; T[sorriso] = .9; T[boca] = .5 * max(0, sin(t * .9)); },
+  bchora(T, t){ const a = sin(t * 9); T[cEx] += .22 * a; T[cDx] -= .22 * a; T[aEz] += .22 * a; T[aDz] += .22 * a; T[bEx] += .12 * a; T[bDx] -= .12 * a; T[boca] = .85 + .25 * sin(t * 5); T[olho] = .06; T[triste] = 1; T[sob] = .3; T[sorriso] = -1; T[HX] += -.06; },
+  bbrinca(T, t){ const s = sin(t * 5); T[bEx] = -1.1 - .45 * s; T[bDx] = -1.1 + .45 * s; T[aEx] = T[aDx] = -.4; T[bEz] = .3; T[bDz] = -.3; T[boca] = .6 + .4 * max(0, sin(t * 2)); T[sorriso] = 1; T[sob] = .6; T[HZ] = .1 * sin(t * 2.2); },
+  // sorvete e bilhete
+  lambe(T, t){ const k = lombo(t, 1.5); T[bDx] = -.62 - .15 * k; T[aDx] = -1.75 - .35 * k; T[bDz] = -.14; T[aDz] = .34; T[HX] += .08 - .06 * k; T[boca] = k > .7 ? .5 : 0; T[sorriso] = 1; T[olho] = 1 - .4 * k; T[HY] += .1 * sin(t * .7); },
+  le2(T, t){ T[bDx] = -.45; T[aDx] = -1.5; T[aDz] = .4; T[bEx] = -.4; T[aEx] = -1.4; T[aEz] = -.45; T[HX] += .36; T[sorriso] = 1; T[sob] = .6; T[RZ] = .03 * sin(t * 2.2); },
   coladinho(T, t){ const s = sin(t * 1.5); T[bEx] = -.95; T[bDx] = -.95; T[bEz] = .1; T[bDz] = -.1; T[aEx] = -.75; T[aDx] = -.75; T[aEz] = -.5; T[aDz] = .5; T[RZ] = .05 * s; T[X] = .03 * s; T[HZ] = .16; T[TX] += .05; T[olho] = .25; T[sorriso] = 1; T[cEx] = -.12 * max(0, s); T[kE] = .22 * max(0, s); T[cDx] = -.12 * max(0, -s); T[kD] = .22 * max(0, -s); },
   banho(T, t){ const s = sin(t * 5.5); T[bEx] = -.62 + .12 * s; T[bDx] = -.62 - .12 * s; T[aEx] = -2.15 - .15 * s; T[aDx] = -2.15 + .15 * s; T[bEz] = -.05; T[bDz] = .05; T[aEz] = -.35 + .12 * s; T[aDz] = .35 + .12 * s; T[HX] += -.12 + .05 * sin(t * 1.7); T[HZ] = .1 * sin(t * 1.3); T[olho] = .12; T[boca] = max(0, sin(t * 2.2)) * .8; T[sorriso] = 1; T[RY] = .3 * sin(t * .8); },
   abraco(T, t){ T[bEx] = -1.22; T[bDx] = -1.32; T[bEz] = .1; T[bDz] = -.1; T[aEx] = -.5; T[aDx] = -.4; T[aEz] = -.95; T[aDz] = .95; T[HZ] = .24; T[HX] += .06; T[TX] += .09; T[RZ] = .025 * sin(t * 1.3); T[olho] = .08; T[sorriso] = 1; },
@@ -139,6 +159,7 @@ export function posar(T, e){
   if (e.curva && (e.pose === "pe" || e.pose === "anda")){ T[TX] += .13 * e.curva; T[HX] -= .1 * e.curva; T[bEx] -= .07 * e.curva; T[bDx] -= .07 * e.curva; T[kE] += .1 * e.curva; T[kD] += .1 * e.curva; T[cEx] -= .06 * e.curva; T[cDx] -= .06 * e.curva; T[Y] -= .012 * e.curva; } // idoso: costas um pouco curvadas e joelho que não estica todo
   if (e.fala){ T[boca] = Math.max(T[boca] * .3, fala(t)); T[HZ] += .05 * sin(t * 3.1); T[sob] = .4 * max(0, sin(t * 2)); }
   if (e.humor != null && !g){ T[sorriso] = clamp((e.humor - .34) / .32, -.8, 1); if (e.humor < .3){ T[triste] = .7; T[HX] += .12; } }
+  if (e.leva && !g){ G.leva(T, t); return; }
   if (e.item && !g){ const q = e.item; if (q.startsWith("violao")){ G.violao(T, 0, e); T[boca] = 0; T[HY] = T[HZ] = 0; T[HX] = 0; return; } if (/prato|sanduba|fatia|pipoca/.test(q)){ T[bEx] = -.35; T[aEx] = -1.25; T[aEz] = -.2; } if (/regador|caneca|copo/.test(q)){ T[bDx] = -.2; T[aDx] = q.includes("regador") ? -.5 : -1.2; } if (/livro/.test(q)){ T[bEx] = -.2; T[aEx] = -1.0; } if (q === "flores"){ T[bDx] = -.45; T[aDx] = -1.35; T[aDz] = .2; } if (q === "bolo"){ T[bEx] = T[bDx] = -.42; T[aEx] = T[aDx] = -1.12; T[aEz] = -.3; T[aDz] = .3; } }
 }
 export const GESTOS = Object.keys(G);

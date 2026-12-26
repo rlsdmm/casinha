@@ -347,3 +347,9 @@ body.testando #tela, body.testando #baloes { visibility: hidden; }
 @media (max-width: 700px) and (min-height: 501px) { .querhoje { align-self: flex-start; margin-top: 5px; } .querhoje span { width: 30px; height: 30px; } }
 @media (max-height: 500px) { .querhoje span { width: 23px; height: 23px; } .querhoje svg { width: 15px; height: 15px; } .querhoje .ok::after { left: 8px; top: 3px; } }
 @media (max-width: 380px) and (min-height: 501px) { .querhoje { gap: 3px; } .querhoje span { width: 25px; height: 25px; border-radius: 8px; } .querhoje svg { width: 17px; height: 17px; } .querhoje .ok::after { left: 9px; top: 4px; } }
+/* bebê, pedidos e árvore da família */
+.nomear input { flex: 1 1 130px; min-width: 0; width: 130px; min-height: 44px; padding: 0 13px; border: 2px solid var(--beira); border-radius: 13px; background: #fff; color: var(--tinta); font: 500 16px Rubik, sans-serif; }
+.arvoregen { display: grid; gap: 16px; } .arvoregen .geracao h3 { margin: 0 0 7px; } .arvoregen .gente { display: flex; flex-wrap: wrap; gap: 10px; }
+.parente { display: grid; justify-items: center; gap: 1px; width: 92px; padding: 8px 6px 9px; border-radius: 15px; background: var(--papel2); color: var(--tinta); text-align: center; border: 0; } button.parente { cursor: pointer; } .parente.eu { box-shadow: 0 0 0 3px var(--rosa); }
+.parente .porta { position: relative; display: block; width: 60px; height: 71px; margin-bottom: 4px; border-radius: 30px 30px 9px 9px; overflow: hidden; background: #cfe9e4; } .parente canvas { position: absolute; left: 50%; bottom: 0; height: 100%; transform: translateX(-50%); } .parente.foi .porta { background: #d9c9ee; } .parente.foi canvas { opacity: .72; }
+.parente b { font-size: 14px; line-height: 1.15; overflow-wrap: anywhere; } .parente small { font-size: 12.500px; line-height: 1.2; color: var(--tinta2); }
