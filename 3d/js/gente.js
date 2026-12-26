@@ -245,6 +245,7 @@ Object.assign(ITENS, {
 const tigela = (m, canela) => { m.torno([[0, 0, 0, -1], [.034, 0, 0, -1], [.074, .045, 1, .2], [.069, .047, 0, 1], [.03, .014, 0, 1], [0, .014, 0, 1]], 0, -.01, 0, "#8fd0f0", { n: 16 }); m.torno([[.067, .03, .3, 1], [.035, .042, .2, 1], [0, .046, 0, 1]], 0, -.01, 0, "#fff7e4", { n: 16 }); for (let i = 0; i < 9; i++){ const a = i * 2.4, r = Math.sqrt(i / 9) * .055; m.bola(.006, .004, .009, Math.sin(a) * r, .034, Math.cos(a) * r, "#ffffff", { nu: 5, nv: 3, ry: a }); } if (canela) for (let i = 0; i < 14; i++){ const a = i * 2.4, r = Math.sqrt(i / 14) * .042; m.bola(.0042, .002, .0042, Math.sin(a) * r, .0385, Math.cos(a) * r, "#9a5a30", { nu: 5, nv: 3, ao: 0 }); } };
 const NA_ESQ = { arrozdoce: 1, arrozcanela: 1, brigadeiro: 1, prato: 1, sanduba: 1, pipoca: 1, fatia: 1, livro: 2 }; // 1 = mão esquerda, 2 = no meio das duas
 const geosItem = {}; let matItem = null, texSombra = null;
+export function sombraTex(){ if (!texSombra){ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 3, 32, 32, 31); r.addColorStop(0, "rgba(38,20,58,.55)"); r.addColorStop(.55, "rgba(38,20,58,.28)"); r.addColorStop(1, "rgba(38,20,58,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); texSombra = new CanvasTexture(c); } return texSombra; }
 const pegaItem = n => geosItem[n] || (geosItem[n] = (() => { const m = new Molde(), i = n.indexOf("#"); ITENS[i > 0 ? n.slice(0, i) : n](m, i > 0 ? n.slice(i) : null); return m.geo(); })());
 
 export class Pessoa {
@@ -252,7 +253,7 @@ export class Pessoa {
     this.ficha = ficha; this.id = ficha.id; this.grupo = new Group(); this.mat = material({ gente: true, pessoa: true }); matItem = matItem || material({ gente: true });
     this.T = new Float32Array(N_CANAIS); this.A = new Float32Array(N_CANAIS); this.t = Math.random() * 40; this.fase = 0; this.pisca = 1 + Math.random() * 3; this.olhoK = 1; this.velC = 0; this.dirAnt = 0; this.maos = {};
     this.monta(ficha.ap); posar(this.A, { pose: "pe", t: 0, E: this.E }); this.aplica(1);
-    if (!texSombra){ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"), r = g.createRadialGradient(32, 32, 3, 32, 32, 31); r.addColorStop(0, "rgba(38,20,58,.55)"); r.addColorStop(.55, "rgba(38,20,58,.28)"); r.addColorStop(1, "rgba(38,20,58,0)"); g.fillStyle = r; g.fillRect(0, 0, 64, 64); texSombra = new CanvasTexture(c); }
+    sombraTex();
     this.sombra = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: texSombra, transparent: true, depthWrite: false })); this.sombra.rotation.x = -Math.PI / 2; this.sombra.renderOrder = 1; this.sombra.visible = false; this.grupo.add(this.sombra);
   }
   monta(ap){

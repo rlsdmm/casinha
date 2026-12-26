@@ -10,6 +10,7 @@ import { lugar } from "./planta.js?v=18";
 import { girarPara } from "./base.js?v=18";
 import { perto } from "./apuros.js?v=18";
 import { genero } from "./lacos.js?v=18";
+import { guarda } from "./bichos.js?v=18";
 import { marca } from "./memorias.js?v=18";
 
 export const LADRAO = "ladrao", POLICIA = "policial"; const DIA = 1440, LEVA = new Set(["tv", "som", "violao", "microondas", "cafeteira", "aquario", "fliperama", "relogiope", "bicicleta"]);
@@ -53,7 +54,7 @@ export function tique(v){
   const e = v.e; if (e.onde || !v.rua) return; if (e.semladrao == null) e.semladrao = Math.round(e.min + DIA * (4 + v.sorte() * 3)); const H = v.hora(), r = e.roubo;
   if (!r){ if (H > .4 && H < 3.4 && e.min > e.semladrao && !e.fogo && !e.fes && pode(v) && v.sorte() < .02 && v.nossos().length === e.fam.length && v.gente.every(p => p.nosso ? p.dormindo : p.s.pl && p.s.pl.k === "passa") && v.nossos().some(p => p.idade === "adulto")) comeca(v); return; }
   const l = v.de.get(LADRAO); if (!l || l.some) return fugiu(v); if (!v.mv.has(r.m)) return fim(v); const dentro = lugar(l.x, l.z) >= 0;
-  if (dentro && !r.sab){ if (alarmes(v).length){ for (const p of v.nossos()) if (p.idade !== "bebe") percebe(v, p, "O alarme disparou. Tem ladrão em casa!"); chama(v, null); } else for (const p of v.nossos()) if (p.idade !== "bebe" && v.sorte() < (p.dormindo ? lugar(p.x, p.z) === lugar(l.x, l.z) ? .14 : p.idade === "adulto" ? .04 : .02 : .5)){ percebe(v, p); break; } }
+  if (dentro && !r.sab){ const au = guarda(v, l); if (au && v.sorte() < .75){ for (const p of v.nossos()) if (p.idade !== "bebe") percebe(v, p, au + " latiu e acordou a casa. Tem ladrão!"); } else if (alarmes(v).length){ for (const p of v.nossos()) if (p.idade !== "bebe") percebe(v, p, "O alarme disparou. Tem ladrão em casa!"); chama(v, null); } else for (const p of v.nossos()) if (p.idade !== "bebe" && v.sorte() < (p.dormindo ? lugar(p.x, p.z) === lugar(l.x, l.z) ? .14 : p.idade === "adulto" ? .04 : .02 : .5)){ percebe(v, p); break; } }
   if (r.pol && e.min >= r.pol && !v.de.has(POLICIA)){ v.rua.chega([POLICIA], l.x < 6.5 ? -1 : 1, () => ({ k: "policia" })); if (v.de.has(POLICIA)) v.avisa("distintivo", "A polícia chegou!", v.de.get(POLICIA)); }
 }
 // ---- os passos dele e dela, chamados pela rua a cada instante

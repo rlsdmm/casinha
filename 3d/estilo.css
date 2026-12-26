@@ -387,3 +387,11 @@ body.obra #festa, body.rua #festa { display: none; }
 #junto .atvs + p { margin: 10px 0 0; font-size: 14px; color: var(--tinta2); }
 #menu:has(.abas button:nth-child(4)) { width: 296px; max-width: calc(100vw - 16px); }
 #menu .abas:has(button:nth-child(4)) { grid-auto-columns: auto; justify-content: space-between; gap: 0; padding: 0 6px; } #menu .abas:has(button:nth-child(4)) button { padding: 0 6px; font-size: 13px; letter-spacing: -.01em; }
+/* ---- os bichinhos */
+.adota, .bicho, .nossosbichos { display: grid; gap: 10px; } .adota h3 { margin: 6px 0 -4px; }
+.cabbicho { display: grid; grid-template-columns: 104px 1fr; gap: 0 18px; align-items: center; } .cabbicho .porta, .umbicho .porta { position: relative; display: block; width: 104px; height: 123px; border-radius: 52px 52px 14px 14px; overflow: hidden; background: #cfe9e4; } .cabbicho canvas, .umbicho canvas { display: block; width: 100%; height: 100%; }
+.cabbicho > span:last-child, .umbicho > span:last-child { display: grid; gap: 2px; } .cabbicho b, .umbicho b { font-size: 18px; font-weight: 600; } .cabbicho small, .umbicho small { font-size: 14px; color: var(--tinta2); } .cabbicho .leve { margin: 8px 0 0; }
+.umbicho { display: grid; grid-template-columns: 66px 1fr; gap: 0 14px; align-items: center; text-align: left; padding: 8px; border-radius: 16px; background: var(--papel2); color: var(--tinta); } .umbicho .porta { width: 66px; height: 78px; border-radius: 33px 33px 10px 10px; }
+.pelos { display: flex; flex-wrap: wrap; gap: 10px; } .pelos button { width: 44px; height: 44px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--beira); } .pelos button[aria-pressed=true] { box-shadow: 0 0 0 3px var(--tinta); }
+.barrasbicho { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; margin: 6px 0; font-size: 15px; } .barrasbicho dd { margin: 0; height: 10px; border-radius: 5px; background: var(--beira); overflow: hidden; } .barrasbicho i { display: block; height: 100%; border-radius: 5px; background: #3fb98f; } .barrasbicho .baixo i { background: #e4574a; }
+.nomebicho { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: end; } .nomebicho .leve { margin: 0; }

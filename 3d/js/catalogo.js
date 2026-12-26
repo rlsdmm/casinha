@@ -19,6 +19,8 @@ export const CAT = {
   fogaolenha: { uso: "fogao", nome: "Fogão a lenha", tam: [1.1, .66], h: 1.0, enc: 1, vagas: [frente(.7)], cores: [["Barro", "barro"], ["Panela", "graf"]] },
   pia: { nome: "Pia", tam: [.85, .64], h: .95, enc: 1, vagas: [frente(.66)], cores: [["Portas", "teal", "tealC"], ["Tampo", "madC"]] },
   armarioalto: { nome: "Armário de mantimentos", tam: [.7, .62], h: 2.12, enc: 1, vagas: [], cores: [["Portas", "teal", "tealC"], ["Puxador", "most"]] },
+  caminha: { nome: "Caminha de bicho", tam: [.74, .62], h: .2, vagas: [], cores: [["Beirada", "vio"], ["Almofada", "creme"]] },
+  potinho: { nome: "Potinho de ração", tam: [.4, .22], h: .1, vagas: [], cores: [["Pote", "coral"]] },
   lixeira: { nome: "Lixeira", tam: [.34, .34], h: .55, vagas: [], cores: [["Cor", "coral"]] },
   mesa: { nome: "Mesa de jantar", tam: [1.6, .9], h: .76, topo: [.757, 1.5, .8], meio: 1, vagas: [], cores: [MAD, ["Caminho de mesa", "coral"], ["Vasinho", "teal"]] },
   mesaredonda: { uso: "mesa", nome: "Mesa redonda", tam: [1.1, 1.1], h: .76, topo: [.757, .8, .8], redonda: 1, vagas: [], cores: [MAD, ["Toalhinha", "rosa"]] },
@@ -192,8 +194,8 @@ export const VAOS = {
 // ---- a vitrine: o que aparece em cada aba. [tipo, opções, nome se for diferente]
 const T = (w, d, t0, t1, t2, nome, o) => ["tapete", Object.assign({ w, d, k: { t0, t1, t2 } }, o), nome], Q = (a, f, nome, mold) => ["quadro", Object.assign({ a, g: 1, k: { mold } }, f ? { f } : null), nome];
 export const ABAS = [
-  { id: "sala", nome: "Sala", ic: "sofa", p: ["sofa", "sofa2", "poltrona", "poltrona2", "pufe", "tv", "tv2", "mesinha", "mesinha2", "estante", "estante2", "aparador", "som", "piano", "violao", "lareira", "aquario", "fliperama", "relogiope", "biombo"] },
-  { id: "cozinha", nome: "Cozinha", ic: "panela", p: ["geladeira", "geladeira2", ["balcao", {}], ["balcao", { em: "tabua" }, "Balcão com gavetas"], ["balcao", { em: "torradeira" }, "Balcão com torradeira"], "ilha", "fogao", "fogaolenha", "pia", "armarioalto", "armarioparede", "mesa", "mesaredonda", "mesapequena", "cadeira", "cadeira2", "microondas", "cafeteira", "maqalgodao", "fruteira", "lixeira"] },
+  { id: "sala", nome: "Sala", ic: "sofa", p: ["sofa", "sofa2", "poltrona", "poltrona2", "pufe", "tv", "tv2", "mesinha", "mesinha2", "estante", "estante2", "aparador", "som", "piano", "violao", "lareira", "aquario", "fliperama", "relogiope", "biombo", "caminha", "potinho"] },
+  { id: "cozinha", nome: "Cozinha", ic: "panela", p: ["geladeira", "geladeira2", ["balcao", {}], ["balcao", { em: "tabua" }, "Balcão com gavetas"], ["balcao", { em: "torradeira" }, "Balcão com torradeira"], "ilha", "fogao", "fogaolenha", "pia", "potinho", "armarioalto", "armarioparede", "mesa", "mesaredonda", "mesapequena", "cadeira", "cadeira2", "microondas", "cafeteira", "maqalgodao", "fruteira", "lixeira"] },
   { id: "quarto", nome: "Quarto", ic: "cama", p: ["camacasal", "camacasal2", "camasolteiro2", ["criado", {}], ["criado", { abajur: true }, "Criado com abajur"], "guardaroupa", "arara", "comoda", "penteadeira", "espelhope", "mesapc", "mesapc2", "cadeirapc"] },
   { id: "banheiro", nome: "Banheiro", ic: "banheira", p: ["privada", "piabanheiro", "chuveiro", "banheira", "armariobanheiro", "cesto", "espelhooval", "toalheiro", T(.9, .55, "#fff6ea", "#f59bb0", "#fff6ea", "Tapete fofinho", { felpudo: true })] },
   { id: "crianca", nome: "Criança", ic: "blocos", p: ["berco", "trocador", "camasolteiro", "brinquedos", "casaboneca", "cabana", "trem", "ursao", "bau", "estantinha", "cavalete", "lousa", "carteira", ["criado", { lua: true }, "Criado com luz de lua"], "foguete", ["bandeirinhas", { n: 8 }], Q("desenho", "p", "Desenho de criança", "#f2b441")] },
