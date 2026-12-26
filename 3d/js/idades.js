@@ -2,16 +2,17 @@
 //  · e.ida = { r: ritmo (0 parado, 1 devagar, 2 normal, 3 rápido), d: último dia contado, f: { id: quanto da fase já passou, de 0 a 1 }, hoje: { id: dia } = quem faz aniversário e ainda não comemorou, jeito: { id: [três jeitos] } = quem cresceu e espera o jogador escolher, pen: { id: aposentadoria por dia } }
 //  · quem muda de fase ganha uma ficha nova em e.fic, que vale mais que a original. O que a pessoa viveu (laços, nome, roupas) continua
 //  · f.viu = os adultos que conheceram essa pessoa criança: com eles nunca tem romance · f.turma = quem era criança junto
-import { marca } from "./memorias.js?v=15";
-import { geraPessoa, mix, JEITOS, NAO_JUNTO, SO_ADULTO } from "./vizinhos.js?v=15";
-import { genero } from "./lacos.js?v=15";
-import { salario, profissao } from "./empregos.js?v=15";
-import { reais } from "./precos.js?v=15";
-import { hash } from "./base.js?v=15";
-import { ehBebe, diz } from "./fases.js?v=15";
-import * as BB from "./bebes.js?v=15";
-import * as FM from "./geracoes.js?v=15";
-import { cresceu } from "./sonhos.js?v=15";
+import * as FE from "./festas.js?v=16";
+import { marca } from "./memorias.js?v=16";
+import { geraPessoa, mix, JEITOS, NAO_JUNTO, SO_ADULTO } from "./vizinhos.js?v=16";
+import { genero } from "./lacos.js?v=16";
+import { salario, profissao } from "./empregos.js?v=16";
+import { reais } from "./precos.js?v=16";
+import { hash } from "./base.js?v=16";
+import { ehBebe, diz } from "./fases.js?v=16";
+import * as BB from "./bebes.js?v=16";
+import * as FM from "./geracoes.js?v=16";
+import { cresceu } from "./sonhos.js?v=16";
 
 const DIA = 1440, DURA = [null, { bebe: 10, crianca: 20, jovem: 20, adulto: 168 }, { bebe: 5, crianca: 10, jovem: 10, adulto: 84 }, { bebe: 3, crianca: 5, jovem: 5, adulto: 42 }], PISO = 90, VIRA = { bebe: "crianca", crianca: "jovem", jovem: "adulto", adulto: "idoso" }; // dias de cada fase em cada ritmo
 export const RITMOS = [[0, "Parado"], [1, "Devagar"], [2, "Normal"], [3, "Rápido"]];
@@ -80,8 +81,8 @@ function amanhece(v){
 }
 // chega a noitinha, está todo mundo em casa: hora do bolo. Também dá pra comemorar antes, tocando na própria pessoa
 function festa(v){
-  const e = v.e, H = v.hora(); if (!e.auto || e.onde || e.fogo || H < 17.5 || H > 23.5) return; for (const id in e.ida.hoje){
-    const p = v.de.get(id); if (v.gente.some(q => q.acao && q.acao.a === "festejar")) return; if (!p || !p.nosso || ehBebe(p) || p.s.pl || p.dormindo || p.par || p.tranca || p.desliza || (p.acao && !p.acao.auto) || p.s.fila.some(a => !a.auto) || (p.falhou.festejar != null && e.min - p.falhou.festejar < 40)) continue; if (H < 19.5 && e.fam.some(q => e.p[q] && e.p[q].fora)) continue; v.largaTudo(p); v.poe(p, { a: "festejar", auto: 1 }); p.folga = 0; return;
+  const e = v.e, H = v.hora(); if (!e.auto || e.onde || e.fogo || FE.seguraBolo(v) || !FE.horaDoBolo(v) && H < 17.5 || H > 23.5) return; for (const id in e.ida.hoje){
+    const p = v.de.get(id); if (v.gente.some(q => q.acao && q.acao.a === "festejar")) return; if (!p || !p.nosso || ehBebe(p) || p.s.pl || p.dormindo || p.par || p.tranca || p.desliza || (p.acao && !p.acao.auto) || p.s.fila.some(a => !a.auto) || (p.falhou.festejar != null && e.min - p.falhou.festejar < 40)) continue; if (H < 19.5 && !FE.horaDoBolo(v) && e.fam.some(q => e.p[q] && e.p[q].fora)) continue; v.largaTudo(p); v.poe(p, { a: "festejar", auto: 1 }); p.folga = 0; return;
   }
 }
 export function tique(v, h){ if (!v.e.ida) inicia(v); if ((v._it = (v._it || 0) + h) < 1) return; v._it = 0; if (hoje(v) > v.e.ida.d) amanhece(v); festa(v); }

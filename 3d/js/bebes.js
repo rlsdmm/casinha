@@ -3,19 +3,20 @@
 //  · o bebê (idade "bebe") não tem fila nem ação: quem cuida é que faz. Ele sente, chora, dorme, engatinha, e mais pra frente anda e fala
 //  · s.dorme = 1 dormindo · s.choro = { k: "fome" | "fralda" | "sono" | "colo", de } · s.bb = { anda, fala, q: quem levantou por último } · p.colo = em que colo está (só em cena, nunca guardado)
 //  · quem cuida tem uma ação com com = o bebê. O passo "faz" leva bb = o bebê e da = o que ele ganha naquele tempo
-import { lugar } from "./planta.js?v=15";
-import { ehBebe, ehAdulto, menor, foraComigo } from "./fases.js?v=15";
-import { clamp } from "./base.js?v=15";
-import { mix, SO_ADULTO } from "./vizinhos.js?v=15";
-import { genero } from "./lacos.js?v=15";
-import { nova } from "./novidades.js?v=15";
-import { CABEM } from "./rua.js?v=15";
-import { limpaNome } from "./fichas.js?v=15";
-import { marca } from "./memorias.js?v=15";
-import { salario, volta } from "./empregos.js?v=15";
-import { reais } from "./precos.js?v=15";
-import { maisLixo } from "./limpeza.js?v=15";
-import * as ID from "./idades.js?v=15";
+import * as FE from "./festas.js?v=16";
+import { lugar } from "./planta.js?v=16";
+import { ehBebe, ehAdulto, menor, foraComigo } from "./fases.js?v=16";
+import { clamp } from "./base.js?v=16";
+import { mix, SO_ADULTO } from "./vizinhos.js?v=16";
+import { genero } from "./lacos.js?v=16";
+import { nova } from "./novidades.js?v=16";
+import { CABEM } from "./rua.js?v=16";
+import { limpaNome } from "./fichas.js?v=16";
+import { marca } from "./memorias.js?v=16";
+import { salario, volta } from "./empregos.js?v=16";
+import { reais } from "./precos.js?v=16";
+import { maisLixo } from "./limpeza.js?v=16";
+import * as ID from "./idades.js?v=16";
 
 const DIA = 1440, ESPERA = [4, 8, 4, 2], CRECHE = 70, LANCHE = 12, ACHA = .62; // dias de gravidez em cada ritmo dos anos
 const DESEJOS = ["pastel de feira", "melancia gelada", "bolo de milho", "pão de queijo", "jabuticaba", "tapioca", "sorvete de creme", "picles com goiabada"];
@@ -125,7 +126,7 @@ export function tique(v){
   for (const q of v.gente){
     if (!ehBebe(q) || !q.nosso) continue; const b = bb(q); if (b.vanda === undefined && anda(v, q)) conquista(v, q, "anda"); if (b.vfala === undefined && fala(v, q)) conquista(v, q, "fala"); if (cuidador(v, q)) continue;
     if (q.s.choro){ const t = e.min - q.s.choro.de; if (e.auto ? t > 3 : t > 60) acode(v, q, OQ[q.s.choro.k], t); continue; } if (!e.auto || e.fogo) continue;
-    if (ID.fazHoje(v, q.id) && hora(v) > 17.5 && hora(v) < 23 && !e.onde && !q.s.dorme && !v.gente.some(p => p.acao && p.acao.a === "festejar") && acode(v, q, "festinha", 0)) continue; if (q.s.dorme) continue;
+    if (ID.fazHoje(v, q.id) && !FE.seguraBolo(v) && (hora(v) > 17.5 || FE.horaDoBolo(v)) && hora(v) < 23 && !e.onde && !q.s.dorme && !v.gente.some(p => p.acao && p.acao.a === "festejar") && acode(v, q, "festinha", 0)) continue; if (q.s.dorme) continue;
     if (!q.vaga && (hora(v) > 19.3 || hora(v) < 5.5) && q.nec.energia < 78){ acode(v, q, "ninar", 0); continue; } if (q.nec.banheiro < 40){ if (v.sorte() < .06) acode(v, q, "trocarfralda", 0); continue; } if (q.nec.fome < 48){ if (v.sorte() < .07) acode(v, q, "mamadeira", 0); continue; }
     const quer = q.vaga && !noite(v) ? .05 : q.nec.diversao < 60 || q.nec.social < 60 ? .025 : .006; if (v.sorte() < quer) acode(v, q, engatinha(v, q) && v.sorte() < .5 ? !anda(v, q) && v.sorte() < .5 ? "ensinarandar" : !fala(v, q) ? "ensinarfalar" : "brincarbebe" : "brincarbebe", 0);
   }

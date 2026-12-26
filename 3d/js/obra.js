@@ -1,19 +1,19 @@
 // Casinha 3D · o modo Construir: o gesto (dedo ou mouse), o que está na mão, as ferramentas de obra e o desfazer.
 // As regras do que cabe onde estão no projeto.js, a tela na vitrine.js e as linhas-guia no guias.js. Enquanto isso o tempo da família fica parado.
-import { som } from "./som.js?v=15";
-import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=15";
-import { prontas } from "./casas.js?v=15";
-import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=15";
-import * as R from "./projeto.js?v=15";
-import { situa, MAO } from "./moveis.js?v=15";
-import { U } from "./materiais.js?v=15";
-import { ladoDe } from "./casa.js?v=15";
-import { caixa, noChao, naAltura, naParede } from "./mira.js?v=15";
-import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=15";
-import { Vitrine } from "./vitrine.js?v=15";
-import { custo, lista, reais, revenda, precoItem, precoMuro, precoChao, precoDe, precoVao, precoTinta } from "./precos.js?v=15";
-import { conselhos } from "./conselhos.js?v=15";
-import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=15";
+import { som } from "./som.js?v=16";
+import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=16";
+import { prontas } from "./casas.js?v=16";
+import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=16";
+import * as R from "./projeto.js?v=16";
+import { situa, MAO } from "./moveis.js?v=16";
+import { U } from "./materiais.js?v=16";
+import { ladoDe } from "./casa.js?v=16";
+import { caixa, noChao, naAltura, naParede } from "./mira.js?v=16";
+import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=16";
+import { Vitrine } from "./vitrine.js?v=16";
+import { custo, lista, reais, revenda, precoItem, precoMuro, precoChao, precoDe, precoVao, precoTinta } from "./precos.js?v=16";
+import { conselhos } from "./conselhos.js?v=16";
+import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=16";
 
 const L = Math.PI / 2, LONGE = 1e8, copia = o => o ? JSON.parse(JSON.stringify(o)) : undefined, metros = n => String(n * Q).replace(".", ","), junto = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
 const altura = mv => { const b = mv.sobre && P.moveis.find(m => m.id === mv.sobre); return CAT[mv.t].parede ? mv.alt || 0 : b ? nivel(b.x, b.z) + (mv.alt || 0) : nivel(mv.x, mv.z); };

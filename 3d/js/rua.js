@@ -2,21 +2,22 @@
 //  · vizinho só tem corpo enquanto está no terreno: entra por uma ponta da calçada e some pela outra. Fora daí ele é um nome na lista de moradores
 //  · s.pl = o plano de quem é de fora: passa (atravessa a calçada), vem (a caminho da porta), toca (esperando abrirem), visita (dentro de casa, decide sozinho) e sai
 //  · tudo que precisa ser guardado mora em vida.e.rua, sem função nem referência: dá pra virar JSON
-import { estuda, menor } from "./fases.js?v=15";
-import * as MM from "./memorias.js?v=15";
-import { amanhece, nova } from "./novidades.js?v=15";
-import { emVisita, podeVisitar, quemVai } from "./visita.js?v=15";
-import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=15";
-import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=15";
-import { TRACOS } from "./acoes.js?v=15";
-import * as TR from "./empregos.js?v=15";
-import { trabalha } from "./apuros.js?v=15";
-import * as ES from "./escola.js?v=15";
-import * as LU from "./lugares.js?v=15";
-import * as NG from "./negocio.js?v=15";
-import { P, LOTE, lugar } from "./planta.js?v=15";
-import { CAT } from "./catalogo.js?v=15";
-import { clamp, hash } from "./base.js?v=15";
+import { estuda, menor } from "./fases.js?v=16";
+import * as MM from "./memorias.js?v=16";
+import { amanhece, nova } from "./novidades.js?v=16";
+import { emVisita, podeVisitar, quemVai } from "./visita.js?v=16";
+import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=16";
+import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=16";
+import { TRACOS } from "./acoes.js?v=16";
+import * as TR from "./empregos.js?v=16";
+import { trabalha } from "./apuros.js?v=16";
+import * as ES from "./escola.js?v=16";
+import * as LU from "./lugares.js?v=16";
+import * as NG from "./negocio.js?v=16";
+import * as FE from "./festas.js?v=16";
+import { P, LOTE, lugar } from "./planta.js?v=16";
+import { CAT } from "./catalogo.js?v=16";
+import { clamp, hash } from "./base.js?v=16";
 
 export const CABEM = 6; // quanta gente mora numa casa só
 const DE_FORA = 4, NOS = CASAS_DA_RUA.findIndex(c => c.id === "nos"), DIA = 1440;
@@ -45,7 +46,7 @@ export class Rua {
   // "aqui" (no nosso terreno), "casa", "saiu" ou "dorme"
   onde(id){ return this.v.de.has(id) ? "aqui" : this.agenda(id); }
   agenda(id){
-    const v = this.v, f = v.ficha(id), H = v.hora(), cr = menor(f); if (this.r.saiu[id] > v.e.min) return "saiu";
+    const v = this.v, f = v.ficha(id), H = v.hora(), cr = menor(f); if (FE.recebe(v, id)) return "casa"; if (this.r.saiu[id] > v.e.min) return "saiu";
     const [a, b] = f.sono || (cr ? [21, 7] : f.fase === "idoso" ? [22, 6] : [23.3, 7]); if (a < b ? H >= a && H < b : H >= a || H < b) return "dorme"; const t = this.turno(f); return (t && H >= t[0] && H < t[1]) || LU.destino(this, id) ? "saiu" : "casa";
   }
   turno(f, dia = Math.floor(this.v.e.min / DIA)){ if (this.v.e.fam.includes(f.id)) return TR.turnoDe(this.v, f.id, dia); if (NG.func(this.v, f.id)) return NG.turnoFunc(dia); const d = dia % 7; if (d > 4 || f.idade === "bebe") return null; return estuda(f) ? [7.6, 12] : f.fase === "idoso" ? null : f.trab === undefined ? [9, 17] : f.trab; }
@@ -87,10 +88,10 @@ export class Rua {
   chega(ids, lado, pl){
     const v = this.v, g = ++this.r.veio; ids.forEach((id, n) => { const c = this.ponta(lado, n); if (!c || v.de.has(id)) return; v.e.p[id] = this.corpo(id, c[0], c[1], -lado * Math.PI / 2); v.e.p[id].pl = Object.assign({ g, n }, pl(n)); const p = v.poeGente(id); p.esc = 0; p.pausa = n * .35; }); return g;
   }
-  livres(){ return Math.min(DE_FORA - this.fora().length, 9 - this.v.gente.length); }
+  livres(){ const fe = FE.rolando(this.v) || FE.naDeles(this.v); return Math.min((fe ? 8 : DE_FORA) - this.fora().length, (fe ? 12 : 9) - this.v.gente.length); } // em dia de festa cabe mais gente
   passa(){ // alguém atravessa a calçada: indo pro trabalho, voltando, ou só dando uma volta
     const v = this.v, r = this.r, e = v.e, H = v.hora(), C = [];
-    for (const id of this.moradores()){ const f = v.ficha(id); if (f.idade === "bebe") continue; const volta = r.saiu[id], t = this.turno(f); if (v.de.has(id) || (e.onde && this.casaDe(id) === e.onde.casa)) continue; if (volta != null){ if (e.min >= volta){ if (e.min > volta + 100) delete r.saiu[id]; else C.push([2.6, id, 1]); } continue; } if (this.onde(id) !== "casa" || (!r.boas && this.casaDe(id) === "cida")) continue; const indo = t && H > t[0] - 1.1 && H < t[0], faz = e.min - ((r.passou || (r.passou = {}))[id] || -9999); C.push([indo ? 3 : (faz < 300 ? .15 : 1) * (.6 + (f.tracos.includes("aventureiro") ? .5 : 0) + (f.tracos.includes("fofoqueiro") ? .7 : 0) - (f.tracos.includes("caseiro") ? .35 : 0)) * (f.idade === "crianca" ? .5 : 1), id, 0, indo ? t : null]); }
+    for (const id of this.moradores()){ const f = v.ficha(id); if (f.idade === "bebe" || FE.recebe(v, id)) continue; const volta = r.saiu[id], t = this.turno(f); if (v.de.has(id) || (e.onde && this.casaDe(id) === e.onde.casa)) continue; if (volta != null){ if (e.min >= volta){ if (e.min > volta + 100) delete r.saiu[id]; else C.push([2.6, id, 1]); } continue; } if (this.onde(id) !== "casa" || (!r.boas && this.casaDe(id) === "cida")) continue; const indo = t && H > t[0] - 1.1 && H < t[0], faz = e.min - ((r.passou || (r.passou = {}))[id] || -9999); C.push([indo ? 3 : (faz < 300 ? .15 : 1) * (.6 + (f.tracos.includes("aventureiro") ? .5 : 0) + (f.tracos.includes("fofoqueiro") ? .7 : 0) - (f.tracos.includes("caseiro") ? .35 : 0)) * (f.idade === "crianca" ? .5 : 1), id, 0, indo ? t : null]); }
     if (!C.length) return; let s = 0; for (const c of C) s += c[0]; s *= v.sorte(); const [, id, volta, t] = C.find(c => (s -= c[0]) <= 0) || C[0], casa = this.casaDe(id), ids = [id], L = this.lado(id);
     if (!t) for (const q of r.mora[casa] || []) if (q !== id && ids.length < Math.min(2, this.livres()) && !v.de.has(q) && (volta ? r.saiu[q] != null && Math.abs(r.saiu[q] - r.saiu[id]) < 8 : this.onde(q) === "casa" && v.sorte() < .55)) ids.push(q);
     if (v.ficha(id).idade === "crianca" && ids.length < 2 && v.sorte() < .5) return; const ate = Math.round(volta ? 0 : t ? Math.floor(e.min / DIA) * DIA + t[1] * 60 + v.sorte() * 40 : e.min + 50 + v.sorte() * 130);
@@ -110,7 +111,7 @@ export class Rua {
     if (pl.k === "toca"){ pl.t += h; v.vira(p, pl.ry, h); const c = pl.t % 24; p.gesto = !pl.n && c < 1.7 ? "sino" : c > 13 && c < 19 && !pl.bolo ? "celular" : null; if (!pl.n && c < h) v.pensa(p, "sino", 2.4); if (p.gesto === "celular") p.item = "celular"; return; }
     if ((pl.k === "sai" || pl.k === "trab") && this.segue(p, pl.x, pl.z, h)) p.some = 1;
   }
-  motivo(p){ const pl = p.s.pl, um = this.grupo(p).length < 2; return { bolo: um ? " trouxe um bolo" : " trouxeram um bolo", oi: um ? " veio se apresentar" : " vieram se apresentar", brincar: " veio brincar", reclamar: " veio reclamar do barulho", diretora: " veio conhecer a casa", namoro: " veio ver " + this.v.nome(this.v.parDe(p.id)), convite: um ? " chegou" : " chegaram" }[pl.por] || (um ? " veio fazer uma visita" : " vieram fazer uma visita"); }
+  motivo(p){ const pl = p.s.pl, um = this.grupo(p).length < 2; return { bolo: um ? " trouxe um bolo" : " trouxeram um bolo", oi: um ? " veio se apresentar" : " vieram se apresentar", brincar: " veio brincar", reclamar: " veio reclamar do barulho", diretora: " veio conhecer a casa", namoro: " veio ver " + this.v.nome(this.v.parDe(p.id)), convite: um ? " chegou" : " chegaram", festa: um ? " chegou pra festa" : " chegaram pra festa" }[pl.por] || (um ? " veio fazer uma visita" : " vieram fazer uma visita"); }
 
   // ---- visitas
   vem(ids, por, extra){ const L = this.lado(ids[0]); this.chega(ids, L, n => { const c = this.entrada(n) || [6.5, 11, Math.PI]; return Object.assign({ k: "vem", x: c[0], z: c[1], ry: c[2], por }, n ? null : extra); }); for (const id of ids) this.r.nao[id] = Math.round(this.v.e.min + (por === "namoro" ? 700 : 1700)); }
@@ -123,7 +124,7 @@ export class Rua {
   }
   entra(b, a){ // alguém abriu a porta (a), ou o jogador mandou entrar
     const v = this.v, e = v.e, pl0 = b.s.pl; if (!pl0 || pl0.k === "visita") return; if (pl0.pressa) return v.avisa("relogio", b.nome + " está com pressa e deixou pra outro dia", b);
-    const G = this.grupo(b), fica = pl0.por === "reclamar" ? 35 : pl0.por === "diretora" ? 55 : 100 + v.sorte() * 110; for (const p of G){ this.solta(p); p.s.pl = { k: "visita", g: pl0.g, n: p.s.pl.n, por: p.s.pl.por, ate: Math.round(e.min + fica) }; delete this.r.saiu[p.id]; p.folga = .4 + p.i * .3; }
+    const G = this.grupo(b), fica = pl0.por === "reclamar" ? 35 : pl0.por === "diretora" ? 55 : FE.rolando(v) && FE.convidado(v, b.id) ? e.fes.fim + 5 - e.min : 100 + v.sorte() * 110; for (const p of G){ this.solta(p); p.s.pl = { k: "visita", g: pl0.g, n: p.s.pl.n, por: p.s.pl.por, ate: Math.round(e.min + fica) }; delete this.r.saiu[p.id]; p.folga = .4 + p.i * .3; }
     if (pl0.bolo){ const m = !e.comida && v.ondeServe(null); if (m) v.poe(b, { a: "trazerbolo", auto: 1 }); else this.daBolo(b); }
     const livre = q => q.nosso && !q.dormindo && !(q.faz && q.faz.priv), N = v.gente.filter(livre).sort((x, y) => (x.idade !== b.idade) - (y.idade !== b.idade) || dist(x, b) - dist(y, b)); for (const p of G){ const q = p === b && a ? a : N.find(q => q.idade === p.idade) || N[0]; if (!q) continue; const novo = !v.conhece(p, q); if (novo || pl0.por === "reclamar" || v.sorte() < .75) v.poe(p, { a: novo ? "cumprimentar" : pl0.por === "reclamar" ? "reclamar" : p.idade === "crianca" && q.idade === "crianca" && v.tem("brinquedos") ? "brincarjunto" : "conversar", com: q.id, auto: 1 }); }
     for (const q of v.nossos()) if (!q.dormindo) v.sente(q, "Casa com visita", q.tracos.includes("sociavel") ? 7 : q.tracos.includes("timido") ? 0 : 3, 180);
@@ -136,7 +137,7 @@ export class Rua {
   zanga(p, com){ const on = this.v.e.onde; if (LU.aqui(this.v)) return; if (on && p.mora){ if (com.nosso && p.idade === "adulto") on.zangou = p.id; return; } if (!this.deVisita(p)) return; for (const q of this.grupo(p)) q.s.pl.ate = Math.min(q.s.pl.ate, this.v.e.min + 3); p.s.pl.zangou = 1; }
   // motivo pra ir embora, ou nada
   vaiEmbora(p){
-    const v = this.v, H = v.hora(), pl = p.s.pl, N = v.nossos(); if (v.e.min > pl.ate) return pl.zangou ? "zangou" : "deu a hora"; if (H < 6.5 || H >= (this.grupo(p).every(q => q.idade !== "adulto") ? 20 : 22.5)) return "tarde"; if (N.every(q => q.dormindo)) return "dormiram"; if (p.nec.banheiro < 5 && !p.tranca) return "banheiro"; if (p.nec.energia < 12) return "sono"; return "";
+    const v = this.v, H = v.hora(), pl = p.s.pl, N = v.nossos(); if (FE.convidado(v, p.id) && !pl.zangou || FE.naDeles(v)) return p.nec.banheiro < 5 && !p.tranca ? "banheiro" : p.nec.energia < 8 ? "sono" : ""; if (v.e.min > pl.ate) return pl.zangou ? "zangou" : "deu a hora"; if (H < 6.5 || H >= (this.grupo(p).every(q => q.idade !== "adulto") ? 20 : 22.5)) return "tarde"; if (N.every(q => q.dormindo)) return "dormiram"; if (p.nec.banheiro < 5 && !p.tranca) return "banheiro"; if (p.nec.energia < 12) return "sono"; return "";
   }
   // ---- convite e porta (comandos do jogador)
   podeConvidar(id){
@@ -186,8 +187,8 @@ export class Rua {
     for (const p of this.fora()){ const pl = p.s.pl; if (!pl){ p.some = 1; p.s.pl = { k: "sai" }; continue; } if (pl.k === "visita" && !(p.par && p.par.fase === "faz")){ const m = this.vaiEmbora(p); if (m){ const n = junta(this.grupo(p).map(q => q.nome)), um = this.grupo(p).length < 2; this.despede(p, m !== "zangou" && m !== "banheiro"); if (m === "zangou") v.avisa("raio", p.nome + " foi embora sem se despedir", p); else v.avisa("aceno", n + (um ? " foi pra casa" : " foram pra casa"), p); } }
       else if (pl.k === "toca" && !pl.n) this.esperaPorta(p, H, dorme); }
     if (e.onde) emVisita(this);
-    if (e.min >= r.prox){ r.prox = Math.round(e.min + 20 + v.sorte() * 34); if (H > 6.4 && H < 22.3 && !dorme && this.livres() > 0 && this.fora().length < 3) this.passa(); }
-    if (e.min >= r.sino){ if (e.onde || e.fogo || H < 9.2 || H > 20.2 || dorme || this.livres() < 1 || this.naPorta().length || this.fora().some(p => p.s.pl && p.s.pl.k === "vem")) r.sino = Math.round(e.min + 25); else if (!this.aberto()){ r.sino = Math.round(e.min + 720); v.avisa("porta", "Tem alguma coisa tapando o portão: as visitas não conseguem entrar", null); } else r.sino = Math.round(e.min + (this.visita() ? 300 + v.sorte() * 620 : 60)); }
+    if (e.min >= r.prox){ r.prox = Math.round(e.min + 20 + v.sorte() * 34); if (H > 6.4 && H < 22.3 && !dorme && !FE.rolando(v) && !FE.naDeles(v) && this.livres() > 0 && this.fora().length < 3) this.passa(); }
+    if (e.min >= r.sino){ if (e.onde || e.fogo || FE.quase(v) || H < 9.2 || H > 20.2 || dorme || this.livres() < 1 || this.naPorta().length || this.fora().some(p => p.s.pl && p.s.pl.k === "vem")) r.sino = Math.round(e.min + 25); else if (!this.aberto()){ r.sino = Math.round(e.min + 720); v.avisa("porta", "Tem alguma coisa tapando o portão: as visitas não conseguem entrar", null); } else r.sino = Math.round(e.min + (this.visita() ? 300 + v.sorte() * 620 : 60)); }
     const d = Math.floor((e.min - 300) / DIA); if (d > r.dia && !e.onde){ r.dia = d; amanhece(this, d); }
   }
   // ninguém mandou abrir: no automático alguém da casa vai atender; se não der, a visita cansa

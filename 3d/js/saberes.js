@@ -1,9 +1,9 @@
 // Casinha 3D · o que cada um sabe fazer: oito habilidades de 0 a 10, que sobem praticando. Só regra, sem desenho.
 //  · e.p[id].sab = { habilidade: prática } · conserto sai do que já existia (e.p[id].mao)
 //  · cada uma muda alguma coisa de verdade: comida que não queima, quadro que vende, promoção mais rápida, amizade que cresce mais
-import { reais } from "./precos.js?v=15";
-import { clamp } from "./base.js?v=15";
-import { genero } from "./lacos.js?v=15";
+import { reais } from "./precos.js?v=16";
+import { clamp } from "./base.js?v=16";
+import { genero } from "./lacos.js?v=16";
 
 const DIA = 1440, U = 5, hoje = v => Math.floor((v.e.min - 300) / DIA);
 export const SABERES = [
@@ -34,6 +34,8 @@ export function fez(v, p, a, k = 1){
   const n = nivel(v, p.id, id); if (n > n0){ v.avisa(S.ic, p.nome + (n >= 10 ? " virou mestre em " + S.nome.toLowerCase() + "!" : " chegou ao nível " + n + " em " + S.nome.toLowerCase()), p); v.sente(p, genero(p.f) === "a" ? "Estou ficando boa nisso" : "Estou ficando bom nisso", 5, 240); v.aprendeu = { p: p.id, k: id, n }; }
   if (a === "pintar") vende(v, p, n); else if (a === "regarhorta") colhe(v, p, n); else if (id === "musica" && n >= 2) for (const q of v.gente) if (q !== p && !q.dormindo && Math.hypot(q.x - p.x, q.z - p.z) < 5){ v.sente(q, "Música boa em casa", Math.min(8, 2 + n * .6), 120); q.nec.diversao = Math.min(100, q.nec.diversao + n); }
 }
+// aprendeu com alguém, sem praticar
+export function treina(v, p, id, x){ inicia(v, p.id); if (p.s.sab && DE.has(id)) p.s.sab = Object.assign({}, p.s.sab, { [id]: Math.min(precisa(10), (p.s.sab[id] || 0) + x) }); }
 const ganha = (v, n) => { v.e.din = { g: v.e.din.g + n }; };
 function vende(v, p, n){ if (!v.e.din || n < 1 || p.idade !== "adulto" || p.s.vendeu === hoje(v)) return; p.s.vendeu = hoje(v); const g = Math.round((14 + 9 * n) * (.8 + .45 * v.sorte()) / 5) * 5; ganha(v, g); v.avisa("moeda", p.nome + " vendeu o quadro por " + reais(g), p); }
 function colhe(v, p, n){ if (!v.e.din || n < 1 || v.e.colheu === hoje(v) || v.e.onde) return; v.e.colheu = hoje(v); const g = Math.round((7 + 5 * n) / 5) * 5; ganha(v, g); v.avisa("broto", "A horta deu bastante. " + p.nome + " vendeu a sobra por " + reais(g), p); }

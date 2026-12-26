@@ -2,13 +2,13 @@
 //  · ir a um lugar é uma visita como outra qualquer: e.onde.casa = o id do lugar. A planta de cada um está em cidade.js e o que dá pra fazer, em tarefas.js
 //  · e.onde.turno = quem veio trabalhar ou estudar: { id: { k, de, ate, h, f: tarefas feitas } }. Indo embora no meio, a pessoa continua no serviço e volta sozinha na hora
 //  · a rotina dos vizinhos é conta, não estado: o mesmo dia dá sempre os mesmos passeios (passeios), então os dois jogadores veem a mesma coisa
-import { quemSai, turnoDe, horas } from "./empregos.js?v=15";
-import * as ES from "./escola.js?v=15";
-import { estuda, menor, ehAdulto } from "./fases.js?v=15";
-import { P, OX, OZ, NI, Q } from "./planta.js?v=15";
-import { CAT } from "./catalogo.js?v=15";
-import * as NG from "./negocio.js?v=15";
-import { hash, girarPara, difAng, paraMundo } from "./base.js?v=15";
+import { quemSai, turnoDe, horas } from "./empregos.js?v=16";
+import * as ES from "./escola.js?v=16";
+import { estuda, menor, ehAdulto } from "./fases.js?v=16";
+import { P, OX, OZ, NI, Q } from "./planta.js?v=16";
+import { CAT } from "./catalogo.js?v=16";
+import * as NG from "./negocio.js?v=16";
+import { hash, girarPara, difAng, paraMundo } from "./base.js?v=16";
 
 const DIA = 1440, CABE = 10, junta = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
 // a cidade, na mesma ordem em que aparece na maquete. cor = [parede, telhado] · h = [abre, fecha] · util = só em dia de semana · em, ao = como se diz

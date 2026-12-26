@@ -1,8 +1,8 @@
 // Casinha 3D · por onde dá pra andar: o terreno em quadradinhos de 20 cm, com parede e móvel engordados do tamanho de uma pessoa,
 // e o caminho mais curto entre dois pontos (A*), já alisado pra ninguém andar em zigue-zague.
-import { paraLocal } from "./base.js?v=15";
-import { LOTE, P, ESPESSURA } from "./planta.js?v=15";
-import { CAT, VAOS, medida } from "./catalogo.js?v=15";
+import { paraLocal } from "./base.js?v=16";
+import { LOTE, P, ESPESSURA } from "./planta.js?v=16";
+import { CAT, VAOS, medida } from "./catalogo.js?v=16";
 
 const Q = .2, FOLGA = .19, RAIZ2 = Math.SQRT2;
 
@@ -38,6 +38,9 @@ export class Mapa {
     // pedaços ligados a pé: quem está num não chega no outro (cômodo sem porta, móvel tapando a passagem)
     const R = this.reg || (this.reg = new Int16Array(w * h)), pilha = []; R.fill(0); this.tam = [0]; let n = 0; for (let k = 0; k < b.length; k++){ if (b[k] || R[k]) continue; R[k] = ++n; this.tam[n] = 0; pilha.push(k); while (pilha.length){ const c = pilha.pop(); this.tam[n]++; for (const d of [c - 1, c + 1, c - w, c + w]) if (!b[d] && !R[d]){ R[d] = n; pilha.push(d); } } }
   }
+  // um enfeite no jardim: ninguém passa por dentro dele. Devolve o que tampou, pra destampar depois
+  tampa(x, z, r){ const L = []; for (let j = Math.max(this.iz(z - r), 0); j <= Math.min(this.iz(z + r), this.h - 1); j++) for (let i = Math.max(this.ix(x - r), 0); i <= Math.min(this.ix(x + r), this.w - 1); i++){ const k = j * this.w + i; if (!this.b[k] && Math.hypot(this.cx(i) - x, this.cz(j) - z) < r){ this.b[k] = 2; L.push(k); } } return L; }
+  destampa(L){ for (const k of L) this.b[k] = 0; }
   regiao(x, z){ const k = this.livre(x, z) ? this.iz(z) * this.w + this.ix(x) : this.perto(x, z); return k < 0 ? 0 : this.reg[k]; }
   livre(x, z){ const i = this.ix(x), j = this.iz(z); return i >= 0 && j >= 0 && i < this.w && j < this.h && !this.b[j * this.w + i]; }
   // quadradinho livre mais perto (procura em anel). reg = só desse pedaço ligado a pé

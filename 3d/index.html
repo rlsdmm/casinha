@@ -8,7 +8,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#92d6cd">
 <link rel="preload" href="fontes/rubik.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="estilo.css?v=15">
+<link rel="stylesheet" href="estilo.css?v=16">
 </head>
 <body>
 <canvas id="cena" tabindex="0" aria-label="A casa vista de cima. Arraste pra passear, toque num móvel ou numa pessoa pra dar uma ordem."></canvas>
@@ -18,7 +18,7 @@
 <div id="tela" hidden>
   <header class="topo">
     <div class="ficha relogio">
-      <div class="hora"><strong id="hora">8:05</strong><span id="dia">segunda, dia 1</span></div>
+      <button type="button" class="hora" id="agenda" aria-haspopup="dialog" title="Abrir a agenda"><strong id="hora">8:05</strong><span id="dia">segunda, dia 1</span></button>
       <div class="vels" id="vels" role="group" aria-label="Velocidade do tempo"></div>
     </div>
     <button type="button" class="ficha din" id="din" aria-haspopup="dialog" hidden></button>
@@ -33,6 +33,7 @@
   <div class="alto">
     <div class="ficha lugar" id="lugar" role="status" hidden></div>
     <section class="ficha campainha" id="campainha" aria-label="Campainha" aria-live="polite" hidden></section>
+    <button type="button" class="ficha festa" id="festa" aria-haspopup="dialog" hidden></button>
     <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
   </div>
   <section id="obra"></section>
@@ -68,6 +69,6 @@
   setTimeout(function () { window.casinhaErro("Está demorando mais que o normal. Se não abrir, recarregue a página ou atualize o navegador."); }, 20000);
 </script>
 <script nomodule>window.casinhaErro("Este navegador é antigo demais pro 3D. Atualize ou tente pelo Chrome, Edge, Firefox ou Safari novos.");</script>
-<script type="module" src="js/jogo.js?v=15"></script>
+<script type="module" src="js/jogo.js?v=16"></script>
 </body>
 </html>
