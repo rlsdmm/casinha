@@ -2,8 +2,7 @@
 //  · e.trab[id] = { c: profissão, n: nível, d: desempenho (0 a 100), de: primeiro dia, falta: dia em que não vai } · e.p[id].fora = { k: "trab" ou "escola", ate, de } enquanto está fora de casa
 //  · quem trabalha sai a pé pela calçada, some na ponta e volta do mesmo jeito. Só existe com dinheiro ligado (e.din)
 //  · criança nunca fica sozinha em casa: o emprego que deixaria isso acontecer nem pode ser aceito, e na dúvida o adulto fica
-import { estuda, ehAdulto } from "./fases.js?v=13";
-import { creche, foraComigo } from "./bebes.js?v=13";
+import { estuda, ehAdulto, foraComigo } from "./fases.js?v=13";
 import * as ES from "./escola.js?v=13";
 import { noTrabalho, doTrabalho, saber } from "./saberes.js?v=13";
 import { genero } from "./lacos.js?v=13";
@@ -77,7 +76,7 @@ function sai(R, p, t){ const v = R.v; R.solta(p); p.s.fila = p.par ? p.s.fila : 
 // saiu de cena
 export function partiu(R, id){
   const v = R.v, e = v.e, s = e.p[id], d = diaDe(e.min), t = turnoDe(v, id, d), cr = escolar(v, id), p = v.de.get(id); if (!t){ if (p) desiste(v, p); return; } if (p){ p.s.pl = null; v.salva(); v.tiraGente(id, true); } delete s.pl; s.vaga = null; s.fila = []; s.foiDia = d; const T = e.trab[id];
-  s.fora = { k: cr ? "escola" : "trab", de: Math.round(e.min), ate: d * DIA + t[1] * 60, h: p ? Math.round(v.humor(p)) : 55 }; if (T) T.foi = d; if (cr) ES.foi(v, id); else if (adulto(v, id)) creche(v, s.fora.ate);
+  s.fora = { k: cr ? "escola" : "trab", de: Math.round(e.min), ate: d * DIA + t[1] * 60, h: p ? Math.round(v.humor(p)) : 55 }; if (T) T.foi = d; if (cr) ES.foi(v, id); else if (adulto(v, id)) v.creche(s.fora.ate);
 }
 // de agora até a hora de buscar, vai ter sempre um adulto em casa? Se um sai antes de o outro chegar, a criança fica no turno da tarde
 function alguemFica(v){

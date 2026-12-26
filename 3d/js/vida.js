@@ -169,6 +169,7 @@ export class Vida {
     if (!r) for (let i = 0; i < 48; i++){ const a = i * Math.PI / 8, q = .55 + (i >> 4) * .3; tenta([mv.x + Math.sin(a) * q, mv.z + Math.cos(a) * q], 1); } return r;
   }
   // uma piscina encostada em outra coisa pode ter um lado que dá pra casa e outro que dá pra um canto sem saída: quem está dentro conta como do lado da casa
+  creche(ate){ BB.creche(this, ate); }
   regiaoDe(p){ const o = p.vaga; if (o && o.dentro && o.regs.size) return o.regs.has(this.bom()) ? this.bom() : o.regs.values().next().value; return this.mapa.regiao(p.x, p.z); }
   bom(){ return this._bom == null ? (this._bom = this.pedacoBom()) : this._bom; }
   alcanca(p, mv){ const R = this.regiaoDe(p), n = CAT[mv.t].vagas.length; for (let v = 0; v < n; v++){ const o = this.posto(mv.id, v); if (o && o.regs.has(R)) return true; } return !n; }

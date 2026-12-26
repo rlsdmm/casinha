@@ -69,7 +69,9 @@ export function corpo(ap){
   if (cima.t === "moletom"){ m.osso = so(O.tronco); m.fofo(E.ox * 1.25, .11, .1, 0, E.ombro - .02, -E.prof[4] * .72, escuro(c1, .08), { e: .8, f: .8 }); m.osso = doTorso; m.fofo(E.larg[2] * 1.35, .085, .022, 0, E.cintura - .03, E.prof[2] + .012, escuro(c1, .1), { e: .5, f: .5 }); }
   if (cima.gola){ m.osso = so(O.tronco); for (const s of [-1, 1]) m.caixa(.062, .034, .016, s * .036, E.pesc - .032, E.prof[5] * .72, cima.gola, { r: .006, rz: -s * .5, rx: -.6 }); }
   if (cima.estampa){ m.osso = doTorso; m.coracao(crian ? .03 : .042, 0, (E.cintura + E.peito) / 2 + .06, corTorso((E.cintura + E.peito) / 2 + .06, E.prof) + .006, cima.estampa, { nv: 4 }); }
-  if (ap.barriga && !crian){ const b = ap.barriga, w = corTorso(E.cintura, E.larg), d = corTorso(E.cintura, E.prof); m.osso = doTorso; m.bola(w * (.72 + .26 * b), .1 + .035 * b, d * .55 + .085 * b, 0, E.cintura + .012, d * .5 + .035 * b, maca ? cima.c : c1, { nu: 18, nv: 12, ao: 0 }); }
+  if (ap.barriga && !crian){ // a barriga empurra a roupa toda pra frente, sem peça colada
+    const A = .15 * ap.barriga, yc = E.cintura - .015, L = E.larg[2] * 1.12; for (let k = 0; k < m.p.length; k += 3){ const x = m.p[k], y = m.p[k + 1], z = m.p[k + 2], f = suave(-.03, .07, z), sy = y > yc ? .115 : .135; if (f <= 0) continue; const a = (x / L) ** 2, g = A * Math.exp(-(((y - yc) / sy) ** 2) - a) * f; if (g < .0008) continue; m.p[k + 2] = z + g; m.p[k] = x * (1 + g * .9); const nz = m.n[k + 2], nx = m.n[k] + nz * g * 2 * x / (L * L) * .8, ny = m.n[k + 1] + nz * g * 2 * (y - yc) / (sy * sy) * .8, q = Math.hypot(nx, ny, nz) || 1; m.n[k] = nx / q; m.n[k + 1] = ny / q; m.n[k + 2] = nz / q; }
+  }
   // ---- braço e mão
   for (const s of [1, -1]){
     const b = s > 0 ? O.bracoE : O.bracoD, a = s > 0 ? O.anteE : O.anteD, A = [s * E.ox, E.ombro - (crian ? .03 : .046), 0], J = [s * (E.ox + .012), E.cotovelo, 0], P = [s * (E.ox + .016), E.pulso, .006], [r0, r1, r2] = E.braco, f = junta(b, a, E.cotovelo, .04), longa = cima.t === "moletom" || jaq || cima.manga === "longa";

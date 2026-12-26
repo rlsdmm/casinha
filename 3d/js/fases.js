@@ -8,3 +8,5 @@ export const topo = f => f.idade === "bebe" ? .56 : f.idade === "crianca" ? .95 
 // quem pode fazer uma ação: A.quem = a idade certa, A.jovem = adolescente também
 export const serve = (A, p) => p.idade !== "bebe" && (!A.quem || A.quem === p.idade || (p.idade === "jovem" && !!A.jovem));
 export const diz = (f, a) => f.idade === "bebe" ? "Bebê" : f.idade === "crianca" ? "Criança" : f.idade === "jovem" ? "Adolescente" : f.fase === "idoso" ? "Idos" + a : "Adult" + a;
+
+const COMIGO = new Set(["hospital", "creche", "festa"]); export const foraComigo = f => COMIGO.has(f.k); // fora de casa por conta de bebes.js e jovens.js, não do emprego

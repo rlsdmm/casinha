@@ -42,10 +42,10 @@ export class Rua {
   // "aqui" (no nosso terreno), "casa", "saiu" ou "dorme"
   onde(id){ return this.v.de.has(id) ? "aqui" : this.agenda(id); }
   agenda(id){
-    const v = this.v, f = v.ficha(id), H = v.hora(), cr = f.idade === "crianca"; if (this.r.saiu[id] > v.e.min) return "saiu";
+    const v = this.v, f = v.ficha(id), H = v.hora(), cr = menor(f); if (this.r.saiu[id] > v.e.min) return "saiu";
     const [a, b] = f.sono || (cr ? [21, 7] : f.fase === "idoso" ? [22, 6] : [23.3, 7]); if (a < b ? H >= a && H < b : H >= a || H < b) return "dorme"; const t = this.turno(f); return t && H >= t[0] && H < t[1] ? "saiu" : "casa";
   }
-  turno(f){ if (this.v.e.fam.includes(f.id)) return TR.turnoDe(this.v, f.id); const d = Math.floor(this.v.e.min / DIA) % 7; if (d > 4) return null; return estuda(f) ? [7.6, 12] : f.fase === "idoso" ? null : f.trab === undefined ? [9, 17] : f.trab; }
+  turno(f){ if (this.v.e.fam.includes(f.id)) return TR.turnoDe(this.v, f.id); const d = Math.floor(this.v.e.min / DIA) % 7; if (d > 4 || f.idade === "bebe") return null; return estuda(f) ? [7.6, 12] : f.fase === "idoso" ? null : f.trab === undefined ? [9, 17] : f.trab; }
   // o melhor laço entre um vizinho e alguém da casa
   melhor(id){ let am = -100, ro = 0, com = null, con = 0; for (const f of this.v.e.fam){ const R = this.v.e.rel[par(id, f)]; if (!R || !R.con) continue; con = 1; if (R.am > am){ am = R.am; com = f; } if (R.ro > ro) ro = R.ro; } return { am: con ? am : 0, ro, com, con }; }
 
@@ -87,7 +87,7 @@ export class Rua {
   livres(){ return Math.min(DE_FORA - this.fora().length, 9 - this.v.gente.length); }
   passa(){ // alguém atravessa a calçada: indo pro trabalho, voltando, ou só dando uma volta
     const v = this.v, r = this.r, e = v.e, H = v.hora(), C = [];
-    for (const id of this.moradores()){ const f = v.ficha(id), volta = r.saiu[id], t = this.turno(f); if (v.de.has(id) || (e.onde && this.casaDe(id) === e.onde.casa)) continue; if (volta != null){ if (e.min >= volta){ if (e.min > volta + 100) delete r.saiu[id]; else C.push([2.6, id, 1]); } continue; } if (this.onde(id) !== "casa" || (!r.boas && this.casaDe(id) === "cida")) continue; const indo = t && H > t[0] - 1.1 && H < t[0], faz = e.min - ((r.passou || (r.passou = {}))[id] || -9999); C.push([indo ? 3 : (faz < 300 ? .15 : 1) * (.6 + (f.tracos.includes("aventureiro") ? .5 : 0) + (f.tracos.includes("fofoqueiro") ? .7 : 0) - (f.tracos.includes("caseiro") ? .35 : 0)) * (f.idade === "crianca" ? .5 : 1), id, 0, indo ? t : null]); }
+    for (const id of this.moradores()){ const f = v.ficha(id); if (f.idade === "bebe") continue; const volta = r.saiu[id], t = this.turno(f); if (v.de.has(id) || (e.onde && this.casaDe(id) === e.onde.casa)) continue; if (volta != null){ if (e.min >= volta){ if (e.min > volta + 100) delete r.saiu[id]; else C.push([2.6, id, 1]); } continue; } if (this.onde(id) !== "casa" || (!r.boas && this.casaDe(id) === "cida")) continue; const indo = t && H > t[0] - 1.1 && H < t[0], faz = e.min - ((r.passou || (r.passou = {}))[id] || -9999); C.push([indo ? 3 : (faz < 300 ? .15 : 1) * (.6 + (f.tracos.includes("aventureiro") ? .5 : 0) + (f.tracos.includes("fofoqueiro") ? .7 : 0) - (f.tracos.includes("caseiro") ? .35 : 0)) * (f.idade === "crianca" ? .5 : 1), id, 0, indo ? t : null]); }
     if (!C.length) return; let s = 0; for (const c of C) s += c[0]; s *= v.sorte(); const [, id, volta, t] = C.find(c => (s -= c[0]) <= 0) || C[0], casa = this.casaDe(id), ids = [id], L = this.lado(id);
     if (!t) for (const q of r.mora[casa] || []) if (q !== id && ids.length < Math.min(2, this.livres()) && !v.de.has(q) && (volta ? r.saiu[q] != null && Math.abs(r.saiu[q] - r.saiu[id]) < 8 : this.onde(q) === "casa" && v.sorte() < .55)) ids.push(q);
     if (v.ficha(id).idade === "crianca" && ids.length < 2 && v.sorte() < .5) return; const ate = Math.round(volta ? 0 : t ? Math.floor(e.min / DIA) * DIA + t[1] * 60 + v.sorte() * 40 : e.min + 50 + v.sorte() * 130);
