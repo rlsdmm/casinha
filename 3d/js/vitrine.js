@@ -112,13 +112,15 @@ export class Vitrine {
   poeAba(id, ja){
     if (this.buscando){ this.buscando = false; this.painel.classList.remove("buscando"); this.campoB.hidden = true; liga(this.bl, "aria-pressed", false); }
     this.aba[this.modo] = id; const A = this.modo === "decorar" ? ABAS : OBRA, a = this.a = A.find(q => q.id === id); for (const [k, b] of this.ba){ liga(b, "aria-selected", k === id); if (k === id && !ja) b.scrollIntoView({ block: "nearest", inline: "nearest" }); }
-    if (!ja && this.ob.on){ const f = a.usa || "mao"; if (this.ob.f.t !== f) this.ob.usa({ t: f }); else { this.ferramenta(); this.ob.dica(); } } let t; if (a.usa) t = this.tt.e; else { t = this.tiras.get(id); if (!t && this.ob.on){ t = this.faz(a); this.tiras.set(id, t); } } this.corpo.textContent = ""; if (t){ this.corpo.append(t); if (t.ve) requestAnimationFrame(t.ve); this.precos(); }
+    if (!ja && this.ob.on){ const f = a.usa || "mao"; if (this.ob.f.t !== f) this.ob.usa({ t: f }); else { this.ferramenta(); this.ob.dica(); } } let t; if (a.usa) t = this.tt.e; else { if (id === "enfeites" && this.nfoi !== (this.nfoi = (this.G.vida.e.foi || []).length)) this.tiras.delete(id); t = this.tiras.get(id); if (!t && this.ob.on){ t = this.faz(a); this.tiras.set(id, t); } } this.corpo.textContent = ""; if (t){ this.corpo.append(t); if (t.ve) requestAnimationFrame(t.ve); this.precos(); }
   }
   faz(a){ // monta a tira de uma aba. As fotos entram na fila e vão saindo aos poucos
     const T = tira("pecas"); if (a.f) for (const [f, nome, ic, diz] of a.f){ const b = botao("peca ferra", I(ic) + "<span></span><small></small>", "", () => { const o = this.ob; o.usa({ t: o.f.t === f ? "mao" : f }); }); b.children[1].textContent = nome; b.lastChild.textContent = diz; b.dataset.f = f; T.r.append(b); }
     else if (a.casas) for (const c of prontas()){ const b = botao("peca pronta", "<canvas width='216' height='144'></canvas><span></span>", "", () => this.ob.trocaCasa(c.id)); b.lastChild.textContent = c.nome; T.r.append(b); b.txt = plantinha(b.firstChild, c); b.append(novo("b", "preco")); }
-    else for (const it of a.p) T.r.append(this.carta(it, T)); return T;
+    else for (const it of a.p) if (!this.trancada(it)) T.r.append(this.carta(it, T)); return T;
   }
+  // lembrança de viagem só aparece pra quem já foi lá
+  trancada(it){ return it.t === "lembranca" && !(this.G.vida.e.foi || []).includes(it.o.v); }
   carta(it, T){ const b = botao("peca", "<canvas width='176' height='132'></canvas><span></span>"); b.lastChild.textContent = it.nome; b.dataset.preco = precoItem(it); b.append(novo("b", "preco", reais(precoItem(it)))); this.arrasta(b, it); this.fila.push({ cv: b.firstChild, it, dono: T }); return b; }
   // clicar põe na mão; puxar pra cima leva direto pra casa. Pro lado, a tira rola
   arrasta(b, it){

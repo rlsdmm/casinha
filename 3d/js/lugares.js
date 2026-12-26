@@ -8,6 +8,8 @@ import { estuda, menor, ehAdulto } from "./fases.js?v=18";
 import { P, OX, OZ, NI, Q } from "./planta.js?v=18";
 import { CAT } from "./catalogo.js?v=18";
 import * as NG from "./negocio.js?v=18";
+import * as FR from "./ferias.js?v=18";
+import { DESTINOS, DE_LONGE, POSTOS } from "./destinos.js?v=18";
 import { hash, girarPara, difAng, paraMundo } from "./base.js?v=18";
 
 const DIA = 1440, CABE = 10, junta = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
@@ -23,12 +25,12 @@ export const LUGARES = [
   { id: "estudio", nome: "Ateliê", em: "No ateliê", ao: "ao ateliê", cor: ["#fbe3a8", "#8d74c4"], h: [9, 22.5], ic: "pincel", sobre: "Aula de pintura e de música, e uma sala pra ensaiar.", trab: ["arte", "musica"] },
   NG.LOJA // a loja da família: muda de nome, cor e tamanho (negocio.js)
 ];
-const DE = new Map(LUGARES.map(l => [l.id, l])), DO_TRABALHO = {}; for (const l of LUGARES) for (const c of l.trab) DO_TRABALHO[c] = l.id; DO_TRABALHO.loja = "loja";
+const DE = new Map([...LUGARES, ...DESTINOS].map(l => [l.id, l])), DO_TRABALHO = {}; for (const l of LUGARES) for (const c of l.trab) DO_TRABALHO[c] = l.id; DO_TRABALHO.loja = "loja";
 export const lugarDe = id => DE.get(id) || null, eh = id => DE.has(id);
 export const aqui = v => v.e.onde && DE.get(v.e.onde.casa) || null, estou = (v, id) => !!v.e.onde && v.e.onde.casa === id;
 const diaDe = min => Math.floor(min / DIA), util = min => diaDe(min) % 7 < 5;
-export const aberto = (v, l) => { if (l.id === "loja") return NG.aberta(v); const H = v.hora(); return !(l.util && !util(v.e.min)) && H >= l.h[0] && H < l.h[1]; };
-export const horario = l => (l.sab ? "De segunda a sábado, das " : l.util ? "De segunda a sexta, das " : "Das ") + horas(l.h[0]) + " às " + horas(l.h[1]);
+export const aberto = (v, l) => { if (l.viagem) return true; if (l.id === "loja") return NG.aberta(v); const H = v.hora(); return !(l.util && !util(v.e.min)) && H >= l.h[0] && H < l.h[1]; };
+export const horario = l => l.viagem ? "" : (l.sab ? "De segunda a sábado, das " : l.util ? "De segunda a sexta, das " : "Das ") + horas(l.h[0]) + " às " + horas(l.h[1]);
 
 // ---- quem trabalha nos lugares. Não moram na rua: só existem lá dentro
 const B = "#fff6ea", gente = (id, nome, corpo, prof, tracos, ap, o) => Object.assign({ id, nome, lugar: 1, idade: "adulto", tracos, prof, ap: Object.assign({ idade: o && o.idade || "adulto", corpo }, corpo === "f" ? { cilios: 1 } : {}, ap) }, o);
@@ -57,7 +59,7 @@ export const PESSOAL = [
   gente("duda", "Duda", "f", "Aluna", ["brincalhao"], { pele: "#e8b48c", cabelo: { t: "trancas", c: "#8a4a2a", laco: "#5a8fd6" }, cima: blusa(B, { listra: "#5a8fd6" }), baixo: { t: "short", c: "#34558f" }, meia: B, sapato: "#ef7f6d" }, { idade: "crianca" }),
   gente("nico", "Nico", "m", "Aluno", ["comilao"], { pele: "#7b4e36", cabelo: { t: "curto", c: "#231a1c" }, cima: blusa(B, { gola: "#34558f" }), baixo: { t: "short", c: "#34558f" }, meia: B, sapato: "#6fae5c" }, { idade: "crianca" }),
   gente("taina", "Tainá", "f", "Aluna", ["nerd"], { pele: "#c68c60", cabelo: { t: "longo", c: "#1d181d" }, oculos: "#ef7f6d", cima: blusa(B, { gola: "#34558f" }), baixo: saia("#34558f"), meia: B, sapato: "#8d74c4" }, { idade: "crianca" })
-];
+, ...DE_LONGE.map(x => gente(...x))];
 const FREGUESES = ["anselmo", "lurdes", "kenji", "celeste", "tulio", "ivone"], BRUTO = new Map(PESSOAL.map(f => [f.id, f]));
 
 // o que cada um faz: [quem, de que horas, até que horas, onde fica]. Lugar = [móvel, "a" + número (atrás do balcão) ou número da vaga, gesto, o que segura]
@@ -70,7 +72,8 @@ const EQUIPE = {
   escola: [["iara", 7, 12.5, [["lousa1", 0, "pinta", "lapis"], ["lousa1", 1], ["prof", 0, "le", "livro"]]], ["teo", 7.6, 12, AULA(0)], ["caio", 7.6, 12, AULA(1)], ["duda", 7.4, 12.2, AULA(2)], ["helena", 7, 17, [["dirmesa", 0, "desenha", "lapis"], ["arq1", 0, "pega"]]], ["nico", 7.4, 12.2, AULA(3)], ["taina", 7.4, 12.2, AULA(4)]],
   hospital: [["davi", 7.5, 20, [["caixa1", "a0"], ["maca2", 0, "espia"]]], ["soraia", 7.5, 18, [["maca1", 0, "espia"], ["doc", 0, "desenha", "lapis"], ["rem1", 0, "pega"]]]],
   escritorio: [["gil", 8.5, 18.5, [["caixa1", "a0"], ["cop1", 0, "pega"]]], ["marta", 8.5, 18, [["cad3", 0, "digita"], ["arq1", 0, "pega"]]]],
-  estudio: [["ravi", 9, 22.5, [["caixa1", "a0"], ["cav1", 0, "pinta", "pincel"]]], ["marcos", 13.5, 18, [["piano", 0, "piano"], ["som1", 0]]]]
+  estudio: [["ravi", 9, 22.5, [["caixa1", "a0"], ["cav1", 0, "pinta", "pincel"]]], ["marcos", 13.5, 18, [["piano", 0, "piano"], ["som1", 0]]]],
+  ...POSTOS
 };
 const vale = (R, id) => { if (BRUTO.has(id)) return true; const f = R.v.ficha(id); return !!f && R.moradores().includes(id) && (id === "teo" || id === "caio" ? estuda(f) : f.fase !== "idoso"); };
 // quem só aparece pra fazer compras na loja da família, além dos vizinhos e de quem está de folga dos outros lugares
@@ -107,7 +110,7 @@ export function podeTurno(v, id){
   const t = turnoDe(v, id), cr = estuda(f); if (!t || s.foiDia === diaDe(v.e.min)) return cr ? "Hoje não tem mais aula" : "Hoje não tem mais trabalho"; if (H < t[0] - 1.1) return (cr ? "A aula começa às " : "O trabalho começa às ") + horas(t[0]); if (H > t[1] - 1) return "Já está quase no fim"; const p = v.de.get(id); return p && p.dormindo ? f.nome + " está dormindo" : "";
 }
 export function podeIr(R, casa, quem, vai, turno){
-  const v = R.v, l = DE.get(casa); if (turno) return podeTurno(v, turno); if (estou(v, casa)) return "Vocês já estão aí"; if (v.e.fogo) return "Agora não: tem fogo em casa"; if (v.e.roubo) return "Agora não: tem ladrão em casa"; if (l.so) return "Só entra quem trabalha aqui"; if (l.id === "loja" && !NG.temLoja(v)) return "Está vazio"; if (!aberto(v, l)) return l.util && !util(v.e.min) || l.sab && diaDe(v.e.min) % 7 > 5 ? "Hoje não abre" : v.hora() < l.h[0] ? "Abre às " + horas(l.h[0]) : "Já fechou. Abre às " + horas(l.h[0]); if (v.hora() > l.h[1] - .5) return "Está quase fechando";
+  const v = R.v, l = DE.get(casa); if (turno) return podeTurno(v, turno); if (estou(v, casa)) return "Vocês já estão aí"; if (l.viagem) return "Precisa comprar a viagem"; if (v.e.fer) return "Vocês estão viajando"; if (v.e.fogo) return "Agora não: tem fogo em casa"; if (v.e.roubo) return "Agora não: tem ladrão em casa"; if (l.so) return "Só entra quem trabalha aqui"; if (l.id === "loja" && !NG.temLoja(v)) return "Está vazio"; if (!aberto(v, l)) return l.util && !util(v.e.min) || l.sab && diaDe(v.e.min) % 7 > 5 ? "Hoje não abre" : v.hora() < l.h[0] ? "Abre às " + horas(l.h[0]) : "Já fechou. Abre às " + horas(l.h[0]); if (v.hora() > l.h[1] - .5) return "Está quase fechando";
   const { ids, junto } = vai; if (!ids.length) return "Escolha quem vai"; const tr = ids.find(id => quemSai(v, 60, id)); if (tr) return "Daqui a pouco " + v.nome(tr) + (estuda(v.ficha(tr)) ? " vai pra escola" : " sai pro trabalho"); const z = ids.find(id => v.de.has(id) && v.de.get(id).dormindo && v.de.get(id).idade !== "bebe"); return z ? v.nome(z) + " está dormindo" + (junto.includes(z) ? " e não pode ficar sem um adulto" : "") : "";
 }
 // começa o turno: chamado na saída, antes de trocar a planta
@@ -151,21 +154,21 @@ const entrega = (v, q, on) => { if (q.faz) q.faz.pronto = 1; on.ped = (on.ped ||
 export const chegouPrato = (v, p, s) => !!s.pronto || s.t > 32;
 
 const vagas = v => CABE - v.gente.length;
-const quer = (R, l) => l.id === "loja" ? Object.keys(R.v.e.onde.vem || {}).filter(id => R.v.e.onde.vem[id] > R.v.e.min && R.v.ficha(id) && !R.v.e.fam.includes(id)) : R.moradores().filter(id => !(EQUIPE[l.id] || []).some(x => x[0] === id) && (destino(R, id) === l.id || (R.v.e.onde.vem || {})[id] > R.v.e.min));
+const quer = (R, l) => l.viagem ? [] : l.id === "loja" ? Object.keys(R.v.e.onde.vem || {}).filter(id => R.v.e.onde.vem[id] > R.v.e.min && R.v.ficha(id) && !R.v.e.fam.includes(id)) : R.moradores().filter(id => !(EQUIPE[l.id] || []).some(x => x[0] === id) && (destino(R, id) === l.id || (R.v.e.onde.vem || {})[id] > R.v.e.min));
 // lugar aberto nunca fica vazio: se a rotina não trouxe ninguém, um ou dois vizinhos resolveram passar aqui
-function chama(R, l){ const v = R.v, on = v.e.onde; if (l.id === "loja") return NG.fregues(R, passeia(v)); if (l.so || l.id === "escola") return; const L = quer(R, l), falta = 2 - L.length; if (falta <= 0) return; const C = R.moradores().filter(id => !L.includes(id) && !v.de.has(id) && R.agenda(id) === "casa" && v.ficha(id).idade === "adulto" && !(EQUIPE[l.id] || []).some(x => x[0] === id)).sort((a, b) => hash(a + diaDe(v.e.min) + l.id) - hash(b + diaDe(v.e.min) + l.id)).slice(0, falta); if (!C.length) return; on.vem = Object.assign({}, on.vem); for (const id of C) on.vem[id] = Math.round(v.e.min + 60 + v.sorte() * 70); }
+function chama(R, l){ const v = R.v, on = v.e.onde; if (l.viagem) return; if (l.id === "loja") return NG.fregues(R, passeia(v)); if (l.so || l.id === "escola") return; const L = quer(R, l), falta = 2 - L.length; if (falta <= 0) return; const C = R.moradores().filter(id => !L.includes(id) && !v.de.has(id) && R.agenda(id) === "casa" && v.ficha(id).idade === "adulto" && !(EQUIPE[l.id] || []).some(x => x[0] === id)).sort((a, b) => hash(a + diaDe(v.e.min) + l.id) - hash(b + diaDe(v.e.min) + l.id)).slice(0, falta); if (!C.length) return; on.vem = Object.assign({}, on.vem); for (const id of C) on.vem[id] = Math.round(v.e.min + 60 + v.sorte() * 70); }
 function solto(R){ // um canto livre: dentro, se tem salão; na praça, em qualquer lugar do terreno
   const v = R.v, bom = v.bom(), C = P.comodos.filter(c => c.tipo !== "banheiro"); for (let n = 0; n < 80; n++){ let x, z; if (C.length){ const c = C[Math.floor(v.sorte() * C.length)], k = c.cel[Math.floor(v.sorte() * c.cel.length)]; x = OX + (k % NI + .5) * Q; z = OZ + ((k / NI | 0) + .5) * Q; } else { x = -2 + v.sorte() * 17; z = -1 + v.sorte() * 11; } if (v.limpo(x, z, .25) && v.mapa.regiao(x, z) === bom && v.gente.every(q => Math.hypot(q.x - x, q.z - z) > .8)) return [x, z]; } return null;
 }
 // acabaram de entrar: quem trabalha já está no lugar, e quem veio passear também
 export function pousa(R){
-  const v = R.v, e = v.e, l = aqui(v); poeEquipe(R, equipe(R, l), true); chama(R, l); if (l.id === "loja" && v.sorte() < .6){ e.onde.prox = 0; chama(R, l); } for (const id of quer(R, l)){ if (v.de.has(id) || vagas(v) < 1) continue; const c = solto(R); if (!c) break; e.p[id] = R.corpo(id, c[0], c[1], v.sorte() * 6.28); const p = v.poeGente(id); p.mora = true; p.folga = v.sorte() * 3; p.mudou = 1; } v.arrumaCamas();
+  const v = R.v, e = v.e, l = aqui(v); poeEquipe(R, equipe(R, l), true); chama(R, l); if (l.id === "loja" && v.sorte() < .6){ e.onde.prox = 0; chama(R, l); } for (const id of quer(R, l)){ if (v.de.has(id) || vagas(v) < 1) continue; const c = solto(R); if (!c) break; e.p[id] = R.corpo(id, c[0], c[1], v.sorte() * 6.28); const p = v.poeGente(id); p.mora = true; p.folga = v.sorte() * 3; p.mudou = 1; } v.arrumaCamas(); if (l.viagem) return FR.chega(v);
   const T = e.onde.turno, n = T && Object.keys(T).map(id => v.nome(id)); if (T) v.avisa("relogio", junta(n) + (Object.values(T)[0].k === "escola" ? " chegou pra aula. Toque nas carteiras, na lousa e nos livros pra escolher o que fazer" : " começou o turno. Quem capricha nas tarefas ganha mais"), null); else for (const q of v.nossos()) v.sente(q, l.id === "praca" ? "Passeio na praça" : l.id === "loja" ? "Olha só a nossa loja" : "Dia de sair", 5, 240);
 }
 // uma vez por minuto do jogo
 export function tique(R){
   const v = R.v, e = v.e, r = R.r, on = e.onde, l = aqui(v), H = v.hora(), E = equipe(R, l); if (v.pede) return;
-  for (const p of v.gente) if (p.f.lugar) for (const n in p.nec) p.nec[n] = Math.max(48, p.nec[n]); for (const p of [...v.gente]) if (p.s.pl && p.s.pl.k === "posto" && !p.par && !p.desliza && !E.some(x => x[0] === p.id)){ if (p.vaga) v.levanta(p, p.x, p.z + 1); else R.despede(p); } poeEquipe(R, E, false);
+  for (const p of v.gente) if (p.f.lugar) for (const n in p.nec) p.nec[n] = Math.max(48, p.nec[n]); for (const p of [...v.gente]) if (p.s.pl && p.s.pl.k === "posto" && !p.par && !p.desliza && !E.some(x => x[0] === p.id)){ if (p.vaga) v.levanta(p, p.x, p.z + 1); else R.despede(p); } poeEquipe(R, E, false); if (l.viagem) return FR.tique(v);
   const L = quer(R, l); for (const id of L) if (!v.de.has(id) && vagas(v) > 0){ delete r.saiu[id]; R.chega([id], hash(id) % 2 ? 1 : -1, () => { const c = R.entrada(0) || [6.5, 10.7, Math.PI]; return { k: "vem", x: c[0], z: c[1], ry: c[2], por: "casa" }; }); }
   for (const p of [...v.gente]) if (p.mora && !p.nosso && !p.s.pl && !L.includes(p.id) && !p.par && !p.tranca && !p.desliza){ p.mora = false; p.s.pl = { k: "visita", g: ++r.veio, n: 0 }; R.despede(p); } if (e.min % 30 < 1 || l.id === "loja") chama(R, l);
   if (on.ate != null){ if (e.min >= on.ate) v.pede = { casa: null, por: on.por }; return; } const T = on.turno, fim = T && Object.keys(T).filter(id => e.min >= T[id].ate), sai = on.quem.find(id => !(T && T[id]) && quemSai(v, 40, id));

@@ -10,6 +10,7 @@ import { D } from "./pecas.js?v=18";
 import { BASE, comPaleta } from "./tintas.js?v=18";
 import "./pecas2.js?v=18";
 import "./pecas3.js?v=18";
+import "./pecas4.js?v=18";
 
 export const O = { quadril: 0, tronco: 1, cabeca: 2, bracoE: 3, anteE: 4, bracoD: 5, anteD: 6, coxaE: 7, canelaE: 8, coxaD: 9, canelaD: 10, peE: 11, peD: 12, olhos: 13, sorriso: 14, boca: 15, sobE: 16, sobD: 17, cabelo: 18, saiaF: 19, saiaT: 20 };
 const PAI = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9, 8, 10, 2, 2, 2, 2, 2, 2, 0, 0];
@@ -230,6 +231,7 @@ const ITENS = {
   sacola: m => { m.caixa(.2, .26, .1, 0, -.3, 0, "#f2b441", { r: .02 }); m.capsula([-.05, -.05, 0], [0, 0, 0], .006, .006, "#8f5f41", { nu: 4 }); m.capsula([.05, -.05, 0], [0, 0, 0], .006, .006, "#8f5f41", { nu: 4 }); }
 };
 Object.assign(ITENS, {
+  coco: m => { m.bola(.05, .056, .05, 0, .02, .01, "#7fb35a", { nu: 12, nv: 9 }); m.cilindro(.024, .024, .008, 0, .07, .01, "#fffaf2", { n: 10, r: .002 }); m.capsula([.004, .06, .01], [.03, .15, .02], .005, .005, "#ef7f6d", { nu: 5 }); },
   guardachuva: (m, c) => { c = c || "#ef7f6d"; m.capsula([0, -.09, .01], [0, .8, .01], .009, .008, "#8d5a3c", { nu: 6 }); m.torno([[.012, .8, .2, 1], [.17, .775, .35, 1], [.32, .7, .65, .8], [.43, .585, .9, .5]], 0, 0, .01, c, { n: 16 }); m.torno([[.43, .583, -.6, -.8], [.32, .692, -.5, -.9], [.17, .766, -.3, -1], [.012, .79, 0, -1]], 0, 0, .01, escuro(c, .28), { n: 16 }); m.bola(.016, .024, .016, 0, .815, .01, "#fff6ea", { nu: 7, nv: 5 }); for (let i = 0; i < 8; i++){ const a = i / 8 * TAU; m.bola(.011, .011, .011, Math.sin(a) * .43, .583, .01 + Math.cos(a) * .43, "#fff6ea", { nu: 5, nv: 4, ao: 0 }); } },
   mamadeira: m => { m.cilindro(.026, .026, .085, 0, -.05, .02, "#fff6ea", { n: 12, r: .008 }); m.cilindro(.027, .027, .022, 0, .035, .02, "#5fc4b5", { n: 12, r: .004 }); m.bola(.013, .02, .013, 0, .066, .02, "#f0b67a", { nu: 8, nv: 6 }); },
   fralda: m => { m.fofo(.12, .07, .05, 0, -.05, .03, "#fffaf2", { e: .5, f: .5 }); m.caixa(.12, .018, .052, 0, .012, .03, "#9fdcd2", { r: .006 }); },

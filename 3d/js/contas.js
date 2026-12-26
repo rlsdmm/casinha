@@ -2,6 +2,7 @@
 //  · e.conta = { d: último dia em que o carteiro passou, L: [{ v: valor, de: dia }], corte: 1 } · só existe com dinheiro ligado (e.din)
 //  · nunca tem beco sem saída: sem luz ainda dá pra cozinhar, dormir, tomar banho e trabalhar, e pagando a luz volta na hora
 import { reais } from "./precos.js?v=18";
+import { naViagem } from "./destinos.js?v=18";
 
 const DIA = 1440, PRAZO = 3, hoje = v => Math.floor(v.e.min / DIA), CARTEIRO = d => d % 7 === 0 || d % 7 === 3;
 export const abertas = v => v.e.din && v.e.conta && v.e.conta.L || [];
@@ -18,7 +19,7 @@ export function paga(v, p){
 }
 // uma vez por minuto do jogo
 export function tique(v){
-  const e = v.e; if (!e.din) return; const d = hoje(v), H = v.hora(); if (!e.conta) e.conta = { d, L: [] }; const c = e.conta;
+  const e = v.e; if (!e.din || naViagem(v)) return; const d = hoje(v), H = v.hora(); if (!e.conta) e.conta = { d, L: [] }; const c = e.conta;
   if (H >= 9 && d > c.d){ const L = CARTEIRO(d) ? [...c.L, { v: deQuanto(v), de: d }] : c.L; e.conta = Object.assign({}, c, { d, L }); if (L !== c.L) v.avisa("carta", "Chegou uma conta de " + reais(L[L.length - 1].v) + ". Dá pra pagar na caixa de correio", null);
     const velha = e.conta.L[0]; if (velha && L === c.L && d === velha.de + PRAZO) v.avisa("carta", "A conta de " + reais(velha.v) + " vence hoje", null);
     if (velha && !c.corte && d > velha.de + PRAZO + 1){ e.conta = Object.assign({}, e.conta, { corte: 1 }); v.avisa("raio", "Cortaram a luz! Pagando as contas, ela volta na hora", null); for (const p of v.gente) if (p.nosso) v.sente(p, "Ficamos sem luz", -5, 300); } }

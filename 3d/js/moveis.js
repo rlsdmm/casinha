@@ -9,6 +9,7 @@ import { comPaleta, paleta, BASE } from "./tintas.js?v=18";
 import { D } from "./pecas.js?v=18";
 import "./pecas2.js?v=18";
 import "./pecas3.js?v=18";
+import { RODA } from "./pecas4.js?v=18";
 import { P, nivel, paredeDe } from "./planta.js?v=18";
 import { CHUTOU } from "./poses.js?v=18";
 import { TAU, clamp, mist, suave, perseguir, paraMundo } from "./base.js?v=18";
@@ -75,6 +76,20 @@ const SOLTAS = {
   fonte(mv, q){ const g = new Group(), gs = Array.from({ length: 14 }, (_, i) => { const me = new Mesh(q.gota, AGUA); g.add(me); return { me, a: i * 2.4, f: i / 14 }; }); return { obj: g, sempre: 1, anda(dt, t){ for (const { me, a, f } of gs){ const k = (t * .75 + f) % 1, r = k * .36; me.position.set(Math.sin(a) * r, 1.2 + k * .5 - k * k * 1.25, Math.cos(a) * r); } } }; }
 };
 SOLTAS.tv = SOLTAS.tv2 = SOLTAS._tela;
+
+// ---- férias
+SOLTAS.castelo = (mv, q) => { const g = new Group(), me = q.malha(k => comPaleta(paleta(mv), () => D._castelo(k))); g.add(me); return { obj: g, vel: .16, anda(dt, t, uso, k){ me.visible = k > .03; me.scale.set(1, Math.max(.02, k), 1); me.position.y = .05; } }; };
+SOLTAS.ondas = (mv, q) => { // cristas que vêm do fundo, crescem e quebram na areia
+  const g = new Group(), L = Array.from({ length: 4 }, (_, i) => { const me = q.malha(k => { k.superficie((u, v) => { const s = Math.min(1, Math.min(u, 1 - u) * 8), a = v * Math.PI; return [(u - .5) * 18.2, Math.sin(a) * .1 * s, -Math.cos(a) * .24 + .1 * Math.sin(u * 13 + i * 2)]; }, 40, 5, "#a5e4e8", { meio: [0, -3, 0], ao: 0 }); k.superficie((u, v) => { const s = Math.min(1, Math.min(u, 1 - u) * 8), a = .35 + v * .9; return [(u - .5) * 18, Math.sin(a) * .115 * s + .004, -Math.cos(a) * .25 + .1 * Math.sin(u * 13 + i * 2)]; }, 40, 2, "#fdfefb", { meio: [0, -3, 0], ao: 0 }); }); me.castShadow = false; me.position.x = 6.4 - mv.x; g.add(me); return me; });
+  return { obj: g, sempre: 1, anda(dt, t){ L.forEach((me, i) => { const k = (t * .085 + i / 4) % 1; me.position.z = 1.45 - k * 2.75; me.position.y = .008; me.scale.y = Math.max(.02, Math.sin(Math.min(1, k * 1.08) * Math.PI) * (.5 + k)); }); } };
+};
+SOLTAS.boia = (mv, q) => { const g = new Group(); return { obj: g, sempre: 1, anda(){} }; };
+SOLTAS.fogueira = (mv, q) => { const s = SOLTAS.lareira(mv, q), g = new Group(); s.obj.scale.set(1.55, 1.75, 1.55); s.obj.position.y = -.12; g.add(s.obj); return { obj: g, vel: 3, anda: s.anda }; };
+SOLTAS.ofuro = (mv, q) => { const g = new Group(), ag = new Mesh(q.disco, AGUA); ag.scale.set(.89, .89, 1); ag.rotation.x = -Math.PI / 2; ag.position.y = .56; g.add(ag); return { obj: g, anda(){} }; };
+SOLTAS.rodagigante = (mv, q) => { // o aro gira inteiro; as gôndolas só andam em volta, sempre de pé. A volta vem do relógio do jogo (ferias.js)
+  const g = new Group(), pal = paleta(mv), aro = q.malha(k => comPaleta(pal, () => D._aro(k))), cs = ["#ef7f6d", "#f2b441", "#5fc4b5", "#ef7f9d", "#5a8fd6", "#f2b441", "#7fb65a", "#ef7f6d"].map(c => { const me = q.malha(k => comPaleta(pal, () => D._gondola(k, c))); g.add(me); return me; }); aro.position.y = RODA.y; g.add(aro);
+  return { obj: g, sempre: 1, anda(dt, t, uso, k, ang){ aro.rotation.z = -ang; cs.forEach((me, i) => { const a = i / RODA.n * TAU + Math.PI + ang; me.position.set(Math.sin(a) * RODA.r, RODA.y + Math.cos(a) * RODA.r, 0); }); } };
+};
 
 // o que vai pendurado: entra na malha das paredes, pra abaixar junto com elas. Chamar situa() antes
 export function decoraParedes(m, na){

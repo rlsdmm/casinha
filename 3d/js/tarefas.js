@@ -1,6 +1,7 @@
 // Casinha 3D · o que dá pra fazer nos lugares da cidade (e com os móveis de lá, quando a família compra um pra casa). Mesmo formato de acoes.js.
 //  · so = só naquele lugar · turno = tarefa de quem está trabalhando ou estudando agora · gasto = quanto custa: quem é da família só gasta quando o jogador manda
 import * as LU from "./lugares.js?v=18";
+import { naViagem } from "./destinos.js?v=18";
 import * as NG from "./negocio.js?v=18";
 import * as EC from "./economia.js?v=18";
 import * as ES from "./escola.js?v=18";
@@ -83,7 +84,8 @@ ACOES_LU.compraloja = { nome: "Fazer compras na loja", ger: "Escolhendo o que le
 // ---- o que uma ação de casa não faz fora de casa: ninguém cozinha no fogão da cantina nem abre a geladeira do mercadinho
 const DE_CASA = new Set("lanche cozinhar churrasco suco pipoca comertv fruta bolo lavarlouca levarlixo varrer arrumar roupa dormir banho banheira regar regarhorta jogar videos festejar tecnico consertar restaurar secar laranja correio pagarcontas".split(" "));
 // "" = pode; senão, por que não aparece aqui
-export const fora = (v, a) => !!LU.aqui(v) && (DE_CASA.has(a) || a === "cafezinho" && LU.estou(v, "padaria"));
+const DE_VIAGEM = new Set("lavarlouca levarlixo varrer arrumar roupa regar regarhorta festejar tecnico consertar restaurar secar correio pagarcontas".split(" ")); // no chalé dá pra cozinhar, dormir e tomar banho; faxina, não
+export const fora = (v, a) => naViagem(v) ? DE_VIAGEM.has(a) : !!LU.aqui(v) && (DE_CASA.has(a) || a === "cafezinho" && LU.estou(v, "padaria"));
 export const livre = v => !!LU.aqui(v); // num lugar da cidade, quem é da família usa tudo que o lugar oferece
 const COM_EQUIPE = new Set("convidarentrar pedirembora cumprimentar conversar piada elogiar desculpa reclamar provocar fofocar brincarjunto pegapega".split(" "));
 export const comEquipe = (a, p, q) => !(p.f.lugar || q.f.lugar) || COM_EQUIPE.has(a); // amizade sim; namoro e mudança, não

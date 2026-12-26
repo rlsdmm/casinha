@@ -15,6 +15,8 @@ import { vive as ronda } from "./roubo.js?v=18";
 import * as CR from "./carro.js?v=18";
 import * as ES from "./escola.js?v=18";
 import * as LU from "./lugares.js?v=18";
+import * as FR from "./ferias.js?v=18";
+import { naViagem } from "./destinos.js?v=18";
 import * as NG from "./negocio.js?v=18";
 import * as FE from "./festas.js?v=18";
 import * as CA from "./carinhos.js?v=18";
@@ -151,6 +153,7 @@ export class Rua {
     const v = this.v; if (c.t === "porta"){ const p = v.de.get(c.quem); if (!p || !p.s.pl || !["toca", "vem"].includes(p.s.pl.k)) return false; if (c.abre) this.entra(p); else { const M = this.melhor(p.id); if (M.com) v.mexe(p, M.com, -2, 0); this.despede(p, false); } return true; }
     if (c.t === "convidar"){ if (this.podeConvidar(c.quem)) return false; const ids = [c.quem]; if (v.ficha(c.quem).idade === "adulto") for (const q of this.r.mora[this.casaDe(c.quem)] || []) if (q !== c.quem && v.ficha(q).idade === "crianca" && this.livres() > 1 && this.onde(q) === "casa") { ids.push(q); break; } this.vem(ids, "convite", { conv: 1 }); v.avisa("porta", v.nome(c.quem) + " está vindo", null); return true; }
     if (c.t === "visitar"){ const L = LU.eh(c.casa), T = L && c.turno, vai = T ? null : quemVai(this, c.quem); if (T && LU.lugarDoTrabalho(v, T) !== c.casa) return false; if (L ? LU.podeIr(this, c.casa, c.quem, vai, T) : podeVisitar(this, c.casa, c.quem)) return false; v.pede = { casa: c.casa, quem: T ? [T] : vai.ids, turno: T || undefined }; return true; }
+    if (c.t === "viajar"){ const vai = quemVai(this, c.quem); return FR.parte(v, c.casa, vai, c.dias); }
     if (c.t === "voltar"){ if (!v.e.onde) return false; v.pede = { casa: null }; return true; }
     return false;
   }
@@ -190,7 +193,7 @@ export class Rua {
     for (const p of this.fora()){ const pl = p.s.pl; if (!pl){ p.some = 1; p.s.pl = { k: "sai" }; continue; } if (pl.k === "visita" && !(p.par && p.par.fase === "faz")){ const m = this.vaiEmbora(p); if (m){ const n = junta(this.grupo(p).map(q => q.nome)), um = this.grupo(p).length < 2; this.despede(p, m !== "zangou" && m !== "banheiro"); if (m === "zangou") v.avisa("raio", p.nome + " foi embora sem se despedir", p); else v.avisa("aceno", n + (um ? " foi pra casa" : " foram pra casa"), p); } }
       else if (pl.k === "toca" && !pl.n) this.esperaPorta(p, H, dorme); }
     if (e.onde) emVisita(this);
-    if (e.min >= r.prox){ r.prox = Math.round(e.min + 20 + v.sorte() * 34); if (H > 6.4 && H < 22.3 && !dorme && !FE.rolando(v) && !FE.naDeles(v) && this.livres() > 0 && this.fora().length < 3) this.passa(); }
+    if (e.min >= r.prox){ r.prox = Math.round(e.min + 20 + v.sorte() * 34); if (H > 6.4 && H < 22.3 && !dorme && !FE.rolando(v) && !FE.naDeles(v) && !naViagem(v) && this.livres() > 0 && this.fora().length < 3) this.passa(); }
     if (e.min >= r.sino){ if (e.onde || e.fogo || e.roubo || FE.quase(v) || H < 9.2 || H > 20.2 || dorme || this.livres() < 1 || this.naPorta().length || this.fora().some(p => p.s.pl && p.s.pl.k === "vem")) r.sino = Math.round(e.min + 25); else if (!this.aberto()){ r.sino = Math.round(e.min + 720); v.avisa("porta", "Tem alguma coisa tapando o portão: as visitas não conseguem entrar", null); } else r.sino = Math.round(e.min + (this.visita() ? 300 + v.sorte() * 620 : 60)); }
     const d = Math.floor((e.min - 300) / DIA); if (d > r.dia && !e.onde){ r.dia = d; amanhece(this, d); }
   }

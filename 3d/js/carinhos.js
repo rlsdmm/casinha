@@ -11,11 +11,12 @@ import * as AP from "./apuros.js?v=18";
 import * as MM from "./memorias.js?v=18";
 import * as FI from "./fichas.js?v=18";
 import * as FE from "./festas.js?v=18";
+import { naViagem } from "./destinos.js?v=18";
 import * as CL from "./clima.js?v=18";
 
 export const DOCEIRA = "doceira", CARRO = 8, TXT_MAX = 140;
 export const gosta = (f, d) => (f.doces || []).includes(d) || (d === "arroz" && (f.doces || []).includes("canela"));
-const DIA = 1440, grande = p => p.idade === "adulto" || p.idade === "jovem", noite = v => v.hora() >= 18.8 || v.hora() < 5, emCasa = v => !v.e.onde && !v.e.fogo, dela = f => genero(f) === "a" ? "dela" : "dele";
+const DIA = 1440, grande = p => p.idade === "adulto" || p.idade === "jovem", noite = v => v.hora() >= 18.8 || v.hora() < 5, emCasa = v => (!v.e.onde || !!naViagem(v)) && !v.e.fogo, dela = f => genero(f) === "a" ? "dela" : "dele";
 const comb = (s, o) => Object.assign(s, o);
 const mot = (v, p, q) => q.par && q.par.a !== p && q.faz && q.faz.priv ? q.nome + " está ocupad" + genero(q.f) : "";
 

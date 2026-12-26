@@ -7,6 +7,7 @@ import { PAD } from "./padroes.js?v=18";
 import { LOTE, PORTAO, PE_DIREITO, ALT_PORTA, ESPESSURA, CHAO_FORA, P, Q, OX, OZ, NI, NJ, estilo, faceDe, pisoDe, comodoDe, temPiso, temH, temV } from "./planta.js?v=18";
 import { VAOS } from "./catalogo.js?v=18";
 import { alturasDoVao } from "./projeto.js?v=18";
+import { desenhaSolo } from "./solos.js?v=18";
 import { TAU, clamp, suave, sorteio, perseguir } from "./base.js?v=18";
 
 const E = ESPESSURA / 2, H = PE_DIREITO, COMPENSADO = ["#e9c592", "#c9955f"], BRANCO = "#fff8ec", RODAPE_FORA = "#8c6a78", BAIXA = .26;
@@ -47,11 +48,14 @@ export class Casa {
     this.matParede = material({ parede: true }); this.matVidro = material({ parede: true, vidro: .34, dupla: true }); this.sombra = materialSombraParede();
     const malha = (mat, o) => { const k = new Mesh(vazia(), mat); k.frustumCulled = false; Object.assign(k, o); this.grupo.add(k); return k; };
     this.paredes = malha(this.matParede, { castShadow: true, receiveShadow: true, customDepthMaterial: this.sombra }); this.vidros = malha(this.matVidro, { renderOrder: 2 }); this.chao = malha(material(), { receiveShadow: true });
-    const t = new Molde(); this.terreno(t); this.fixo = malha(this.chao.material, { receiveShadow: true }); this.fixo.geometry = t.geo(); this.triFixo = t.triangulos; this.grupoPortas = new Group(); this.grupo.add(this.grupoPortas); this.mesaEmbaixo();
+    this.terras = {}; this.fixo = malha(this.chao.material, { receiveShadow: true }); this.poeTerra(""); this.grupoPortas = new Group(); this.grupo.add(this.grupoPortas); this.mesaEmbaixo();
   }
+  // o terreno de cada lugar é desenhado uma vez só e guardado: o de casa e os das férias
+  terra(k){ return this.terras[k] || (this.terras[k] = (() => { const t = new Molde(); this.terreno(t, k); return { geo: t.geo(), n: t.triangulos }; })()); }
+  poeTerra(k){ const t = this.terra(k); this.fixo.geometry = t.geo; this.triFixo = t.n; }
   // monta de novo a partir da planta. decora(molde) desenha o que está pendurado nas paredes
   refaz(decora){
-    const m = new Molde(), g = new Molde(), c = new Molde(); for (const t of P.trechos) this.parede(m, g, t); if (decora) decora(m); this.chaos(c);
+    this.poeTerra(P.solo || ""); const m = new Molde(), g = new Molde(), c = new Molde(); for (const t of P.trechos) this.parede(m, g, t); if (decora) decora(m); this.chaos(c);
     for (const [malha, k] of [[this.paredes, m], [this.vidros, g], [this.chao, c]]){ malha.geometry.dispose(); malha.visible = k.i.length > 0; malha.geometry = k.i.length ? k.geo() : vazia(); }
     const antes = new Map(this.portas.map(p => [p.chave, p.k])); for (const p of this.portas) p.mesh.geometry.dispose(); this.grupoPortas.clear(); this.portas = []; for (const p of P.portas) this.porta(p, antes); this.triangulos = this.triFixo + m.triangulos + g.triangulos + c.triangulos;
   }
@@ -108,14 +112,14 @@ export class Casa {
     const borda = (deitada, n, linhas, parede, piso) => { for (let l = 0; l <= linhas; l++){ let r = null; for (let k = 0; k <= n; k++){ const A = k < n && piso(k, l - 1), B = k < n && piso(k, l), e = k < n && !!A !== !!B, d = A ? 1 : -1, w = e && parede(k, l), c = e ? w ? "" : (A || B) : null; if (r && (!e || r.d !== d || r.c !== c)){ this.saia(m, deitada, l, r.k, k, r.d, r.c, F); r = null; } if (e && !r) r = { k, d, c }; } } };
     borda(true, NI, NJ, temH, (k, l) => pisoDe(k, l)); borda(false, NJ, NI, (k, l) => temV(l, k), (k, l) => pisoDe(l, k));
     // florzinhas soltas na grama, só onde ainda tem grama
-    const rnd = sorteio(5), mov = P.moveis.filter(v => !temPiso(v.x, v.z)); for (let i = 0; i < 46; i++){ const x = LOTE.x0 + .5 + rnd() * 19, z = -2 + rnd() * 13.4; if (z > 11.2 || [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].some(([a, b]) => temPiso(x + a, z + b)) || mov.some(v => Math.hypot(v.x - x, v.z - z) < .75)) continue; const c = ["#fff6ea", "#ffd65c", "#f59bb0", "#c7b2e8"][i % 4]; m.bola(.035, .02, .035, x, F + .05, z, c, { nu: 6, nv: 3 }); m.bola(.045, .03, .045, x + .02, F + .012, z, "#5f9a4c", { nu: 6, nv: 3 }); }
+    const rnd = sorteio(5), mov = P.moveis.filter(v => !temPiso(v.x, v.z)); for (let i = 0; i < 46; i++){ const x = LOTE.x0 + .5 + rnd() * 19, z = -2 + rnd() * 13.4; if (P.solo || z > 11.2 || [[0, 0], [.5, 0], [-.5, 0], [0, .5], [0, -.5]].some(([a, b]) => temPiso(x + a, z + b)) || mov.some(v => Math.hypot(v.x - x, v.z - z) < .75)) continue; const c = ["#fff6ea", "#ffd65c", "#f59bb0", "#c7b2e8"][i % 4]; m.bola(.035, .02, .035, x, F + .05, z, c, { nu: 6, nv: 3 }); m.bola(.045, .03, .045, x + .02, F + .012, z, "#5f9a4c", { nu: 6, nv: 3 }); }
   }
   saia(m, deitada, l, a, b, d, c, F){
     const s0 = (deitada ? OX : OZ) + a * Q, s1 = (deitada ? OX : OZ) + b * Q, f = (deitada ? OZ : OX) + l * Q, muro = !c, e = estilo(c || "tijolo" + RODAPE_FORA), pt = muro ? E + .04 : 0, L = s1 - s0 + (deitada ? pt * 2 : pt * 2 - .001), o = f + d * (muro ? E + .02 : -.02); // o tijolo passa por fora da parede e fecha a quina
     m.caixa(deitada ? L : .04, muro ? .1 : -F - .002, deitada ? .04 : L, deitada ? (s0 + s1) / 2 : o, F, deitada ? o : (s0 + s1) / 2, muro ? RODAPE_FORA : escuro(e.c, .18), { r: 0, camada: muro ? PAD.tijolo : PAD.madeira });
   }
-  terreno(m){
-    const F = CHAO_FORA; laje(m, LOTE.x0, LOTE.z0, LOTE.x1, LOTE.z1, .7, F - .1, F, "#7a5a44", { topo: "#79b560", camada: PAD.grama });
+  terreno(m, solo){
+    const F = CHAO_FORA; if (solo){ desenhaSolo(solo, m, laje); return this.tabua(m); } laje(m, LOTE.x0, LOTE.z0, LOTE.x1, LOTE.z1, .7, F - .1, F, "#7a5a44", { topo: "#79b560", camada: PAD.grama });
     // calçada e rua
     m.camada = PAD.cimento; m.caixa(LOTE.x1 - LOTE.x0 - .5, .05, 1.05, (LOTE.x0 + LOTE.x1) / 2, F - .012, 12.38, "#cfc8c4", { r: .015 });
     m.placa(LOTE.x1 - LOTE.x0 - 1.0, 1.4, (LOTE.x0 + LOTE.x1) / 2, F + .004, 13.62, "#6b6478", {}); m.camada = 0;
@@ -124,8 +128,10 @@ export class Casa {
     // cerquinha branca com portão aberto
     const cerca = (x0, x1) => { m.caixa(x1 - x0, .05, .025, (x0 + x1) / 2, F + .2, PORTAO.z, BRANCO, { r: .008 }); m.caixa(x1 - x0, .05, .025, (x0 + x1) / 2, F + .44, PORTAO.z, BRANCO, { r: .008 }); const n = Math.round((x1 - x0) / .19); for (let i = 0; i <= n; i++) m.caixa(.085, .62, .03, x0 + (x1 - x0) * i / n, F, PORTAO.z + .025, BRANCO, { r: .02 }); };
     cerca(LOTE.x0 + .4, PORTAO.x0); cerca(PORTAO.x1, LOTE.x1 - .4); for (const x of [PORTAO.x0, PORTAO.x1]){ m.caixa(.13, .8, .13, x, F, PORTAO.z, BRANCO, { r: .03 }); m.bola(.075, .075, .075, x, F + .85, PORTAO.z, "#ef7f6d", { nu: 10, nv: 6 }); }
-    // a tábua: camadas de compensado
-    const n = 5, y0 = -.62, y1 = F - .1; for (let i = 0; i < n; i++) laje(m, LOTE.x0 - .22, LOTE.z0 - .22, LOTE.x1 + .22, LOTE.z1 + .22, .9, y0 + (y1 - y0) * i / n, y0 + (y1 - y0) * (i + 1) / n, COMPENSADO[(i + 1) % 2], { soLado: i < n - 1, topo: COMPENSADO[0], camada: PAD.madeira });
+    this.tabua(m);
+  }
+  tabua(m){ // embaixo de tudo: camadas de compensado
+    const n = 5, y0 = -.62, y1 = CHAO_FORA - .1; for (let i = 0; i < n; i++) laje(m, LOTE.x0 - .22, LOTE.z0 - .22, LOTE.x1 + .22, LOTE.z1 + .22, .9, y0 + (y1 - y0) * i / n, y0 + (y1 - y0) * (i + 1) / n, COMPENSADO[(i + 1) % 2], { soLado: i < n - 1, topo: COMPENSADO[0], camada: PAD.madeira });
   }
   porta(p, antes){
     const { v, t } = p, L = folhas(v, t.g); if (!L.length) return; const chave = [v.t, t.deitada ? 1 : 0, t.fixo, v.em].join(), rua = p.a < 0 || p.b < 0, girar = t.deitada ? 0 : -Math.PI / 2;

@@ -7,6 +7,7 @@ import { LOTE, PORTAO, P, Q, OX, OZ, NI, lugar } from "./planta.js?v=18";
 import { usoDe } from "./catalogo.js?v=18";
 import { ACOES, faz } from "./acoes.js?v=18";
 import { dataDe, ANO } from "./festas.js?v=18";
+import { naViagem } from "./destinos.js?v=18";
 
 const DIA = 1440, NADA = { k: "sol", f: 0, n: 0, neve: 0, molhado: 0 };
 export const ESTACOES = { verao: { nome: "Verão", ic: "sol", chega: "O verão chegou. Dias quentes, com pancada de chuva no fim da tarde" }, outono: { nome: "Outono", ic: "folhaseca", chega: "O outono chegou, e as folhas começaram a mudar de cor" }, inverno: { nome: "Inverno", ic: "neve", chega: "O inverno chegou. Pode até nevar" }, primavera: { nome: "Primavera", ic: "flor", chega: "A primavera chegou, e o jardim está florido" } };
@@ -19,9 +20,10 @@ export const estacao = d => { const x = ((d % ANO) + ANO) % ANO; return x >= 25 
 const guarda = new Map();
 // o tempo do dia d: { k, de, ate } com as horas em minutos desde as 5h da manhã
 export function doDia(v, d){
-  if (!v.e.rua || v.e.semclima || d < 0) return { k: "sol", de: 0, ate: 0 }; const s = v.e.rua.sem || 1, c = s + ":" + d; let r = guarda.get(c); if (r) return r;
+  if (!v.e.rua || v.e.semclima || d < 0) return { k: "sol", de: 0, ate: 0 }; const s = v.e.rua.sem || 1, L = (naViagem(v) || {}).id || "", c = s + ":" + d + L; let r = guarda.get(c); if (r) return r;
   const E = estacao(d), h = n => hash("ceu" + s + "." + d + "." + n) % 1000 / 1000, x = ((d % ANO) + ANO) % ANO; let k = "sol", q = h(1) * 100; for (const [n, p] of CHANCE[E]){ k = n; if ((q -= p) < 0) break; }
   if (d < 1) k = "sol"; else if (x === 14) k = "neve"; else if (dataDe(d) && k !== "sol") k = "nublado"; // todo inverno neva pelo menos um dia, e em dia de festa não chove
+  if (L === "praia") k = k === "neve" || h(4) < .7 ? "sol" : k; else if (L === "serra" && E === "inverno") k = h(4) < .62 ? "neve" : k; else if (L === "capital" && k === "temporal") k = "chuva";
   const de = k === "neve" ? 90 + h(2) * 150 : k === "temporal" ? 540 + h(2) * 200 : k === "chuva" ? E === "verao" ? 480 + h(2) * 180 : 120 + h(2) * 520 : 0, dura = k === "neve" ? 480 + h(3) * 260 : k === "temporal" ? 110 + h(3) * 90 : k === "chuva" ? E === "verao" ? 90 + h(3) * 90 : 170 + h(3) * 240 : 0;
   r = { k, de: Math.round(de), ate: Math.round(de + dura) }; if (guarda.size > 60) guarda.clear(); guarda.set(c, r); return r;
 }
@@ -69,7 +71,7 @@ export function tique(v){
 
 // ---- o que dá pra fazer com a chuva e com a neve
 function clareira(v, p, r){ let q = null, md = 1e9; const R = v.regiaoDe(p); for (let z = LOTE.z0 + 1.6; z < PORTAO.z - .7; z += .5) for (let x = LOTE.x0 + 1.6; x < LOTE.x1 - 1.6; x += .5){ if (lugar(x, z) >= 0 || Math.abs(x - 6.5) < 1.1 && z > 8) continue; const d = Math.hypot(x - p.x, z - p.z); if (d < md && v.limpo(x, z, r) && v.mapa.regiao(x, z) === R){ md = d; q = [+x.toFixed(2), +z.toFixed(2)]; } } return q; }
-const emCasa = v => !v.e.onde && !v.e.fogo && !v.e.roubo;
+const emCasa = v => (!v.e.onde || !!naViagem(v)) && !v.e.fogo && !v.e.roubo;
 export const JUNTOS_CL = {
   dancarchuva: { cat: "amor", amor: 1, aba: "mimo", base: .4, duo: "nachuva", nome: "Dançar na chuva", rotulo: () => "Dançar na chuva", frase: "Dançar na chuva com %", ic: "chuva", nec: { social: 6 }, am: 3, ro: 4, min: 2.6, perto: .75, some: (v, p, q, R) => !R.casal || !emCasa(v) || !(p.nosso || p.mora) || !(q.nosso || q.mora) || !chove(v), quer: (v, p, q, R) => R.casal && R.ro > 45 && !v.magoa(p, q) && !q.dormindo && v.sorte() < .03 ? 1 : 0, trava: (v, p) => clareira(v, p, .8) ? "" : "Falta espaço no quintal" },
   boladeneve: { cat: "bem", base: .12, duo: "guerraneve", nome: "Fazer guerra de bola de neve", frase: "Fazer guerra de bola de neve com %", ic: "neve", nec: { social: 8, diversao: 6 }, am: 3, min: 2.4, perto: .85, some: (v, p, q) => !emCasa(v) || !temNeve(v) || p.idade === "bebe" || q.idade === "bebe" || p.f.fase === "idoso" || q.f.fase === "idoso" || !v.dia(), quer: (v, p, q) => v.magoa(p, q) || q.dormindo ? 0 : 1, trava: (v, p) => clareira(v, p, 1.3) ? "" : "Falta espaço no quintal" }
@@ -79,7 +81,7 @@ export const ondeDuo = (v, a, duo) => clareira(v, a, duo === "guerraneve" ? 1.3 
 export const ACOES_CL = {
   nachuva: { ...SO_CASA, nome: "Dançar na chuva", ger: "Dançando na chuva", ic: "chuva", passos(v, p, a, q){ const [x, z] = a.acao.pos, s = a.acao.lado; return [{ k: "irx", x: x + s * .34, z, corre: 1, olha: [x - s, z] }, J(espera(q.id, 25), { pose: "pe", gesto: "ri" }), faz("pe", "danca", 22, { diversao: 34, social: 26, higiene: -4 }, { soc: 1, com: q.id, olhaPar: q.id, musica: s < 0 ? "eu" : undefined, tom: "lenta" }), faz("pe", "derrete", 3, { social: 6 }, { olhaPar: q.id })]; }, sente: ["Dançamos na chuva", 14, 900] },
   guerraneve: { ...SO_CASA, nome: "Guerra de bola de neve", ger: "Numa guerra de bola de neve", ic: "neve", passos(v, p, a, q){ const [x, z] = a.acao.pos, s = a.acao.lado, L = [{ k: "irx", x: x + s * 1.05, z, corre: 1, olha: [x - s, z] }, J(espera(q.id, 25), { pose: "pe", gesto: "ri" })]; for (let i = 0; i < 4; i++) L.push(faz("pe", "baixo", 1.6, null, { olhaPar: q.id }), faz("pe", "arremessa", 1.8, { diversao: 9, social: 6, energia: -1.5 }, { olhaPar: q.id, neve: q.id }), faz("pe", (i + (s > 0 ? 1 : 0)) % 2 ? "ri" : "surpresa", 1.4, null, { olhaPar: q.id })); return L; }, sente: ["Guerra de bola de neve", 10, 420] },
-  bonecodeneve: { nome: "Fazer um boneco de neve", ger: "Fazendo um boneco de neve", ic: "neve", em: ["eu"], base: .16, pref: 1.2, nec: { diversao: 44 }, some: (v, p) => !emCasa(v) || !temNeve(v) || !!v.e.bon || !v.dia() || p.idade === "bebe" || !(p.nosso || p.mora) || v.gente.some(q => q !== p && q.acao && q.acao.a === "bonecodeneve"), passos(v, p){ const c = clareira(v, p, .9); if (!c) return "Falta espaço no quintal"; const [x, z] = c; return [{ k: "irx", x, z: z + .62, olha: [x, z] }, faz("pe", "baixo", 9, { diversao: 14 }), { k: "irx", x: x + .62, z, olha: [x, z] }, faz("pe", "baixo", 9, { diversao: 14 }), { k: "irx", x, z: z + .62, olha: [x, z] }, faz("pe", "arruma2", 5, { diversao: 8 }), { k: "ev", ev: "boneconeve", x, z }, faz("pe", "viva", 3, { diversao: 8, energia: -4 })]; }, sente: ["Fiz um boneco de neve", 9, 480] }
+  bonecodeneve: { nome: "Fazer um boneco de neve", ger: "Fazendo um boneco de neve", ic: "neve", em: ["eu"], base: .16, pref: 1.2, nec: { diversao: 44 }, some: (v, p) => !emCasa(v) || v.e.onde || !temNeve(v) || !!v.e.bon || !v.dia() || p.idade === "bebe" || !(p.nosso || p.mora) || v.gente.some(q => q !== p && q.acao && q.acao.a === "bonecodeneve"), passos(v, p){ const c = clareira(v, p, .9); if (!c) return "Falta espaço no quintal"; const [x, z] = c; return [{ k: "irx", x, z: z + .62, olha: [x, z] }, faz("pe", "baixo", 9, { diversao: 14 }), { k: "irx", x: x + .62, z, olha: [x, z] }, faz("pe", "baixo", 9, { diversao: 14 }), { k: "irx", x, z: z + .62, olha: [x, z] }, faz("pe", "arruma2", 5, { diversao: 8 }), { k: "ev", ev: "boneconeve", x, z }, faz("pe", "viva", 3, { diversao: 8, energia: -4 })]; }, sente: ["Fiz um boneco de neve", 9, 480] }
 };
 export const meu = ev => ev === "boneconeve";
 export function evento(v, p, s){ if (temNeve(v)) v.e.bon = { x: s.x, z: s.z, em: Math.round(v.e.min) }; }

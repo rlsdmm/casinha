@@ -41,7 +41,7 @@ const combina = (f, p) => f.tracos.filter(t => p.gosta.includes(t)).length;
 const crianca = (v, id) => v.ficha(id).idade === "crianca", diaDe = min => Math.floor(min / DIA), util = d => d % 7 < 5;
 // o horário de cada um neste dia, ou nada
 const escolar = (v, id) => estuda(v.ficha(id)), adulto = (v, id) => ehAdulto(v.ficha(id));
-export function turnoDe(v, id, d = diaDe(v.e.min)){ const e = v.e; if (!e.din || !util(d)) return null; if (escolar(v, id)) return ES.horas(v, id, d) || ESCOLA; const t = e.trab && e.trab[id]; return t && DE.has(t.c) && d >= t.de && t.falta !== d ? DE.get(t.c).h : null; }
+export function turnoDe(v, id, d = diaDe(v.e.min)){ const e = v.e; if (!e.din || !util(d) || e.fer && e.fer.quem.includes(id)) return null; if (escolar(v, id)) return ES.horas(v, id, d) || ESCOLA; const t = e.trab && e.trab[id]; return t && DE.has(t.c) && d >= t.de && t.falta !== d ? DE.get(t.c).h : null; }
 export const temEmprego = (v, id) => !!(v.e.din && v.e.trab && v.e.trab[id]);
 // sai já já? devolve em quantos minutos começa o próximo horário de hoje
 export function falta(v, id){ const t = turnoDe(v, id), s = v.e.p[id]; if (!t || !s || s.fora || (s.foiDia === diaDe(v.e.min))) return null; const m = t[0] * 60 - v.e.min % DIA; return m > -60 ? m : null; }
