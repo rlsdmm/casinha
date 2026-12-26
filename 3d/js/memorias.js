@@ -2,8 +2,8 @@
 //  · e.mem = { l: { id: [lembranças] }, o: { id: [assuntos já conhecidos] }, seg: [traições que ainda ninguém descobriu], dia }
 //  · lembrança = { k: tipo, q: com quem, y: a terceira pessoa, m: quando, p: 1 perdoou } · só entra o que importa, e cada pessoa guarda no máximo CABE
 //  · as lembranças seguram ou empurram a amizade: rivalidade dura anos, quem ajudou é lembrado, e o que ninguém cuida esfria
-import { hash, clamp } from "./base.js?v=14";
-import { genero } from "./lacos.js?v=14";
+import { hash, clamp } from "./base.js?v=15";
+import { genero } from "./lacos.js?v=15";
 
 const DIA = 1440, CABE = 9, hoje = v => Math.floor((v.e.min - 300) / DIA), g = (f, o, a) => genero(f) === "a" ? a : o;
 // peso = o quanto marca: 8 ou mais nunca some; o resto dura peso × 3 dias · am = pra onde puxa a amizade (de -1 a 1)

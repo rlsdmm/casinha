@@ -1,6 +1,6 @@
 // Casinha 3D · o medidor e a qualidade. Conta os quadros, diz em português se está liso e, no automático, alivia o desenho sozinho.
 //  alta: sombra viva em tudo · média: sombra da casa refeita de vez em quando, bolinha de sombra embaixo das pessoas · leve: só a luz
-import { clamp, guardado } from "./base.js?v=14";
+import { clamp, guardado } from "./base.js?v=15";
 
 export const NIVEIS = { alta: { nome: "Alta", px: 2, sombra: 2048, viva: true }, media: { nome: "Média", px: 1.6, sombra: 2048, viva: false }, leve: { nome: "Leve", px: 1.15, sombra: 0, viva: false } };
 // a escada: primeiro perde a sombra viva, depois um pouco de nitidez, por último toda sombra

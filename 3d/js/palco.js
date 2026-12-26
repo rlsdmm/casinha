@@ -1,10 +1,10 @@
 // Casinha 3D · o palquinho do criador: um desenho só dele, com um disco de madeira, a luz da manhã e as pessoas em cima.
 //  · mostra(lista, qual) = quem está em cena · veste(id, ap) = trocou alguma coisa · amostra(cv, ap, foco) = fila de fotinhas pros botões, uma por quadro
-import { WebGLRenderer, Scene, PerspectiveCamera, DirectionalLight, HemisphereLight, Mesh } from "./tres.js?v=14";
-import { Molde } from "./formas.js?v=14";
-import { material, U } from "./materiais.js?v=14";
-import { Pessoa } from "./gente.js?v=14";
-import { perseguir, TAU } from "./base.js?v=14";
+import { WebGLRenderer, Scene, PerspectiveCamera, DirectionalLight, HemisphereLight, Mesh } from "./tres.js?v=15";
+import { Molde } from "./formas.js?v=15";
+import { material, U } from "./materiais.js?v=15";
+import { Pessoa } from "./gente.js?v=15";
+import { perseguir, TAU } from "./base.js?v=15";
 
 const Y = 5, FOTO = 168; // longe do chão de verdade: nenhuma lâmpada da casa chega aqui
 const FOCO = { corpo: [.8, 2.22, 1.05], rosto: [1.44, .74, .62], cara: [1.46, .58, .56], cima: [1.08, .98, .8], pernas: [.52, 1.2, .8], pes: [.2, .66, .6] }; // altura que olha, quanto cabe de alto e de largo (adulto)

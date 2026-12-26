@@ -1,8 +1,8 @@
 // Casinha 3D · as regras de construir: o que cabe onde, o ímã de parede e de mesa, cômodo, parede, porta, piso e tinta. Só contas, sem desenho,
 // então a mesma regra vale com o dedo na tela e num teste sem tela. Quem muda parede aqui já sai com deduz() feito e com os móveis arrumados.
-import { P, Q, OX, OZ, NI, NJ, LOTE, PORTAO, CERCAS, ESPESSURA, PE_DIREITO, ALT_PORTA, JANELA, FACHADA, PAREDE, PISO, temH, temV, lerH, lerV, poeH, poeV, pisoDe, poePiso, comodoDe, dentroDaGrade, colI, linJ, lugar, temPiso, deduz, paredeDe } from "./planta.js?v=14";
-import { CAT, VAOS, medida, usoDe, nomeDe } from "./catalogo.js?v=14";
-import { clamp, difAng, paraMundo, paraLocal } from "./base.js?v=14";
+import { P, Q, OX, OZ, NI, NJ, LOTE, PORTAO, CERCAS, ESPESSURA, PE_DIREITO, ALT_PORTA, JANELA, FACHADA, PAREDE, PISO, temH, temV, lerH, lerV, poeH, poeV, pisoDe, poePiso, comodoDe, dentroDaGrade, colI, linJ, lugar, temPiso, deduz, paredeDe } from "./planta.js?v=15";
+import { CAT, VAOS, medida, usoDe, nomeDe } from "./catalogo.js?v=15";
+import { clamp, difAng, paraMundo, paraLocal } from "./base.js?v=15";
 
 const E = ESPESSURA / 2, G5 = v => Math.round(v * 20) / 20, L = Math.PI / 2, A_MESA = { cadeira: .19, cadeirapc: .33, pufe: .3, poltrona: .42, banco: .27 };
 export { nomeDe };

@@ -1,6 +1,7 @@
 // Casinha 3D · as plantas dos lugares da cidade. Mesmo formato das casas da rua (casas.js): cômodos, paredes, vãos e móveis
 // [id, tipo, x, z, giro, opções, altura, em cima de quem]. Quem trabalha onde e o que dá pra fazer mora em lugares.js.
-import { ergue, deFora, ESPESSURA } from "./planta.js?v=14";
+import { LOJA } from "./negocio.js?v=15";
+import { ergue, deFora, ESPESSURA } from "./planta.js?v=15";
 
 const N = Math.PI, L = Math.PI / 2, S = 0, O = -Math.PI / 2, E = ESPESSURA / 2;
 const pt = (em, p, f = 9) => ({ t: "portafrente", d: 1, f, em, l: 1, p }), jan = (d, f, em, l, c, y0) => Object.assign({ t: "janela", d, f, em, l }, c ? { c } : {}, y0 ? { y0 } : {}), jao = (d, f, em, l, c) => Object.assign({ t: "janelao", d, f, em, l }, c ? { c } : {}), inha = (d, f, em) => ({ t: "janelinha", d, f, em, l: .8 }), por = (d, f, em, p) => Object.assign({ t: "porta", d, f, em, l: .86 }, p ? { p } : {}), vid = (d, f, em) => ({ t: "portavidro", d, f, em, l: 1.7 }), pas = (d, f, em, l) => ({ t: "passagem", d, f, em, l });
@@ -83,4 +84,21 @@ const estudio = () => ergue(
     ...banho(11.2, 7.0), ["lixeira", "lixeira", 13.1, 8.6, S],
     ["cant1", "canteiro", 3, 9.42, S, { w: 3, k: { coral: "#f2b441", vio: "#8d74c4" } }], ["banco", "banco", 10, 10, S], ["flam", "flamingo", 12.6, 10.2, S], ["arvore1", "arvore", -1.4, 8.8, S, { s: 1.1, flor: true, amarela: true }], ["arvore2", "arvore", 15.2, 9, 1, { s: 1, flor: true }], ["arb1", "arbusto", -2.4, 4, S], ["arvore3", "arvore", 7, .4, 2, { s: .95 }], ["arvore4", "arvore", 12.4, .4, 1, { s: 1, liso: true }], ...FRENTE("ATELIÊ", "#8d74c4", "#ffe08a"), ...CALCADA()], "ripa#fbe3a8|tijolo#8d74c4@.5");
 
-export const DA_CIDADE = [["mercado", mercado, "plano"], ["padaria", padaria], ["cantina", cantina], ["praca", praca], ["escola", escola], ["hospital", hospital, "plano"], ["escritorio", escritorio, "plano"], ["estudio", estudio]].map(([id, faz, teto]) => ({ id, faz, teto }));
+// a loja da família. Sem loja, um salão vazio; cada ampliação alarga o salão e ganha expositor. exp1, exp2... = onde os clientes olham
+const PISO = { flor: "ladrilho#dfe8d2", doce: "xadrez#fbe0e6", livro: "espinha#b07a48", brinq: "tabua#e8c48a", roupa: "tabua#c9a27c" }, PAREDE = { flor: "liso#f3f8ea|ripa#7fb069@.9", doce: "listra#fdeaf0|ripa#fffaf2@.9", livro: "liso#f6ead0|ripa#8a5a3c@1", brinq: "bolinha#dff0fb|ripa#ffd23f@.7", roupa: "liso#f1eafa|ripa#a58ccf@.9" }, FORA = { flor: "ripa#dff0d8|tijolo#4f9e6d@.5", doce: "listra#fbd3dc|tijolo#c9587c@.5", livro: "tijolo#c98a5e|tijolo#6e4a3a@.5", brinq: "ripa#cfe6f7|tijolo#e0683f@.5", roupa: "ripa#e6dbf5|tijolo#7a5fb8@.5" };
+const PEDE = { flor: ["baldesflor", "baldesflor"], doce: ["vitrinepao", "bancaloja"], livro: ["estante", "estante"], brinq: ["estantinha", "bancaloja"], roupa: ["arara", "arara"] };
+function loja(){
+  const J = LOJA.pl, nv = J ? J.nv : 1, x0 = [3.5, 1.5, 0][nv - 1], x1 = [10, 11.5, 13.5][nv - 1], t = J && J.t, tinta = LOJA.cor[1], M = [];
+  if (J){
+    const [a, b] = PEDE[t], ex = (n, tipo, x, z, ry) => M.push(["exp" + n, tipo, x, z, ry, tipo === "bancaloja" ? { t, k: { coral: tinta } } : tipo === "vitrinepao" ? { k: { rosa: LOJA.cor[1] } } : {}]), f = { baldesflor: 4.82, estante: 4.76, arara: 4.86, vitrinepao: 4.95, estantinha: 4.75, bancaloja: 4.88 }, l = { baldesflor: .3, estante: .26, arara: .36, vitrinepao: .42, estantinha: .25, bancaloja: .4 };
+    ex(1, a, 5.75, f[a], S); ex(2, "bancaloja", 5.1, 7.35, S); ex(3, b, x0 + l[b], 6.6, L); if (nv > 1){ ex(4, a, 2.55, f[a], S); ex(5, "bancaloja", 3.3, 7.35, S); } if (nv > 2){ ex(6, "bancaloja", 1.5 + .1, 7.35, S); ex(7, b, x1 - l[b], 6.4, O); }
+    M.push(["caixa1", "caixa", 8.75, 6.2, S, { k: { teal: tinta, tealC: LOJA.cor[0] } }], ["planta1", "planta", nv === 2 ? x0 + .45 : x1 - .45, 8.55, S, { tipo: nv > 1 ? "ficus" : "costela" }], ["relogio1", "relogio", 7.0, 4.5 + E, S, null, 1.9], ["ape1", "capacho", 6.5, 8.4, S]); if (t === "roupa") M.push(["man1", "manequim", 8.4, 8.5, S]); if (nv > 1) M.push(["sofa1", "sofa2", 10.2 + (nv > 2 ? .8 : 0), 8.5, N, { k: { rosa: LOJA.cor[0] } }]); if (nv > 2) M.push(quadro("quadro1", 11.6, 4.5 + E, S, t === "flor" ? "ramo" : "sol", 1, "#8f5f41"));
+    M.push(["bau1", "bau", 4.2, 2.0, S], ["est1", "armarioalto", 5.3, 1.95, S], ["est2", "armarioalto", 6.1, 1.95, S], ...banho(8.0, 2.0), ["lixeira", "lixeira", 9.6, 4.1, S]);
+  }
+  return ergue(
+    [{ r: [x0, 4.5, x1, 9], piso: J ? PISO[t] : "cimento#cfc8d6", parede: J ? PAREDE[t] : "liso#eee9e2" }, { r: [3.5, 1.5, 7, 4.5], piso: "cimento#cfc8d6", parede: "liso#f3eee6" }, { r: [7, 1.5, 10, 4.5], piso: "pastilha#d7e3ea", parede: "liso#fffaf2|azulejo#8fb7d9@1.25" }],
+    [[3.5, 1.5, 10, 1.5], [3.5, 1.5, 3.5, 4.5], [7, 1.5, 7, 4.5], [10, 1.5, 10, 4.5], [x0, 4.5, x1, 4.5], [x0, 9, x1, 9], [x0, 4.5, x0, 9], [x1, 4.5, x1, 9]],
+    [pt(6, tinta), jao(1, 9, nv > 1 ? 3.4 : 3.8, 1.9), jao(1, 9, 7.8, 1.9), ...(nv > 2 ? [jan(1, 9, .6, 1.9), jan(1, 9, 11, 1.9)] : nv > 1 ? [jan(1, 9, 1.8, 1.4)] : []), jan(0, x1, 6.8, 1.4), por(1, 4.5, 3.75), por(1, 4.5, 7.3), inha(1, 1.5, 5.2), inha(0, 10, 2.6)],
+    [...M, ["cant1", "canteiro", 4.4, 9.42, S, { w: 1.6 }], ["arvore1", "arvore", -1.8, 9.6, S, { s: 1.05 }], ["arvore2", "arvore", 15.2, 8.6, 1, { s: 1, flor: true }], ["arbusto1", "arbusto", -2.6, 4, S], ["arbusto2", "arbusto", 15.4, 3.6, 2], ["arvore3", "arvore", 12.6, -.2, 2, { s: .9, liso: true }], ["banco", "banco", 11.4, 9.9, S], ...FRENTE(J ? J.nome.toUpperCase() : "PONTO VAGO", tinta), ...CALCADA()], J ? FORA[t] : "ripa#d9d3c8|tijolo#8d8798@.5");
+}
+export const DA_CIDADE = [["mercado", mercado, "plano"], ["padaria", padaria], ["cantina", cantina], ["praca", praca], ["escola", escola], ["hospital", hospital, "plano"], ["escritorio", escritorio, "plano"], ["estudio", estudio], ["loja", () => loja(), "plano"]].map(([id, faz, teto]) => ({ id, faz, teto }));

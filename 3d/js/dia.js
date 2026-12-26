@@ -1,8 +1,8 @@
 // Casinha 3D · a janela do dia: os três desejos de hoje e o que a pessoa sabe fazer.
-import { I } from "./icones.js?v=14";
-import { base, novo, botao } from "./carteira.js?v=14";
-import * as DS from "./desejos.js?v=14";
-import * as SA from "./saberes.js?v=14";
+import { I } from "./icones.js?v=15";
+import { base, novo, botao } from "./carteira.js?v=15";
+import * as DS from "./desejos.js?v=15";
+import * as SA from "./saberes.js?v=15";
 
 let o = null, tela = null; const D = () => document.getElementById("trabalho");
 const chave = id => { const v = o.vida; return JSON.stringify([DS.lista(v, id), DS.feitos(v, id), v.de.has(id), SA.SABERES.map(s => [SA.nivel(v, id, s.id), Math.round(SA.rumo(v, id, s.id) * 20)])]); };

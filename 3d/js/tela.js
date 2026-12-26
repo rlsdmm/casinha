@@ -1,18 +1,18 @@
 // Casinha 3D · a tela por cima da casa: relógio, retratos, necessidades, fila, menus, avisos e ajustes. HTML comum, sem desenhar nada em 3D.
-import { diasDeVelhice } from "./geracoes.js?v=14";
-import { PEDIDOS, pedido } from "./jovens.js?v=14";
-import { NOME_MAX } from "./fichas.js?v=14";
-import { lista, QUANTOS } from "./desejos.js?v=14";
-import { I } from "./icones.js?v=14";
-import { NEC } from "./acoes.js?v=14";
-import { VELS, diaDaSemana } from "./vida.js?v=14";
-import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=14";
-import { reais } from "./precos.js?v=14";
-import { som } from "./som.js?v=14";
-import { RITMOS, dias } from "./idades.js?v=14";
-import { atual, conta, pode, PRESENTES } from "./sonhos.js?v=14";
-import { jeito } from "./rua.js?v=14";
-import { guardado, clamp } from "./base.js?v=14";
+import { diasDeVelhice } from "./geracoes.js?v=15";
+import { PEDIDOS, pedido } from "./jovens.js?v=15";
+import { NOME_MAX } from "./fichas.js?v=15";
+import { lista, QUANTOS } from "./desejos.js?v=15";
+import { I } from "./icones.js?v=15";
+import { NEC } from "./acoes.js?v=15";
+import { VELS, diaDaSemana } from "./vida.js?v=15";
+import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=15";
+import { reais } from "./precos.js?v=15";
+import { som } from "./som.js?v=15";
+import { RITMOS, dias } from "./idades.js?v=15";
+import { atual, conta, pode, PRESENTES } from "./sonhos.js?v=15";
+import { jeito } from "./rua.js?v=15";
+import { guardado, clamp } from "./base.js?v=15";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };

@@ -3,19 +3,19 @@
 //  · o bebê (idade "bebe") não tem fila nem ação: quem cuida é que faz. Ele sente, chora, dorme, engatinha, e mais pra frente anda e fala
 //  · s.dorme = 1 dormindo · s.choro = { k: "fome" | "fralda" | "sono" | "colo", de } · s.bb = { anda, fala, q: quem levantou por último } · p.colo = em que colo está (só em cena, nunca guardado)
 //  · quem cuida tem uma ação com com = o bebê. O passo "faz" leva bb = o bebê e da = o que ele ganha naquele tempo
-import { lugar } from "./planta.js?v=14";
-import { ehBebe, ehAdulto, menor, foraComigo } from "./fases.js?v=14";
-import { clamp } from "./base.js?v=14";
-import { mix, SO_ADULTO } from "./vizinhos.js?v=14";
-import { genero } from "./lacos.js?v=14";
-import { nova } from "./novidades.js?v=14";
-import { CABEM } from "./rua.js?v=14";
-import { limpaNome } from "./fichas.js?v=14";
-import { marca } from "./memorias.js?v=14";
-import { salario, volta } from "./empregos.js?v=14";
-import { reais } from "./precos.js?v=14";
-import { maisLixo } from "./limpeza.js?v=14";
-import * as ID from "./idades.js?v=14";
+import { lugar } from "./planta.js?v=15";
+import { ehBebe, ehAdulto, menor, foraComigo } from "./fases.js?v=15";
+import { clamp } from "./base.js?v=15";
+import { mix, SO_ADULTO } from "./vizinhos.js?v=15";
+import { genero } from "./lacos.js?v=15";
+import { nova } from "./novidades.js?v=15";
+import { CABEM } from "./rua.js?v=15";
+import { limpaNome } from "./fichas.js?v=15";
+import { marca } from "./memorias.js?v=15";
+import { salario, volta } from "./empregos.js?v=15";
+import { reais } from "./precos.js?v=15";
+import { maisLixo } from "./limpeza.js?v=15";
+import * as ID from "./idades.js?v=15";
 
 const DIA = 1440, ESPERA = [4, 8, 4, 2], CRECHE = 70, LANCHE = 12, ACHA = .62; // dias de gravidez em cada ritmo dos anos
 const DESEJOS = ["pastel de feira", "melancia gelada", "bolo de milho", "pão de queijo", "jabuticaba", "tapioca", "sorvete de creme", "picles com goiabada"];
@@ -167,7 +167,7 @@ function parto(v, p, g){
   const e = v.e, casa = e.fam.filter(id => e.p[id] && !e.p[id].fora), pai = casa.includes(g.com) && ehAdulto(v.ficha(g.com)) ? g.com : null, ficam = casa.filter(id => id !== p.id && id !== pai), so = ficam.some(id => ehAdulto(v.ficha(id))), dep = ficam.filter(id => menor(v.ficha(id))), vao = [p.id]; if (pai) vao.push(pai); if (!so) vao.push(...dep);
   v.avisa("bebe", "Chegou a hora! " + p.nome + (pai ? " e " + v.nome(pai) : "") + (pai ? " foram" : " foi") + " pro hospital", null); e.grav = Object.assign({}, e.grav, { [p.id]: Object.assign({}, g, { hora: 1 }) }); for (const id of vao) some(v, id, "hospital", e.min + 230); if (e.trab) for (const id of [p.id, pai]) if (id) licenca(v, id);
 }
-function licenca(v, id){ const T = v.e.trab && v.e.trab[id]; if (!T) return; const d = Math.floor(v.e.min / DIA); let n = 0, x = d; while (n < 3){ if (x % 7 < 5) n++; x++; } v.e.trab = Object.assign({}, v.e.trab, { [id]: Object.assign({}, T, { de: Math.max(T.de, x) }) }); const g = salario(T) * 3; v.e.din = { g: v.e.din.g + g }; v.avisa("moeda", v.nome(id) + " tem três dias de licença: " + reais(g), null); }
+function licenca(v, id){ const T = v.e.trab && v.e.trab[id]; if (!T) return; const d = Math.floor(v.e.min / DIA); let n = 0, x = d; while (n < 3){ if (x % 7 < 5) n++; x++; } v.e.trab = Object.assign({}, v.e.trab, { [id]: Object.assign({}, T, { de: Math.max(T.de, x) }) }); const g = salario(T) * 3; v.e.din = { g: v.e.din.g + g }; v.avisa("moeda", v.nome(id) + " tem três dias de licença" + (g ? ": " + reais(g) : ""), null); }
 // quem está no hospital, na creche ou numa festa volta por aqui
 function fora(v){
   const e = v.e; for (const id of [...e.fam]){

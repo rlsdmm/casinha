@@ -1,7 +1,7 @@
 // Casinha 3D · as contas da casa: chegam na caixa de correio duas vezes por semana, e quem deixa passar fica sem luz até pagar. Só regra, sem desenho.
 //  · e.conta = { d: último dia em que o carteiro passou, L: [{ v: valor, de: dia }], corte: 1 } · só existe com dinheiro ligado (e.din)
 //  · nunca tem beco sem saída: sem luz ainda dá pra cozinhar, dormir, tomar banho e trabalhar, e pagando a luz volta na hora
-import { reais } from "./precos.js?v=14";
+import { reais } from "./precos.js?v=15";
 
 const DIA = 1440, PRAZO = 3, hoje = v => Math.floor(v.e.min / DIA), CARTEIRO = d => d % 7 === 0 || d % 7 === 3;
 export const abertas = v => v.e.din && v.e.conta && v.e.conta.L || [];

@@ -2,13 +2,15 @@
 //  · e.trab[id] = { c: profissão, n: nível, d: desempenho (0 a 100), de: primeiro dia, falta: dia em que não vai } · e.p[id].fora = { k: "trab" ou "escola", ate, de } enquanto está fora de casa
 //  · quem trabalha sai a pé pela calçada, some na ponta e volta do mesmo jeito. Só existe com dinheiro ligado (e.din)
 //  · criança nunca fica sozinha em casa: o emprego que deixaria isso acontecer nem pode ser aceito, e na dúvida o adulto fica
-import { estuda, ehAdulto, foraComigo } from "./fases.js?v=14";
-import * as ES from "./escola.js?v=14";
-import { capricho } from "./lugares.js?v=14";
-import { noTrabalho, doTrabalho, saber } from "./saberes.js?v=14";
-import { genero } from "./lacos.js?v=14";
-import { reais } from "./precos.js?v=14";
-import { clamp, hash } from "./base.js?v=14";
+import { estuda, ehAdulto, foraComigo } from "./fases.js?v=15";
+import * as ES from "./escola.js?v=15";
+import { capricho } from "./lugares.js?v=15";
+import { noTrabalho, doTrabalho, saber } from "./saberes.js?v=15";
+import { genero } from "./lacos.js?v=15";
+import * as NG from "./negocio.js?v=15";
+import * as EC from "./economia.js?v=15";
+import { reais } from "./precos.js?v=15";
+import { clamp, hash } from "./base.js?v=15";
 
 const DIA = 1440, ESCOLA = [7.6, 12], BUSCAR = 18.5, TURNO_EXTRA = 25, ANDANDO = .25;
 const g = (o, a) => [o, a], j = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
@@ -24,7 +26,11 @@ export const PROFISSOES = [
   { id: "musica", nome: "Palco", ic: "violao", h: [17, 22], gosta: ["brincalhao", "paquerador", "artista", "sociavel"], cansa: { energia: -5.4, social: 5, diversao: 0 }, n: [["Quem monta o som", 0, 115], ["Músico de barzinho", "Musicista de barzinho", 160], ["Músico de banda", "Musicista de banda", 225], g("Cantor", "Cantora").concat(320), ["Estrela do palco", 0, 470]] },
   { id: "restaurante", nome: "Restaurante", ic: "panela", h: [16, 22], gosta: ["cozinheiro", "comilao", "aventureiro"], cansa: { energia: -5.8, higiene: -6, fome: -1 }, n: [["Ajudante de cozinha", 0, 130], g("Garçom", "Garçonete").concat(170), g("Cozinheiro", "Cozinheira").concat(230), ["Subchefe", 0, 310], ["Chefe de cozinha", 0, 440]] }
 ];
-const DE = new Map(PROFISSOES.map(p => [p.id, p]));
+// cuidar da própria loja: não é vaga, não tem salário nem promoção. Só existe pra quem tem uma (negocio.js)
+const LOJA = { id: "loja", nome: "A loja", ic: "chave", h: [9, 17], gosta: ["organizado", "sociavel"], cansa: { energia: -5, social: 3 }, n: [["Dono da loja", "Dona da loja", 0]] };
+const DE = new Map([...PROFISSOES, LOJA].map(p => [p.id, p])), ONDE = { padaria: "padaria", restaurante: "cantina", jardim: "praca", arte: "estudio", musica: "estudio" };
+// o salário acompanha o movimento do lugar
+export const salarioDe = (v, t) => Math.round(salario(t) * (ONDE[t.c] ? EC.salarial(v, ONDE[t.c]) : 1));
 export const profissao = id => DE.get(id) || null;
 export const cargo = (f, t) => { const p = DE.get(t.c), n = p.n[t.n]; return genero(f) === "a" && n[1] || n[0]; }, salario = t => DE.get(t.c).n[t.n][2];
 export const horas = h => Math.floor(h) + "h" + (h % 1 ? String(Math.round(h % 1 * 60)).padStart(2, "0") : ""), horario = p => "das " + horas(p.h[0]) + " às " + horas(p.h[1]);
@@ -43,7 +49,7 @@ const emCasa = v => v.e.onde ? v.e.fam.filter(id => !v.e.onde.quem.includes(id) 
 
 // "" = pode aceitar; senão, o porquê
 export function podeEmprego(v, id, c){
-  const f = v.ficha(id), T = v.e.trab || {}, p = DE.get(c); if (!p) return "Essa vaga não existe mais"; if (f.idade !== "adulto") return "Só adulto trabalha"; if (f.fase === "idoso") return f.nome + " já se aposentou"; if (T[id] && T[id].c === c) return "É o emprego de agora";
+  const f = v.ficha(id), T = v.e.trab || {}, p = DE.get(c); if (!p || c === "loja" && !NG.temLoja(v)) return "Essa vaga não existe mais"; if (f.idade !== "adulto") return "Só adulto trabalha"; if (f.fase === "idoso") return f.nome + " já se aposentou"; if (T[id] && T[id].c === c) return "É o emprego de agora";
   const filhos = v.e.fam.filter(q => crianca(v, q)); if (!filhos.length) return ""; const L = v.e.fam.filter(q => adulto(v, q)).map(q => q === id ? p.h : T[q] && DE.has(T[q].c) ? DE.get(T[q].c).h : null);
   for (let h = 0; h < 24; h += .25){ if (h >= ESCOLA[0] - .5 && h < BUSCAR) continue; if (L.every(t => t && h >= t[0] - .5 && h < t[1] + .25)) return "Não ficaria ninguém com " + j(filhos.map(q => v.nome(q))); } return "";
 }
@@ -54,9 +60,9 @@ export function aplicar(v, c){
   if (!e.din || !e.fam.includes(c.p) || !e.trab) return false; const f = v.ficha(c.p), T = e.trab[c.p];
   if (c.t === "faltar"){ const m = falta(v, c.p); if (!T || m == null) return false; T.falta = diaDe(e.min); T.d = Math.max(2, T.d - 14); v.avisa("cama", f.nome + " vai faltar hoje. O pessoal do trabalho não gostou muito", null); const p = v.de.get(c.p); if (p && p.s.pl && p.s.pl.k === "trab") desiste(v, p); return true; }
   if (c.t !== "emprego") return false; if (e.p[c.p] && e.p[c.p].fora) return false;
-  if (!c.c){ if (!T) return false; delete e.trab[c.p]; e.trab = Object.assign({}, e.trab); const p = v.de.get(c.p); if (p && p.s.pl && p.s.pl.k === "trab") desiste(v, p); v.avisa("saida", f.nome + " pediu demissão", null); return true; }
+  if (!c.c){ if (!T) return false; delete e.trab[c.p]; e.trab = Object.assign({}, e.trab); const p = v.de.get(c.p); if (p && p.s.pl && p.s.pl.k === "trab") desiste(v, p); v.avisa("saida", f.nome + (T.c === "loja" ? " não cuida mais da loja" : " pediu demissão"), null); return true; }
   if (podeEmprego(v, c.p, c.c)) return false; const p = DE.get(c.c), H = v.hora(), d = diaDe(e.min), hoje = util(d) && H < p.h[0] - .6 && e.p[c.p].foiDia !== d; let de = hoje ? d : d + 1; while (!util(de)) de++; e.trab = Object.assign({}, e.trab, { [c.p]: { c: c.c, n: 0, d: 40, de } });
-  v.avisa("estrela", f.nome + " conseguiu o emprego! Começa " + (hoje ? "hoje" : de === d + 1 ? "amanhã" : "na segunda") + ", " + horario(p), null); return true;
+  v.avisa("estrela", f.nome + (c.c === "loja" ? " vai cuidar da loja! Começa " : " conseguiu o emprego! Começa ") + (hoje ? "hoje" : de === d + 1 ? "amanhã" : "na segunda") + ", " + horario(p), null); return true;
 }
 function desiste(v, p){ delete p.s.pl; p.some = 0; p.esc = 1; p.cam = null; p.folga = .5; }
 
@@ -95,7 +101,7 @@ function cansa(v, id, fo){
   const n = v.e.p[id].nec, h = (v.e.min - fo.de) / 60, T = v.e.trab[id], c = Object.assign({ fome: -3.6, energia: -4.6, higiene: -3, diversao: -4, social: 1.5 }, fo.k === "escola" ? { energia: -3.4, diversao: -1, social: 5 } : T ? DE.get(T.c).cansa : null); for (const k in c) n[k] = clamp(n[k] + c[k] * h, Math.min(n[k], 14), 100); n.banheiro = Math.max(40, Math.min(n.banheiro, 62));
 }
 function paga(v, id, fo){
-  const e = v.e, T = e.trab[id]; if (!T) return; const f = v.ficha(id), p = DE.get(T.c), cap = capricho(fo), ganho = Math.round(salario(T) * (1 + .25 * cap)); e.din = { g: e.din.g + ganho }; const t = Object.assign({}, T); const q = clamp(5 + (fo.h - 52) * .24 + combina(f, p) * 3 + noTrabalho(v, id, T.c) + cap * 8, -14, 24); t.d = Math.round(clamp(t.d + (q > 0 ? q * (e.son && e.son.p[id] && e.son.p[id].s === "c-" + T.c ? 1.8 : 1) / (1 + T.n * .3) : q), 0, 100) * 10) / 10; let msg = f.nome + " voltou do trabalho com " + reais(ganho) + (cap > .3 ? ", mais que o normal pelo capricho" : ""), ic = "moeda";
+  const e = v.e, T = e.trab[id]; if (!T) return; const f = v.ficha(id), p = DE.get(T.c), cap = capricho(fo); if (T.c === "loja") return NG.voltou(v, id, cap); const ganho = Math.round(salarioDe(v, T) * (1 + .25 * cap)); e.din = { g: e.din.g + ganho }; const t = Object.assign({}, T); const q = clamp(5 + (fo.h - 52) * .24 + combina(f, p) * 3 + noTrabalho(v, id, T.c) + cap * 8, -14, 24); t.d = Math.round(clamp(t.d + (q > 0 ? q * (e.son && e.son.p[id] && e.son.p[id].s === "c-" + T.c ? 1.8 : 1) / (1 + T.n * .3) : q), 0, 100) * 10) / 10; let msg = f.nome + " voltou do trabalho com " + reais(ganho) + (cap > .3 ? ", mais que o normal pelo capricho" : ""), ic = "moeda";
   if (t.d >= 100 && t.n < p.n.length - 1){ const bonus = ganho * 2; t.n++; t.d = 20; e.din = { g: e.din.g + bonus }; ic = "estrela"; msg = f.nome + " foi promovid" + genero(f) + ": agora é " + cargo(f, t).replace(/^./, c => c.toLowerCase()) + " e trouxe " + reais(ganho + bonus); if (v.rua) v.rua.noticia("estrela", f.nome + " foi promovid" + genero(f) + " no trabalho", [id]); }
   else if (t.d <= 0){ e.trab = Object.assign({}, e.trab); delete e.trab[id]; v.avisa("partido", f.nome + " perdeu o emprego. Dá pra procurar outro quando quiser", null); return; } else if (t.d < 14 && T.d >= 14) v.avisa("raio", "O trabalho de " + f.nome + " está por um fio: tente sair de casa mais feliz", null);
   e.trab = Object.assign({}, e.trab, { [id]: t }); v.avisa(ic, msg, null); if (ic === "estrela") orgulho(v, id);

@@ -1,22 +1,23 @@
 // Casinha 3D · a rua em miniatura: oito tábuas lado a lado, cada uma com a casa inteira, de telhado e quintal.
 // Cada casa sai da mesma planta que o jogo usa por dentro: se vocês reformarem a de vocês, a miniatura muda junto.
 // De noite só acende a janela de quem está em casa e acordado.
-import { Scene, Group, Mesh, Sprite, SpriteMaterial, PerspectiveCamera, DirectionalLight, HemisphereLight, MeshBasicMaterial, MeshLambertMaterial, CustomBlending, MinEquation, OneFactor, BufferGeometry, BufferAttribute, DataTexture, AdditiveBlending, Color, Vector3 } from "./tres.js?v=14";
-import { Molde, cor, escuro, claro, mesclar } from "./formas.js?v=14";
-import { material, U } from "./materiais.js?v=14";
-import { PAD } from "./padroes.js?v=14";
-import { P, Q, OX, OZ, NI, NJ, LOTE, CHAO_FORA, PE_DIREITO, deLado, carrega, comodoDe, lugar } from "./planta.js?v=14";
-import { CAT } from "./catalogo.js?v=14";
-import { forma, situa } from "./moveis.js?v=14";
-import { folhas } from "./casa.js?v=14";
-import { casaDaRua } from "./casas.js?v=14";
-import { CASAS_DA_RUA } from "./vizinhos.js?v=14";
-import { LUGARES } from "./lugares.js?v=14";
-import { NIVEIS } from "./desempenho.js?v=14";
-import { clamp, mist, perseguir, suave, paraMundo, hash, difAng, TAU } from "./base.js?v=14";
+import { Scene, Group, Mesh, Sprite, SpriteMaterial, PerspectiveCamera, DirectionalLight, HemisphereLight, MeshBasicMaterial, MeshLambertMaterial, CustomBlending, MinEquation, OneFactor, BufferGeometry, BufferAttribute, DataTexture, AdditiveBlending, Color, Vector3 } from "./tres.js?v=15";
+import { Molde, cor, escuro, claro, mesclar } from "./formas.js?v=15";
+import { material, U } from "./materiais.js?v=15";
+import { PAD } from "./padroes.js?v=15";
+import { P, Q, OX, OZ, NI, NJ, LOTE, CHAO_FORA, PE_DIREITO, deLado, carrega, comodoDe, lugar } from "./planta.js?v=15";
+import { CAT } from "./catalogo.js?v=15";
+import { forma, situa } from "./moveis.js?v=15";
+import { folhas } from "./casa.js?v=15";
+import { casaDaRua } from "./casas.js?v=15";
+import { CASAS_DA_RUA } from "./vizinhos.js?v=15";
+import { LUGARES } from "./lugares.js?v=15";
+import { LOJA } from "./negocio.js?v=15";
+import { NIVEIS } from "./desempenho.js?v=15";
+import { clamp, mist, perseguir, suave, paraMundo, hash, difAng, TAU } from "./base.js?v=15";
 
 const PASSO = LOTE.x1 - LOTE.x0 + .64, NOS = CASAS_DA_RUA.findIndex(c => c.id === "nos"), MX = (LOTE.x0 + LOTE.x1) / 2, MZ = (LOTE.z0 + LOTE.z1) / 2, FOV = 26, MARCA = 10, BRANCO = "#fff8ec", TIJOLO = "#b0614c";
-const ultima = CASAS_DA_RUA.length - 1, oeste = -NOS * PASSO + LOTE.x0, leste = (ultima - NOS) * PASSO + LOTE.x1;
+const ultima = CASAS_DA_RUA.length - 1, oeste = -NOS * PASSO + LOTE.x0, leste = (ultima - NOS) * PASSO + LOTE.x1; // a cidade tem uma tábua a mais que a rua: quem precisa do tamanho certo pergunta pra this.fim
 
 // ---- o telhado: cada pontinho sobe conforme a distância até a beirada, então a água cai pros quatro lados em qualquer planta
 function telhado(m, c, plano){
@@ -33,7 +34,7 @@ function telhado(m, c, plano){
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (T(i, j)){ if (!T(i, j - 1)) cai(X(i), Z(j), X(i + 1), Z(j), 0, -1); if (!T(i, j + 1)) cai(X(i), Z(j + 1), X(i + 1), Z(j + 1), 0, 1); if (!T(i - 1, j)) cai(X(i), Z(j), X(i), Z(j + 1), -1, 0); if (!T(i + 1, j)) cai(X(i + 1), Z(j), X(i + 1), Z(j + 1), 1, 0); }
   m.poe(...claros, C, { ao: 0 }); if (escuros[2].length) m.poe(...escuros, escuro(C, .16), { ao: 0 }); m.poe(...borda, plano ? claro(C, .82) : claro(C, .62), { ao: 0 });
   if (plano){ // a beirada da laje também aparece por dentro; em cima ficam a caixa d'água e as placas de sol
-    for (let q = 0; q < borda[1].length; q++) borda[1][q] *= -1; m.poe(...borda, claro(C, .6), { ao: 0 }); let mx = 0, mz = 0, n = 0; P.comodo.forEach((q, k) => { if (q < 0) return; mx += OX + (k % NI + .5) * Q; mz += OZ + ((k / NI | 0) + .5) * Q; n++; }); mx /= n; mz /= n; m.cilindro(.62, .74, .8, mx - 3.2, Y, mz - 1, "#5a9fd6", { n: 18 }); m.cilindro(.8, .7, .12, mx - 3.2, Y + .8, mz - 1, "#4a8bc4", { n: 18 });
+    for (let q = 0; q < borda[1].length; q++) borda[1][q] *= -1; m.poe(...borda, claro(C, .6), { ao: 0 }); let mx = 0, mz = 0, n = 0, ox = 99; P.comodo.forEach((q, k) => { if (q < 0) return; ox = Math.min(ox, OX + k % NI * Q); mx += OX + (k % NI + .5) * Q; mz += OZ + ((k / NI | 0) + .5) * Q; n++; }); mx /= n; mz /= n; const cx = Math.max(mx - 3.2, ox + .95); m.cilindro(.62, .74, .8, cx, Y, mz - 1, "#5a9fd6", { n: 18 }); m.cilindro(.8, .7, .12, cx, Y + .8, mz - 1, "#4a8bc4", { n: 18 });
     for (let k = 0; k < 3; k++) m.em(mx + .3 + k * 1.35, Y + .42, mz - .4, () => { m.caixa(1.2, .06, 1.7, 0, 0, 0, "#34447c", { r: .02 }); for (const u of [-.3, 0, .3]) m.caixa(.03, .012, 1.6, u, .06, 0, "#8fa6d8", { r: 0 }); m.caixa(1.1, .012, .03, 0, .06, 0, "#8fa6d8", { r: 0 }); }, 0, .42);
   }
   return (x, z) => { const i = clamp(Math.round((x - OX) / Q) + 2, 0, W), j = clamp(Math.round((z - OZ) / Q) + 2, 0, H); return y(j * N + i); };
@@ -46,7 +47,7 @@ function ergueCasa(casa, desenho, plano){
   for (const p of P.portas) if (p.a < 0 || p.b < 0) for (const f of folhas(p.v, 0)){ const [x, z, r] = p.t.deitada ? [f.s, p.t.fixo, 0] : [p.t.fixo, f.s, -Math.PI / 2]; m.cola(f.m.solta(), x, 0, z, r); if (f.g) g.cola(f.g.solta(), x, 0, z, r); }
   desenho.chaos(m); const altura = telhado(t, casa.cor[1], plano);
   for (const mv of P.moveis){
-    if (CAT[mv.t].parede){ if (lugar(mv.x + Math.sin(mv.ry) * .25, mv.z + Math.cos(mv.ry) * .25) < 0) m.cola(forma(mv), mv.x, mv.alt || 0, mv.z, mv.ry); continue; } if (mv.sobre ? lugar(mv.x, mv.z) >= 0 : lugar(mv.x, mv.z) >= 0){ if (mv.t === "lareira" && altura && !plano) chamine(t, mv, altura(mv.x, mv.z)); continue; }
+    if (mv.t === "letreiro"){ m.cola(forma(mv), mv.x, PE_DIREITO + (plano ? .16 : .02), mv.z + (plano ? .5 : .66), mv.ry); continue; } if (CAT[mv.t].parede){ if (lugar(mv.x + Math.sin(mv.ry) * .25, mv.z + Math.cos(mv.ry) * .25) < 0) m.cola(forma(mv), mv.x, mv.alt || 0, mv.z, mv.ry); continue; } if (mv.sobre ? lugar(mv.x, mv.z) >= 0 : lugar(mv.x, mv.z) >= 0){ if (mv.t === "lareira" && altura && !plano) chamine(t, mv, altura(mv.x, mv.z)); continue; }
     m.cola(forma(mv), mv.x, mv.y, mv.z, mv.ry); if (mv.t === "piscininha") m.torno([[0, 0, 0, 1], [.82, 0, 0, 1]], mv.x, mv.y + .2, mv.z, "#9adcf0", { n: 24, ao: 0 });
     if (mv.t === "balanco") m.em(mv.x, mv.y + 2.1, mv.z, () => { for (const s of [-1, 1]) m.capsula([s * .24, -1.62, 0], [s * .28, 0, 0], .014, .014, "#e6cfa8", { nu: 5, nv: 1 }); m.caixa(.6, .04, .26, 0, -1.66, 0, "#ef7f6d", { r: .014 }); }, mv.ry);
   }
@@ -75,17 +76,19 @@ export class Maquete {
   // a rua e a cidade têm oito tábuas cada uma, no mesmo lugar da mesa: só um conjunto aparece por vez
   troca(k, brota){ if (this.k === k) return; this.k = k; this.casas = this.todas[k]; for (const q in this.todas) for (const c of this.todas[q]){ c.g.visible = c.s.visible = q === k; c.y = c.vy = 0; if (q === k) c.nasce = brota && c.txt != null ? 0 : 1; } this.sobre = -1; this.sombra = 2; this.arruma = 1; }
   // o que ainda falta erguer: uma casa por vez, pra não engasgar
-  falta(){ const nossa = this.nossa || ""; return this.casas.slice().sort((a, b) => Math.abs(a.n - this.n) - Math.abs(b.n - this.n)).find(c => c.txt == null || (c.id === "nos" && c.txt !== nossa)); }
+  get fim(){ return this.casas.length - 1; }
+  velha(c){ return c.txt == null || (c.id === "nos" && c.txt !== (this.nossa || "")) || (c.id === "loja" && c.txt !== "x" + LOJA.k); } // a nossa casa e a loja mudam de cara
+  falta(){ return this.casas.slice().sort((a, b) => Math.abs(a.n - this.n) - Math.abs(b.n - this.n)).find(c => this.velha(c)); }
   constroi(c){
-    const antes = c.pecas; for (const p of antes){ p.removeFromParent(); if (p.geometry) p.geometry.dispose(); if (p.isSprite) p.material.dispose(); } const de = c.id !== "nos" && casaDaRua(c.id), r = deLado(de ? de.faz : () => carrega(this.nossa), () => ergueCasa(c, this.G.casa, de && de.teto === "plano"));
-    c.txt = c.id === "nos" ? this.nossa : "x"; c.topo = r.topo; c.pecas = []; const poe = (geo, mat, o) => { const me = new Mesh(geo, mat); Object.assign(me, o); c.g.add(me); c.pecas.push(me); return me; }; c.corpo = r.m.i.length ? poe(r.m.geo(), this.mat, { castShadow: true, receiveShadow: true }) : null; c.telhado = r.t.i.length ? poe(r.t.geo(), this.matT, { castShadow: true, receiveShadow: true }) : null; c.vidros = r.vidros; c.vidro = r.g.i.length ? poe(r.g.geo(), this.matV || (this.matV = new MeshBasicMaterial({ vertexColors: true, side: 2 }))) : null;
+    if (c.id === "loja") c.cor = LOJA.cor; const antes = c.pecas; for (const p of antes){ p.removeFromParent(); if (p.geometry) p.geometry.dispose(); if (p.isSprite) p.material.dispose(); } const de = c.id !== "nos" && casaDaRua(c.id), r = deLado(de ? de.faz : () => carrega(this.nossa), () => ergueCasa(c, this.G.casa, de && de.teto === "plano"));
+    c.txt = c.id === "nos" ? this.nossa : c.id === "loja" ? "x" + LOJA.k : "x"; c.topo = r.topo; c.pecas = []; const poe = (geo, mat, o) => { const me = new Mesh(geo, mat); Object.assign(me, o); c.g.add(me); c.pecas.push(me); return me; }; c.corpo = r.m.i.length ? poe(r.m.geo(), this.mat, { castShadow: true, receiveShadow: true }) : null; c.telhado = r.t.i.length ? poe(r.t.geo(), this.matT, { castShadow: true, receiveShadow: true }) : null; c.vidros = r.vidros; c.vidro = r.g.i.length ? poe(r.g.geo(), this.matV || (this.matV = new MeshBasicMaterial({ vertexColors: true, side: 2 }))) : null;
     c.halos = r.luzes.map(([x, y, z, k]) => { const s = new Sprite(new SpriteMaterial({ map: this.G.moveis.tex, color: new Color(k), blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 })); s.position.set(x, y, z); s.scale.setScalar(2.6); c.g.add(s); c.pecas.push(s); return s; }); if (!antes.length && this.viva) c.nasce = 0; this.acendeCasa(c); this.sombra = 2;
   }
   // ---- luz: a mesma hora do jogo. acesas = ids das casas com alguém acordado
   luz(L, acesas){
     this.acesas = acesas; this.lamp = L.lamp; this.sol.color.copy(L.sol.color); this.sol.intensity = L.sol.intensity; this.ceu.color.copy(L.ceu.color); this.ceu.groundColor.copy(L.ceu.groundColor); this.ceu.intensity = L.ceu.intensity; this.cena.background.copy(L.fundo); this.mesa.color.copy(L.fundo);
     // a sombra cobre a rua toda: a caixa dela é medida de onde o sol está agora
-    const D = this.v3.copy(L.dir).normalize(), X = new Vector3(0, 1, 0).cross(D).normalize(), Y = new Vector3().copy(D).cross(X), r = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], c = new Vector3((oeste + leste) / 2, 0, MZ), k = this.sol.shadow.camera, p = new Vector3(); for (const x of [oeste, leste]) for (const y of [-.7, 7]) for (const z of [LOTE.z0, LOTE.z1]){ p.set(x, y, z).sub(c); [p.dot(X), p.dot(Y), p.dot(D)].forEach((v, i) => { r[i] = Math.min(r[i], v); r[i + 3] = Math.max(r[i + 3], v); }); }
+    const D = this.v3.copy(L.dir).normalize(), X = new Vector3(0, 1, 0).cross(D).normalize(), Y = new Vector3().copy(D).cross(X), r = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9], lado = leste + (this.fim - ultima) * PASSO, c = new Vector3((oeste + lado) / 2, 0, MZ), k = this.sol.shadow.camera, p = new Vector3(); for (const x of [oeste, lado]) for (const y of [-.7, 7]) for (const z of [LOTE.z0, LOTE.z1]){ p.set(x, y, z).sub(c); [p.dot(X), p.dot(Y), p.dot(D)].forEach((v, i) => { r[i] = Math.min(r[i], v); r[i + 3] = Math.max(r[i + 3], v); }); }
     this.sol.target.position.copy(c); this.sol.position.copy(c).addScaledVector(D, 200); Object.assign(k, { left: r[0] - .5, right: r[3] + .5, bottom: r[1] - .5, top: r[4] + .5, near: 200 - r[5] - 1, far: 200 - r[2] + 1 }); k.updateProjectionMatrix(); this.sol.castShadow = !!NIVEIS[this.G.nivel].sombra; for (const c of this.casas) if (c.txt != null) this.acendeCasa(c); this.sombra = 2;
   }
   acendeCasa(c){
@@ -96,7 +99,7 @@ export class Maquete {
   // ---- câmera
   // abre partindo de onde a câmera do jogo está: a casa de agora vira uma peça da rua
   qual(casa){ return this.todas.rua.find(c => c.id === casa) || this.todas.cidade.find(c => c.id === casa); }
-  pronta(casa, nossa){ const c = this.qual(casa); this.nossa = nossa; if (c.txt == null || (c.id === "nos" && c.txt !== nossa)){ const v = this.viva; this.viva = 0; this.constroi(c); this.viva = v; } return c; } // a casa de pé, já. O telhado dela serve de tampa pra casa de verdade
+  pronta(casa, nossa){ const c = this.qual(casa); this.nossa = nossa; if (this.velha(c)){ const v = this.viva; this.viva = 0; this.constroi(c); this.viva = v; } return c; } // a casa de pé, já. O telhado dela serve de tampa pra casa de verdade
   abre(cam, casa, nossa){ const c = this.pronta(casa, nossa); this.troca(this.todas.rua.includes(c) ? "rua" : "cidade"); this.daCamera(cam, casa); this.sobre = -1; this.viva = 1; this.puxa = false; for (const c of this.casas){ c.y = c.vy = 0; c.nasce = 1; } this.vai(c.n, true); this.centro = c.n; this.longe = 1; this.glonge = 0; this.sombra = 2; }
   daCamera(cam, casa){ const dx = (this.qual(casa).n - NOS) * PASSO; Object.assign(this, { x: cam.x + dx, z: cam.z, y: cam.y, az: Math.atan2(Math.sin(cam.az), Math.cos(cam.az)), el: cam.el, d: cam.d, mg: [...cam.mg] }); }
   // a câmera do jogo assume daqui, sem pulo: o destino dela não muda, só o ponto de partida
@@ -104,14 +107,14 @@ export class Maquete {
   foco(cam, casa){ const dx = (this.qual(casa).n - NOS) * PASSO; Object.assign(this, { gx: cam.gx + dx, gz: cam.gz, gy: cam.y, gaz: this.az + difAng(this.az, cam.gaz), gel: cam.gel, gd: cam.gd, gmg: cam._meio() }); this.centro = this.qual(casa).n; this.glonge = 1; }
   perto1(){ return this.longe > .985 && Math.abs(this.d / this.gd - 1) < .035 && Math.abs(this.x - this.gx) < .3 && Math.abs(this.z - this.gz) < .3 && Math.abs(this.az - this.gaz) < .04 && Math.abs(this.el - this.gel) < .03; } // já chegou no foco?
   jaVai(){ Object.assign(this, { x: this.gx, z: this.gz, y: this.gy, az: this.gaz, el: this.gel, d: this.gd, mg: [...this.gmg] }); this.longe = this.glonge; this.arruma = 1; }
-  vai(n, quieta){ n = clamp(n, 0, ultima); if (n !== this.n && !quieta) this.casas[n].vy = 5.2; this.n = n; this.gx = (n - NOS) * PASSO + MX; }
+  vai(n, quieta){ n = clamp(n, 0, this.fim); if (n !== this.n && !quieta) this.casas[n].vy = 5.2; this.n = n; this.gx = (n - NOS) * PASSO + MX; }
   // m = o que está coberto por painel. A tábua escolhida ocupa boa parte do que sobra
   tamanho(w, h, m, ja){
     this.w = w; this.h = h; const W = Math.max(120, w - m.l - m.r), H = Math.max(110, h - m.t - m.b), larg = PASSO * 1.02, alt = (LOTE.z1 - LOTE.z0) * Math.sin(.6) + 5.4 * Math.cos(.6); this.s = Math.min(W / larg, H * 1.03 / alt); this.gd = h / (2 * Math.tan(FOV * Math.PI / 360) * this.s); this.gmg = [(m.r - m.l) / 2, (m.b - m.t) / 2]; this.gz = MZ + .6; this.gy = .9; this.gel = .6; this.gaz = Math.round(this.az / TAU) * TAU; if (ja) this.jaVai();
   }
-  arrasta(px){ this.gx = clamp(this.gx - px / this.s, -NOS * PASSO + MX - 5, (ultima - NOS) * PASSO + MX + 5); }
-  perto(v = 0){ return clamp(Math.round((this.gx - v / this.s - MX) / PASSO) + NOS, 0, ultima); } // a casa que ficou mais perto do meio
-  acerta(px, py){ const c = this.cam, o = new Vector3().setFromMatrixPosition(c.matrixWorld), d = new Vector3(px / this.w * 2 - 1, 1 - py / this.h * 2, .5).unproject(c).sub(o); if (d.y > -1e-4) return -1; const k = (1 - o.y) / d.y, x = o.x + d.x * k, z = o.z + d.z * k, n = Math.round((x - MX) / PASSO) + NOS; return n < 0 || n > ultima || z < LOTE.z0 - 5 || z > LOTE.z1 + .6 ? -1 : n; }
+  arrasta(px){ this.gx = clamp(this.gx - px / this.s, -NOS * PASSO + MX - 5, (this.fim - NOS) * PASSO + MX + 5); }
+  perto(v = 0){ return clamp(Math.round((this.gx - v / this.s - MX) / PASSO) + NOS, 0, this.fim); } // a casa que ficou mais perto do meio
+  acerta(px, py){ const c = this.cam, o = new Vector3().setFromMatrixPosition(c.matrixWorld), d = new Vector3(px / this.w * 2 - 1, 1 - py / this.h * 2, .5).unproject(c).sub(o); if (d.y > -1e-4) return -1; const k = (1 - o.y) / d.y, x = o.x + d.x * k, z = o.z + d.z * k, n = Math.round((x - MX) / PASSO) + NOS; return n < 0 || n > this.fim || z < LOTE.z0 - 5 || z > LOTE.z1 + .6 ? -1 : n; }
   placa(n){ const c = this.casas[n], p = this.v3.set((n - NOS) * PASSO + MX, c.topo + c.y + .5, MZ - .6).project(this.cam); return [(p.x + 1) / 2 * this.w, (1 - p.y) / 2 * this.h]; }
 
   // ---- cada quadro. Devolve true enquanto alguma coisa se mexe

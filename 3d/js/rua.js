@@ -2,20 +2,21 @@
 //  · vizinho só tem corpo enquanto está no terreno: entra por uma ponta da calçada e some pela outra. Fora daí ele é um nome na lista de moradores
 //  · s.pl = o plano de quem é de fora: passa (atravessa a calçada), vem (a caminho da porta), toca (esperando abrirem), visita (dentro de casa, decide sozinho) e sai
 //  · tudo que precisa ser guardado mora em vida.e.rua, sem função nem referência: dá pra virar JSON
-import { estuda, menor } from "./fases.js?v=14";
-import * as MM from "./memorias.js?v=14";
-import { amanhece, nova } from "./novidades.js?v=14";
-import { emVisita, podeVisitar, quemVai } from "./visita.js?v=14";
-import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=14";
-import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=14";
-import { TRACOS } from "./acoes.js?v=14";
-import * as TR from "./empregos.js?v=14";
-import { trabalha } from "./apuros.js?v=14";
-import * as ES from "./escola.js?v=14";
-import * as LU from "./lugares.js?v=14";
-import { P, LOTE, lugar } from "./planta.js?v=14";
-import { CAT } from "./catalogo.js?v=14";
-import { clamp, hash } from "./base.js?v=14";
+import { estuda, menor } from "./fases.js?v=15";
+import * as MM from "./memorias.js?v=15";
+import { amanhece, nova } from "./novidades.js?v=15";
+import { emVisita, podeVisitar, quemVai } from "./visita.js?v=15";
+import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=15";
+import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=15";
+import { TRACOS } from "./acoes.js?v=15";
+import * as TR from "./empregos.js?v=15";
+import { trabalha } from "./apuros.js?v=15";
+import * as ES from "./escola.js?v=15";
+import * as LU from "./lugares.js?v=15";
+import * as NG from "./negocio.js?v=15";
+import { P, LOTE, lugar } from "./planta.js?v=15";
+import { CAT } from "./catalogo.js?v=15";
+import { clamp, hash } from "./base.js?v=15";
 
 export const CABEM = 6; // quanta gente mora numa casa só
 const DE_FORA = 4, NOS = CASAS_DA_RUA.findIndex(c => c.id === "nos"), DIA = 1440;
@@ -47,7 +48,7 @@ export class Rua {
     const v = this.v, f = v.ficha(id), H = v.hora(), cr = menor(f); if (this.r.saiu[id] > v.e.min) return "saiu";
     const [a, b] = f.sono || (cr ? [21, 7] : f.fase === "idoso" ? [22, 6] : [23.3, 7]); if (a < b ? H >= a && H < b : H >= a || H < b) return "dorme"; const t = this.turno(f); return (t && H >= t[0] && H < t[1]) || LU.destino(this, id) ? "saiu" : "casa";
   }
-  turno(f, dia = Math.floor(this.v.e.min / DIA)){ if (this.v.e.fam.includes(f.id)) return TR.turnoDe(this.v, f.id, dia); const d = dia % 7; if (d > 4 || f.idade === "bebe") return null; return estuda(f) ? [7.6, 12] : f.fase === "idoso" ? null : f.trab === undefined ? [9, 17] : f.trab; }
+  turno(f, dia = Math.floor(this.v.e.min / DIA)){ if (this.v.e.fam.includes(f.id)) return TR.turnoDe(this.v, f.id, dia); if (NG.func(this.v, f.id)) return NG.turnoFunc(dia); const d = dia % 7; if (d > 4 || f.idade === "bebe") return null; return estuda(f) ? [7.6, 12] : f.fase === "idoso" ? null : f.trab === undefined ? [9, 17] : f.trab; }
   // o melhor laço entre um vizinho e alguém da casa
   melhor(id){ let am = -100, ro = 0, com = null, con = 0; for (const f of this.v.e.fam){ const R = this.v.e.rel[par(id, f)]; if (!R || !R.con) continue; con = 1; if (R.am > am){ am = R.am; com = f; } if (R.ro > ro) ro = R.ro; } return { am: con ? am : 0, ro, com, con }; }
 

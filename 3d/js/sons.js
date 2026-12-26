@@ -1,6 +1,6 @@
 // Casinha 3D · os instrumentos: todo som do jogo é feito na hora, por conta, sem nenhum arquivo. Aqui só se fabrica; quem decide o que toca é som.js.
 //  · o = Oficina(contexto) · cada receita é (o, s, t, x): s = saída, t = quando, x = ajustes ({ tom, h, ... })
-import { clamp } from "./base.js?v=14";
+import { clamp } from "./base.js?v=15";
 
 const R = Math.random, var1 = (k = .06) => 1 + (R() - .5) * 2 * k;
 export const hz = n => 440 * Math.pow(2, (n - 69) / 12); // nota (60 = dó do meio) em hertz

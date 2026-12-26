@@ -55,6 +55,8 @@ export const CAT = {
   hortifruti: { uso: "gondola", nome: "Banca de frutas", tam: [1.5, .8], h: 1.45, vagas: [frente(.74, -.4), frente(.74, .4)], cores: [["Madeira", "mad", "madE", "madC"], ["Toldo", "coral"]] },
   freezer: { uso: "gondola", nome: "Freezer", tam: [1.55, .75], h: .9, vagas: [frente(.72, -.36), frente(.72, .36)], cores: [["Cor", "branco"], ["Faixa", "azul"]] },
   caixa: { nome: "Balcão do caixa", tam: [1.6, .7], h: 1.15, vagas: [frente(.72, 0), frente(.72, -.6)], atras: [{ x: .2, z: -.68, ry: 0 }, { x: -.5, z: -.68, ry: 0 }], cores: [["Balcão", "teal", "tealC"], ["Tampo", "madC"]], ops: [["Em cima", "simples", [["Registradora", ""], ["Recepção", true]]]] },
+  bancaloja: { nome: "Banca de loja", tam: [1.3, .62], h: 1.05, vagas: [frente(.64, -.3), frente(.64, .3)], cores: [["Banca", "madC"], ["Pano", "coral"]] },
+  manequim: { nome: "Manequim", tam: [.5, .42], h: 1.6, vagas: [], cores: [["Vestido", "vio"], ["Corpo", "creme"]] },
   baldesflor: { nome: "Banca de flores", tam: [1.04, .46], h: 1, vagas: [frente(.58)], cores: [["Madeira", "mad", "madE"]] },
   vitrinepao: { nome: "Vitrine de pães", tam: [1.64, .68], h: 1.25, vagas: [frente(.7, -.4), frente(.7, .4)], atras: [{ x: 0, z: -.68, ry: 0 }], cores: [["Balcão", "rosa"], ["Madeira", "madC", "madE"]] },
   fornopao: { nome: "Forno de padaria", tam: [1.2, .82], h: 1.95, enc: 1, vagas: [frente(.76)], cores: [["Cor", "aco"]] },

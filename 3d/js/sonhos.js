@@ -1,12 +1,12 @@
 // Casinha 3D · o sonho de vida: cada adulto escolhe um objetivo grande, ele anda com o que a pessoa faz de verdade, e realizar dá um presente que fica pra sempre. Só regra, sem desenho.
 //  · e.son = { p: { id: { s: sonho, de: dia, alvo, m: já avisou a metade } }, n: { id: { sonho: quanto já fez } }, casas: { id: [casas visitadas] }, ok: { id: [sonhos realizados] }, bom: { id: [presentes] }, pres: { id: [três presentes] } = realizou e espera o jogador escolher, viu }
 //  · trocar de sonho não apaga nada: o que já foi feito fica guardado e volta junto se a pessoa voltar pra ele
-import { PROFISSOES, profissao, cargo, podeEmprego } from "./empregos.js?v=14";
-import { genero, lacoDe } from "./lacos.js?v=14";
-import { reais } from "./precos.js?v=14";
-import { clamp } from "./base.js?v=14";
-import { falta as prazo } from "./idades.js?v=14";
-import * as MM from "./memorias.js?v=14";
+import { PROFISSOES, profissao, cargo, podeEmprego } from "./empregos.js?v=15";
+import { genero, lacoDe } from "./lacos.js?v=15";
+import { reais } from "./precos.js?v=15";
+import { clamp } from "./base.js?v=15";
+import { falta as prazo } from "./idades.js?v=15";
+import * as MM from "./memorias.js?v=15";
 
 const DIA = 1440, hoje = v => Math.floor((v.e.min - 300) / DIA), g = (f, o, a) => genero(f) === "a" ? a : o, AMIGO = 50, INIMIGO = -35;
 // gosta = jeitos que combinam · faz = ações que a pessoa passa a procurar mais sozinha, e que contam · alvo = quanto precisa · um/uns = como se conta · em = móvel sem o qual não anda, e como pedir

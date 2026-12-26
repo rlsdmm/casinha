@@ -1,11 +1,11 @@
 // Casinha 3D · as fichas que o jogador cria: o que pode, como limpar o que chega de fora, e como uma ficha entra na vida. Só regra, sem desenho.
 //  · ficha = { id, nome, idade, fase, tracos, ap, roupas, g: "a" ou "o" (como tratar), voz: -1, 0 ou 1, rv: quantas vezes já foi mudada }
 //  · laços = [[a, b, tipo]] · casados, namoro, irmaos, amigos, colegas · filho = a é filho(a) de b
-import { hash } from "./base.js?v=14";
-import { par, parentesco, lacoDe, podeAmar } from "./lacos.js?v=14";
-import { geraPessoa, mix, JEITOS, NAO_JUNTO, SO_ADULTO } from "./vizinhos.js?v=14";
-import { troca } from "./idades.js?v=14";
-import { CABEM } from "./rua.js?v=14";
+import { hash } from "./base.js?v=15";
+import { par, parentesco, lacoDe, podeAmar } from "./lacos.js?v=15";
+import { geraPessoa, mix, JEITOS, NAO_JUNTO, SO_ADULTO } from "./vizinhos.js?v=15";
+import { troca } from "./idades.js?v=15";
+import { CABEM } from "./rua.js?v=15";
 
 export const CABELOS = [["curto", "Curto"], ["raspado", "Raspado"], ["franja", "Franja"], ["moicano", "Moicano"], ["cacheado", "Cacheado"], ["black", "Black"], ["chanel", "Chanel"], ["rabo", "Rabo"], ["coque", "Coque"], ["puffs", "Dois puffs"], ["trancas", "Tranças"], ["dreads", "Dreads"], ["longo", "Longo"], ["ondulado", "Ondulado"], ["cachos", "Cachos longos"], ["careca", "Careca"]];
 export const CIMAS = [["camiseta", "Camiseta"], ["longa", "Manga longa"], ["regata", "Regata"], ["moletom", "Moletom"], ["jaqueta", "Jaqueta"], ["vestido", "Vestido"], ["macacao", "Macacão"]], BAIXOS = [["calca", "Calça"], ["short", "Short"], ["saia", "Saia"]], CHAPEUS = [["", "Nenhum"], ["bone", "Boné"], ["pescador", "Bucket"], ["palha", "Palha"]];
