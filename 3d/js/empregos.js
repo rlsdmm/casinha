@@ -2,12 +2,13 @@
 //  · e.trab[id] = { c: profissão, n: nível, d: desempenho (0 a 100), de: primeiro dia, falta: dia em que não vai } · e.p[id].fora = { k: "trab" ou "escola", ate, de } enquanto está fora de casa
 //  · quem trabalha sai a pé pela calçada, some na ponta e volta do mesmo jeito. Só existe com dinheiro ligado (e.din)
 //  · criança nunca fica sozinha em casa: o emprego que deixaria isso acontecer nem pode ser aceito, e na dúvida o adulto fica
-import { estuda, ehAdulto, foraComigo } from "./fases.js?v=13";
-import * as ES from "./escola.js?v=13";
-import { noTrabalho, doTrabalho, saber } from "./saberes.js?v=13";
-import { genero } from "./lacos.js?v=13";
-import { reais } from "./precos.js?v=13";
-import { clamp, hash } from "./base.js?v=13";
+import { estuda, ehAdulto, foraComigo } from "./fases.js?v=14";
+import * as ES from "./escola.js?v=14";
+import { capricho } from "./lugares.js?v=14";
+import { noTrabalho, doTrabalho, saber } from "./saberes.js?v=14";
+import { genero } from "./lacos.js?v=14";
+import { reais } from "./precos.js?v=14";
+import { clamp, hash } from "./base.js?v=14";
 
 const DIA = 1440, ESCOLA = [7.6, 12], BUSCAR = 18.5, TURNO_EXTRA = 25, ANDANDO = .25;
 const g = (o, a) => [o, a], j = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
@@ -33,7 +34,7 @@ const combina = (f, p) => f.tracos.filter(t => p.gosta.includes(t)).length;
 const crianca = (v, id) => v.ficha(id).idade === "crianca", diaDe = min => Math.floor(min / DIA), util = d => d % 7 < 5;
 // o horário de cada um neste dia, ou nada
 const escolar = (v, id) => estuda(v.ficha(id)), adulto = (v, id) => ehAdulto(v.ficha(id));
-export function turnoDe(v, id, d = diaDe(v.e.min)){ const e = v.e; if (!e.din || !util(d)) return null; if (escolar(v, id)) return ESCOLA; const t = e.trab && e.trab[id]; return t && DE.has(t.c) && d >= t.de && t.falta !== d ? DE.get(t.c).h : null; }
+export function turnoDe(v, id, d = diaDe(v.e.min)){ const e = v.e; if (!e.din || !util(d)) return null; if (escolar(v, id)) return ES.horas(v, id, d) || ESCOLA; const t = e.trab && e.trab[id]; return t && DE.has(t.c) && d >= t.de && t.falta !== d ? DE.get(t.c).h : null; }
 export const temEmprego = (v, id) => !!(v.e.din && v.e.trab && v.e.trab[id]);
 // sai já já? devolve em quantos minutos começa o próximo horário de hoje
 export function falta(v, id){ const t = turnoDe(v, id), s = v.e.p[id]; if (!t || !s || s.fora || (s.foiDia === diaDe(v.e.min))) return null; const m = t[0] * 60 - v.e.min % DIA; return m > -60 ? m : null; }
@@ -87,14 +88,14 @@ function alguemFica(v){
 function chegou(R, id){
   const v = R.v, e = v.e, s = e.p[id], fo = s.fora, cr = escolar(v, id); if (crianca(v, id) && !(adultoEmCasa(v) && alguemFica(v))){ if (!fo.espera) s.fora = Object.assign({}, fo, { espera: Math.round(e.min) }); return; }
   if (cr){ const q = fo.espera && e.min - fo.espera > 90; if (q && saldo(v) >= TURNO_EXTRA){ e.din = { g: e.din.g - TURNO_EXTRA }; v.avisa("moeda", v.nome(id) + " ficou no turno da tarde da escola: " + reais(TURNO_EXTRA), null); } } else paga(v, id, fo);
-  cansa(v, id, fo); volta(v, id); if (cr){ ES.voltou(v, id, fo.h); v.de.has(id) && v.sente(v.de.get(id), "Aprendi uma coisa nova", 5, 240); }
+  cansa(v, id, fo); volta(v, id); if (cr){ ES.voltou(v, id, fo.h); ES.depois(v, id); v.de.has(id) && v.sente(v.de.get(id), "Aprendi uma coisa nova", 5, 240); }
 }
 export const saldo = v => v.e.din ? v.e.din.g - (v.gasto || 0) : Infinity;
 function cansa(v, id, fo){
   const n = v.e.p[id].nec, h = (v.e.min - fo.de) / 60, T = v.e.trab[id], c = Object.assign({ fome: -3.6, energia: -4.6, higiene: -3, diversao: -4, social: 1.5 }, fo.k === "escola" ? { energia: -3.4, diversao: -1, social: 5 } : T ? DE.get(T.c).cansa : null); for (const k in c) n[k] = clamp(n[k] + c[k] * h, Math.min(n[k], 14), 100); n.banheiro = Math.max(40, Math.min(n.banheiro, 62));
 }
 function paga(v, id, fo){
-  const e = v.e, T = e.trab[id]; if (!T) return; const f = v.ficha(id), p = DE.get(T.c), ganho = salario(T); e.din = { g: e.din.g + ganho }; const t = Object.assign({}, T); const q = clamp(5 + (fo.h - 52) * .24 + combina(f, p) * 3 + noTrabalho(v, id, T.c), -14, 20); t.d = Math.round(clamp(t.d + (q > 0 ? q * (e.son && e.son.p[id] && e.son.p[id].s === "c-" + T.c ? 1.8 : 1) / (1 + T.n * .3) : q), 0, 100) * 10) / 10; let msg = f.nome + " voltou do trabalho com " + reais(ganho), ic = "moeda";
+  const e = v.e, T = e.trab[id]; if (!T) return; const f = v.ficha(id), p = DE.get(T.c), cap = capricho(fo), ganho = Math.round(salario(T) * (1 + .25 * cap)); e.din = { g: e.din.g + ganho }; const t = Object.assign({}, T); const q = clamp(5 + (fo.h - 52) * .24 + combina(f, p) * 3 + noTrabalho(v, id, T.c) + cap * 8, -14, 24); t.d = Math.round(clamp(t.d + (q > 0 ? q * (e.son && e.son.p[id] && e.son.p[id].s === "c-" + T.c ? 1.8 : 1) / (1 + T.n * .3) : q), 0, 100) * 10) / 10; let msg = f.nome + " voltou do trabalho com " + reais(ganho) + (cap > .3 ? ", mais que o normal pelo capricho" : ""), ic = "moeda";
   if (t.d >= 100 && t.n < p.n.length - 1){ const bonus = ganho * 2; t.n++; t.d = 20; e.din = { g: e.din.g + bonus }; ic = "estrela"; msg = f.nome + " foi promovid" + genero(f) + ": agora é " + cargo(f, t).replace(/^./, c => c.toLowerCase()) + " e trouxe " + reais(ganho + bonus); if (v.rua) v.rua.noticia("estrela", f.nome + " foi promovid" + genero(f) + " no trabalho", [id]); }
   else if (t.d <= 0){ e.trab = Object.assign({}, e.trab); delete e.trab[id]; v.avisa("partido", f.nome + " perdeu o emprego. Dá pra procurar outro quando quiser", null); return; } else if (t.d < 14 && T.d >= 14) v.avisa("raio", "O trabalho de " + f.nome + " está por um fio: tente sair de casa mais feliz", null);
   e.trab = Object.assign({}, e.trab, { [id]: t }); v.avisa(ic, msg, null); if (ic === "estrela") orgulho(v, id);
@@ -111,4 +112,4 @@ export function traz(v, id){
   const e = v.e, f = v.ficha(id); if (!e.din || f.idade !== "adulto" || f.fase === "idoso" || e.trab[id]) return; const c = (DO_PROF.find(([r]) => r.test(f.prof || "")) || [])[1] || PROFISSOES[hash(id) % PROFISSOES.length].id; if (podeEmprego(v, id, c)) return; let de = diaDe(e.min) + 1; while (!util(de)) de++; e.trab = Object.assign({}, e.trab, { [id]: { c, n: 1, d: 45, de } });
 }
 // alguém tem hora marcada daqui a pouco? (as visitas esperam)
-export function quemSai(v, min = 60){ if (!v.e.din) return null; for (const id of v.e.fam){ const m = falta(v, id); if (m != null && m <= min && m > -30) return id; } return null; }
+export function quemSai(v, min = 60, so){ if (!v.e.din) return null; for (const id of so ? [so] : v.e.fam){ const m = falta(v, id); if (m != null && m <= min && m > -30) return id; } return null; }

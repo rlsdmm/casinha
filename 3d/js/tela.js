@@ -1,18 +1,18 @@
 // Casinha 3D · a tela por cima da casa: relógio, retratos, necessidades, fila, menus, avisos e ajustes. HTML comum, sem desenhar nada em 3D.
-import { diasDeVelhice } from "./geracoes.js?v=13";
-import { PEDIDOS, pedido } from "./jovens.js?v=13";
-import { NOME_MAX } from "./fichas.js?v=13";
-import { lista, QUANTOS } from "./desejos.js?v=13";
-import { I } from "./icones.js?v=13";
-import { NEC } from "./acoes.js?v=13";
-import { VELS, diaDaSemana } from "./vida.js?v=13";
-import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=13";
-import { reais } from "./precos.js?v=13";
-import { som } from "./som.js?v=13";
-import { RITMOS, dias } from "./idades.js?v=13";
-import { atual, conta, pode, PRESENTES } from "./sonhos.js?v=13";
-import { jeito } from "./rua.js?v=13";
-import { guardado, clamp } from "./base.js?v=13";
+import { diasDeVelhice } from "./geracoes.js?v=14";
+import { PEDIDOS, pedido } from "./jovens.js?v=14";
+import { NOME_MAX } from "./fichas.js?v=14";
+import { lista, QUANTOS } from "./desejos.js?v=14";
+import { I } from "./icones.js?v=14";
+import { NEC } from "./acoes.js?v=14";
+import { VELS, diaDaSemana } from "./vida.js?v=14";
+import { NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=14";
+import { reais } from "./precos.js?v=14";
+import { som } from "./som.js?v=14";
+import { RITMOS, dias } from "./idades.js?v=14";
+import { atual, conta, pode, PRESENTES } from "./sonhos.js?v=14";
+import { jeito } from "./rua.js?v=14";
+import { guardado, clamp } from "./base.js?v=14";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
@@ -51,7 +51,7 @@ export class Tela {
   placa(t, cor){ const L = $("lugar"); L.hidden = !t; if (!t) return; poe(L, t); L.style.setProperty("--cp", cor[0]); L.style.setProperty("--ct", cor[1]); }
   pintaLugar(){
     const on = this.vida.e.onde, k = on ? on.casa : "", n = this.vida.rua ? this.vida.rua.novas() : 0; if (n !== this.nNovas){ this.nNovas = n; const b = $("rua").lastChild; b.hidden = !n; poe(b, String(n)); liga($("rua"), "aria-label", "Ver a rua" + (n ? ", " + n + (n > 1 ? " novidades" : " novidade") : "")); } if (k === this.lugar) return; this.lugar = k;
-    const c = on && this.vida.rua.casa(on.casa); $("construir").innerHTML = on ? I("casinha") + `<span class="longo">Voltar pra casa</span><span class="curto" aria-hidden="true">Voltar</span>` : I("martelo") + "<span>Construir</span>"; this.placa(c && "Visitando a " + c.nome.charAt(0).toLowerCase() + c.nome.slice(1), c && c.cor);
+    const c = on && this.vida.rua.casa(on.casa); $("construir").innerHTML = on ? I("casinha") + `<span class="longo">Voltar pra casa</span><span class="curto" aria-hidden="true">Voltar</span>` : I("martelo") + "<span>Construir</span>"; this.placa(c && c.em || c && "Visitando a " + c.nome.charAt(0).toLowerCase() + c.nome.slice(1), c && c.cor);
   }
   // alguém na porta: quem é, o que veio fazer, e a escolha. Se ninguém escolher, a família atende sozinha
   campainha(){

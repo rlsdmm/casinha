@@ -1,8 +1,8 @@
 // Casinha 3D · a sujeira de todo dia: louça na pia, lixo e chão. Só regra: quem desenha é arrumacao.js.
 //  · e.suja = { l: pratos na pia, x: quanto tem no lixo, p: [{ i, x, z, r }] = os cantos sujos do chão } · só na casa da família
 //  · ninguém fica doente nem perde nada: casa suja só pesa no humor de quem mora nela, mais no de quem é organizado, nada no de quem é bagunceiro
-import { lugar } from "./planta.js?v=13";
-import { usoDe } from "./catalogo.js?v=13";
+import { lugar } from "./planta.js?v=14";
+import { usoDe } from "./catalogo.js?v=14";
 
 export const CHEIA = 6, LIXO = 10, CANTOS = 8;
 const VAZIO = { l: 0, x: 0, p: [] }, r2 = n => Math.round(n * 100) / 100;

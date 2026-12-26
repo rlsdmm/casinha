@@ -2,9 +2,9 @@
 //  · um dedo ou botão esquerdo arrasta a casa; dois dedos aproximam, giram e inclinam; botão direito (ou Shift) gira
 //  · rodinha aproxima; no trackpad, dois dedos pro lado giram
 //  · no modo Construir o gesto pode ser da ferramenta: o.agarra devolve true e recebe leva/solta (o.cheia: tem móvel na mão, aí Shift é "pôr mais um" e não girar); se vier um segundo dedo, volta a ser câmera
-import { PerspectiveCamera, Vector3 } from "./tres.js?v=13";
-import { clamp, perseguir, difAng, TAU } from "./base.js?v=13";
-import { LOTE } from "./planta.js?v=13";
+import { PerspectiveCamera, Vector3 } from "./tres.js?v=14";
+import { clamp, perseguir, difAng, TAU } from "./base.js?v=14";
+import { LOTE } from "./planta.js?v=14";
 
 const EL_MIN = .38, EL_MAX = 1.38, FOV = 26;
 export class Camera {

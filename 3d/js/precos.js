@@ -2,7 +2,7 @@
 //  · o saldo sai de duas contas que nunca brigam: e.din.g (tudo que a família já ganhou, guardado com a família) menos P.gasto (tudo que já foi gasto na casa, guardado com a casa)
 //  · sem e.din o jogo é livre: nada tem preço, ninguém trabalha e o gasto da casa não muda
 //  · construindo, a conta é sempre a diferença entre a casa de quando a obra começou e a de agora: desfazer, ou tirar o que acabou de pôr, devolve tudo
-import { CAT, lerOp } from "./catalogo.js?v=13";
+import { CAT, lerOp } from "./catalogo.js?v=14";
 
 export const COMECO = { terreno: 8500, casinha: 2000, ligar: 2000 }; // com quanto se começa: terreno vazio, casinha simples, ou ligando o dinheiro numa família que já existia
 const VOLTA = .6, MURO = 30, TINTA = 4, VAOS = { porta: 180, portafrente: 260, portavidro: 520, passagem: 60, janela: 130, janelao: 340, janelinha: 80 };
@@ -12,7 +12,7 @@ const PRECO = {
   sofa: 1450, sofa2: 620, poltrona: 580, poltrona2: 340, pufe: 110, mesinha: 180, mesinha2: 90, tv: 1650, tv2: 390, estante: 640, estante2: 290, aparador: 360, som: 720, piano: 4200, violao: 380, lareira: 1900, aquario: 850, fliperama: 2600, relogiope: 780, biombo: 220,
   capacho: 30, privada: 230, piabanheiro: 190, chuveiro: 380, banheira: 1600, cesto: 45, armariobanheiro: 160, camacasal: 1450, camacasal2: 560, berco: 380, trocador: 290, camasolteiro: 620, camasolteiro2: 290, criado: 90, comoda: 430, penteadeira: 690, espelhope: 210, guardaroupa: 760, arara: 170,
   mesapc: 1950, mesapc2: 1200, cadeirapc: 240, brinquedos: 120, casaboneca: 260, cabana: 230, trem: 190, bau: 140, estantinha: 160, cavalete: 260, ursao: 180,
-  arvore: 160, pinheiro: 150, arbusto: 50, buxinho: 60, canteiro: 60, horta: 210, balanco: 640, trampolim: 980, banco: 190, mesajardim: 420, cadeirajardim: 90, espreguicadeira: 280, churrasqueira: 690, fonte: 1700, piscininha: 540, poste: 240, varal: 130, lanterna: 45, cerquinha: 25, pisantes: 60, flamingo: 55, anao: 70, correio: 80,
+  arvore: 160, pinheiro: 150, arbusto: 50, buxinho: 60, canteiro: 60, horta: 210, balanco: 640, escorregador: 590, gangorra: 310, mesaxadrez: 460, piquenique: 70, gol: 180, lousa: 240, carteira: 150, gondola: 380, hortifruti: 340, freezer: 890, caixa: 720, baldesflor: 120, vitrinepao: 980, fornopao: 2900, mesacafe: 220, sorveteiro: 1350, mesaprof: 460, armarios: 390, maca: 740, armariomedico: 520, copiadora: 1450, arquivo: 270, letreiro: 160, trampolim: 980, banco: 190, mesajardim: 420, cadeirajardim: 90, espreguicadeira: 280, churrasqueira: 690, fonte: 1700, piscininha: 540, poste: 240, varal: 130, lanterna: 45, cerquinha: 25, pisantes: 60, flamingo: 55, anao: 70, correio: 80,
   planta: 65, vasoflor: 45, suculenta: 20, portaretrato: 30, pilhalivros: 35, globo: 85, vela: 20, gatinho: 40, fruteira: 50, bolo: 45, abajurpe: 160, abajurarco: 340, abajurmesa: 85, foguete: 70,
   armarioparede: 190, prateleira: 80, prateleira2: 95, relogio: 60, quadro: 75, fotos: 60, espelhooval: 110, espelhosol: 190, toalheiro: 35, bandeirinhas: 30, arandela: 95, numero: 25, trepadeira: 55
 };

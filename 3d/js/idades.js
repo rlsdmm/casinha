@@ -2,16 +2,16 @@
 //  · e.ida = { r: ritmo (0 parado, 1 devagar, 2 normal, 3 rápido), d: último dia contado, f: { id: quanto da fase já passou, de 0 a 1 }, hoje: { id: dia } = quem faz aniversário e ainda não comemorou, jeito: { id: [três jeitos] } = quem cresceu e espera o jogador escolher, pen: { id: aposentadoria por dia } }
 //  · quem muda de fase ganha uma ficha nova em e.fic, que vale mais que a original. O que a pessoa viveu (laços, nome, roupas) continua
 //  · f.viu = os adultos que conheceram essa pessoa criança: com eles nunca tem romance · f.turma = quem era criança junto
-import { marca } from "./memorias.js?v=13";
-import { geraPessoa, mix, JEITOS, NAO_JUNTO, SO_ADULTO } from "./vizinhos.js?v=13";
-import { genero } from "./lacos.js?v=13";
-import { salario, profissao } from "./empregos.js?v=13";
-import { reais } from "./precos.js?v=13";
-import { hash } from "./base.js?v=13";
-import { ehBebe, diz } from "./fases.js?v=13";
-import * as BB from "./bebes.js?v=13";
-import * as FM from "./geracoes.js?v=13";
-import { cresceu } from "./sonhos.js?v=13";
+import { marca } from "./memorias.js?v=14";
+import { geraPessoa, mix, JEITOS, NAO_JUNTO, SO_ADULTO } from "./vizinhos.js?v=14";
+import { genero } from "./lacos.js?v=14";
+import { salario, profissao } from "./empregos.js?v=14";
+import { reais } from "./precos.js?v=14";
+import { hash } from "./base.js?v=14";
+import { ehBebe, diz } from "./fases.js?v=14";
+import * as BB from "./bebes.js?v=14";
+import * as FM from "./geracoes.js?v=14";
+import { cresceu } from "./sonhos.js?v=14";
 
 const DIA = 1440, DURA = [null, { bebe: 10, crianca: 20, jovem: 20, adulto: 168 }, { bebe: 5, crianca: 10, jovem: 10, adulto: 84 }, { bebe: 3, crianca: 5, jovem: 5, adulto: 42 }], PISO = 90, VIRA = { bebe: "crianca", crianca: "jovem", jovem: "adulto", adulto: "idoso" }; // dias de cada fase em cada ritmo
 export const RITMOS = [[0, "Parado"], [1, "Devagar"], [2, "Normal"], [3, "Rápido"]];

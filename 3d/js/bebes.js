@@ -3,19 +3,19 @@
 //  · o bebê (idade "bebe") não tem fila nem ação: quem cuida é que faz. Ele sente, chora, dorme, engatinha, e mais pra frente anda e fala
 //  · s.dorme = 1 dormindo · s.choro = { k: "fome" | "fralda" | "sono" | "colo", de } · s.bb = { anda, fala, q: quem levantou por último } · p.colo = em que colo está (só em cena, nunca guardado)
 //  · quem cuida tem uma ação com com = o bebê. O passo "faz" leva bb = o bebê e da = o que ele ganha naquele tempo
-import { lugar } from "./planta.js?v=13";
-import { ehBebe, ehAdulto, menor, foraComigo } from "./fases.js?v=13";
-import { clamp } from "./base.js?v=13";
-import { mix, SO_ADULTO } from "./vizinhos.js?v=13";
-import { genero } from "./lacos.js?v=13";
-import { nova } from "./novidades.js?v=13";
-import { CABEM } from "./rua.js?v=13";
-import { limpaNome } from "./fichas.js?v=13";
-import { marca } from "./memorias.js?v=13";
-import { salario, volta } from "./empregos.js?v=13";
-import { reais } from "./precos.js?v=13";
-import { maisLixo } from "./limpeza.js?v=13";
-import * as ID from "./idades.js?v=13";
+import { lugar } from "./planta.js?v=14";
+import { ehBebe, ehAdulto, menor, foraComigo } from "./fases.js?v=14";
+import { clamp } from "./base.js?v=14";
+import { mix, SO_ADULTO } from "./vizinhos.js?v=14";
+import { genero } from "./lacos.js?v=14";
+import { nova } from "./novidades.js?v=14";
+import { CABEM } from "./rua.js?v=14";
+import { limpaNome } from "./fichas.js?v=14";
+import { marca } from "./memorias.js?v=14";
+import { salario, volta } from "./empregos.js?v=14";
+import { reais } from "./precos.js?v=14";
+import { maisLixo } from "./limpeza.js?v=14";
+import * as ID from "./idades.js?v=14";
 
 const DIA = 1440, ESPERA = [4, 8, 4, 2], CRECHE = 70, LANCHE = 12, ACHA = .62; // dias de gravidez em cada ritmo dos anos
 const DESEJOS = ["pastel de feira", "melancia gelada", "bolo de milho", "pão de queijo", "jabuticaba", "tapioca", "sorvete de creme", "picles com goiabada"];

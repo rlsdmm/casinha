@@ -2,13 +2,13 @@
 //  · quem está com a vez saiu, escondeu a página ou perdeu a internet: o outro assume dali. Ninguém com o jogo aberto = tempo parado
 //  · na sala: casa (a planta), familia (o que é guardado), vez (quem simula), gente (quem está aqui), obra (quem está construindo), vivo (o retrato), ordens
 //  · a casa e a família que cada um tinha sozinho ficam no aparelho, sem mexer: guardado.sala troca o lugar onde tudo é lido e gravado
-import { guardado } from "./base.js?v=13";
-import { serializa, carrega } from "./planta.js?v=13";
-import { Retrato, Espelho } from "./espelho.js?v=13";
-import { liga, espera, ehCodigo, codigoNovo } from "./fio.js?v=13";
-import { janelaConvite, janelaSala, janelaEntrada, janelaSemSala } from "./convite.js?v=13";
+import { guardado } from "./base.js?v=14";
+import { serializa, carrega } from "./planta.js?v=14";
+import { Retrato, Espelho } from "./espelho.js?v=14";
+import { liga, espera, ehCodigo, codigoNovo } from "./fio.js?v=14";
+import { janelaConvite, janelaSala, janelaEntrada, janelaSemSala } from "./convite.js?v=14";
 
-export const VERSAO = 7; // muda quando os dois lados deixam de se entender
+export const VERSAO = 8; // muda quando os dois lados deixam de se entender
 const RITMO = .2, SUMIU = 7000, agora = () => performance.now(), limpo = t => String(t || "").replace(/\s+/g, " ").trim().slice(0, 18);
 
 // ---- a sala que este aparelho lembra: { cod, nome, ativo, novo }
@@ -104,12 +104,12 @@ export class Dois {
   }
   mostra(q){
     const { G } = this, v = G.vida, t = agora(); if (q.vai && !this.indo && q.vai.casa !== this.lugar) this.viaja(q.vai);
-    if (q.e && "onde" in q.e){ const on = q.e.onde, c = on ? on.casa : null; if (this.indo || c !== this.lugar){ this.pronto = false; this.fila.length = 0; if (!this.indo && t > (this.tolera || 0)) this.viaja({ casa: c, quem: on && on.quem }); return; } } else if (this.indo) return;
+    if (q.e && "onde" in q.e){ const on = q.e.onde, c = on ? on.casa : null; if (this.indo || c !== this.lugar){ this.pronto = false; this.fila.length = 0; if (!this.indo && t > (this.tolera || 0)) this.viaja({ casa: c, quem: on && on.quem, turno: on && on.turno }); return; } } else if (this.indo) return;
     this.esp.aplica(q, (t - (this.antes || t)) / 1000); this.antes = t; if (q.tudo){ this.pronto = true; this.sei = Math.max(this.sei, this.v); G.vv = -1; G.luzT = 0; } if (q.av) v.avisos.push(...q.av); if (q.si) v.sinais.push(...q.si); G.suja = Math.max(G.suja || 0, 12);
   }
   // a família foi pra outra casa: a mesma viagem na tela daqui. Quem troca a planta é o jogo (muda), que avisa em chegou
-  viaja(q){ this.indo = true; this.G.vida.pede = { casa: q.casa || null, quem: q.quem || this.G.vida.nossos().map(p => p.id), por: q.por }; }
-  chegou(q){ const v = this.G.vida; this.lugar = q.casa || null; this.indo = false; if (!this.convidado) return; v.pede = null; v.e.onde = q.casa ? { casa: q.casa, quem: q.quem, desde: Math.round(v.e.min), em: {}, comida: null } : null; this.pronto = false; this.fila.length = 0; this.tolera = agora() + 4000; this.pedeTudo(true); }
+  viaja(q){ this.indo = true; this.G.vida.pede = { casa: q.casa || null, quem: q.quem || this.G.vida.nossos().map(p => p.id), por: q.por, turno: q.turno || undefined }; }
+  chegou(q){ const v = this.G.vida; this.lugar = q.casa || null; this.indo = false; if (!this.convidado) return; v.pede = null; v.e.onde = q.casa ? { casa: q.casa, quem: q.quem, desde: Math.round(v.e.min), em: {}, comida: null, turno: q.turno && typeof q.turno === "object" ? q.turno : undefined } : null; this.pronto = false; this.fila.length = 0; this.tolera = agora() + 4000; this.pedeTudo(true); }
 
   // ---- a casa e quem constrói
   veioCasa(c){ if (!c || !c.t || c.por === this.eu || c.k === this.casaK) return; this.casaK = c.k; this.casaNova = c.t; }

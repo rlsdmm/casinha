@@ -2,14 +2,16 @@
 //  · e.onde = a visita de agora: em que casa, quem foi, onde cada um estava antes de sair e a comida que ficou na mesa de casa
 //  · quem fica em casa sai de cena e se vira sozinho; quem mora na casa visitada entra em cena e segue a própria vida (cozinha, dorme, sai pro trabalho)
 //  · a troca de casa é em duas partes, com o desenho no meio: parte (antes de trocar a planta) e pousa (depois). Quem pede é v.pede = { casa, quem, por }
-import { quemSai } from "./empregos.js?v=13";
-import { P, OX, OZ, NI, Q, lugar } from "./planta.js?v=13";
+import { quemSai } from "./empregos.js?v=14";
+import * as LU from "./lugares.js?v=14";
+import { chegaram } from "./tarefas.js?v=14";
+import { P, OX, OZ, NI, Q, lugar } from "./planta.js?v=14";
 
 const DIA = 1440, junta = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1], valido = (c, min) => c && c.ate > min && c.n > 0 ? c : null;
 
 // o jogo fechou no meio da visita: ao abrir de novo, todo mundo já está em casa, cada um onde estava
 export function desfaz(e){
-  const on = e.onde; if (!on) return; for (const id of on.quem || []){ const s = e.p[id], q = on.em && on.em[id]; if (!s) continue; [s.x, s.z, s.ry] = q || [6.5, 10.9, Math.PI]; s.vaga = null; s.fila = []; } for (const id in e.p) if (!e.fam.includes(id)) delete e.p[id]; e.comida = valido(on.comida, e.min); cuida(e, on); e.onde = null; // quem estava na outra casa fica por lá
+  const on = e.onde; if (!on) return; for (const id of on.quem || []){ const s = e.p[id], q = on.em && on.em[id]; if (!s) continue; [s.x, s.z, s.ry] = q || [6.5, 10.9, Math.PI]; s.vaga = null; s.fila = []; } for (const id in e.p) if (!e.fam.includes(id)) delete e.p[id]; e.comida = valido(on.comida, e.min); cuida(e, on); LU.larga(e, on); e.onde = null; // quem estava na outra casa fica por lá
 }
 // quem ficou em casa comeu, tomou banho e descansou por conta própria
 function cuida(e, on){
@@ -26,7 +28,7 @@ export function quemVai(R, ids){
 // "" = pode; senão, o porquê
 export function podeVisitar(R, casa, quem){
   const v = R.v, H = v.hora(), mora = R.r.mora[casa] || [], N = id => v.nome(id), adulto = id => v.ficha(id).idade === "adulto", ad = mora.filter(adulto), em = k => ad.filter(id => R.onde(id) === k);
-  if (v.e.onde && v.e.onde.casa === casa) return "Vocês já estão aí"; if (v.e.fogo) return "Agora não: tem fogo em casa"; if (!mora.length) return "Ninguém mora aí por enquanto"; const ta = em("casa");
+  if (v.e.onde && v.e.onde.casa === casa) return "Vocês já estão aí"; if (v.e.onde && v.e.onde.turno) return "Voltem pra casa antes"; if (v.e.fogo) return "Agora não: tem fogo em casa"; if (!mora.length) return "Ninguém mora aí por enquanto"; const ta = em("casa");
   if (!ta.length){ const a = em("aqui").filter(id => { const p = v.de.get(id); return p.mora || (p.s.pl && !["passa", "sai"].includes(p.s.pl.k)); }), d = em("dorme"), um = l => junta(l.map(N)) + (l.length > 1 ? " estão " : " está "); return a.length ? um(a) + "na casa de vocês" : d.length ? um(d) + "dormindo" : mora.some(id => R.onde(id) === "casa") ? "Só tem criança em casa agora" : "Não tem ninguém em casa agora"; }
   if (H < 8) return "É cedo demais pra bater na porta dos outros"; if (H >= 21.5) return "É tarde demais pra bater na porta dos outros";
   const { ids, junto } = quemVai(R, quem); if (!ids.length) return "Escolha quem vai"; const tr = quemSai(v, 70); if (tr) return "Daqui a pouco " + N(tr) + (adulto(tr) ? " sai pro trabalho" : " vai pra escola"); const zz = ids.find(id => v.de.has(id) && v.de.get(id).dormindo && v.de.get(id).idade !== "bebe"); if (zz) return N(zz) + " está dormindo" + (junto.includes(zz) ? " e não pode ficar sem um adulto" : "");
@@ -34,18 +36,18 @@ export function podeVisitar(R, casa, quem){
 }
 
 // ---- a troca de casa
-export function parte(R, { casa, quem }){
+export function parte(R, { casa, quem, turno }){
   const v = R.v, e = v.e, de = e.onde; v.salva(); for (const o of [...v.pares]) v.fimPar(o, "saiu"); for (const p of [...v.gente]) if (!p.nosso) v.tiraGente(p.id); // quem é de fora volta pra casa dele
   if (casa){
-    const on = { casa, quem: [...quem], desde: de ? de.desde : Math.round(e.min), em: de ? de.em : {}, comida: de ? de.comida : e.comida }; for (const id of quem) if (!on.em[id]){ const s = e.p[id]; on.em[id] = [s.x, s.z, s.ry]; }
+    const on = { casa, quem: [...quem], desde: de ? de.desde : Math.round(e.min), em: de ? de.em : {}, comida: de ? de.comida : e.comida }; for (const id of quem) if (!on.em[id]){ const s = e.p[id]; on.em[id] = [s.x, s.z, s.ry]; } if (turno) LU.bate(v, on, turno);
     for (const p of [...v.gente]) if (!quem.includes(p.id)){ v.largaTudo(p); v.tiraGente(p.id, true); } e.comida = null; e.onde = on;
-  } else if (de){ e.comida = valido(de.comida, e.min); cuida(e, de); e.onde = null; }
+  } else if (de){ e.comida = valido(de.comida, e.min); cuida(e, de); LU.larga(e, de); for (const id in de.turno || {}) v.tiraGente(id, true); e.onde = null; }
   for (const p of v.gente){ v.largaTudo(p); v.emPe(p); delete p.s.pl; p.some = 0; p.esc = 1; p.mora = !e.onde; p.pausa = p.sobe = p.vel = 0; p.cama = null; }
 }
 // a planta nova já está de pé: cada um no seu lugar
 export function pousa(R){
-  const v = R.v, e = v.e, on = e.onde, L = naPorta(R, v.gente.length); v.gente.forEach((p, n) => { const c = L[n]; if (c){ [p.x, p.z, p.ry] = c; } p.mudou = 1; p.folga = .8 + n * .4; });
-  if (!on){ for (const id of e.fam) if (!v.de.has(id) && e.p[id] && !e.p[id].fora) v.poeGente(id); v.acomoda(); return; }
+  const v = R.v, e = v.e, on = e.onde; if (on) for (const id of on.quem) if (!v.de.has(id) && e.p[id] && !e.p[id].fora) v.poeGente(id); const L = naPorta(R, v.gente.length); v.gente.forEach((p, n) => { const c = L[n]; if (c){ [p.x, p.z, p.ry] = c; } p.mudou = 1; p.folga = .8 + n * .4; });
+  if (!on){ for (const id of e.fam) if (!v.de.has(id) && e.p[id] && !e.p[id].fora) v.poeGente(id); v.acomoda(); chegaram(v); return; } if (LU.aqui(v)){ LU.pousa(R); v.acomoda(); return; }
   const donos = []; for (const id of R.r.mora[on.casa] || []){ const a = R.agenda(id); if (a === "saiu") continue; e.p[id] = R.corpo(id, 6.5, 6, 0); const p = v.poeGente(id); p.mora = true; p.sono0 = a === "dorme"; donos.push(p); R.r.nao[id] = Math.round(e.min + 900); } v.arrumaCamas(); // quem acabou de receber visita não vai logo em seguida bater na porta de vocês
   for (const p of donos){ const o = p.sono0 && p.cama && v.posto(p.cama[0], p.cama[1]); if (o){ p.vaga = o; p.x = o.x; p.z = o.z; p.ry = o.ry; p.pose = o.pose; p.y = o.y; p.nec.energia = 34; v.poe(p, { a: "dormir", m: o.m, auto: 1 }); p.folga = 0; } else { const c = canto(R); if (c){ p.x = c[0]; p.z = c[1]; } p.ry = v.sorte() * 6.28; p.folga = v.sorte(); } }
   v.acomoda(); const nossos = v.nossos(); // a casa já estava viva antes de vocês chegarem: uns minutinhos só deles, fora do relógio
@@ -65,7 +67,7 @@ function canto(R){
 
 // ---- durante a visita (uma vez por minuto do jogo)
 export function emVisita(R){
-  const v = R.v, e = v.e, r = R.r, on = e.onde, H = v.hora(); if (v.pede) return;
+  const v = R.v, e = v.e, r = R.r, on = e.onde, H = v.hora(); if (LU.aqui(v)) return LU.tique(R); if (v.pede) return;
   for (const id of [...(r.mora[on.casa] || [])]){ // quem mora aqui sai pro trabalho e volta da escola como em qualquer dia
     const p = v.de.get(id), a = R.agenda(id); if (!p){ if (a !== "saiu"){ delete r.saiu[id]; R.chega([id], R.lado(id), () => { const c = R.entrada(0) || [6.5, 10.9, Math.PI]; return { k: "vem", x: c[0], z: c[1], ry: c[2], por: "casa" }; }); } continue; }
     if (!p.mora || a !== "saiu" || p.par || p.tranca || p.desliza) continue; const t = R.turno(p.f), indo = t && H >= t[0] && H < t[1]; v.avisa("aceno", p.nome + (indo ? p.idade !== "adulto" ? " foi pra escola" : " saiu pro trabalho" : " precisou dar uma saída"), p); p.mora = false; p.s.pl = { k: "visita", g: ++r.veio, n: 0 }; R.despede(p);

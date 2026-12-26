@@ -1,15 +1,16 @@
 // Casinha 3D · a mobília inteira numa malha só. Cada móvel é modelado uma vez (forma) e colado no lugar dele, então pôr, girar ou mudar de cor
 // custa quase nada. O que mexe (cortina do chuveiro, balanço, tela da tevê, fogo, peixes) fica em peças soltas; a peça que está na mão também.
-import { Mesh, Group, MeshBasicMaterial, ShaderMaterial, PlaneGeometry, BufferGeometry, BufferAttribute, CanvasTexture, SpriteMaterial, Sprite, AdditiveBlending, Color } from "./tres.js?v=13";
-import { Molde, claro } from "./formas.js?v=13";
-import { material } from "./materiais.js?v=13";
-import { PAD } from "./padroes.js?v=13";
-import { CAT, medida } from "./catalogo.js?v=13";
-import { comPaleta, paleta, BASE } from "./tintas.js?v=13";
-import { D } from "./pecas.js?v=13";
-import "./pecas2.js?v=13";
-import { P, nivel, paredeDe } from "./planta.js?v=13";
-import { TAU, clamp, mist, suave, perseguir, paraMundo } from "./base.js?v=13";
+import { Mesh, Group, MeshBasicMaterial, ShaderMaterial, PlaneGeometry, BufferGeometry, BufferAttribute, CanvasTexture, SpriteMaterial, Sprite, AdditiveBlending, Color } from "./tres.js?v=14";
+import { Molde, claro } from "./formas.js?v=14";
+import { material } from "./materiais.js?v=14";
+import { PAD } from "./padroes.js?v=14";
+import { CAT, medida } from "./catalogo.js?v=14";
+import { comPaleta, paleta, BASE } from "./tintas.js?v=14";
+import { D } from "./pecas.js?v=14";
+import "./pecas2.js?v=14";
+import "./pecas3.js?v=14";
+import { P, nivel, paredeDe } from "./planta.js?v=14";
+import { TAU, clamp, mist, suave, perseguir, paraMundo } from "./base.js?v=14";
 
 const TELA = { vs: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
   fs: `varying vec2 v; uniform float t; uniform float lig;
@@ -61,6 +62,7 @@ const SOLTAS = {
   },
   violao(mv, q){ const g = new Group(), me = q.malha(k => comPaleta(paleta(mv), () => D._violao(k))); me.position.set(0, .15, .03); me.rotation.x = -.13; g.add(me); return { obj: g, anda(dt, t, uso){ me.visible = !uso; } }; },
   balanco(mv, q){ const g = new Group(), me = q.malha(k => { for (const s of [-1, 1]) k.capsula([s * .24, -1.62, 0], [s * .28, 0, 0], .011, .011, "#e6cfa8", { nu: 5, nv: 1 }); k.caixa(.6, .04, .26, 0, -1.66, 0, q.coral, { r: .014 }); }); me.position.y = 2.1; g.add(me); return { obj: g, anda(dt, t, uso, k, ang){ me.rotation.x = ang || 0; } }; },
+  gangorra(mv, q){ const g = new Group(), me = q.malha(k => { k.caixa(2.4, .05, .2, 0, 0, 0, q.coral, { r: .02 }); for (const s of [-1, 1]){ k.caixa(.34, .035, .26, s * .98, .04, 0, claro(q.coral, .3), { r: .014 }); for (const l of [-1, 1]) k.capsula([s * .7, .04, l * .08], [s * .7, .26, l * .08], .013, .013, q.most, { nu: 6 }); k.capsula([s * .7, .26, -.1], [s * .7, .26, .1], .015, .015, q.most, { nu: 6 }); } }); me.position.y = .47; g.add(me); return { obj: g, anda(dt, t, uso, k, ang){ me.rotation.z = ang || .12; } }; },
   _tela(mv, q){ const [x, y, z, w, h] = CAT[mv.t].tela, me = new Mesh(new PlaneGeometry(w, h), new ShaderMaterial({ uniforms: { t: { value: mv.n * 3 }, lig: { value: 0 } }, vertexShader: TELA.vs, fragmentShader: TELA.fs })), g = new Group(); me.position.set(x, y, z); g.add(me); return { obj: g, vel: 9, anda(dt, t, uso, k){ const u = me.material.uniforms; u.lig.value = k; if (uso) u.t.value += dt; } }; },
   lareira(mv, q){ const g = new Group(), fs = [[-.14, .3, "#ff8a3c"], [.02, .42, "#ffab3f"], [.16, .28, "#ff8a3c"], [-.05, .26, "#ffe07a"], [.08, .22, "#ffe07a"]].map(([x, h, c], i) => { const me = q.malha(k => k.torno([[0, 0, 0, -1], [.075, .1, 1, 0], [.05, .5, .8, .4], [0, 1, .3, .9]], 0, 0, 0, c, { n: 9, ao: 0 }), FOGO); me.castShadow = me.receiveShadow = false; me.position.set(x, .16, i > 2 ? .06 : .0); me.userData.h = h; g.add(me); return me; }); return { obj: g, vel: 3, anda(dt, t, uso, k){ g.visible = k > .03; fs.forEach((f, i) => f.scale.set(k * (.9 + .12 * Math.sin(t * 9 + i * 2)), k * f.userData.h * (1 + .16 * Math.sin(t * 11 + i * 1.7) + .1 * Math.sin(t * 17 + i)), k)); } }; },
   aquario(mv, q){ const g = new Group(), ps = [["#f08a3c", .95, 0, .3], ["#ffcf5c", .85, 2, .24], ["#ef7fa0", 1.03, 4, .27]].map(([c, y, f, r]) => { const me = q.malha(k => { k.bola(.05, .032, .02, 0, 0, 0, c, { nu: 8, nv: 5, ao: 0 }); k.poe([-.04, 0, 0, -.085, .03, 0, -.085, -.03, 0], [0, 0, 1, 0, 0, 1, 0, 0, 1], [0, 1, 2], c, { ao: 0 }); k.poe([-.04, 0, 0, -.085, .03, 0, -.085, -.03, 0], [0, 0, -1, 0, 0, -1, 0, 0, -1], [0, 1, 2], c, { ao: 0 }); }); me.castShadow = false; g.add(me); return { me, y, f, r }; }), ag = new Mesh(new PlaneGeometry(.9, .46), AGUA); ag.position.set(0, .93, .182); ag.renderOrder = 3; g.add(ag); return { obj: g, sempre: 1, anda(dt, t){ for (const { me, y, f, r } of ps){ const a = t * .5 + f; me.position.set(Math.sin(a) * r, y + Math.sin(t * .9 + f) * .03, Math.cos(a) * .07); me.rotation.y = Math.cos(a) > 0 ? 0 : Math.PI; } } }; },

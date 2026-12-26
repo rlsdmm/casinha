@@ -1,44 +1,47 @@
 // Casinha 3D · a partida: monta tudo, junta a vida (regras) com o desenho e cuida de cada quadro.
-import { abreArvore } from "./arvore.js?v=13";
-import { WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, PCFShadowMap } from "./tres.js?v=13";
-import { clamp, perseguir, difAng, paraLocal, guardado, TAU } from "./base.js?v=13";
-import { P, CERCAS, LOTE, CHAO_FORA, PE_DIREITO, casaDoComeco, carrega, serializa, OX, OZ, NI, Q } from "./planta.js?v=13";
-import { casaDaRua } from "./casas.js?v=13";
-import { CAT, VAOS, nomeDe } from "./catalogo.js?v=13";
-import { corDe } from "./tintas.js?v=13";
-import { FAMILIA, CASAIS } from "./familia.js?v=13";
-import { Mapa } from "./mapa.js?v=13";
-import { Vida } from "./vida.js?v=13";
-import { ABAS } from "./acoes.js?v=13";
-import { falta } from "./empregos.js?v=13";
-import { dizLaco } from "./lacos.js?v=13";
-import { jeito } from "./rua.js?v=13";
-import { U } from "./materiais.js?v=13";
-import { texturaDePadroes } from "./padroes.js?v=13";
-import { Luz } from "./luz.js?v=13";
-import { Casa } from "./casa.js?v=13";
-import { caixa, noChao, tapado } from "./mira.js?v=13";
-import { Moveis, TORRADOS, decoraParedes, situa } from "./moveis.js?v=13";
-import { em, queimados } from "./apuros.js?v=13";
-import { fase, dizIdade } from "./idades.js?v=13";
-import { Camera } from "./camera.js?v=13";
-import { Pessoa } from "./gente.js?v=13";
-import { Efeitos } from "./efeitos.js?v=13";
-import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=13";
-import { Tela, faixa } from "./tela.js?v=13";
-import { Obra } from "./obra.js?v=13";
-import { escolheComeco, escolheGente, comeca } from "./comeco.js?v=13";
-import { abreCarteira, pintaCarteira } from "./carteira.js?v=13";
-import { abreSonho, pintaSonho } from "./sonhar.js?v=13";
-import { abreDia, pintaDia } from "./dia.js?v=13";
-import { pertoDe } from "./limpeza.js?v=13";
-import { abreLembrancas } from "./lembrar.js?v=13";
-import { sobre, guarda } from "./memorias.js?v=13";
-import { pode as sonha, atual as sonhoDe } from "./sonhos.js?v=13";
-import { familiaNova, nasce, daVida } from "./fichas.js?v=13";
-import { som } from "./som.js?v=13";
-import { Bairro } from "./bairro.js?v=13";
-import { abreDois, abreJanela } from "./dois.js?v=13";
+import { abreArvore } from "./arvore.js?v=14";
+import { WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, PCFShadowMap } from "./tres.js?v=14";
+import { clamp, perseguir, difAng, paraLocal, guardado, TAU } from "./base.js?v=14";
+import { P, CERCAS, LOTE, CHAO_FORA, PE_DIREITO, casaDoComeco, carrega, serializa, OX, OZ, NI, Q } from "./planta.js?v=14";
+import { casaDaRua } from "./casas.js?v=14";
+import { CAT, VAOS, nomeDe } from "./catalogo.js?v=14";
+import { corDe } from "./tintas.js?v=14";
+import { FAMILIA, CASAIS } from "./familia.js?v=14";
+import { Mapa } from "./mapa.js?v=14";
+import { Vida } from "./vida.js?v=14";
+import { ABAS } from "./acoes.js?v=14";
+import { falta, turnoDe } from "./empregos.js?v=14";
+import { doTurno } from "./tarefas.js?v=14";
+import { lugarDoTrabalho, podeTurno } from "./lugares.js?v=14";
+import { estuda } from "./fases.js?v=14";
+import { dizLaco } from "./lacos.js?v=14";
+import { jeito } from "./rua.js?v=14";
+import { U } from "./materiais.js?v=14";
+import { texturaDePadroes } from "./padroes.js?v=14";
+import { Luz } from "./luz.js?v=14";
+import { Casa } from "./casa.js?v=14";
+import { caixa, noChao, tapado } from "./mira.js?v=14";
+import { Moveis, TORRADOS, decoraParedes, situa } from "./moveis.js?v=14";
+import { em, queimados } from "./apuros.js?v=14";
+import { fase, dizIdade } from "./idades.js?v=14";
+import { Camera } from "./camera.js?v=14";
+import { Pessoa } from "./gente.js?v=14";
+import { Efeitos } from "./efeitos.js?v=14";
+import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=14";
+import { Tela, faixa } from "./tela.js?v=14";
+import { Obra } from "./obra.js?v=14";
+import { escolheComeco, escolheGente, comeca } from "./comeco.js?v=14";
+import { abreCarteira, pintaCarteira } from "./carteira.js?v=14";
+import { abreSonho, pintaSonho } from "./sonhar.js?v=14";
+import { abreDia, pintaDia } from "./dia.js?v=14";
+import { pertoDe } from "./limpeza.js?v=14";
+import { abreLembrancas } from "./lembrar.js?v=14";
+import { sobre, guarda } from "./memorias.js?v=14";
+import { pode as sonha, atual as sonhoDe } from "./sonhos.js?v=14";
+import { familiaNova, nasce, daVida } from "./fichas.js?v=14";
+import { som } from "./som.js?v=14";
+import { Bairro } from "./bairro.js?v=14";
+import { abreDois, abreJanela } from "./dois.js?v=14";
 
 const $ = id => document.getElementById(id), respira = () => new Promise(r => setTimeout(r, 0)), G = {}; const cv = $("cena");
 
@@ -51,7 +54,7 @@ function estadoGuardado(){ try { const e = JSON.parse(guardado.le("familia")), i
 
 // a primeira manhã: a família que acabou de ser criada, ou a que já vem pronta
 function familia(q, inicio){ if (q) try { const L = familiaNova(q); return comeca(nasce(Vida.nova(L), L, q.lacos), inicio); } catch (e){ console.warn("a família criada não abriu", e); } return comeca(Vida.nova(FAMILIA, CASAIS), inicio); }
-function mudaGente(id){ if (G.teste || G.morto || G.criando || emObra() || naRua() || G.vida.pede) return; if (G.vida.e.onde) return G.tela.aviso("casinha", "Pra mudar a família, voltem pra casa primeiro"); salva(); import("./criador.js?v=13").then(c => c.editaFamilia(G, manda, id || G.sel)).catch(e => { console.warn(e); G.criando = false; G.tela.aviso("raio", "O criador não abriu. Tente de novo"); }); }
+function mudaGente(id){ if (G.teste || G.morto || G.criando || emObra() || naRua() || G.vida.pede) return; if (G.vida.e.onde) return G.tela.aviso("casinha", "Pra mudar a família, voltem pra casa primeiro"); salva(); import("./criador.js?v=14").then(c => c.editaFamilia(G, manda, id || G.sel)).catch(e => { console.warn(e); G.criando = false; G.tela.aviso("raio", "O criador não abriu. Tente de novo"); }); }
 
 async function abre(){
   let r; try { r = new WebGLRenderer({ canvas: cv, antialias: guardado.le("nivel") !== "leve", powerPreference: "high-performance", stencil: false }); } catch (e){ window.casinhaErro("Este aparelho não conseguiu ligar o 3D. Atualize o navegador ou confira se a aceleração de vídeo está ligada nas configurações dele."); return; }
@@ -101,7 +104,7 @@ function muda(q){
 }
 function constroi(){ if (G.teste || G.morto || !G.vida || naRua()) return; if (G.vida.e.onde) return G.tela.aviso("martelo", "Pra construir, voltem pra casa primeiro"); if (G.vida.e.fogo) return G.tela.aviso("fogo", "Primeiro apaguem o fogo"); if (G.dois && !G.dois.minhaObra) return G.dois.pedeObra(constroi); if (!G.obra){ G.obra = new Obra(G, { monta, resto, tamanho, centro, gravou: t => G.dois && G.dois.gravou(t), saiu: () => G.dois && G.dois.largaObra() }); if (G.mede) G.mede.observe(document.querySelector(".oPainel")); } salva(); G.obra.entra(); }
 // o pedaço do terreno que interessa: a casa; sem casa, o terreno
-function area(){ let r = null; P.piso.forEach((s, k) => { if (!s) return; const x = OX + k % NI * Q, z = OZ + (k / NI | 0) * Q; r = r ? [Math.min(r[0], x), Math.min(r[1], z), Math.max(r[2], x + Q), Math.max(r[3], z + Q)] : [x, z, x + Q, z + Q]; }); return r || [LOTE.x0 + 1.5, LOTE.z0 + 1.5, LOTE.x1 - 1.5, LOTE.z1 - 2]; }
+function area(){ let r = null; if (G.vida && G.vida.e.onde && G.vida.e.onde.casa === "praca") return [LOTE.x0 + 1, LOTE.z0 + 1, LOTE.x1 - 1, LOTE.z1 - 1]; P.piso.forEach((s, k) => { if (!s) return; const x = OX + k % NI * Q, z = OZ + (k / NI | 0) * Q; r = r ? [Math.min(r[0], x), Math.min(r[1], z), Math.max(r[2], x + Q), Math.max(r[3], z + Q)] : [x, z, x + Q, z + Q]; }); return r || [LOTE.x0 + 1.5, LOTE.z0 + 1.5, LOTE.x1 - 1.5, LOTE.z1 - 2]; }
 
 // ---- tamanho da tela, qualidade e enquadramento
 function tamanho(ja){ const w = innerWidth, h = innerHeight; G.w = w; G.h = h; if (!G.cam) return; const ob = emObra(), f = document.querySelector(ob ? ".oPainel" : ".familia").getBoundingClientRect(), tel = w < 560 || (w <= 700 && h > 500); G.cam.tamanho(w, h); if (naRua()) G.bairro.tamanho(ja); G.cam.margens(tel ? { l: 0, r: 0, t: ob ? 72 : 66, b: Math.max(0, h - f.top) } : { l: 0, r: 60, t: ob ? 40 : 56, b: Math.max(0, h - f.top) * (ob ? 1 : .62) }, ja); resolucao(); G.suja = Math.max(G.suja || 0, 5); }
@@ -125,9 +128,9 @@ function pega(px, py, dedo){
 }
 function toque(x, y, e){
   if (G.teste) return; const T = G.tela, V = G.vida, a = pega(x, y, e.tipo !== "mouse"); if (!a) return T.fechaMenu(); if (V.de.has(G.sel) && V.de.get(G.sel).idade === "bebe"){ const q = V.nossos().filter(q => q.idade !== "bebe").sort((a, b) => (b.idade === "adulto") - (a.idade === "adulto") || a.dormindo - b.dormindo)[0]; if (q) escolhe(q.id); } const p = V.de.get(G.sel), faz = o => ({ nome: o.nome, ic: o.ic, pode: o.pode, motivo: o.motivo, certeza: o.certeza, sim: o.sim, fn: () => manda({ t: "fazer", p: p.id, a: o.a, m: o.m, com: o.com }) });
-  if (!p){ const w = V.onde(G.sel); return T.menu(V.nome(G.sel), V.nossos().map(q => ({ nome: "Comandar " + q.nome, ic: "certo", fn: () => escolhe(q.id) })), x, y, { so: 1, sub: w ? w.nome + ". " + w.volta : "", diz: V.vazia() ? "Todo mundo saiu. O tempo corre até alguém voltar." : "" }); }
+  if (!p){ const w = V.onde(G.sel); return T.menu(V.nome(G.sel), [...(V.ficha(G.sel) && V.e.p[G.sel] ? irJunto({ id: G.sel, f: V.ficha(G.sel) }) : []), ...V.nossos().map(q => ({ nome: "Comandar " + q.nome, ic: "certo", fn: () => escolhe(q.id) }))], x, y, { so: 1, sub: w ? w.nome + ". " + w.volta : "", diz: V.vazia() ? "Todo mundo saiu. O tempo corre até alguém voltar." : "" }); }
   if (a.chao){ const vai = () => manda({ t: "ir", p: p.id, x: a.chao[0], z: a.chao[1] }); if (e.botao === 2) return vai(); G.preso = null; const V2 = pertoDe(V, a.chao[0], a.chao[1]) ? V.opcoes(p.id, { eu: 1 }).filter(o => o.a === "varrer").map(faz) : []; return T.menu("Chão", [...V2, { nome: p.nome + " vem pra cá", ic: "pes", fn: vai }], x, y); }
-  if (a.pessoa){ const q = V.de.get(a.pessoa); if (q === p) return T.menu(p.nome, [...sonhar(p), diaDe(p), ...trabalho(p), lembrar(p), daFamilia(p.id), { nome: "Mudar a aparência", ic: "espelho", fn: () => mudaGente(p.id) }, ...V.opcoes(p.id, { eu: 1 }).map(faz)], x, y, { sub: dizIdade(V, p.id) }); const ops = V.opcoes(p.id, { pessoa: q.id }); return T.menu(q.nome, q.idade === "bebe" ? q.nosso ? [daFamilia(q.id), { nome: "Mudar a aparência", ic: "espelho", fn: () => mudaGente(q.id) }] : [] : q.nosso ? [{ nome: "Comandar " + q.nome, ic: "certo", fn: () => escolhe(q.id) }, daFamilia(q.id)] : V.conhece(p, q) && !q.f.servico ? [lembrar(q), daFamilia(q.id)] : [], x, y, Object.assign(quemE(p, q), { abas: ABAS.map(([id, nome]) => [id, nome, ops.filter(o => o.cat === id).map(faz)]).filter(a => a[2].length) })); }
+  if (a.pessoa){ const q = V.de.get(a.pessoa); if (q === p) return T.menu(p.nome, [...noTurno(p).map(faz), ...sonhar(p), diaDe(p), ...trabalho(p), ...irJunto(p), lembrar(p), daFamilia(p.id), { nome: "Mudar a aparência", ic: "espelho", fn: () => mudaGente(p.id) }, ...V.opcoes(p.id, { eu: 1 }).map(faz)], x, y, { sub: dizTurno(p) || dizIdade(V, p.id) }); const ops = V.opcoes(p.id, { pessoa: q.id }); return T.menu(q.nome, q.idade === "bebe" ? q.nosso ? [daFamilia(q.id), { nome: "Mudar a aparência", ic: "espelho", fn: () => mudaGente(q.id) }] : [] : q.nosso ? [{ nome: "Comandar " + q.nome, ic: "certo", fn: () => escolhe(q.id) }, daFamilia(q.id)] : V.conhece(p, q) && !q.f.servico && !q.f.lugar ? [lembrar(q), daFamilia(q.id)] : [], x, y, Object.assign(quemE(p, q), { abas: ABAS.map(([id, nome]) => [id, nome, ops.filter(o => o.cat === id).map(faz)]).filter(a => a[2].length) })); }
   const m = V.mv.get(a.movel), ops = V.opcoes(p.id, { movel: m.id }); G.preso = m.n; T.menu(nomeDe(m), ops.map(faz), x, y, { sub: { quebrado: "Precisa de conserto", queimado: "Queimou", fogo: "Pegando fogo!", semluz: "Sem luz: tem conta atrasada" }[em(V, m.id)] || "" });
 }
 const sonhar = p => sonha(G.vida, p.id) ? [{ nome: sonhoDe(G.vida, p.id) ? "Ver o sonho de vida" : "Escolher um sonho", ic: "estrela", fn: () => abreSonho({ vida: G.vida, manda, foto }, p.id) }] : [];
@@ -137,6 +140,11 @@ const lembrar = p => ({ nome: p.nosso ? "O que pensa e lembra" : "O que vocês s
 function trabalho(p){
   const V = G.vida; if (!V.e.din || p.idade !== "adulto" || p.f.fase === "idoso") return []; const m = falta(V, p.id), t = V.e.trab[p.id], L = [{ nome: t ? "Ver o emprego" : "Procurar emprego", ic: "carta", fn: () => abreCarteira({ vida: V, manda, foto }, t ? null : p.id) }]; if (t && m != null && m < 240) L.push({ nome: "Faltar ao trabalho hoje", ic: "cama", fn: () => manda({ t: "faltar", p: p.id }) }); return L;
 }
+// durante o turno, as tarefas do serviço ficam no topo do menu da própria pessoa
+function noTurno(p){ const V = G.vida, on = V.e.onde, v = {}; if (!on || !(on.turno || {})[p.id]) return []; for (const m of P.moveis) for (const o of V.opcoes(p.id, { movel: m.id })) if (o.pode && !v[o.a] && doTurno(o.a)) v[o.a] = o; return Object.values(v); }
+function dizTurno(p){ const on = G.vida.e.onde, t = on && (on.turno || {})[p.id]; if (!t) return ""; const n = Math.floor(t.f), h = Math.floor(t.ate / 60 % 24), m = Math.round(t.ate % 60); return (estuda(p.f) ? "Na aula" : "No turno") + " até " + h + "h" + (m ? String(m).padStart(2, 0) : "") + ". " + (n ? n + (n > 1 ? " tarefas feitas" : " tarefa feita") : "Nenhuma tarefa feita ainda"); }
+// acompanhar o turno por dentro: o mesmo dia de trabalho ou de aula, só que com vocês escolhendo as tarefas
+function irJunto(p){ const V = G.vida; if (!V.e.din || V.e.onde) return []; const l = lugarDoTrabalho(V, p.id), t = l && turnoDe(V, p.id), H = V.hora(); if (!t || H < t[0] - 3 || H > t[1] - 1) return []; const m = podeTurno(V, p.id); return [{ nome: estuda(p.f) ? "Ir junto pra aula" : "Ir junto pro trabalho", ic: "porta", pode: !m, motivo: m, fn: () => manda({ t: "visitar", casa: l, quem: [p.id], turno: p.id }) }]; }
 // o que aparece embaixo do nome de alguém: o que ela é de quem você comanda, e o que já se sabe dela
 function quemE(p, q){
   const V = G.vida, R = V.rel(p, q), pa = V.parente(p, q), conhece = V.conhece(p, q), laco = pa ? pa[0].toUpperCase() + pa.slice(1) + " de " + p.nome : R.nam ? "Namorico com " + p.nome : dizLaco(R, p.nome, q.f), L = [["Amizade", R.am, "#3fb98f"]]; if (R.casal || R.ro > .5) L.push(["Amor", R.ro, "#e2588a"]);

@@ -1,18 +1,19 @@
 // Casinha 3D · a rua em miniatura: oito tábuas lado a lado, cada uma com a casa inteira, de telhado e quintal.
 // Cada casa sai da mesma planta que o jogo usa por dentro: se vocês reformarem a de vocês, a miniatura muda junto.
 // De noite só acende a janela de quem está em casa e acordado.
-import { Scene, Group, Mesh, Sprite, SpriteMaterial, PerspectiveCamera, DirectionalLight, HemisphereLight, MeshBasicMaterial, MeshLambertMaterial, CustomBlending, MinEquation, OneFactor, BufferGeometry, BufferAttribute, DataTexture, AdditiveBlending, Color, Vector3 } from "./tres.js?v=13";
-import { Molde, cor, escuro, claro, mesclar } from "./formas.js?v=13";
-import { material, U } from "./materiais.js?v=13";
-import { PAD } from "./padroes.js?v=13";
-import { P, Q, OX, OZ, NI, NJ, LOTE, CHAO_FORA, PE_DIREITO, deLado, carrega, comodoDe, lugar } from "./planta.js?v=13";
-import { CAT } from "./catalogo.js?v=13";
-import { forma, situa } from "./moveis.js?v=13";
-import { folhas } from "./casa.js?v=13";
-import { casaDaRua } from "./casas.js?v=13";
-import { CASAS_DA_RUA } from "./vizinhos.js?v=13";
-import { NIVEIS } from "./desempenho.js?v=13";
-import { clamp, mist, perseguir, suave, paraMundo, hash, difAng, TAU } from "./base.js?v=13";
+import { Scene, Group, Mesh, Sprite, SpriteMaterial, PerspectiveCamera, DirectionalLight, HemisphereLight, MeshBasicMaterial, MeshLambertMaterial, CustomBlending, MinEquation, OneFactor, BufferGeometry, BufferAttribute, DataTexture, AdditiveBlending, Color, Vector3 } from "./tres.js?v=14";
+import { Molde, cor, escuro, claro, mesclar } from "./formas.js?v=14";
+import { material, U } from "./materiais.js?v=14";
+import { PAD } from "./padroes.js?v=14";
+import { P, Q, OX, OZ, NI, NJ, LOTE, CHAO_FORA, PE_DIREITO, deLado, carrega, comodoDe, lugar } from "./planta.js?v=14";
+import { CAT } from "./catalogo.js?v=14";
+import { forma, situa } from "./moveis.js?v=14";
+import { folhas } from "./casa.js?v=14";
+import { casaDaRua } from "./casas.js?v=14";
+import { CASAS_DA_RUA } from "./vizinhos.js?v=14";
+import { LUGARES } from "./lugares.js?v=14";
+import { NIVEIS } from "./desempenho.js?v=14";
+import { clamp, mist, perseguir, suave, paraMundo, hash, difAng, TAU } from "./base.js?v=14";
 
 const PASSO = LOTE.x1 - LOTE.x0 + .64, NOS = CASAS_DA_RUA.findIndex(c => c.id === "nos"), MX = (LOTE.x0 + LOTE.x1) / 2, MZ = (LOTE.z0 + LOTE.z1) / 2, FOV = 26, MARCA = 10, BRANCO = "#fff8ec", TIJOLO = "#b0614c";
 const ultima = CASAS_DA_RUA.length - 1, oeste = -NOS * PASSO + LOTE.x0, leste = (ultima - NOS) * PASSO + LOTE.x1;
@@ -68,9 +69,11 @@ export class Maquete {
     this.G = G; const c = this.cena = new Scene(); c.background = new Color(); this.cam = new PerspectiveCamera(FOV, 1, 1, 400); this.mat = material(); this.matT = new MeshLambertMaterial({ vertexColors: true }); this.escuro = new DataTexture(new Uint8Array([0, 0, 0, 255]), 1, 1); this.escuro.needsUpdate = true;
     this.sol = new DirectionalLight("#fff", 2); this.ceu = new HemisphereLight("#fff", "#888", 1.4); this.sol.shadow.mapSize.set(4096, 1024); Object.assign(this.sol.shadow, { bias: -.0009, normalBias: .05, radius: 2 }); c.add(this.sol, this.sol.target, this.ceu);
     const ao = apoio(); this.mesa = new MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: CustomBlending, blendEquation: MinEquation, blendSrc: OneFactor, blendDst: OneFactor });
-    this.casas = CASAS_DA_RUA.map((c, n) => { const g = new Group(), chao = new Mesh(G.casa.fixo.geometry, this.mat); chao.receiveShadow = true; g.position.x = (n - NOS) * PASSO; g.add(chao); const s = new Mesh(ao, this.mesa); s.position.x = g.position.x; s.renderOrder = -1; this.cena.add(g, s); return { id: c.id, cor: c.cor, n, g, s, y: 0, vy: 0, topo: 5, nasce: 1, txt: null, pecas: [] }; });
+    this.todas = {}; for (const [k, L] of [["rua", CASAS_DA_RUA], ["cidade", LUGARES]]) this.todas[k] = L.map((c, n) => { const g = new Group(), chao = new Mesh(G.casa.fixo.geometry, this.mat); chao.receiveShadow = true; g.position.x = (n - NOS) * PASSO; g.add(chao); const s = new Mesh(ao, this.mesa); s.position.x = g.position.x; s.renderOrder = -1; this.cena.add(g, s); return { id: c.id, cor: c.cor, n, g, s, y: 0, vy: 0, topo: 5, nasce: 1, txt: null, pecas: [] }; }); this.troca("rua");
     this.n = NOS; this.x = this.gx = MX; this.z = this.gz = MZ; this.y = this.gy = 1.2; this.az = this.gaz = 0; this.el = this.gel = .6; this.d = this.gd = 60; this.mg = [0, 0]; this.gmg = [0, 0]; this.w = this.h = 1; this.v3 = new Vector3(); this.sobre = -1; this.longe = this.glonge = 0; // longe = 1: as vizinhas ainda estão afastadas, fora da vista
   }
+  // a rua e a cidade têm oito tábuas cada uma, no mesmo lugar da mesa: só um conjunto aparece por vez
+  troca(k, brota){ if (this.k === k) return; this.k = k; this.casas = this.todas[k]; for (const q in this.todas) for (const c of this.todas[q]){ c.g.visible = c.s.visible = q === k; c.y = c.vy = 0; if (q === k) c.nasce = brota && c.txt != null ? 0 : 1; } this.sobre = -1; this.sombra = 2; this.arruma = 1; }
   // o que ainda falta erguer: uma casa por vez, pra não engasgar
   falta(){ const nossa = this.nossa || ""; return this.casas.slice().sort((a, b) => Math.abs(a.n - this.n) - Math.abs(b.n - this.n)).find(c => c.txt == null || (c.id === "nos" && c.txt !== nossa)); }
   constroi(c){
@@ -92,9 +95,9 @@ export class Maquete {
 
   // ---- câmera
   // abre partindo de onde a câmera do jogo está: a casa de agora vira uma peça da rua
-  qual(casa){ return this.casas[CASAS_DA_RUA.findIndex(c => c.id === casa)]; }
+  qual(casa){ return this.todas.rua.find(c => c.id === casa) || this.todas.cidade.find(c => c.id === casa); }
   pronta(casa, nossa){ const c = this.qual(casa); this.nossa = nossa; if (c.txt == null || (c.id === "nos" && c.txt !== nossa)){ const v = this.viva; this.viva = 0; this.constroi(c); this.viva = v; } return c; } // a casa de pé, já. O telhado dela serve de tampa pra casa de verdade
-  abre(cam, casa, nossa){ const c = this.pronta(casa, nossa); this.daCamera(cam, casa); this.sobre = -1; this.viva = 1; this.puxa = false; for (const c of this.casas){ c.y = c.vy = 0; c.nasce = 1; } this.vai(c.n, true); this.centro = c.n; this.longe = 1; this.glonge = 0; this.sombra = 2; }
+  abre(cam, casa, nossa){ const c = this.pronta(casa, nossa); this.troca(this.todas.rua.includes(c) ? "rua" : "cidade"); this.daCamera(cam, casa); this.sobre = -1; this.viva = 1; this.puxa = false; for (const c of this.casas){ c.y = c.vy = 0; c.nasce = 1; } this.vai(c.n, true); this.centro = c.n; this.longe = 1; this.glonge = 0; this.sombra = 2; }
   daCamera(cam, casa){ const dx = (this.qual(casa).n - NOS) * PASSO; Object.assign(this, { x: cam.x + dx, z: cam.z, y: cam.y, az: Math.atan2(Math.sin(cam.az), Math.cos(cam.az)), el: cam.el, d: cam.d, mg: [...cam.mg] }); }
   // a câmera do jogo assume daqui, sem pulo: o destino dela não muda, só o ponto de partida
   praCamera(cam, casa){ const dx = (this.qual(casa).n - NOS) * PASSO, k = Math.round((cam.gaz - this.az) / TAU) * TAU; Object.assign(cam, { x: this.x - dx, z: this.z, y: cam.y, az: this.az + k, el: this.el, d: this.d, mg: [...this.mg] }); }

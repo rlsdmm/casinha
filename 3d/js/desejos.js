@@ -1,9 +1,9 @@
 // Casinha 3D · os desejos do dia: toda manhã cada um acorda querendo três coisas pequenas. Só regra, sem desenho.
 //  · e.des = { id: { d: dia, L: [{ k: desejo, com: outra pessoa, ok: 1 }] } } · e.fel = { id: quantos já realizou } · a cada 12, a pessoa ganha um presente (sonhos.js)
 //  · desejo que não acontece não cobra nada: some de noite e vem outro no dia seguinte
-import { SABERES, nivel } from "./saberes.js?v=13";
-import { grau } from "./limpeza.js?v=13";
-import { premia, PRESENTES } from "./sonhos.js?v=13";
+import { SABERES, nivel } from "./saberes.js?v=14";
+import { grau } from "./limpeza.js?v=14";
+import { premia, PRESENTES } from "./sonhos.js?v=14";
 
 const DIA = 1440, hoje = v => Math.floor((v.e.min - 300) / DIA); export const QUANTOS = 12;
 const vale = (nome, ic, a, em, o) => Object.assign({ nome, ic, a: [].concat(a), em }, o), gente = (nome, ic, a, o) => Object.assign({ nome, ic, a: [].concat(a), par: 1 }, o);
