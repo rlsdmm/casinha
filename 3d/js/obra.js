@@ -1,7 +1,7 @@
 // Casinha 3D · o modo Construir: o gesto (dedo ou mouse), o que está na mão, as ferramentas de obra e o desfazer.
 // As regras do que cabe onde estão no projeto.js, a tela na vitrine.js e as linhas-guia no guias.js. Enquanto isso o tempo da família fica parado.
 import { som } from "./som.js?v=24";
-import { P, Q, OX, OZ, NI, NJ, NJ1, J2, VISTA, lote, naVista, trechoNaVista, fechados, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=24";
+import { P, Q, OX, OZ, NI, NJ, NJ1, J2, VISTA, PORAO, lote, naVista, trechoNaVista, fechados, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=24";
 import { prontas } from "./casas.js?v=24";
 import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=24";
 import * as R from "./projeto.js?v=24";
@@ -43,7 +43,7 @@ export class Obra {
     this.firma(); this.cancela(); this.tiraPrevia(); this.risco = this.ges = this.segura = null; this.f = f; if (f.t !== "mao") this.escolhe(null); this.g.some(); this.copiar = false; const G = this.G; G.tela.etiqueta(null); this.g.grade.visible = f.t === "comodo" || f.t === "parede" || (f.t === "piso" && this.piso.onde === "area"); G.casa.modo = f.t === "comodo" || f.t === "parede" ? "baixas" : f.t === "tinta" && this.tinta.onde === "fora" ? "inteiras" : G.modoParede; this.moldura(); this.dica(); this.vt.ferramenta(); G.suja = 60;
   }
   // trocou de andar: o que estava na mão volta pro lugar
-  andar(a){ this.g.vista(a); if (a && !P.cima) this.avisa("duvida", P.comodos.length ? "Aqui em cima ainda não tem nada. Comece por um cômodo e traga a escada" : "Primeiro faça a casa embaixo"); }
+  andar(a){ this.g.vista(a); if (!P.tem[a]) this.avisa("duvida", !P.comodos.length ? "Primeiro faça a casa no térreo" : a === PORAO ? "Aqui embaixo ainda é só terra. Comece por um cômodo, que precisa ficar embaixo da casa, e ponha nele a escada" : "Aqui em cima ainda não tem nada. Comece por um cômodo e traga a escada"); }
   cima(){ const c = this.G.cam; if (this.deCima){ c.gel = this.deCima; this.deCima = 0; } else { this.deCima = c.gel; c.gel = 1.38; } this.G.suja = 10; return !!this.deCima; }
 
   // ---- remontar a casa, guardar e desfazer
@@ -67,7 +67,7 @@ export class Obra {
   avisa(ic, t){ this.G.tela.aviso(ic, t); }
   // o que a obra tirou do lugar, em uma frase
   conta(r, porta){
-    if (!r) return; const nome = l => l.length > 3 ? l.length + " coisas" : junto(l.map(m => R.oa(R.nomeDe(m)))), g = r.guardou.filter(m => !m.sobre), t = []; if (r.empurrou.length) t.push("empurrei " + nome(r.empurrou)); if (g.length) t.push("guardei " + nome(g)); if (t.length){ const f = t.join(" e "); this.avisa(g.length ? "guardar" : "mao", f[0].toUpperCase() + f.slice(1) + " pra caber"); } if (porta) this.avisa("porta", VISTA.a && !P.escadas.length ? "Falta a escada, que vai no andar de baixo" : porta > 1 ? "Tem " + porta + " cômodos sem porta" : "Falta uma porta pra entrar nesse cômodo");
+    if (!r) return; const nome = l => l.length > 3 ? l.length + " coisas" : junto(l.map(m => R.oa(R.nomeDe(m)))), g = r.guardou.filter(m => !m.sobre), t = []; if (r.empurrou.length) t.push("empurrei " + nome(r.empurrou)); if (g.length) t.push("guardei " + nome(g)); if (t.length){ const f = t.join(" e "); this.avisa(g.length ? "guardar" : "mao", f[0].toUpperCase() + f.slice(1) + " pra caber"); } if (porta) this.avisa("porta", VISTA.a === PORAO && !P.escadas.some(e => e.a === PORAO) ? "Falta a escada, que vai aqui mesmo, no porão" : VISTA.a && VISTA.a !== PORAO && !P.escadas.some(e => e.b === VISTA.a) ? "Falta a escada, que vai no andar de baixo" : porta > 1 ? "Tem " + porta + " cômodos sem porta" : "Falta uma porta pra entrar nesse cômodo");
   }
 
   // ---- o que está embaixo do dedo
@@ -239,7 +239,7 @@ export class Obra {
   }
 
   // ---- riscar no chão: cômodo, parede, área de piso, e o que cai
-  quadrado(x, z){ return [clamp(Math.floor((x - OX) / Q), 0, NI - 1), clamp(Math.floor((z - OZ) / Q), VISTA.a ? J2 : 0, (VISTA.a ? NJ : NJ1) - 1)]; }
+  quadrado(x, z){ return [clamp(Math.floor((x - OX) / Q), 0, NI - 1), clamp(Math.floor((z - OZ) / Q), VISTA.a * J2, VISTA.a * J2 + NJ1 - 1)]; }
   comecaRisco(x, y){
     const F = this.f.t; if (F === "derruba"){ const a = this.alvoParede(x, y); this.risco = { a, l: new Map(), u: [x, y] }; this.mostraDerruba(a && (a.vao ? { vao: a.vao, t: a.t } : { l: R.entreQuinas(a.w) })); return true; }
     const [k, wx, wz] = noChao(this.raio(x, y)); if (k > LONGE) return false; const c = F === "piso" ? this.quadrado(wx, wz) : R.noDaGrade(wx, wz); this.risco = { a: c, b: c }; this.mostraRisco(x, y); return true;

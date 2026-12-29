@@ -35,7 +35,7 @@ const longe = v => { const k = v.mapa.perto(6.5, 9, 60, v.bom()); return k < 0 ?
 const rota = (v, q, x, z) => { const E = q.esc, [a, b] = E ? E.up ? E.s.topo : E.s.base : [q.x, q.z]; return v.mapa.caminho(a, b, x, z, []); }, reg = (v, q) => v.mapa.regiao(q.x, q.z);
 function anda(v, q, h, k = 1){ // true = chegou
   const c = q.cam; if (q.esc) return false; if (!c || !c.length) return true;
-  if (c[0].length > 2){ const w = c.shift(), s = P.escadas.find(e => e.id === w[2]); if (!s){ q.cam = null; return true; } q.esc = { s, up: andarDe(w[1]) === 1, t: 0 }; return false; } const a = Math.atan2(c[0][0] - q.x, c[0][1] - q.z), f = Math.abs(difAng(q.ry, a)); q.ry = girarPara(q.ry, a, 11, h); let d = VEL[q.e] * k * h * (f > 1.2 ? .3 : 1);
+  if (c[0].length > 2){ const w = c.shift(), s = P.escadas.find(e => e.id === w[2]); if (!s){ q.cam = null; return true; } q.esc = { s, up: andarDe(w[1]) === s.b, t: 0 }; return false; } const a = Math.atan2(c[0][0] - q.x, c[0][1] - q.z), f = Math.abs(difAng(q.ry, a)); q.ry = girarPara(q.ry, a, 11, h); let d = VEL[q.e] * k * h * (f > 1.2 ? .3 : 1);
   while (d > 0 && c.length && c[0].length < 3){ const [x, z] = c[0], l = Math.hypot(x - q.x, z - q.z); if (l <= d){ q.x = x; q.z = z; c.shift(); d -= l; } else { q.x += (x - q.x) / l * d; q.z += (z - q.z) / l * d; d = 0; } } q.est = k > 1.5 ? "corre" : "anda"; return !c.length;
 }
 const vaiPra = (v, q, x, z, est, t, k) => { const c = rota(v, q, x, z); if (!c) return false; q.cam = c; q.fim = [est, t]; q.k = k || 1; return true; };

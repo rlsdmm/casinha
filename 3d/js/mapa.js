@@ -1,15 +1,15 @@
 // Casinha 3D · por onde dá pra andar: o terreno em quadradinhos de 20 cm, com parede e móvel engordados do tamanho de uma pessoa,
 // e o caminho mais curto entre dois pontos (A*), já alisado pra ninguém andar em zigue-zague.
 import { paraLocal } from "./base.js?v=24";
-import { LOTE, LOTE2, P, ESPESSURA, andarDe, temPiso } from "./planta.js?v=24";
+import { LOTE, LOTES, P, ESPESSURA, NIVEL, andarDe, temPiso } from "./planta.js?v=24";
 import { CAT, VAOS, medida } from "./catalogo.js?v=24";
 
-const ALTOS = [Math.round((LOTE.z1 - LOTE.z0) / .2), Math.round((LOTE2.z1 - LOTE.z0) / .2)], POR_ESCADA = 9;
+const ALTOS = LOTES.map(l => Math.round((l.z1 - LOTE.z0) / .2)), POR_ESCADA = 9;
 const Q = .2, FOLGA = .19, RAIZ2 = Math.SQRT2;
 
 export class Mapa {
   constructor(moveis, extras = []){
-    this.w = Math.round((LOTE.x1 - LOTE.x0) / Q); this.h = ALTOS[1]; // só cresce até lá quando a casa tem andar de cima
+    this.w = Math.round((LOTE.x1 - LOTE.x0) / Q); this.h = ALTOS[3]; // só cresce até onde a casa tem andar
     this.b = new Uint8Array(this.w * this.h); // 1 = parede, 2 = móvel, 3 = fora do terreno
     this.dono = new Array(this.w * this.h).fill(null);
     this.g = new Float32Array(this.w * this.h); this.pai = new Int32Array(this.w * this.h); this.visto = new Uint32Array(this.w * this.h); this.feito = new Uint32Array(this.w * this.h); this.volta = 0;
@@ -20,7 +20,7 @@ export class Mapa {
   cx(i){ return LOTE.x0 + (i + .5) * Q; }
   cz(j){ return LOTE.z0 + (j + .5) * Q; }
   refaz(moveis, extras = []){
-    this.h = ALTOS[P.cima ? 1 : 0]; const { w, h, b } = this; b.fill(0); this.dono.fill(null);
+    this.h = ALTOS[P.tem.lastIndexOf(true)]; const { w, h, b } = this; b.fill(0); this.dono.fill(null);
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) if (i < 1 || j < 1 || i >= w - 1 || j >= h - 1 || (j >= ALTOS[0] - 1 && !this.firme(i, j))) b[j * w + i] = 3;
     const pinta = (x0, z0, x1, z1, v) => { for (let j = Math.max(this.iz(z0) - 1, 0); j <= Math.min(this.iz(z1) + 1, h - 1); j++) for (let i = Math.max(this.ix(x0) - 1, 0); i <= Math.min(this.ix(x1) + 1, w - 1); i++){ const x = this.cx(i), z = this.cz(j); if (x > x0 && x < x1 && z > z0 && z < z1) b[j * w + i] = v; } };
     for (const mv of moveis){
@@ -30,7 +30,7 @@ export class Mapa {
         if ((c.redonda ? Math.hypot(lx, lz) < mw / 2 + FOLGA : dx * dx + dz * dz < FOLGA * FOLGA) && !b[j * w + i]){ b[j * w + i] = 2; this.dono[j * w + i] = mv.id; }
       }
     }
-    if (P.cima) for (const s of P.escadas) pinta(s.r[0] - FOLGA, s.r[1] - FOLGA, s.r[2] + FOLGA, s.r[3] + FOLGA, 2); // o vão da escada, lá em cima
+    for (const s of P.escadas) if (P.tem[s.b]) pinta(s.r[0] - FOLGA, s.r[1] - FOLGA, s.r[2] + FOLGA, s.r[3] + FOLGA, 2); // o vão da escada, lá em cima
     const e = ESPESSURA / 2 + FOLGA;
     for (const t of P.trechos){
       let a = t.s0 - e; const f = t.fixo, risca = (u, v) => t.deitada ? pinta(u, f - e, v, f + e, 1) : pinta(f - e, u, f + e, v, 1);
@@ -40,10 +40,10 @@ export class Mapa {
     // pedaços ligados a pé: quem está num não chega no outro (cômodo sem porta, móvel tapando a passagem)
     const R = this.reg || (this.reg = new Int16Array(b.length)), pilha = []; R.fill(0); this.tam = [0]; let n = 0; for (let k = 0; k < w * h; k++){ if (b[k] || R[k]) continue; R[k] = ++n; this.tam[n] = 0; pilha.push(k); while (pilha.length){ const c = pilha.pop(); this.tam[n]++; for (const d of [c - 1, c + 1, c - w, c + w]) if (!b[d] && !R[d]){ R[d] = n; pilha.push(d); } } }
     // a escada liga os dois andares: os dois pedaços viram um só
-    this.escadas = []; if (P.cima) for (const s of P.escadas){ const [a, c] = [s.base, s.topo].map(q => this.livre(...q) ? R[this.iz(q[1]) * w + this.ix(q[0])] : 0); if (!a || !c) continue; this.escadas.push(s); if (a === c) continue; for (let k = 0; k < w * h; k++) if (R[k] === c) R[k] = a; this.tam[a] += this.tam[c]; this.tam[c] = 0; }
+    this.escadas = []; for (const s of P.escadas){ if (!P.tem[s.b]) continue; const [a, c] = [s.base, s.topo].map(q => this.livre(...q) ? R[this.iz(q[1]) * w + this.ix(q[0])] : 0); if (!a || !c) continue; this.escadas.push(s); if (a === c) continue; for (let k = 0; k < w * h; k++) if (R[k] === c) R[k] = a; this.tam[a] += this.tam[c]; this.tam[c] = 0; }
   }
   // lá em cima só se pisa onde tem piso, e nunca na beiradinha
-  firme(i, j){ const x = this.cx(i), z = this.cz(j); return andarDe(z) === 1 && [[-.17, 0], [.17, 0], [0, -.17], [0, .17]].every(([a, c]) => temPiso(x + a, z + c)); }
+  firme(i, j){ const x = this.cx(i), z = this.cz(j); return andarDe(z) > 0 && [[-.17, 0], [.17, 0], [0, -.17], [0, .17]].every(([a, c]) => temPiso(x + a, z + c)); }
   // um enfeite no jardim: ninguém passa por dentro dele. Devolve o que tampou, pra destampar depois
   tampa(x, z, r){ const L = []; for (let j = Math.max(this.iz(z - r), 0); j <= Math.min(this.iz(z + r), this.h - 1); j++) for (let i = Math.max(this.ix(x - r), 0); i <= Math.min(this.ix(x + r), this.w - 1); i++){ const k = j * this.w + i; if (!this.b[k] && Math.hypot(this.cx(i) - x, this.cz(j) - z) < r){ this.b[k] = 2; L.push(k); } } return L; }
   destampa(L){ for (const k of L) this.b[k] = 0; }
@@ -68,9 +68,10 @@ export class Mapa {
   // devolve [[x, z], ...] sem o ponto de partida, ou null se não tem jeito. evita = [[x, z], ...] gente parada no caminho
   // mudando de andar, no meio vai um passo diferente: [x, z, escada], com x e z de onde ela sai. Quem anda sobe (ou desce) por ela
   caminho(x0, z0, x1, z1, evita){
-    const a = andarDe(z0); if (a === andarDe(z1) || !this.escadas.length) return this.plano(x0, z0, x1, z1, evita);
-    let r = null, md = 1e9; const mede = (l, x, z) => { let s = 0; for (const [p, q] of l){ s += Math.hypot(p - x, q - z); x = p; z = q; } return s; };
-    for (const s of this.escadas){ const [de, pra] = a ? [s.topo, s.base] : [s.base, s.topo], p = this.plano(x0, z0, ...de, evita), q = p && this.plano(...pra, x1, z1, evita); if (!q) continue; const l = mede(p, x0, z0) + mede(q, ...pra) + POR_ESCADA; if (l < md){ md = l; r = [...p, [...pra, s.id], ...q]; } }
+    const a = andarDe(z0), b = andarDe(z1); if (a === b || !this.escadas.length) return this.plano(x0, z0, x1, z1, evita);
+    const mede = (l, x, z) => { let s = 0; for (const [p, q] of l){ s += Math.hypot(p - x, q - z); x = p; z = q; } return s; }, d = NIVEL[b] > NIVEL[a] ? 1 : -1; let L = [{ x: x0, z: z0, c: [], l: 0 }]; // L = as saídas de escada já alcançadas, com o caminho até ali
+    for (let n = NIVEL[a]; n !== NIVEL[b]; n += d){ const N = []; for (const s of this.escadas){ if (NIVEL[d > 0 ? s.a : s.b] !== n) continue; const [de, pra] = d > 0 ? [s.base, s.topo] : [s.topo, s.base]; let m = null; for (const o of L){ const p = this.plano(o.x, o.z, ...de, evita); if (!p) continue; const l = o.l + mede(p, o.x, o.z) + POR_ESCADA; if (!m || l < m.l) m = { x: pra[0], z: pra[1], c: [...o.c, ...p, [...pra, s.id]], l }; } if (m) N.push(m); } L = N; }
+    let r = null, md = 1e9; for (const o of L){ const q = this.plano(o.x, o.z, x1, z1, evita); if (!q) continue; const l = o.l + mede(q, o.x, o.z); if (l < md){ md = l; r = [...o.c, ...q]; } }
     return r;
   }
   plano(x0, z0, x1, z1, evita){

@@ -11,7 +11,7 @@ import { D } from "./pecas.js?v=24";
 import "./pecas2.js?v=24";
 import "./pecas3.js?v=24";
 import { RODA } from "./pecas4.js?v=24";
-import { P, nivel, paredeDe, andarDe, poeAndar } from "./planta.js?v=24";
+import { P, nivel, paredeDe, NIVEL, andarDe, poeAndar } from "./planta.js?v=24";
 import { CHUTOU } from "./poses.js?v=24";
 import { TAU, clamp, mist, suave, perseguir, paraMundo } from "./base.js?v=24";
 
@@ -121,10 +121,10 @@ export function decoraParedes(m, na, andar = 0){
 const vazia = () => { const g = new BufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array(9), 3)); return g; };
 export class Moveis {
   constructor(){
-    this.grupo = new Group(); this.lista = []; this.mat = material(); this.matPano = material({ dupla: true }); this.andares = [new Group(), new Group()]; this.grupo.add(...this.andares); this.malhas = this.andares.map(g => { const k = new Mesh(vazia(), this.mat); k.castShadow = k.receiveShadow = true; k.frustumCulled = false; g.add(k); return k; }); this.vista(0);
+    this.grupo = new Group(); this.lista = []; this.mat = material(); this.matPano = material({ dupla: true }); this.andares = NIVEL.map(() => new Group()); this.grupo.add(...this.andares); this.malhas = this.andares.map(g => { const k = new Mesh(vazia(), this.mat); k.castShadow = k.receiveShadow = true; k.frustumCulled = false; g.add(k); return k; }); this.vista(0);
     this.soltas = []; this.halos = []; this.guarda = new Map(); this.tex = halo(); this.mao = null; const m = new Molde(); m.bola(.022, .03, .022, 0, 0, 0, "#fff", { nu: 6, nv: 4 }); this.gota = m.geo(); const d = new Molde(); d.torno([[0, 0, 0, 1], [1, 0, 0, 1]], 0, 0, 0, "#fff", { n: 32, rx: Math.PI / 2 }); this.disco = d.geo();
   }
-  vista(a){ poeAndar(...this.andares, a); }
+  vista(a){ poeAndar(this.andares, a); }
   de(z){ return this.andares[andarDe(z)]; }
   // lista = P.moveis. Quem está na mão fica de fora da malha grande
   refaz(lista, lampadas){

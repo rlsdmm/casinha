@@ -281,8 +281,8 @@ body.testando #tela, body.testando #baloes { visibility: hidden; }
 }
 @media (max-width: 559px), (max-width: 700px) and (min-height: 501px) { .fila { max-width: calc(100% - 58px); } }
 @media (max-width: 700px) and (max-height: 720px) { .lateral button { width: 42px; height: 42px; padding: 10px; } }
-@media (max-width: 559px) and (max-height: 805px), (min-width: 560px) and (min-height: 501px) and (max-height: 640px) { body:not(.obra) .lateral { display: grid; grid-template-columns: 1fr 1fr; } body:not(.obra) .lateral hr { display: none; } body.rua .lateral { display: none !important; } }
-@media (max-width: 559px) and (max-height: 700px) { body.obra .lateral { display: grid; grid-template-columns: 1fr 1fr; } body.obra .lateral hr { display: none; } }
+@media (max-width: 559px) and (max-height: 830px), (min-width: 560px) and (min-height: 501px) and (max-height: 680px) { body:not(.obra) .lateral { display: grid; grid-template-columns: 1fr 1fr; } body:not(.obra) .lateral hr { display: none; } body.rua .lateral { display: none !important; } }
+@media (max-width: 559px) and (max-height: 760px) { body.obra .lateral { display: grid; grid-template-columns: 1fr 1fr; } body.obra .lateral hr { display: none; } }
 @media (max-width: 380px) { .relogio { gap: 6px; padding-left: 10px; } .vels button { width: 35px; padding: 12px 7px; } .topo { gap: 7px; } }
 @media (max-width: 359px) { .lotada .bConta { font-size: 13px; letter-spacing: -.03em; } .bNome h2 { font-size: 16px; } .bNome .segmento button { padding: 0 8px; font-size: 13px; } .bPainel { height: 62vh; height: 62dvh; } .bOnde { bottom: calc(62vh + 22px + var(--b)); bottom: calc(62dvh + 22px + var(--b)); } .topo { left: calc(6px + var(--e)); right: calc(6px + var(--d)); } .hora { min-width: 0; } .hora span { font-size: 13px; letter-spacing: -.02em; } .vels { gap: 0; } .vels button { width: 30px; padding: 13px 5px; } .nec div { grid-template-columns: 62px 1fr; gap: 6px; font-size: 13px; } .retratos { gap: 6px; } .muitos .retrato { width: 40px; font-size: 12px; } .muitos .retrato .porta { width: 39px; height: 45px; } .muitos .retrato .faz { width: 23px; height: 23px; padding: 3px; } .muitos .retrato[aria-pressed=true] { width: 52px; } .muitos .retrato[aria-pressed=true] .porta { width: 49px; height: 57px; } }
 /* celular deitado: pouca altura */
@@ -300,7 +300,7 @@ body.testando #tela, body.testando #baloes { visibility: hidden; }
   .peca { width: 92px; height: 86px; padding-top: 1px; font-size: 12.500px; } .peca canvas { width: 72px; height: 54px; } .peca.ferra { height: 74px; margin: 0 4px 0 0; } .peca.ferra svg { width: 48px; height: 48px; } .peca.pronta canvas { width: 78px; height: 52px; } .tintas { grid-template-rows: 40px 40px; gap: 2px 12px; } .cor, .estampa { width: 34px; height: 34px; } body.obra .lateral { top: calc(60px + var(--c)); }
   .nec { gap: 3px 14px; } .nec div { font-size: 13px; grid-template-columns: 62px 1fr; } .nec i { height: 8px; } .fila button { height: 40px; } .alto { top: calc(62px + var(--c)); } .quemveio .porta { width: 50px; height: 58px; } .campainha { padding: 7px 12px 11px 9px; } .campainha p { font-size: 15px; } #dica { bottom: auto; top: 50%; transform: translate(-50%, -50%); }
 }
-@media (max-height: 700px) and (min-width: 701px) { body.obra .lateral { display: grid; grid-template-columns: 1fr 1fr; } body.obra .lateral hr { display: none; } }
+@media (max-height: 820px) and (min-width: 701px) { body.obra .lateral { display: grid; grid-template-columns: 1fr 1fr; } body.obra .lateral hr { display: none; } }
 @media (max-height: 500px) and (min-width: 560px) and (hover: none) { body.obra .lateral .grande { display: none; } }
 /* deitado com a barra do navegador por cima: sobra ainda menos altura */
 @media (max-height: 345px) and (min-width: 560px) { body.obra .lateral { grid-template-columns: none; grid-auto-flow: column; } }

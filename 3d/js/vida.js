@@ -398,7 +398,7 @@ export class Vida {
   }
   // a escada: um atrás do outro no mesmo sentido; quem vem no sentido contrário espera embaixo (ou em cima)
   entraEscada(p, h){
-    const w = p.cam[0], s = P.escadas.find(e => e.id === w[2]); if (!s){ p.cam = null; return true; } const up = andarDe(w[1]) === 1; p.vel = 0; p.pose = "pe"; p.gesto = null;
+    const w = p.cam[0], s = P.escadas.find(e => e.id === w[2]); if (!s){ p.cam = null; return true; } const up = andarDe(w[1]) === s.b; p.vel = 0; p.pose = "pe"; p.gesto = null;
     if (this.gente.some(q => q !== p && q.esc_ && q.esc_.s.id === s.id && (q.esc_.up !== up || q.esc_.t < .28)) || !this.vira(p, up ? Math.atan2(-s.dx, -s.dz) : Math.atan2(s.dx, s.dz), h)) return false;
     p.cam.shift(); p.esc_ = { s, up, t: 0 }; return false;
   }

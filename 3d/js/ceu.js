@@ -1,7 +1,7 @@
 // Casinha 3D · o céu desenhado: chuva, neve caindo, respingo no chão, relâmpago, folha e pétala no vento e o boneco de neve. As regras são de clima.js; a cor do dia, de luz.js.
 // Chuva e neve são um desenho só cada: quem mexe cada gota é a placa de vídeo. Só cai onde não é dentro de casa, porque a casa aqui não tem telhado.
 import { Mesh, InstancedBufferGeometry, InstancedBufferAttribute, BufferAttribute, ShaderMaterial, DataTexture, RedFormat, UnsignedByteType, LinearFilter, Color, Vector3 } from "./tres.js?v=24";
-import { LOTE, P, lugar, chao, lote, VISTA, UP, SOBE } from "./planta.js?v=24";
+import { LOTE, P, lugar, chao, lote, VISTA, UP, ALTURA, PORAO } from "./planta.js?v=24";
 import { U, material } from "./materiais.js?v=24";
 import { Molde } from "./formas.js?v=24";
 import { usoDe } from "./catalogo.js?v=24";
@@ -38,14 +38,14 @@ export class Ceu {
   }
   // a casa mudou: de novo, onde é fora e onde é dentro
   espalha(){
-    this.v = P.versao; this.P = P.h; this.a = VISTA.a; this.desl.value.set(0, VISTA.a ? -SOBE : 0, VISTA.a ? UP : 0); const W = LOTE.x1 - LOTE.x0, H = LOTE.z1 - LOTE.z0, r = sorteio(77), g = this.gotas.array; for (let j = 0, k = 0; j < DH; j++) for (let i = 0; i < DW; i++, k++) this.dados[k] = lugar(LOTE.x0 + (i + .5) / DW * W, lote().z0 + (j + .5) / DH * H) >= 0 ? 255 : 0; this.tex.needsUpdate = true;
+    this.v = P.versao; this.P = P.h; this.a = VISTA.a; this.desl.value.set(0, -ALTURA[VISTA.a], VISTA.a * UP); const W = LOTE.x1 - LOTE.x0, H = LOTE.z1 - LOTE.z0, r = sorteio(77), g = this.gotas.array; for (let j = 0, k = 0; j < DH; j++) for (let i = 0; i < DW; i++, k++) this.dados[k] = lugar(LOTE.x0 + (i + .5) / DW * W, lote().z0 + (j + .5) / DH * H) >= 0 || VISTA.a === PORAO ? 255 : 0; this.tex.needsUpdate = true;
     for (let i = 0, n = 0; i < MAIS && n < 30000; n++){ const x = LOTE.x0 + r() * W, z = LOTE.z0 + r() * H; if ([[0, 0], [.16, 0], [-.16, 0], [0, .16], [0, -.16]].some(([a, b]) => lugar(x + a, z + b) >= 0)) continue; g[i * 4] = x; g[i * 4 + 1] = z; g[i * 4 + 2] = r(); g[i * 4 + 3] = r(); this.solo.array[i] = chao(x, z); i++; } this.gotas.needsUpdate = this.solo.needsUpdate = true;
   }
   // devolve o que a luz precisa saber. limpo = no modo Construir o céu fica aberto, só a estação aparece
   atualiza(dt, v, luz, nivel, ef, limpo){
     if (this.v !== P.versao || this.P !== P.h || this.a !== VISTA.a) this.espalha(); const c = limpo ? { k: "sol", f: 0, n: 0, neve: 0, molhado: 0 } : agora(v), K = this.k, E = TINTA[estacao(diaDe(v.e.min))]; this.agora = c; for (const n in K) K[n] = !this.viu || limpo !== this.limpo ? c[n] : perseguir(K[n], c[n], 1.6, dt || 0); this.viu = 1; this.limpo = limpo; this.t += Math.min(dt, .06);
     const nv = c.k === "neve", q = Math.round(QUANTAS[nivel] * clamp(K.f * (c.k === "temporal" ? 1 : .72), 0, 1)), claro = clamp((luz.ceu.intensity * luz.ceu.color.g - .25) / 1.2, .32, 1);
-    for (const [m, on, r, g, b] of [[this.chuva, !nv, .78, .88, 1], [this.pingos, !nv, .86, .94, 1], [this.neve, nv, 1, 1, 1]]){ m.visible = on && q > 0; if (!m.visible) continue; m.geometry.instanceCount = q; const u = m.material.uniforms; u.uT.value = this.t; u.uCor.value.setRGB(r * claro, g * claro, b * claro); }
+    for (const [m, on, r, g, b] of [[this.chuva, !nv, .78, .88, 1], [this.pingos, !nv, .86, .94, 1], [this.neve, nv, 1, 1, 1]]){ m.visible = on && q > 0 && VISTA.a !== PORAO; if (!m.visible) continue; m.geometry.instanceCount = q; const u = m.material.uniforms; u.uT.value = this.t; u.uCor.value.setRGB(r * claro, g * claro, b * claro); }
     if (c.k === "temporal" && c.f > .5 && dt){ if ((this.prox -= dt) < 0){ this.prox = 7 + Math.random() * 11; this.raio = calmo ? 0 : 1; this.troa = .35 + Math.random() * 1.6; } } this.raio = this.raio > .01 ? this.raio * Math.exp(-5 * dt) : 0;
     luz.tempo = { n: K.n, raio: this.raio, neve: K.neve, molhado: K.molhado, g: E[0], f: E[1] };
     const b = v.e.bon, kb = b && !limpo && !v.e.onde ? b.x + "," + b.z : ""; let mudou = false; if (kb !== (this.kb || "")){ this.kb = kb; mudou = true; if (kb && !this.bon){ const m = new Molde(); m.marca = -1; boneco(m); this.bon = new Mesh(m.geo(), material()); this.bon.castShadow = this.bon.receiveShadow = true; this.quintal.add(this.bon); } if (this.bon){ this.bon.visible = !!kb; if (kb) this.bon.position.set(b.x, chao(b.x, b.z), b.z); } }

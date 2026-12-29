@@ -14,7 +14,7 @@ export class Guias {
       fragmentShader: "varying vec2 v; float li(vec2 p){ vec2 g = abs(fract(p - .5) - .5) / fwidth(p); return 1. - min(min(g.x, g.y), 1.); } void main(){ float a = max(li(v * 2.) * .2, li(v) * .3); if (a < .01) discard; gl_FragColor = vec4(.16, .08, .3, a); }" })); this.grade.rotation.x = -Math.PI / 2; this.grade.position.set(OX + NI * Q / 2, .006, OZ + NJ1 * Q / 2); this.grade.visible = false; this.grade.renderOrder = 1; this.grupo.add(this.grade);
     this.anel = malha(mat(BOM, { opacity: .95 }), 4); this.muro = malha(mat("#ffffff", { opacity: .62, vertexColors: true, depthWrite: true }), 3); this.chao = malha(mat(BOM, { opacity: .3 }), 2);
   }
-  vista(a){ this.grade.position.z = OZ + NJ1 * Q / 2 + (a ? UP : 0); }
+  vista(a){ this.grade.position.z = OZ + NJ1 * Q / 2 + a * UP; }
   some(){ this.anel.visible = this.muro.visible = this.chao.visible = false; }
   troca(k, pos, idx, cor){ k.geometry.dispose(); const g = new BufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); if (cor) g.setAttribute("color", new BufferAttribute(new Float32Array(cor), 3)); g.setIndex(idx); k.geometry = g; k.visible = true; }
   // moldura em volta de uma peça: w × d, no chão ou (em pé = true) na parede. Fica pronta em (0, 0); quem chama põe no lugar

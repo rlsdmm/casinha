@@ -57,7 +57,7 @@ Cada conferência é uma linha `ok("nome", condição, detalhe)`; no fim, `log("
 - `vida.js` simula sem desenhar. Tudo que se guarda fica em `v.e` (JSON); troque o objeto inteiro, senão o espelho a dois não manda. Toda ordem do jogador entra por `v.aplicar({t:...})`. Mudou o que viaja entre os dois? Suba `VERSAO` em `dois.js`.
 - Módulo de regra importa só módulo leve e recebe o resto depois (`X.liga({...})`), pra não dar import em círculo.
 - Móvel novo: `catalogo.js` (CAT) + desenho em `pecas*.js` + `PRECO` em `precos.js` + ícone; sem ícone aparece "?".
-- Segundo andar: guardado em z + 22 (`UP`), desenhado 2,6 m acima. `andarDe(z)` diz o andar e `VISTA.a` o que este aparelho mostra. Cada aparelho olha o seu.
+- Andares: a planta tem quatro folhas, cada uma 22 m adiante no z (`UP`): 0 = térreo, 1 = segundo, 2 = terceiro, 3 = porão. `andarDe(z)` diz a folha, `NIVEL`/`ALTURA` dizem a altura (o porão é -1), `acima(a)`/`embaixo(a)` dão a vizinha e `P.tem[a]` diz se já existe. `VISTA.a` é a folha que este aparelho mostra, e cada aparelho olha a sua. A escada fica no andar de baixo (a do porão fica no porão) e fura o de cima. O terceiro só em cima do segundo, o porão só embaixo da casa, e nada de janela pra terra. O caminho passa por várias escadas. A casa pronta `casarao` tem os quatro. Testes: `andares.mjs`, `andares.js`, `andaresdois.js`, `sob2`, `sob3`.
 - Prédio: casa com móvel `portaviz` (`predio.js`); quem mora nas portas fica em `rua.r.mora.ap1/ap2`.
 - Nunca ponha comentário `//` no meio de função de uma linha só: engole o resto.
 - `troca.py mudancas.py` aplica uma lista `T=[(arquivo, velho, novo)]` em `3d/js` só se cada trecho existir exatamente uma vez.
@@ -81,7 +81,7 @@ Cada conferência é uma linha `ok("nome", condição, detalhe)`; no fim, `log("
 
 ## O que falta (dezembro de 2026)
 - Ver no PC e nos celulares de verdade, iPhone incluído.
-- Pedidas e ainda por fazer: piscina de nadar, pescar, cinema, faculdade, gripe, terceiro andar e porão (por último).
+- Pedidas e ainda por fazer: nenhuma da lista antiga. Conferir em PC e celular de verdade continua faltando.
 - `asos.js` (namorar a sós): nada é mostrado, e continua assim. Quem está a sós tem `faz.oculto` e não é desenhado; só corações, vapor e vidro embaçado. Só adulto, casal, com aceite e sem ninguém por perto. Lugar novo = uma linha em `CANTOS` (a piscina de nadar entra ali quando existir).
 - `piscina.js` (piscina de nadar): vagas 0 e 1 são raias (`nada`), 2 e 3 de pé (`pe`). O vai e vem sai do relógio do passo (`raia`), o lugar guardado não muda. Criança só com adulto acordado no quintal. Em móvel `fora`, os pontos de entrada (`de`) que caem do outro lado da parede não valem. A dois: `roda2.sh piscinadois`; o relógio da raia vem de `relogio(p)`, senão no convidado a pessoa fica parada.
 - `adm.js` (regra) e `painel.js` (janela): o painel. Porta escondida: cinco toques no título Ajustes e um PIN; o aparelho que acertou lembra. Mexida nova = uma função em `FAZ`, que devolve [o que foi, como desfazer]. Ordem só entra com a chave certa (`e.adm`). Adiantar o relógio (`e.pula`) simula depressa, nunca troca `e.min`. Romance só passa por `podeRomance`. Testes: `adm.mjs`, `painel.js`, `paineldois.js`.

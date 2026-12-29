@@ -1,6 +1,6 @@
 // Casinha 3D · as regras de construir: o que cabe onde, o ímã de parede e de mesa, cômodo, parede, porta, piso e tinta. Só contas, sem desenho,
 // então a mesma regra vale com o dedo na tela e num teste sem tela. Quem muda parede aqui já sai com deduz() feito e com os móveis arrumados.
-import { P, Q, OX, OZ, NI, NJ, LOTE, PORTAO, CERCAS, ESPESSURA, PE_DIREITO, ALT_PORTA, JANELA, FACHADA, PAREDE, PISO, temH, temV, lerH, lerV, poeH, poeV, pisoDe, poePiso, comodoDe, dentroDaGrade, colI, linJ, lugar, temPiso, deduz, paredeDe, NJ1, J2, UP, VISTA, andarDe, lote, vaoDa } from "./planta.js?v=24";
+import { P, Q, OX, OZ, NI, NJ, LOTE, PORTAO, CERCAS, ESPESSURA, PE_DIREITO, ALT_PORTA, JANELA, FACHADA, PAREDE, PISO, temH, temV, lerH, lerV, poeH, poeV, pisoDe, poePiso, comodoDe, dentroDaGrade, colI, linJ, lugar, temPiso, deduz, paredeDe, NJ1, J2, UP, VISTA, PORAO, acima, embaixo, andarDe, lote, vaoDa } from "./planta.js?v=24";
 import { CAT, VAOS, medida, usoDe, nomeDe } from "./catalogo.js?v=24";
 import { clamp, difAng, paraMundo, paraLocal } from "./base.js?v=24";
 
@@ -19,28 +19,36 @@ export function bate(a, b, f = .015){
 const retaDaParede = t => t.deitada ? reta(t.s0 - E, t.fixo - E, t.s1 + E, t.fixo + E) : reta(t.fixo - E, t.s0 - E, t.fixo + E, t.s1 + E);
 const pontas = mv => { const [w, d] = medida(mv); return [[0, 0], [-w / 2, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [-w / 2, d / 2]].map(([a, b]) => paraMundo(mv, a, b)); };
 
+// escada: dentro de um cômodo, com o andar de cima livre no lugar do vão e dos dois lados por onde se pisa
+function escadaCabe(mv, pt){
+  const e = vaoDa(mv); if (e.b < 0) return "Aqui já é o último andar"; const D = (e.b - e.a) * J2, l = lugar(mv.x, mv.z), i0 = colI(e.r[0] + .1), i1 = colI(e.r[2] - .1), j0 = linJ(e.r[1] + .1), j1 = linJ(e.r[3] - .1); if (l < 0 || pt.some(([x, z]) => lugar(x, z) !== l)) return "A escada vai dentro de casa"; if (muroNoVao(i0, j0, i1, j1)) return "Tem parede do andar de cima bem aí";
+  const a2 = [i0 + Math.min(0, -2 * e.dx), j0 + Math.min(0, -2 * e.dz), i1 + Math.max(0, -2 * e.dx), j1 + Math.max(0, -2 * e.dz)], b2 = [i0 + Math.min(0, 2 * e.dx), j0 + Math.min(0, 2 * e.dz) - D, i1 + Math.max(0, 2 * e.dx), j1 + Math.max(0, 2 * e.dz) - D]; if (muroNoVao(...a2)) return "Lá em cima falta espaço pra sair da escada"; if (muroNoVao(...b2)) return "Falta espaço pra subir na escada";
+  if (P.tem[e.b] && !e.b && [[e.r[0] + .1, e.r[1] + .1], [e.r[2] - .1, e.r[3] - .1], e.topo].some(q => lugar(...q) < 0)) return "Lá em cima ela sairia pra fora da casa"; const f = reta(...e.r), q = P.moveis.find(m => andarDe(m.z) === e.b && m.id !== mv.id && !m.sobre && !CAT[m.t].parede && bate(f, forma(m))); if (q) return "Lá em cima tem " + um(nomeDe(q)) + " nesse lugar"; return null;
+}
+const noVao = f => P.escadas.some(e => bate(f, reta(...e.r)));
 // o terreno e as paredes deixam? (sem olhar os outros móveis)
 function casaDeixa(mv){
-  const c = CAT[mv.t], pt = pontas(mv), chao = !!c.chao; if (andarDe(mv.z)) return casaDeixaEmCima(mv, c, pt, chao); if (mv.t === "escada"){ const l = lugar(mv.x, mv.z), e = vaoDa(mv), i0 = colI(e.r[0] + .1), i1 = colI(e.r[2] - .1), j0 = linJ(e.r[1] + .1), j1 = linJ(e.r[3] - .1); if (l < 0 || pt.some(([x, z]) => lugar(x, z) !== l)) return "A escada vai dentro de casa"; if (muroNoVao(i0, j0, i1, j1)) return "Tem parede do andar de cima bem aí"; const a2 = [i0 + Math.min(0, -2 * e.dx), j0 + Math.min(0, -2 * e.dz), i1 + Math.max(0, -2 * e.dx), j1 + Math.max(0, -2 * e.dz)], b2 = [i0 + Math.min(0, 2 * e.dx), j0 + Math.min(0, 2 * e.dz) - J2, i1 + Math.max(0, 2 * e.dx), j1 + Math.max(0, 2 * e.dz) - J2]; if (muroNoVao(...a2)) return "Lá em cima falta espaço pra sair da escada"; if (muroNoVao(...b2)) return "Falta espaço pra subir na escada"; const f = forma(Object.assign({}, mv, { z: mv.z + UP })), q = P.moveis.find(m => andarDe(m.z) && !m.sobre && !CAT[m.t].parede && bate(f, forma(m))); if (q) return "Lá em cima tem " + um(nomeDe(q)) + " nesse lugar"; }
+  const c = CAT[mv.t], pt = pontas(mv), chao = !!c.chao; if (andarDe(mv.z)) return casaDeixaEmCima(mv, c, pt, chao); if (mv.t === "escada"){ const r = escadaCabe(mv, pt); if (r) return r; }
   const z1 = mv.t === "correio" ? 12.5 : chao && Math.abs(mv.x - (PORTAO.x0 + PORTAO.x1) / 2) < .5 ? 11.95 : PORTAO.z - .06, m = c.redonda ? medida(mv)[0] / 2 : 0;
   if (c.redonda ? mv.x - m < LOTE.x0 + .2 || mv.x + m > LOTE.x1 - .2 || mv.z - m < LOTE.z0 + .2 || mv.z + m > z1 : pt.some(([x, z]) => x < LOTE.x0 + .2 || x > LOTE.x1 - .2 || z < LOTE.z0 + .2 || z > z1)) return "Fora do terreno";
   if (!chao && CERCAS.some(r => bate(forma(mv), reta(...r)))) return "A cerca está no caminho";
   if (c.fora && pt.some(([x, z]) => lugar(x, z) >= 0)) return "Só vai no quintal"; const f = forma(mv);
   if (mv.t === "arvore" || mv.t === "pinheiro"){ const r = { x: mv.x, z: mv.z, r: (mv.t === "arvore" ? .95 : .7) * ((mv.o && mv.o.s) || 1) }; if (P.trechos.some(t => (t.fA || t.fB) && bate(r, retaDaParede(t)))) return "Muito perto da parede: a copa entra na casa"; if (mv.t === "pinheiro" && CERCAS.some(q => bate({ x: mv.x, z: mv.z, r: .9 * ((mv.o && mv.o.s) || 1) }, reta(...q)))) return "Muito perto da cerca"; }
-  if (P.trechos.some(t => bate(f, retaDaParede(t)))) return "Tem parede no caminho"; return null;
+  if (noVao(f)) return "Aí é o vão da escada"; if (P.trechos.some(t => bate(f, retaDaParede(t)))) return "Tem parede no caminho"; return null;
 }
 const SO_TERRA = new Set(["lago", "arvore", "pinheiro", "horta", "canteiro", "correio", "coqueiro", "pedras", "pisantes", "cerquinha", "gol", "trampolim", "escorregador", "gangorra", "rodagigante", "letreiro", "ondas"]);
 function casaDeixaEmCima(mv, c, pt, chao){
-  if (mv.t === "escada") return "A escada fica no andar de baixo"; if (SO_TERRA.has(mv.t)) return "Só vai no chão do quintal"; if (pt.some(([x, z]) => !temPiso(x, z))) return "Precisa de piso embaixo"; if (c.fora && pt.some(([x, z]) => lugar(x, z) >= 0)) return "Só vai no terraço, sem parede em volta";
-  const f = forma(mv); if (P.escadas.some(e => bate(f, reta(...e.r)))) return "Aí é o vão da escada"; if (P.trechos.some(t => bate(f, retaDaParede(t)))) return "Tem parede no caminho"; return null;
+  const pf = andarDe(mv.z) === PORAO; if (mv.t === "escada"){ if (acima(andarDe(mv.z)) < 0) return "A escada fica no andar de baixo"; const r = escadaCabe(mv, pt); if (r) return r; } if (pf && c.fora) return "Só vai do lado de fora"; if (SO_TERRA.has(mv.t)) return "Só vai no chão do quintal"; if (pt.some(([x, z]) => !temPiso(x, z))) return "Precisa de piso embaixo"; if (c.fora && pt.some(([x, z]) => lugar(x, z) >= 0)) return "Só vai no terraço, sem parede em volta";
+  const f = forma(mv); if (noVao(f)) return "Aí é o vão da escada"; if (P.trechos.some(t => bate(f, retaDaParede(t)))) return "Tem parede no caminho"; return null;
 }
 // parede de cima passando pelo meio do vão da escada?
 function muroNoVao(i0, j0, i1, j1){ for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) if ((i < i1 && temV(i + 1, j)) || (j < j1 && temH(i, j + 1))) return true; return false; }
-// o andar de cima precisa ter cômodo embaixo. Devolve o motivo se alguma coisa ficou no ar
+// cada andar de cima precisa ter cômodo embaixo, e o porão precisa ter a casa em cima. Devolve o motivo se alguma coisa ficou no ar
 export function noAr(){
-  if (!P.cima) return null; const em = (i, j) => j >= J2 && comodoDe(i, j - J2) >= 0; let ruim = false;
-  for (let j = J2 - 1; j < NJ && !ruim; j++) for (let i = 0; i < NI && !ruim; i++) if (j >= J2 && (comodoDe(i, j) >= 0 || pisoDe(i, j))) ruim = !em(i, j);
-  for (let j = J2; j <= NJ && !ruim; j++) for (let i = 0; i <= NI && !ruim; i++) ruim = (temH(i, j) && !em(i, j) && !em(i, j - 1)) || (temV(i, j) && !em(i, j) && !em(i - 1, j)); if (ruim) return VISTA.a ? "Em cima só dá pra construir onde tem cômodo embaixo" : "Isso deixaria o andar de cima sem apoio";
+  for (const a of [1, 2, PORAO]){ if (!P.tem[a]) continue; const j0 = a * J2, D = ((a === PORAO ? 0 : embaixo(a)) - a) * J2, em = (i, j) => j >= j0 && comodoDe(i, j + D) >= 0; let ruim = false, solto = false;
+    for (let j = j0 - 1; j < j0 + NJ1 && !ruim; j++) for (let i = 0; i < NI && !ruim; i++) if (j >= j0 && (comodoDe(i, j) >= 0 || pisoDe(i, j))){ ruim = !em(i, j); if (a === PORAO && comodoDe(i, j) < 0) solto = true; }
+    for (let j = j0; j <= j0 + NJ1 && !ruim; j++) for (let i = 0; i <= NI && !ruim; i++) ruim = (temH(i, j) && !em(i, j) && !em(i, j - 1)) || (temV(i, j) && !em(i, j) && !em(i - 1, j));
+    if (ruim) return a === PORAO ? VISTA.a === a ? "O porão só dá pra fazer embaixo da casa" : "Isso deixaria o porão pra fora da casa" : VISTA.a === a ? "Em cima só dá pra construir onde tem cômodo embaixo" : "Isso deixaria o andar de cima sem apoio"; if (solto) return "No porão só dá pra fazer cômodo com parede em volta"; }
   for (const e of P.escadas) if (muroNoVao(colI(e.r[0] + .1), linJ(e.r[1] + .1), colI(e.r[2] - .1), linJ(e.r[3] - .1))) return "A escada passa por aí"; return null;
 }
 // null = cabe; senão, o motivo em uma frase. fora = Set de peças que não contam (as que estão na mão)
@@ -166,7 +174,7 @@ export function imaVao(v, f, o = {}){ // f = { t, s }: onde o dedo está na pare
   const T = VAOS[v.t]; if (v.l == null) v.l = T.l; const [a, b] = livreEm(f.t, f.lado, clamp(f.s, f.t.s0 + .12, f.t.s1 - .12), 1), m = .1; let em = b - a > v.l + m * 2 ? clamp(G5(f.s - v.l / 2), a + m, b - v.l - m) : (a + b - v.l) / 2; const meio = (a + b - v.l) / 2; if (Math.abs(em - meio) < .09) em = meio; v.d = f.t.deitada ? 1 : 0; v.f = f.t.fixo; v.em = Math.round(em * 1000) / 1000; return v;
 }
 export function cabeVao(v, menos){
-  const t = P.trechos.find(t => t.deitada === !!v.d && Math.abs(t.fixo - v.f) < .01 && v.em + v.l / 2 > t.s0 && v.em + v.l / 2 < t.s1); if (!t) return "Precisa de uma parede"; const [a, b] = livreEm(t, 1, v.em + v.l / 2, 1); if (v.em < a + .05 || v.em + v.l > b - .05) return "Não cabe nesse pedaço de parede";
+  const t = P.trechos.find(t => t.deitada === !!v.d && Math.abs(t.fixo - v.f) < .01 && v.em + v.l / 2 > t.s0 && v.em + v.l / 2 < t.s1); if (!t) return "Precisa de uma parede"; if ((t.fA || t.fB) && andarDe(t.deitada ? t.fixo : t.a) === PORAO) return "Do outro lado é só terra"; const [a, b] = livreEm(t, 1, v.em + v.l / 2, 1); if (v.em < a + .05 || v.em + v.l > b - .05) return "Não cabe nesse pedaço de parede";
   for (const q of t.vaos) if (q !== v && q !== menos && v.em < q.em + q.l + .16 && v.em + v.l > q.em - .16) return "Tem " + um(VAOS[q.t].nome) + " aí"; const [y0, y1] = alturasDoVao(v), m = .07;
   for (const p of P.moveis){ if (!CAT[p.t].parede) continue; const q = paredeDe(p.x, p.z, p.ry); if (!q || q.t !== t) continue; const [w, , h] = medida(p), pa = p.alt || 0; if (q.s + w / 2 > v.em - m && q.s - w / 2 < v.em + v.l + m && pa + h > y0 - m && pa < y1 + m) return "Tem " + um(nomeDe(p)) + " na parede"; } return null;
 }
@@ -185,6 +193,6 @@ export function pintaPiso(i, j, s, comodo){ // s = null tira o piso (só fora do
 }
 // piso novo do lado de fora muda a altura do chão: o que estava em cima fica, o que era só de grama também
 export const pedacoEm = (x, z) => { const i = colI(x), j = linJ(z); return dentroDaGrade(i, j) ? [i, j] : null; };
-export const noDaGrade = (x, z) => [clamp(Math.round((x - OX) / Q), 0, NI), VISTA.a ? clamp(Math.round((z - OZ) / Q), J2, NJ) : clamp(Math.round((z - OZ) / Q), 0, NJ1)];
+export const noDaGrade = (x, z) => [clamp(Math.round((x - OX) / Q), 0, NI), clamp(Math.round((z - OZ) / Q), VISTA.a * J2, VISTA.a * J2 + NJ1)];
 export const pedacinhoDe = (t, s) => { const k = clamp(Math.floor((s - (t.deitada ? OX : OZ)) / Q + 1e-6), t.k0, t.k1 - 1); return t.deitada ? [1, k, t.linha] : [0, t.linha, k]; };
 export const vaoEm = (t, s) => t.vaos.find(v => s > v.em - .06 && s < v.em + v.l + .06);
