@@ -20,7 +20,7 @@ import { naViagem } from "./destinos.js?v=18";
 import * as NG from "./negocio.js?v=18";
 import * as FE from "./festas.js?v=18";
 import * as CA from "./carinhos.js?v=18";
-import { P, LOTE, lugar } from "./planta.js?v=18";
+import { P, LOTE, lugar, andarDe } from "./planta.js?v=18";
 import { CAT } from "./catalogo.js?v=18";
 import { clamp, hash } from "./base.js?v=18";
 
@@ -87,7 +87,7 @@ export class Rua {
   // onde a visita espera: do lado de fora da porta da rua mais perto do portão. Sem casa, logo depois do portão
   entrada(n = 0){
     const v = this.v, M = v.mapa, bom = v.bom(); let r = null, md = 1e9;
-    for (const d of LU.estou(v, "praca") ? [] : P.portas){ if ((d.a < 0) === (d.b < 0)) continue; const k = d.b < 0 ? 1 : -1, nx = d.nx * k, nz = d.nz * k, s = Math.hypot(d.x - 6.5, d.z - 11) + (d.t === "portafrente" ? 0 : 3); if (s >= md) continue; for (const [f, g] of n % 2 ? [[.95, .62], [.95, -.62], [1.5, .3], [1.5, -.3]] : [[.8, 0], [.8, .3], [.8, -.3], [1.2, 0]]){ const x = d.x + nx * f + nz * g, z = d.z + nz * f + nx * g; if (M.livre(x, z) && M.regiao(x, z) === bom && lugar(x, z) < 0){ md = s; r = [x, z, Math.atan2(d.x - x, d.z - z)]; break; } } }
+    for (const d of LU.estou(v, "praca") ? [] : P.portas){ if ((d.a < 0) === (d.b < 0) || andarDe(d.z)) continue; const k = d.b < 0 ? 1 : -1, nx = d.nx * k, nz = d.nz * k, s = Math.hypot(d.x - 6.5, d.z - 11) + (d.t === "portafrente" ? 0 : 3); if (s >= md) continue; for (const [f, g] of n % 2 ? [[.95, .62], [.95, -.62], [1.5, .3], [1.5, -.3]] : [[.8, 0], [.8, .3], [.8, -.3], [1.2, 0]]){ const x = d.x + nx * f + nz * g, z = d.z + nz * f + nx * g; if (M.livre(x, z) && M.regiao(x, z) === bom && lugar(x, z) < 0){ md = s; r = [x, z, Math.atan2(d.x - x, d.z - z)]; break; } } }
     if (r) return r; const c = M.perto(6.3 + (n % 2) * .6, 10.7, 20, bom); return c < 0 ? null : [M.cx(c % M.w), M.cz(c / M.w | 0), Math.PI];
   }
   chega(ids, lado, pl){

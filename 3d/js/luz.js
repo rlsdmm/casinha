@@ -2,7 +2,7 @@
 // sombrinha de contato embaixo dos móveis). O mapa é calculado uma vez e só refeito quando uma lâmpada acende ou apaga.
 import { DirectionalLight, HemisphereLight, Color, DataTexture, RGBAFormat, UnsignedByteType, LinearFilter, ClampToEdgeWrapping, Vector3 } from "./tres.js?v=18";
 import { clamp, mist, suave, perseguir, paraLocal } from "./base.js?v=18";
-import { LOTE, P, ESPESSURA } from "./planta.js?v=18";
+import { LOTE, P, ESPESSURA, VISTA, lote, naVista, trechoNaVista } from "./planta.js?v=18";
 import { CAT, VAOS, medida } from "./catalogo.js?v=18";
 import { U } from "./materiais.js?v=18";
 
@@ -38,13 +38,14 @@ export class Luz {
     U.uMapa.value = this.tex; U.uOrigem.value.set(LOTE.x0, LOTE.z0, 1 / (LOTE.x1 - LOTE.x0), 1 / (LOTE.z1 - LOTE.z0)); this.lamps = [];
   }
   x(i){ return LOTE.x0 + (i + .5) / MW * (LOTE.x1 - LOTE.x0); }
-  z(j){ return LOTE.z0 + (j + .5) / MH * (LOTE.z1 - LOTE.z0); }
+  z(j){ return lote().z0 + (j + .5) / MH * (LOTE.z1 - LOTE.z0); }
   // paredes que barram a luz (porta e janela deixam passar) e a sombra de contato
-  prepara(moveis, lampadas){
+  prepara(moveis, lampadas){ // só do andar que está na tela
+    const z00 = lote().z0; moveis = moveis.filter(m => naVista(m.z)); lampadas = lampadas.filter(l => naVista(l.z)); U.uOrigem.value.y = z00; this.centro.z = z00 + (LOTE.z1 - LOTE.z0) / 2; this.sol.target.position.copy(this.centro); if (this.andar !== VISTA.a){ this.andar = VISTA.a; this.desenhoParede = null; }
     const px = (LOTE.x1 - LOTE.x0) / MW, barra = new Uint8Array(MW * MH), ao = new Float32Array(MW * MH), e = ESPESSURA / 2 + px * .3;
-    const I = x => clamp(Math.floor((x - LOTE.x0) / px), 0, MW - 1), J = z => clamp(Math.floor((z - LOTE.z0) / px), 0, MH - 1);
+    const I = x => clamp(Math.floor((x - LOTE.x0) / px), 0, MW - 1), J = z => clamp(Math.floor((z - z00) / px), 0, MH - 1);
     const caixa = (x0, z0, x1, z1, fn) => { for (let j = J(z0); j <= J(z1); j++) for (let i = I(x0); i <= I(x1); i++) fn(j * MW + i, this.x(i), this.z(j)); };
-    for (const t of P.trechos){
+    for (const t of P.trechos){ if (!trechoNaVista(t)) continue;
       const f = t.fixo, tira = (u, v, fn) => t.deitada ? caixa(u, f - e, v, f + e, fn) : caixa(f - e, u, f + e, v, fn), risca = (u, v) => tira(u, v, k => { barra[k] = 1; ao[k] = 1; }); let a = t.s0 - e;
       for (const v of t.vaos){ risca(a, v.em); a = v.em + v.l; if (!VAOS[v.t].porta) tira(v.em, a, k => ao[k] = 1); } risca(a, t.s1 + e);
     }
@@ -65,7 +66,7 @@ export class Luz {
     const antes = new Map(this.lamps.map(l => [l.id, l])), usadas = new Map(); this.lamps = lampadas.map(l => {
       const chave = [l.x.toFixed(2), l.z.toFixed(2), l.raio].join(); let g = this.feitas.get(chave);
       if (!g){
-        const i0 = I(l.x - l.raio), i1 = I(l.x + l.raio), j0 = J(l.z - l.raio), j1 = J(l.z + l.raio), W = i1 - i0 + 1, H = j1 - j0 + 1, luz = new Float32Array(W * H), li = (l.x - LOTE.x0) / px, lj = (l.z - LOTE.z0) / px;
+        const i0 = I(l.x - l.raio), i1 = I(l.x + l.raio), j0 = J(l.z - l.raio), j1 = J(l.z + l.raio), W = i1 - i0 + 1, H = j1 - j0 + 1, luz = new Float32Array(W * H), li = (l.x - LOTE.x0) / px, lj = (l.z - z00) / px;
         for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++){
           const dx = this.x(i) - l.x, dz = this.z(j) - l.z, d = Math.hypot(dx, dz) / l.raio; if (d >= 1 || barra[j * MW + i]) continue;
           const n = Math.ceil(Math.max(Math.abs(i - li), Math.abs(j - lj)) / 1.2); let ok = true;

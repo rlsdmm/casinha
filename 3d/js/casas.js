@@ -96,10 +96,26 @@ const amarela = () => ergue(
     ["privada", "privada", 8.0, 2.0, S], ["pia2", "piabanheiro", 8.85, 1.85, S], ["chuveiro", "chuveiro", 9.91, 2.1, S], ["cesto", "cesto", 7.86, 3.16, S], ["espelho1", "espelhooval", 8.85, 1.5 + E, S, null, 1.2],
     ["mesajardim", "mesajardim", 12.7, 9.05, S, { k: { coral: "#2f8f8a" } }], ["cadeirajardim1", "cadeirajardim", 11.87, 9.05, L], ["cadeirajardim2", "cadeirajardim", 13.53, 9.05, O], ["canteiro1", "canteiro", 3, 9.42, S, { w: 2.1, k: { coral: "#f2b441" } }], ["canteiro2", "canteiro", 9, 9.42, S, { w: 1.2, k: { coral: "#f2b441" } }], ["balanco", "balanco", -1.6, 6.4, L], ["arvore1", "arvore", -1.8, 9.9, S, { s: 1.05 }], ["arvore2", "arvore", 14.4, .8, 1, { s: 1 }], ["arvore3", "arvore", 2.6, .6, 2, { s: .9, flor: true }], ["arbusto1", "arbusto", 15.5, 10.4, S], ["arbusto2", "arbusto", 1.2, 10.6, 2], ["horta1", "horta", 5.6, .6, S], ...FRENTE(9), ...CALCADA()], "ripa#ffe6a3|tijolo#c98a2e@.3");
 
+// Sobrado: embaixo a sala e a cozinha, em cima os quartos. O andar de cima é a mesma conta com 22 a mais no z
+const sobrado = () => ergue(
+  [{ r: [4.5, 2.5, 11, 9], piso: "tabua#d59a62", parede: "liso#fff1dc" }, { r: [.5, 2.5, 4.5, 6.5], piso: "azulejo#bfe3e4", parede: "liso#fffaf2|azulejo#7ccac6@1.1" }, { r: [.5, 6.5, 4.5, 9], piso: "pastilha#f7c2d0", parede: "liso#fffaf2|pastilha#f7c2d0@1.25" },
+    { r: [3, 24.5, 11, 26.5], piso: "tabua#d59a62", parede: "liso#fff1dc" }, { r: [9.5, 26.5, 11, 29], piso: "tabua#d59a62", parede: "liso#fff1dc" }, { r: [.5, 24.5, 3, 26.5], piso: "pastilha#bfe3e4", parede: "liso#fffaf2|pastilha#7ccac6@1.25" }, { r: [.5, 26.5, 4.5, 31], piso: "tabua#e2b27a", parede: "estrela#a9cfe8" }, { r: [4.5, 26.5, 9.5, 31], piso: "tabua#c08455", parede: "listra#e3d6f7" }, { r: [9.5, 29, 11, 31], piso: "tabua#c08455", parede: "listra#e3d6f7" }],
+  [[.5, 2.5, 11, 2.5], [.5, 9, 11, 9], [.5, 2.5, .5, 9], [11, 2.5, 11, 9], [4.5, 2.5, 4.5, 9], [.5, 6.5, 4.5, 6.5],
+    [.5, 24.5, 11, 24.5], [.5, 31, 11, 31], [.5, 24.5, .5, 31], [11, 24.5, 11, 31], [3, 24.5, 3, 26.5], [.5, 26.5, 9.5, 26.5], [4.5, 26.5, 4.5, 31], [9.5, 26.5, 9.5, 29], [9.5, 29, 11, 29]],
+  [pt(6, "#2f8f8a"), jan(1, 9, 8.2, 1.8, "#f2b441"), jan(1, 2.5, 6.2, 1.8, "#f2b441"), jan(1, 2.5, 1.6, 1.4, null, 1.12), jan(0, .5, 4, 1.4), inha(0, .5, 7.4), pas(0, 4.5, 4.2, 1.4), por(0, 4.5, 7.2),
+    jan(1, 31, 5.8, 1.8, "#8d74c4"), jan(1, 31, 1.7, 1.4, "#ffc233"), jan(1, 24.5, 5, 1.8), jan(0, .5, 28.4, 1.4, "#ffc233"), inha(1, 24.5, 1.1), jan(0, 11, 29.4, 1.2, "#8d74c4"), por(0, 3, 25.55), por(1, 26.5, 3.4), por(1, 26.5, 7.6)],
+  [["escada", "escada", 10.5, 5, S], ["geladeira", "geladeira", 1.04, 2.97, S], ["fogao", "fogao", 1.8, 2.92, S], ["pia", "pia", 2.6, 2.9, S], ["balcao1", "balcao", 3.39, 2.9, S, { em: "frutas" }], ["lixeira", "lixeira", 4.15, 2.84, S], ["mesa", "mesaredonda", 2.3, 5.05, S], ["cadeira1", "cadeira", 2.3, 4.31, S], ["cadeira2", "cadeira", 1.55, 5.05, L], ["cadeira3", "cadeira", 2.3, 5.79, N],
+    ["sofa", "sofa2", 7.4, 4.1, S, { k: { rosa: "#5fb8ad" } }], ["tapete1", "tapete", 7.4, 5.9, S, { w: 2.4, d: 1.7 }], ["mesinha", "mesinha2", 7.4, 5.6, S], ["tv", "tv2", 7.4, 7.3, N], ["planta1", "planta", 4.95, 2.95, S, { tipo: "costela" }], ["estante", "estante", 8.9, 2.78, S], ["abajur1", "abajurpe", 6.1, 3.9, S],
+    ["privada1", "privada", 1, 7.4, L], ["pia1", "piabanheiro", 2.6, 6.85, S],
+    ["camacasal", "camacasal", 6.4, 27.72, S], ["criado1", "criado", 5.22, 26.86, S, { abajur: true }], ["comoda", "comoda", 10.6, 30.2, O], ["guardaroupa", "guardaroupa", 4.95, 29.9, L], ["planta2", "planta", 9.1, 30.6, S, { tipo: "ficus" }],
+    ["camasolteiro", "camasolteiro2", 1.15, 27.65, S], ["mesapc", "mesapc2", 1.5, 30.6, N], ["cadeirapc", "cadeirapc", 1.5, 29.94, S], ["brinquedos", "bau", 3.6, 30.6, N],
+    ["privada", "privada", 1.5, 25, S], ["pia2", "piabanheiro", 2.4, 24.85, S], ["chuveiro", "chuveiro", 1.09, 25.91, N], ["aparador", "aparador", 5.9, 24.78, S],
+    ["capacho", "capacho", 6.5, 9.5, S], ["arandela1", "arandela", 7.42, 9 + E, S, null, 1.68], ["canteiro1", "canteiro", 9.3, 9.42, S, { w: 2.1 }], ["canteiro2", "canteiro", 2.5, 9.42, S, { w: 3 }], ["balanco", "balanco", -1.6, 6.4, L], ...CALCADA(), ...deFora("arvore1", "arvore2")]);
+
 // teto = "plano" na maquete da rua: casa de arquiteta não tem telhado de duas águas
 export const DA_RUA = [["livia", "Casa verde", verde], ["hideo", "Casa lilás", lilas], ["cida", "Casa rosa", rosa], ["azul", "Casa azul", azul, "plano"], ["laranja", "Casa laranja", laranja], ["osvaldo", "Casa branca", branca], ["vaga", "Casa amarela", amarela]].map(([id, nome, faz, teto]) => ({ id, nome, faz, teto }));
 // as casas prontas do modo Construir: as de sempre e, de quebra, as da rua
-export const PRONTAS = [...CASAS, ...DA_RUA];
+export const PRONTAS = [...CASAS, { id: "sobrado", nome: "Sobrado", faz: sobrado }, ...DA_RUA];
 // a casa que saiu do lugar quando a família começou de novo também dá pra trazer de volta
 export function prontas(){ const t = guardado.le("casa-antes"); return t ? [{ id: "antes", nome: "A casa de antes", faz: () => carrega(t) }, ...PRONTAS] : PRONTAS; }
 export const casaDaRua = id => DA_RUA.find(c => c.id === id) || DA_CIDADE.find(c => c.id === id) || DE_FERIAS.find(c => c.id === id) || null; // serve pros lugares da cidade também

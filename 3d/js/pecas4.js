@@ -8,6 +8,12 @@ const { sin, cos, PI } = Math, TAU = PI * 2, MAD = { camada: PAD.madeira }, TEC 
 const gomos = (m, r, h, y, cores, n = 10, beira = .07) => { for (let i = 0; i < n; i++){ const a = i / n * TAU, b = (i + 1) / n * TAU, c = cores[i % cores.length], p = (s, q, k) => [sin(s) * r * q, y + h * (1 - q * q) - k, cos(s) * r * q]; m.superficie((u, v) => p(a + (b - a) * u, v, 0), 3, 5, c, { ...TEC, meio: [0, y - 1, 0], ao: 0 }); m.superficie((u, v) => p(a + (b - a) * u, 1, v * beira), 3, 1, claro(c, .15), { ...TEC, meio: [0, y - .05, 0], ao: 0 }); } };
 export const RODA = { r: 1.85, y: 2.72, n: 8 };
 Object.assign(D, {
+  // ---- a escada pro andar de cima: a frente (z maior) é onde se pisa primeiro
+  escada(m){
+    const N = 12, P = 2.84 / N, E = 2.6 / N, W = .84; for (let i = 0; i < N; i++){ const z = 1.42 - (i + .5) * P, y = (i + 1) * E; m.caixa(W, .045, P + .03, 0, y - .045, z + .012, C.madC, { r: .012, ...MAD }); m.caixa(W - .06, E - .04, .02, 0, y - E, z + P / 2 - .012, C.creme, { r: 0 }); }
+    for (const s of [-1, 1]) for (let i = 0; i < N; i++){ const z = 1.42 - (i + .5) * P; m.caixa(.03, (i + 1) * E - .045, P + .002, s * (W / 2 - .02), 0, z, C.creme, { r: 0, ao: i ? 0 : .2 }); }
+    for (const s of [-1, 1]){ const x = s * (W / 2 - .035), a = [x, 1.0, 1.36], b = [x, 2.5, -.42]; m.capsula(a, b, .024, .024, C.madE, { nu: 8, ...MAD }); for (let i = 0; i < 8; i += 1){ const z = 1.42 - (i + .5) * P, y = (i + 1) * E, t = (1.36 - z) / 1.78; m.capsula([x, y, z], [x, 1.0 + 1.5 * t, z], .013, .013, C.creme, { nu: 6, nv: 1 }); } m.caixa(.07, 1.04, .07, x, 0, 1.36, C.madE, { r: .016, ...MAD }); m.bola(.045, .045, .045, x, 1.07, 1.36, C.madC, { nu: 10, nv: 7 }); }
+  },
   // ---- praia
   guardasol(m){ m.capsula([0, 0, 0], [0, 2.12, 0], .026, .022, BR, { nu: 8 }); m.bola(.045, .05, .045, 0, 2.2, 0, C.coral, { nu: 9, nv: 7 }); gomos(m, 1.12, .42, 1.76, [C.coral, BR]); gomos(m, 1.1, .4, 1.755, [escuro(C.coral, .12), "#e9e2dc"], 10, .001); m.bola(.2, .06, .2, 0, 0, 0, "#f7e4b8", { nu: 12, nv: 5 }); },
   quiosque(m){

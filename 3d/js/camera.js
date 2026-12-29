@@ -4,7 +4,7 @@
 //  · no modo Construir o gesto pode ser da ferramenta: o.agarra devolve true e recebe leva/solta (o.cheia: tem móvel na mão, aí Shift é "pôr mais um" e não girar); se vier um segundo dedo, volta a ser câmera
 import { PerspectiveCamera, Vector3 } from "./tres.js?v=18";
 import { clamp, perseguir, difAng, TAU } from "./base.js?v=18";
-import { LOTE } from "./planta.js?v=18";
+import { lote, desloca } from "./planta.js?v=18";
 
 const EL_MIN = .38, EL_MAX = 1.38, FOV = 26;
 export class Camera {
@@ -30,7 +30,7 @@ export class Camera {
   zoom(f){ this.gd = clamp(this.gd * f, 6, 72); this.mexeu++; }
   arrasta(px, py){
     const e = 2 * this.d * Math.tan(FOV * Math.PI / 360) / this.h, dx = -px * e, dz = -py * e / Math.max(Math.sin(this.el), .35), c = Math.cos(this.az), s = Math.sin(this.az);
-    this.gx = clamp(this.gx + dx * c + dz * s, LOTE.x0, LOTE.x1); this.gz = clamp(this.gz - dx * s + dz * c, LOTE.z0, LOTE.z1); this.seguir = null; this.mexeu++;
+    const L = lote(); this.gx = clamp(this.gx + dx * c + dz * s, L.x0, L.x1); this.gz = clamp(this.gz - dx * s + dz * c, L.z0, L.z1); this.seguir = null; this.mexeu++;
   }
   // raio que sai do ponto da tela (px do CSS)
   raio(px, py, o = new Vector3(), d = new Vector3()){ o.setFromMatrixPosition(this.cam.matrixWorld); d.set(px / this.w * 2 - 1, 1 - py / this.h * 2, .5).unproject(this.cam).sub(o).normalize(); return { o, d }; }
@@ -62,7 +62,7 @@ export class Camera {
   tomaGesto(){ const d = this.dedos.size === 1 && this.dedos.values().next().value; if (!d || d.andou >= 9 || d.girar) return false; d.meu = 1; return true; }
   // devolve true se ainda está se mexendo
   atualiza(dt){
-    if (this.seguir){ const p = this.seguir(); if (p){ this.gx = p.x; this.gz = p.z; } }
+    if (this.seguir){ const p = this.seguir(); const d = p && desloca(p.z, p.y || 0); if (d){ this.gx = p.x; this.gz = p.z + d[0]; } }
     const M = this._meio(), G = this.mg; let andou = Math.abs(M[0] - G[0]) + Math.abs(M[1] - G[1]) > .3; if (andou){ G[0] = perseguir(G[0], M[0], 11, dt); G[1] = perseguir(G[1], M[1], 11, dt); this._margens(); }
     const v = 10, a = [this.x, this.z, this.az, this.el, this.d]; this.x = perseguir(this.x, this.gx, this.seguir ? 4 : v, dt); this.z = perseguir(this.z, this.gz, this.seguir ? 4 : v, dt); this.az = perseguir(this.az, this.gaz, 8, dt); this.el = perseguir(this.el, this.gel, 9, dt); this.d = perseguir(this.d, this.gd, 8, dt);
     if (Math.abs(this.az) > TAU * 2){ const k = Math.trunc(this.az / TAU) * TAU; this.az -= k; this.gaz -= k; }

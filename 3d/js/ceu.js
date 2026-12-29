@@ -1,7 +1,7 @@
 // Casinha 3D · o céu desenhado: chuva, neve caindo, respingo no chão, relâmpago, folha e pétala no vento e o boneco de neve. As regras são de clima.js; a cor do dia, de luz.js.
 // Chuva e neve são um desenho só cada: quem mexe cada gota é a placa de vídeo. Só cai onde não é dentro de casa, porque a casa aqui não tem telhado.
-import { Mesh, InstancedBufferGeometry, InstancedBufferAttribute, BufferAttribute, ShaderMaterial, DataTexture, RedFormat, UnsignedByteType, LinearFilter, Color } from "./tres.js?v=18";
-import { LOTE, P, lugar, chao } from "./planta.js?v=18";
+import { Mesh, InstancedBufferGeometry, InstancedBufferAttribute, BufferAttribute, ShaderMaterial, DataTexture, RedFormat, UnsignedByteType, LinearFilter, Color, Vector3 } from "./tres.js?v=18";
+import { LOTE, P, lugar, chao, lote, VISTA, UP, SOBE } from "./planta.js?v=18";
 import { U, material } from "./materiais.js?v=18";
 import { Molde } from "./formas.js?v=18";
 import { usoDe } from "./catalogo.js?v=18";
@@ -10,12 +10,12 @@ import { agora, estacao, diaDe } from "./clima.js?v=18";
 
 const ALTO = 5.6, MAIS = 900, QUANTAS = { leve: 300, media: 560, alta: 900 }, DW = 80, DH = 64;
 const placa = () => { const g = new InstancedBufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };
-const COMUM = "attribute vec4 gota; attribute float solo; uniform float uT, uFlo; varying vec2 vP; varying float vA;";
+const COMUM = "attribute vec4 gota; attribute float solo; uniform float uT, uFlo; uniform vec3 uDesl; varying vec2 vP; varying float vA;";
 const CAI = `${COMUM} void main(){ float h = ${ALTO.toFixed(1)}, vel = mix(9.5, .62, uFlo) * (.8 + .4 * gota.w), y = h * fract(gota.z - uT * vel / h);
-  vec3 p = vec3(gota.x, solo + y, gota.y); p.x += mix(.09 * y, sin(uT * .9 + gota.z * 40.) * .22 + .06 * y, uFlo); p.z += uFlo * cos(uT * .7 + gota.w * 40.) * .2;
+  vec3 p = vec3(gota.x, solo + y, gota.y) + uDesl; p.x += mix(.09 * y, sin(uT * .9 + gota.z * 40.) * .22 + .06 * y, uFlo); p.z += uFlo * cos(uT * .7 + gota.w * 40.) * .2;
   vec3 olho = cameraPosition - p; vec3 lado = normalize(vec3(olho.z, 0., -olho.x)); float t = .03 + .028 * gota.w;
   p += lado * position.x * mix(.013, t, uFlo) + mix(vec3(.09, 1., 0.) * .34, vec3(0., t, 0.), uFlo) * position.y; vP = vec2(position.x * 2., position.y * 2. - 1.); vA = mix(1., smoothstep(0., .12, y) * (1. - smoothstep(h - .8, h, y)), uFlo); gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
-const PINGO = `${COMUM} void main(){ float h = ${ALTO.toFixed(1)}, vel = 9.5 * (.8 + .4 * gota.w), k = (1. - fract(gota.z - uT * vel / h)) / .42; float r = .03 + .15 * k; vec3 p = vec3(gota.x + position.x * r * 2., solo + .012, gota.y + (position.y * 2. - 1.) * r); vP = vec2(position.x * 2., position.y * 2. - 1.); vA = k < 1. ? 1. - k : 0.; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
+const PINGO = `${COMUM} void main(){ float h = ${ALTO.toFixed(1)}, vel = 9.5 * (.8 + .4 * gota.w), k = (1. - fract(gota.z - uT * vel / h)) / .42; float r = .03 + .15 * k; vec3 p = vec3(gota.x + position.x * r * 2., solo + .012, gota.y + (position.y * 2. - 1.) * r) + uDesl; vP = vec2(position.x * 2., position.y * 2. - 1.); vA = k < 1. ? 1. - k : 0.; gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.); }`;
 const FRAG = `uniform vec3 uCor; uniform float uOp, uFlo; varying vec2 vP; varying float vA; void main(){ float d = length(vP), a = uFlo > .5 ? 1. - smoothstep(.55, 1., d) : .35 + .65 * (.5 - .5 * vP.y); gl_FragColor = vec4(uCor, a * vA * uOp); if (gl_FragColor.a < .01) discard; }`;
 const ANEL = `uniform vec3 uCor; uniform float uOp; varying vec2 vP; varying float vA; void main(){ float d = length(vP), a = smoothstep(.62, .8, d) * (1. - smoothstep(.86, 1., d)); gl_FragColor = vec4(uCor, a * vA * uOp); if (gl_FragColor.a < .01) discard; }`;
 // o que cada estação faz com a grama e com a folha: [cor sobre a claridade, quanto]
@@ -30,25 +30,25 @@ function boneco(m){
 }
 
 export class Ceu {
-  constructor(cena){
-    this.cena = cena; this.t = 0; this.v = -1; this.raio = 0; this.prox = 5; this.troa = 0; this.k = { f: 0, n: 0, neve: 0, molhado: 0 }; this.gotas = new InstancedBufferAttribute(new Float32Array(MAIS * 4), 4); this.solo = new InstancedBufferAttribute(new Float32Array(MAIS), 1);
-    const faz = (vert, frag, flo, op) => { const g = placa(); g.setAttribute("gota", this.gotas); g.setAttribute("solo", this.solo); const u = { uT: { value: 0 }, uFlo: { value: flo }, uCor: { value: new Color() }, uOp: { value: op } }, m = new Mesh(g, new ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: u, transparent: true, depthWrite: false, side: 2 })); m.frustumCulled = false; m.visible = false; m.renderOrder = 4; m.raycast = () => {}; cena.add(m); return m; };
+  constructor(cena, chao){ // chao = onde fica o que está no quintal (desce junto quando se olha o andar de cima)
+    this.cena = cena; this.quintal = chao || cena; this.desl = { value: new Vector3() }; this.t = 0; this.v = -1; this.raio = 0; this.prox = 5; this.troa = 0; this.k = { f: 0, n: 0, neve: 0, molhado: 0 }; this.gotas = new InstancedBufferAttribute(new Float32Array(MAIS * 4), 4); this.solo = new InstancedBufferAttribute(new Float32Array(MAIS), 1);
+    const faz = (vert, frag, flo, op) => { const g = placa(); g.setAttribute("gota", this.gotas); g.setAttribute("solo", this.solo); const u = { uDesl: this.desl, uT: { value: 0 }, uFlo: { value: flo }, uCor: { value: new Color() }, uOp: { value: op } }, m = new Mesh(g, new ShaderMaterial({ vertexShader: vert, fragmentShader: frag, uniforms: u, transparent: true, depthWrite: false, side: 2 })); m.frustumCulled = false; m.visible = false; m.renderOrder = 4; m.raycast = () => {}; cena.add(m); return m; };
     this.chuva = faz(CAI, FRAG, 0, .62); this.pingos = faz(PINGO, ANEL, 0, .55); this.neve = faz(CAI, FRAG, 1, .95); this.pingos.renderOrder = 1;
     this.dados = new Uint8Array(DW * DH); this.tex = new DataTexture(this.dados, DW, DH, RedFormat, UnsignedByteType); this.tex.magFilter = this.tex.minFilter = LinearFilter; this.tex.needsUpdate = true; U.uDentro.value = this.tex;
   }
   // a casa mudou: de novo, onde é fora e onde é dentro
   espalha(){
-    this.v = P.versao; this.P = P.h; const W = LOTE.x1 - LOTE.x0, H = LOTE.z1 - LOTE.z0, r = sorteio(77), g = this.gotas.array; for (let j = 0, k = 0; j < DH; j++) for (let i = 0; i < DW; i++, k++) this.dados[k] = lugar(LOTE.x0 + (i + .5) / DW * W, LOTE.z0 + (j + .5) / DH * H) >= 0 ? 255 : 0; this.tex.needsUpdate = true;
+    this.v = P.versao; this.P = P.h; this.a = VISTA.a; this.desl.value.set(0, VISTA.a ? -SOBE : 0, VISTA.a ? UP : 0); const W = LOTE.x1 - LOTE.x0, H = LOTE.z1 - LOTE.z0, r = sorteio(77), g = this.gotas.array; for (let j = 0, k = 0; j < DH; j++) for (let i = 0; i < DW; i++, k++) this.dados[k] = lugar(LOTE.x0 + (i + .5) / DW * W, lote().z0 + (j + .5) / DH * H) >= 0 ? 255 : 0; this.tex.needsUpdate = true;
     for (let i = 0, n = 0; i < MAIS && n < 30000; n++){ const x = LOTE.x0 + r() * W, z = LOTE.z0 + r() * H; if ([[0, 0], [.16, 0], [-.16, 0], [0, .16], [0, -.16]].some(([a, b]) => lugar(x + a, z + b) >= 0)) continue; g[i * 4] = x; g[i * 4 + 1] = z; g[i * 4 + 2] = r(); g[i * 4 + 3] = r(); this.solo.array[i] = chao(x, z); i++; } this.gotas.needsUpdate = this.solo.needsUpdate = true;
   }
   // devolve o que a luz precisa saber. limpo = no modo Construir o céu fica aberto, só a estação aparece
   atualiza(dt, v, luz, nivel, ef, limpo){
-    if (this.v !== P.versao || this.P !== P.h) this.espalha(); const c = limpo ? { k: "sol", f: 0, n: 0, neve: 0, molhado: 0 } : agora(v), K = this.k, E = TINTA[estacao(diaDe(v.e.min))]; this.agora = c; for (const n in K) K[n] = !this.viu || limpo !== this.limpo ? c[n] : perseguir(K[n], c[n], 1.6, dt || 0); this.viu = 1; this.limpo = limpo; this.t += Math.min(dt, .06);
+    if (this.v !== P.versao || this.P !== P.h || this.a !== VISTA.a) this.espalha(); const c = limpo ? { k: "sol", f: 0, n: 0, neve: 0, molhado: 0 } : agora(v), K = this.k, E = TINTA[estacao(diaDe(v.e.min))]; this.agora = c; for (const n in K) K[n] = !this.viu || limpo !== this.limpo ? c[n] : perseguir(K[n], c[n], 1.6, dt || 0); this.viu = 1; this.limpo = limpo; this.t += Math.min(dt, .06);
     const nv = c.k === "neve", q = Math.round(QUANTAS[nivel] * clamp(K.f * (c.k === "temporal" ? 1 : .72), 0, 1)), claro = clamp((luz.ceu.intensity * luz.ceu.color.g - .25) / 1.2, .32, 1);
     for (const [m, on, r, g, b] of [[this.chuva, !nv, .78, .88, 1], [this.pingos, !nv, .86, .94, 1], [this.neve, nv, 1, 1, 1]]){ m.visible = on && q > 0; if (!m.visible) continue; m.geometry.instanceCount = q; const u = m.material.uniforms; u.uT.value = this.t; u.uCor.value.setRGB(r * claro, g * claro, b * claro); }
     if (c.k === "temporal" && c.f > .5 && dt){ if ((this.prox -= dt) < 0){ this.prox = 7 + Math.random() * 11; this.raio = calmo ? 0 : 1; this.troa = .35 + Math.random() * 1.6; } } this.raio = this.raio > .01 ? this.raio * Math.exp(-5 * dt) : 0;
     luz.tempo = { n: K.n, raio: this.raio, neve: K.neve, molhado: K.molhado, g: E[0], f: E[1] };
-    const b = v.e.bon, kb = b && !limpo && !v.e.onde ? b.x + "," + b.z : ""; let mudou = false; if (kb !== (this.kb || "")){ this.kb = kb; mudou = true; if (kb && !this.bon){ const m = new Molde(); m.marca = -1; boneco(m); this.bon = new Mesh(m.geo(), material()); this.bon.castShadow = this.bon.receiveShadow = true; this.cena.add(this.bon); } if (this.bon){ this.bon.visible = !!kb; if (kb) this.bon.position.set(b.x, chao(b.x, b.z), b.z); } }
+    const b = v.e.bon, kb = b && !limpo && !v.e.onde ? b.x + "," + b.z : ""; let mudou = false; if (kb !== (this.kb || "")){ this.kb = kb; mudou = true; if (kb && !this.bon){ const m = new Molde(); m.marca = -1; boneco(m); this.bon = new Mesh(m.geo(), material()); this.bon.castShadow = this.bon.receiveShadow = true; this.quintal.add(this.bon); } if (this.bon){ this.bon.visible = !!kb; if (kb) this.bon.position.set(b.x, chao(b.x, b.z), b.z); } }
     if (this.bon && this.bon.visible){ const s = clamp(.35 + K.neve * .8, .35, 1); this.bon.scale.set(1.15 - s * .15, s, 1.15 - s * .15); }
     if (dt && ef && !limpo){ // folha caindo no outono, pétala na primavera, e bola de neve voando
       const e = estacao(diaDe(v.e.min)), r = Math.random; if ((e === "outono" || e === "primavera") && !c.f) ef.aCada("vento", e === "outono" ? .9 : 1.5, dt, () => { const A = v.moveis.filter(m => usoDe(m) === "arvore" && lugar(m.x, m.z) < 0); if (!A.length) return; const a = A[Math.floor(r() * A.length)]; ef.solta(e === "outono" ? "folhaseca" : "petala", a.x + (r() - .5) * 1.5, 1.7 + r() * .8, a.z + (r() - .5) * 1.5, { vx: .2 + r() * .25, vy: -.4, vz: (r() - .5) * .2, s0: .1, s1: .085, op: .95, dur: 4.2 }); });

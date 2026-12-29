@@ -37,7 +37,7 @@ import * as CL from "./clima.js?v=18";
 import * as RO from "./roubo.js?v=18";
 import * as BI from "./bichos.js?v=18"; import * as CR from "./carro.js?v=18"; import { faz } from "./acoes.js?v=18"; import { quemSai } from "./empregos.js?v=18"; import { quemVai } from "./visita.js?v=18";
 import { CAT, usoDe, medida } from "./catalogo.js?v=18";
-import { PORTAO, P, Q, OX, OZ, NI, lugar, zonaEm, nivel, chao } from "./planta.js?v=18";
+import { PORTAO, P, Q, OX, OZ, NI, lugar, zonaEm, nivel, chao, andarDe, longe, naEscada, ESC } from "./planta.js?v=18";
 import { TAU, clamp, mist, suave, difAng, girarPara, paraMundo, paraLocal, perseguir } from "./base.js?v=18";
 
 export const VELS = [0, 1, 3, 8]; // pausa, normal, rápido, voando
@@ -101,7 +101,7 @@ export class Vida {
   todosDe(tipos){ const r = []; for (const t of tipos) for (const m of this.porTipo.get(t) || []) r.push(m); return r; }
   noMovel(uso, x, z){ for (const m of this.porTipo.get(uso) || []){ const [a, b] = paraLocal(m, x, z), [w, d] = medida(m); if (CAT[m.t].redonda ? Math.hypot(a, b) < w / 2 : Math.abs(a) < w / 2 && Math.abs(b) < d / 2) return m.id; } return null; }
   // chamar depois de P e do mapa refeitos: cada um continua o que fazia se deu; se o móvel saiu do lugar, levanta e pensa em outra coisa
-  casaMudou(){ this._foco = undefined; this._tampa = null;
+  casaMudou(){ for (const p of this.gente) p.esc_ = null; this._foco = undefined; this._tampa = null;
     if (P.gasto != null && !this.e.onde) this.gasto = P.gasto; // casa de vizinho não tem conta
     const antes = this.gente.map(p => [p.vaga, p.usa ? this.postos.get(p.usa) : null]); this.indexa(); for (const o of [...this.pares]) this.fimPar(o, "saiu");
     const igual = (a, b) => !!a && !!b && a.pose === b.pose && Math.hypot(a.x - b.x, a.z - b.z) < .02 && Math.abs(difAng(a.ry, b.ry)) < .03;
@@ -149,7 +149,7 @@ export class Vida {
   tique(h){
     this.e.min += h; if (this.e.comida && (this.e.comida.n <= 0 || this.e.min > this.e.comida.ate)) this.e.comida = null;
     if (this.rua) this.rua.tique(h); AP.tique(this, h); ID.tique(this, h); SN.tique(this, h); MM.tique(this); if ((this._casa = (this._casa || 0) + h) >= 1){ this._casa = 0; CO.tique(this); EC.tique(this, LU.passeios); NG.tique(this); CA.tique(this); CL.tique(this); RO.tique(this); BI.tique(this); CR.tique(this); LI.tique(this); DS.tique(this); BB.tique(this); JV.tique(this); FM.tique(this); HI.tique(this); FE.tique(this); if (!this.e.onde) FR.tique(this); }
-    for (const p of this.gente){ this.gasta(p, h); this.vive(p, h); if (!p.colo) p.y = perseguir(p.y, p.vaga ? p.vaga.y : chao(p.x, p.z), 9, h); p.sobe = perseguir(p.sobe || 0, p.gesto === "fliper" && p.idade === "crianca" && !p.desliza ? .3 : 0, 9, h); if (p.fala > 0) p.fala -= h; if (p.balao && (p.balao.ate -= h) < 0) p.balao = null; }
+    for (const p of this.gente){ this.gasta(p, h); if (p.esc_) this.sobeEscada(p, h); else this.vive(p, h); if (!p.colo && !p.esc_) p.y = perseguir(p.y, p.vaga ? p.vaga.y : chao(p.x, p.z), 9, h); p.sobe = perseguir(p.sobe || 0, p.gesto === "fliper" && p.idade === "crianca" && !p.desliza ? .3 : 0, 9, h); if (p.fala > 0) p.fala -= h; if (p.balao && (p.balao.ate -= h) < 0) p.balao = null; }
     for (const o of [...this.pares]) this.parAnda(o, h); this.conversinha(h); if ((this.tr += h) >= 1){ this.esfria(this.tr); this.tr = 0; }
     this.balanca(h); BI.passo(this, h);
   }
@@ -192,7 +192,7 @@ export class Vida {
   vagaLivre(p, tipos, o = {}){
     let r = null, md = 1e9, fila = null, mf = 1e9; const R = p ? this.regiaoDe(p) : 0, a = o.perto || p, la = a ? lugar(a.x, a.z) : 0, so = o.so && this.mv.get(o.so); if (o.so && (!so || AP.em(this, o.so))) return null;
     for (const mv of so ? [so] : this.moveisDe(tipos)){ const gosto = so ? 0 : tipos.indexOf(usoDe(mv)) * .7, n = CAT[mv.t].vagas.length;
-      for (let v = 0; v < n; v++){ const q = this.posto(mv.id, v); if (!q || !q.regs.size || (p && !q.regs.has(R)) || (o.serve && !o.serve(q))) continue; const l = a ? Math.hypot(q.x - a.x, q.z - a.z) : 0; if (o.raio && l > o.raio) continue; const d = a ? l + (la === q.lugar ? 0 : 3) + gosto + (o.perto && p ? Math.hypot(q.x - p.x, q.z - p.z) * .15 : 0) : v;
+      for (let v = 0; v < n; v++){ const q = this.posto(mv.id, v); if (!q || !q.regs.size || (p && !q.regs.has(R)) || (o.serve && !o.serve(q))) continue; const l = a ? longe(a.x, a.z, q.x, q.z) : 0; if (o.raio && l > o.raio) continue; const d = a ? l + (la === q.lugar ? 0 : 3) + gosto + (o.perto && p ? longe(p.x, p.z, q.x, q.z) * .15 : 0) : v;
         if (this.ocupada(q, p)){ if (o.espera && d < mf){ mf = d; fila = { m: mv.id, v, d: d + 6 }; } continue; } if (d < md){ md = d; r = { m: mv.id, v, d }; } } } return r || fila;
   }
   // ---- banheiro: um por vez quando a porta fecha; quem espera fica do lado de fora
@@ -268,7 +268,7 @@ export class Vida {
   pista(p, mv){ // um pedaço de chão livre na frente da vitrola
     const l = lugar(mv.x, mv.z), R = this.regiaoDe(p); let r = null; for (const b of [1.8, 1.4, 2.4, 3]) for (const a of [0, .8, -.8, 1.5, -1.5]){ const [x, z] = paraMundo(mv, a, b); if (lugar(x, z) !== l || !this.limpo(x, z, .3) || this.mapa.regiao(x, z) !== R) continue; const q = { x, z, olha: [mv.x, mv.z] }; if (this.gente.every(g => g === p || Math.hypot(g.x - x, g.z - z) > .8)) return q; r = r || q; } return r;
   }
-  rota(p, x, z){ return this.mapa.caminho(p.x, p.z, x, z, this.gente.filter(q => q !== p && !(q.cam && q.cam.length)).map(q => [q.x, q.z])); }
+  rota(p, x, z){ const E = p.esc_, [a, b] = E ? E.up ? E.s.topo : E.s.base : [p.x, p.z]; return this.mapa.caminho(a, b, x, z, this.gente.filter(q => q !== p && !(q.cam && q.cam.length)).map(q => [q.x, q.z])); }
   chegada(p, o){ // melhor lado pra entrar num móvel
     if (!o.dentro){ const cam = this.rota(p, o.x, o.z); return cam && { cam }; } let r = null, md = 1e9;
     for (const d of o.de){ if (!this.mapa.livre(d[0], d[1])) continue; const cam = this.rota(p, d[0], d[1]); if (!cam) continue; let l = 0, a = [p.x, p.z]; for (const c of cam){ l += Math.hypot(c[0] - a[0], c[1] - a[1]); a = c; } if (l < md){ md = l; r = { cam, de: d }; } } return r;
@@ -313,7 +313,7 @@ export class Vida {
   largaTudo(p){ this.larga(p); p.s.fila.length = 0; }
   // longe = quem simula é o outro aparelho: aqui a ordem vai pra lá e o tempo só acompanha (espelho.js)
   assume(){ // o outro saiu: a partir de agora quem simula é este aparelho. Cada um recomeça a ação que estava fazendo
-    if (!this.longe) return; this.longe = null; this.pares = []; for (const p of this.gente){ const s = p.s; if (!Array.isArray(s.fila)) s.fila = []; this.limpa(p); p.par = null; p.desliza = null; p.res = []; p.falhou = {}; p.fala = p.ouve = 0; p.vel = 0; p.pausa = 0; p.balao = null; p.folga = .6 + p.i * .4; if (!p.vaga){ p.pose = "pe"; p.gesto = null; } } this.acomoda(); this.versao++;
+    if (!this.longe) return; this.longe = null; this.pares = []; for (const p of this.gente){ const s = p.s; if (!Array.isArray(s.fila)) s.fila = []; this.limpa(p); p.par = null; p.desliza = null; p.esc_ = null; p.res = []; p.falhou = {}; p.fala = p.ouve = 0; p.vel = 0; p.pausa = 0; p.balao = null; p.folga = .6 + p.i * .4; if (!p.vaga){ p.pose = "pe"; p.gesto = null; } } this.acomoda(); this.versao++;
   }
   aplicar(c){
     if (this.longe) return this.longe.manda(c); if (CA.minha(c.t)) return CA.aplicar(this, c); if (c.t === "pagar") return CO.paga(this, this.de.get(c.p) || null);
@@ -383,11 +383,18 @@ export class Vida {
     if (a && a.auto) this.falhas = (this.falhas || 0) + 1; this.limpa(p); p.folga = 2; if (mot !== "saiu") this.pensa(p, "duvida", 2);
   }
   anda(p, h){
-    const c = p.cam; if (!c || !c.length) return true; let d = ANDAR * h * (p.corre || 1) * (p.idade === "crianca" ? 1.12 : ehBebe(p) ? BB.passo(p) : p.f.fase === "idoso" ? .8 : p.f.ap.barriga > .6 ? .82 : 1); const alvo = Math.atan2(c[0][0] - p.x, c[0][1] - p.z), dif = Math.abs(difAng(p.ry, alvo)); p.ry = girarPara(p.ry, alvo, 8.5, h); d *= dif > 1.2 ? .25 : dif > .6 ? .7 : 1;
+    const c = p.cam; if (p.esc_) return false; if (!c || !c.length) return true; if (c[0].length > 2) return this.entraEscada(p, h); let d = ANDAR * h * (p.corre || 1) * (p.idade === "crianca" ? 1.12 : ehBebe(p) ? BB.passo(p) : p.f.fase === "idoso" ? .8 : p.f.ap.barriga > .6 ? .82 : 1); const alvo = Math.atan2(c[0][0] - p.x, c[0][1] - p.z), dif = Math.abs(difAng(p.ry, alvo)); p.ry = girarPara(p.ry, alvo, 8.5, h); d *= dif > 1.2 ? .25 : dif > .6 ? .7 : 1;
     // dá passagem: se alguém vem de frente, o de trás na lista espera um tiquinho
     if (p.cede > 0){ p.cede -= h; } else for (const q of this.gente) if (q !== p && q.i < p.i && q.cam && q.cam.length && dist(p, q) < .62){ const a = Math.atan2(q.x - p.x, q.z - p.z); if (Math.abs(difAng(p.ry, a)) < .9){ p.cedeu = (p.cedeu || 0) + h; if (p.cedeu < 1.1) return false; p.cedeu = 0; p.cede = 2; } }
-    p.vel = d / h; while (d > 0 && c.length){ const [x, z] = c[0], l = Math.hypot(x - p.x, z - p.z); if (l <= d){ p.x = x; p.z = z; c.shift(); d -= l; } else { p.x += (x - p.x) / l * d; p.z += (z - p.z) / l * d; d = 0; } } p.pose = "pe"; p.gesto = null; return !c.length;
+    p.vel = d / h; while (d > 0 && c.length && c[0].length < 3){ const [x, z] = c[0], l = Math.hypot(x - p.x, z - p.z); if (l <= d){ p.x = x; p.z = z; c.shift(); d -= l; } else { p.x += (x - p.x) / l * d; p.z += (z - p.z) / l * d; d = 0; } } p.pose = "pe"; p.gesto = null; return !c.length;
   }
+  // a escada: um atrás do outro no mesmo sentido; quem vem no sentido contrário espera embaixo (ou em cima)
+  entraEscada(p, h){
+    const w = p.cam[0], s = P.escadas.find(e => e.id === w[2]); if (!s){ p.cam = null; return true; } const up = andarDe(w[1]) === 1; p.vel = 0; p.pose = "pe"; p.gesto = null;
+    if (this.gente.some(q => q !== p && q.esc_ && q.esc_.s.id === s.id && (q.esc_.up !== up || q.esc_.t < .28)) || !this.vira(p, up ? Math.atan2(-s.dx, -s.dz) : Math.atan2(s.dx, s.dz), h)) return false;
+    p.cam.shift(); p.esc_ = { s, up, t: 0 }; return false;
+  }
+  sobeEscada(p, h){ const E = p.esc_, v = ANDAR * .7 * (p.f.fase === "idoso" ? .75 : p.idade === "crianca" ? 1.1 : 1); E.t = Math.min(1, E.t + v * h / (ESC.pisa * 2)); [p.x, p.z, p.y] = naEscada(E.s, E.up, E.t); p.ry = E.up ? Math.atan2(-E.s.dx, -E.s.dz) : Math.atan2(E.s.dx, E.s.dz); p.vel = v; p.pose = "pe"; p.gesto = null; if (E.t >= 1) p.esc_ = null; }
   vira(p, ry, h){ p.ry = girarPara(p.ry, ry, 9, h); if (Math.abs(difAng(p.ry, ry)) < .06){ p.ry = ry; return true; } return false; }
   escorrega(p, h){
     const d = p.desliza; d.t += h; const k = suave(0, 1, d.t / d.dur); p.x = d.x0 + (d.x1 - d.x0) * k; p.z = d.z0 + (d.z1 - d.z0) * k; p.ry = d.ry0 + difAng(d.ry0, d.ry1) * suave(0, 1, d.t / (d.dur * .8)); if (d.t >= d.dur){ p.ry = d.ry1; p.desliza = null; if (d.h) p.pose = "pe"; }

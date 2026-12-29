@@ -48,7 +48,7 @@ export class Bairro {
   onde(){ const on = this.G.vida.e.onde; return on ? on.casa : "nos"; }
   nossa(){ return this.G.nossa || serializa(); }
   entra(so){ // so = é só a passagem de uma casa pra outra, sem escolher nada
-    const { G } = this; if (this.on) return; this.tiraTampa(); this.on = true; NG.veste(G.vida); this.casa = this.onde(); this.conjunto(qualLista(this.casa), true); this.n = naRua(this.casa); if (!this.maq) this.maq = new Maquete(G); G.tela.fechaMenu(); G.tela.etiqueta(null); G.preso = null; G.mouse = null; U.uSelF.value = 0; const c = this.maq.pronta(this.casa, this.nossa());
+    const { G } = this; if (this.on) return; this.tiraTampa(); this.on = true; if (G.vista) G.vista(0); NG.veste(G.vida); this.casa = this.onde(); this.conjunto(qualLista(this.casa), true); this.n = naRua(this.casa); if (!this.maq) this.maq = new Maquete(G); G.tela.fechaMenu(); G.tela.etiqueta(null); G.preso = null; G.mouse = null; U.uSelF.value = 0; const c = this.maq.pronta(this.casa, this.nossa());
     const B = document.body.classList; B.add("rua"); B.toggle("indo", !!so); if (!so){ if (G.tela.leu) G.tela.leu(); this.o.salva(); this.quem = new Set(G.vida.nossos().filter(p => !p.dormindo).map(p => p.id)); if (!this.quem.size) this.quem = new Set(G.vida.daqui().map(p => p.id)); this.lida = G.vida.rua.r.lida; this.mostra("casa", true); this.luzes(); this.pinta(); this.abas[this.n].focus({ preventScroll: true }); }
     this.t = 0; if (quieto() || !c.telhado) return this.vira(); this.poeTampa(c, ALTO); G.casa.modo = "inteiras"; this.fase = "desce";
   }
@@ -64,8 +64,8 @@ export class Bairro {
     const { G, maq: m } = this, c = m.qual(this.casa); m.praCamera(G.cam, this.casa); G.cam._margens(); this.on = false; G.r.shadowMap.needsUpdate = true; G.suja = Math.max(G.suja || 0, 60); G.pintar = 1; if (quieto() || !c.telhado){ this.fase = null; return; }
     this.fase = "sobe"; this.t = 0; this.poeTampa(c, 0); G.casa.modo = "inteiras"; G.casa.atualiza(G.cam.az, 0, G.vida.gente); G.casa.modo = G.modoParede;
   }
-  poeTampa(c, y){ const m = this.tampa || (this.tampa = new Mesh(c.telhado.geometry, this.maq.matT)); m.geometry = c.telhado.geometry; m.castShadow = true; m.frustumCulled = false; m.position.set(0, y, 0); this.G.cena.add(m); }
-  tiraTampa(){ if (this.tampa && this.tampa.parent){ this.tampa.removeFromParent(); this.G.r.shadowMap.needsUpdate = true; } if (this.fase === "sobe") this.fase = null; }
+  poeTampa(c, y){ const m = this.tampa || (this.tampa = new Mesh(c.telhado.geometry, this.maq.matT)); m.geometry = c.telhado.geometry; m.castShadow = true; m.frustumCulled = false; m.position.set(0, y, 0); this.G.cena.add(m); this.G.casa.empilha(true); }
+  tiraTampa(){ if (this.tampa && this.tampa.parent){ this.tampa.removeFromParent(); this.G.casa.empilha(false); this.G.r.shadowMap.needsUpdate = true; } if (this.fase === "sobe") this.fase = null; }
   sobe(dt){ this.t += dt; const k = this.t / SOBE; if (k >= 1) return this.tiraTampa(); this.tampa.position.y = ALTO * k * k; this.G.r.shadowMap.needsUpdate = true; this.G.suja = Math.max(this.G.suja || 0, 3); }
 
   // ---- de uma casa pra outra. Quem pede é vida.pede

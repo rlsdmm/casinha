@@ -3,7 +3,7 @@
 //  · e.bpos = [[id, x, z, y, ry, estado, extra]] é o que muda o tempo todo. Quem joga do outro aparelho desenha só com isto
 //  · e.racao = porções no potinho. Bicho nenhum morre, foge nem envelhece: sem cuidado ele fica triste e pede atenção, e melhora assim que alguém cuida
 import { clamp, girarPara, difAng, hash } from "./base.js?v=18";
-import { lugar, chao, P, OX, OZ, NI, Q } from "./planta.js?v=18";
+import { lugar, chao, P, OX, OZ, NI, Q, andarDe, naEscada, ESC } from "./planta.js?v=18";
 import { usoDe } from "./catalogo.js?v=18";
 import { faz, ACOES } from "./acoes.js?v=18";
 import { genero } from "./lacos.js?v=18";
@@ -32,10 +32,11 @@ function corpo(v, b){
   const M = v._bi || (v._bi = new Map()); let q = M.get(b.id); if (q) return q; const p = (v.e.bpos || []).find(r => r[0] === b.id), c = p ? [p[1], p[2]] : longe(v) || [6.5, 7]; q = { id: b.id, e: b.e, x: c[0], z: c[1], y: chao(...c), ry: p ? p[4] : 0, est: "senta", t: 2 + v.sorte() * 5, cam: null, com: null, ex: 0, sobe: null }; M.set(b.id, q); return q;
 }
 const longe = v => { const k = v.mapa.perto(6.5, 9, 60, v.bom()); return k < 0 ? null : [v.mapa.cx(k % v.mapa.w), v.mapa.cz(k / v.mapa.w | 0)]; };
-const rota = (v, q, x, z) => v.mapa.caminho(q.x, q.z, x, z, []), reg = (v, q) => v.mapa.regiao(q.x, q.z);
+const rota = (v, q, x, z) => { const E = q.esc, [a, b] = E ? E.up ? E.s.topo : E.s.base : [q.x, q.z]; return v.mapa.caminho(a, b, x, z, []); }, reg = (v, q) => v.mapa.regiao(q.x, q.z);
 function anda(v, q, h, k = 1){ // true = chegou
-  const c = q.cam; if (!c || !c.length) return true; const a = Math.atan2(c[0][0] - q.x, c[0][1] - q.z), f = Math.abs(difAng(q.ry, a)); q.ry = girarPara(q.ry, a, 11, h); let d = VEL[q.e] * k * h * (f > 1.2 ? .3 : 1);
-  while (d > 0 && c.length){ const [x, z] = c[0], l = Math.hypot(x - q.x, z - q.z); if (l <= d){ q.x = x; q.z = z; c.shift(); d -= l; } else { q.x += (x - q.x) / l * d; q.z += (z - q.z) / l * d; d = 0; } } q.est = k > 1.5 ? "corre" : "anda"; return !c.length;
+  const c = q.cam; if (q.esc) return false; if (!c || !c.length) return true;
+  if (c[0].length > 2){ const w = c.shift(), s = P.escadas.find(e => e.id === w[2]); if (!s){ q.cam = null; return true; } q.esc = { s, up: andarDe(w[1]) === 1, t: 0 }; return false; } const a = Math.atan2(c[0][0] - q.x, c[0][1] - q.z), f = Math.abs(difAng(q.ry, a)); q.ry = girarPara(q.ry, a, 11, h); let d = VEL[q.e] * k * h * (f > 1.2 ? .3 : 1);
+  while (d > 0 && c.length && c[0].length < 3){ const [x, z] = c[0], l = Math.hypot(x - q.x, z - q.z); if (l <= d){ q.x = x; q.z = z; c.shift(); d -= l; } else { q.x += (x - q.x) / l * d; q.z += (z - q.z) / l * d; d = 0; } } q.est = k > 1.5 ? "corre" : "anda"; return !c.length;
 }
 const vaiPra = (v, q, x, z, est, t, k) => { const c = rota(v, q, x, z); if (!c) return false; q.cam = c; q.fim = [est, t]; q.k = k || 1; return true; };
 const vira = (v, q, x, z, h) => { q.ry = girarPara(q.ry, Math.atan2(x - q.x, z - q.z), 9, h); };
@@ -76,7 +77,8 @@ export function passo(v, h){
 }
 export function escreve(v){ const r = n => Math.round(n * 100) / 100; v.e.bpos = bichos(v).map(b => { const q = corpo(v, b); return [b.id, r(q.x), r(q.z), r(q.y), r(q.ry), q.est, q.ex || 0]; }); }
 function vive(v, b, q, h){
-  const e = v.e; q.y = q.sobe ? q.sobe[2] : chao(q.x, q.z);
+  const e = v.e; if (q.esc){ const E = q.esc; if (!P.escadas.includes(E.s)) q.esc = null; else { E.t = Math.min(1, E.t + VEL[q.e] * h * .8 / (ESC.pisa * 2)); [q.x, q.z, q.y] = naEscada(E.s, E.up, E.t); q.ry = E.up ? Math.atan2(-E.s.dx, -E.s.dz) : Math.atan2(E.s.dx, E.s.dz); q.est = "anda"; if (E.t >= 1) q.esc = null; return; } }
+  q.y = q.sobe ? q.sobe[2] : chao(q.x, q.z);
   if (q.com){ const p = v.de.get(q.com); if (!p || p.some || !p.acao || p.acao.b !== b.id || !p.passos) solta(v, q); else return junto(v, b, q, p, h); }
   if (q.para){ const l = v.de.get(q.para); if (l && !l.some) vira(v, q, l.x, l.z, h); else q.para = null; }
   if (q.sobe){ const o = q.lug; if (v.gente.some(p => (p.vaga && p.vaga.k === o) || (p.usa === o && Math.hypot(p.x - q.x, p.z - q.z) < 1.6)) || !v.mv.has(o.slice(0, o.lastIndexOf(":")))) return desce(v, q); }

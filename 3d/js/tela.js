@@ -16,7 +16,7 @@ import { convite, metas, naoDa, quemIria, rolando, TIPOS } from "./festas.js?v=1
 import { jeito } from "./rua.js?v=18";
 import { dizConvite } from "./carinhos.js?v=18";
 import { agora, TEMPOS } from "./clima.js?v=18";
-import { lugar } from "./planta.js?v=18";
+import { lugar, P, VISTA } from "./planta.js?v=18";
 import { guardado, clamp } from "./base.js?v=18";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
@@ -34,7 +34,7 @@ export class Tela {
   constructor(o){ this.o = o; this.vida = o.vida; this.fichas = []; this.assFila = ""; this.baloes = new Map(); this.alvo = null; this.monta(); }
   monta(){
     const { o } = this, vida = this.vida; this.vels = VELS.map((_, i) => { const b = botao("", I(["pausa", "v1", "v2", "v3"][i]), NOMEVEL[i], () => o.manda({ t: "vel", v: i })); $("vels").append(b); return b; });
-    const L = $("lateral"); this.bParede = botao("", "", "", () => o.paredes()); this.bSegue = botao("", I("segue"), "Seguir com a câmera", () => o.segue()); L.append(botao("", I("giraE"), "Girar pra esquerda", () => o.gira(-1)), botao("", I("giraD"), "Girar pra direita", () => o.gira(1)), botao("grande", I("mais"), "Aproximar", () => o.zoom(.78)), botao("grande", I("menos"), "Afastar", () => o.zoom(1.28)), novo("hr"), this.bParede, this.bSegue, this.bCima = botao("soobra", I("decima"), "Ver de cima", () => o.cima()), botao("", I("casa"), "Ver a casa inteira", () => o.centro()), this.bLuz = botao("soobra", "", "", () => o.noite()), this.bSom = botao("btsom", "", "", () => this.mudaSom()), this.bAjuste = botao("sovida", I("ajustes"), "Ajustes", () => this.ajustes())); this.bSegue.classList.add("sovida"); this.pintaSom();
+    const L = $("lateral"); this.bParede = botao("", "", "", () => o.paredes()); this.bSegue = botao("", I("segue"), "Seguir com a câmera", () => o.segue()); this.bAndar = botao("", "", "", () => o.andar(VISTA.a ? 0 : 1)); this.bAndar.hidden = true; L.append(this.bAndar, botao("", I("giraE"), "Girar pra esquerda", () => o.gira(-1)), botao("", I("giraD"), "Girar pra direita", () => o.gira(1)), botao("grande", I("mais"), "Aproximar", () => o.zoom(.78)), botao("grande", I("menos"), "Afastar", () => o.zoom(1.28)), novo("hr"), this.bParede, this.bSegue, this.bCima = botao("soobra", I("decima"), "Ver de cima", () => o.cima()), botao("", I("casa"), "Ver a casa inteira", () => o.centro()), this.bLuz = botao("soobra", "", "", () => o.noite()), this.bSom = botao("btsom", "", "", () => this.mudaSom()), this.bAjuste = botao("sovida", I("ajustes"), "Ajustes", () => this.ajustes())); this.bSegue.classList.add("sovida"); this.pintaSom();
     $("construir").addEventListener("click", () => vida.e.onde ? o.volta() : o.constroi()); $("rua").innerHTML = I("rua") + `<span>Rua</span><b class="conta" hidden></b>`; $("rua").addEventListener("click", () => o.rua()); $("dois").innerHTML = I("dois") + "<span></span>"; $("dois").addEventListener("click", () => o.dois());
     $("sonho").innerHTML = `<span>${I("estrela")}</span>`; $("sonho").addEventListener("click", () => o.sonho()); $("querhoje").addEventListener("click", () => o.dia()); $("din").innerHTML = I("moeda") + "<b></b>"; $("din").addEventListener("click", () => o.din());
     $("agenda").addEventListener("click", () => o.agenda()); $("festa").addEventListener("click", () => o.agenda()); $("liso").innerHTML = I("medidor") + "<b></b><small></small>"; $("liso").addEventListener("click", () => this.ajustes());
@@ -129,6 +129,7 @@ export class Tela {
   }
   // a barra do lado: serve pra família e pro modo Construir (obra = { cima, noite })
   pintaLado(parede, obra){
+    const tem = P.cima || (!!obra && !P.solo), a = tem + "" + VISTA.a; if (this.anA !== a){ this.anA = a; this.bAndar.hidden = !tem; const t = VISTA.a ? "Ver o andar de baixo" : "Ver o andar de cima"; this.bAndar.innerHTML = I(VISTA.a ? "desce" : "sobe"); this.bAndar.title = t; liga(this.bAndar, "aria-label", t); }
     if (this.par !== parede){ this.par = parede; this.bParede.innerHTML = I(PAREDE[parede][0]); this.bParede.title = PAREDE[parede][1]; liga(this.bParede, "aria-label", PAREDE[parede][1]); } if (!obra) return; liga(this.bCima, "aria-pressed", obra.cima);
     if (this.luz !== obra.noite){ this.luz = obra.noite; const t = obra.noite ? "Ver de dia" : "Ver de noite, com as luzes acesas"; this.bLuz.innerHTML = I(obra.noite ? "sol" : "lua"); this.bLuz.title = t; liga(this.bLuz, "aria-label", t); }
   }

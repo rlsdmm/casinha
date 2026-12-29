@@ -6,7 +6,7 @@ import { Molde, claro, escuro } from "./formas.js?v=18";
 import { material } from "./materiais.js?v=18";
 import { sombraTex } from "./gente.js?v=18";
 import { perseguir, difAng, clamp } from "./base.js?v=18";
-import { chao } from "./planta.js?v=18";
+import { chao, desloca, lugar } from "./planta.js?v=18";
 import { ESPECIES, COLEIRAS } from "./bichos.js?v=18";
 
 const { sin, cos, PI, abs, max } = Math, NEGRO = "#1c1218", R = { nu: 18, nv: 12 };
@@ -89,8 +89,8 @@ export class Bicharada {
   // sincroniza com o que está guardado e desenha. dt = 0 parado
   atualiza(dt, v, nivelViva, efeitos, bonecos){
     const e = v.e, pos = e.onde ? [] : e.bpos || [], tem = new Map((e.bic || []).map(b => [b.id, b])); let mudou = false; for (const [id, b] of this.L) if (!tem.has(id) || b.cara !== cara(tem.get(id))){ b.tira(); this.L.delete(id); mudou = true; } this.lista.length = 0; let bola = null, guia = null;
-    for (const p of pos){ const f = tem.get(p[0]); if (!f) continue; let b = this.L.get(p[0]); if (!b){ b = new Bicho(f, this.mat); b.cara = cara(f); this.L.set(p[0], b); this.cena.add(b.grupo); b.viva(nivelViva); this.nv = nivelViva; mudou = true; } b.grupo.visible = true; b.poe(p, dt); this.lista.push({ x: p[1], z: p[2] });
-      const x = p[6], T = b.t; if (Array.isArray(x)) bola = [x[0], chao(x[0], x[1]) + .04, x[1]]; else if (x === 1){ const q = b.ponto(this.A, 1); bola = [q.x, q.y, q.z]; } else if (x) guia = [b, x]; else if (!b.cao && (p[5] === "caca" || p[5] === "brinca")){ const s = sin(T * 2.6), a = p[4]; bola = [p[1] + sin(a) * .33 + cos(a) * s * .14, p[3] + .04 + abs(cos(T * 2.6)) * (p[5] === "caca" ? .16 : .03), p[2] + cos(a) * .33 - sin(a) * s * .14]; }
+    for (const p0 of pos){ const f = tem.get(p0[0]); if (!f) continue; const ds = desloca(p0[2], p0[3]); this.lista.push({ x: p0[1], z: p0[2] }); if (!ds || (ds[0] > 0 && p0[3] < .1 && lugar(p0[1], p0[2]) >= 0)){ const q = this.L.get(p0[0]); if (q) q.grupo.visible = false; continue; } const p = ds[0] ? [p0[0], p0[1], p0[2] + ds[0], p0[3] + ds[1], ...p0.slice(4)] : p0; let b = this.L.get(p[0]); if (!b){ b = new Bicho(f, this.mat); b.cara = cara(f); this.L.set(p[0], b); this.cena.add(b.grupo); b.viva(nivelViva); this.nv = nivelViva; mudou = true; } b.grupo.visible = true; b.poe(p, dt);
+      const x = p[6], T = b.t; if (Array.isArray(x)) bola = [x[0], chao(x[0], x[1]) + .04 + ds[1], x[1] + ds[0]]; else if (x === 1){ const q = b.ponto(this.A, 1); bola = [q.x, q.y, q.z]; } else if (x) guia = [b, x]; else if (!b.cao && (p[5] === "caca" || p[5] === "brinca")){ const s = sin(T * 2.6), a = p[4]; bola = [p[1] + sin(a) * .33 + cos(a) * s * .14, p[3] + .04 + abs(cos(T * 2.6)) * (p[5] === "caca" ? .16 : .03), p[2] + cos(a) * .33 - sin(a) * s * .14]; }
       if (dt){ const q = b.grupo.position, topo = q.y + (b.cao ? .42 : .34); if (p[5] === "mimo") efeitos.aCada("bm" + p[0], .8, dt, () => efeitos.solta("coracao", q.x + (Math.random() - .5) * .2, topo, q.z, { s0: .07, s1: .13, vy: .3, op: .95, dur: 1.5 })); if (p[5] === "banho") efeitos.aCada("bb" + p[0], .12, dt, () => efeitos.solta(Math.random() < .3 ? "gota" : "vapor", q.x + (Math.random() - .5) * .34, q.y + .12 + Math.random() * .3, q.z + (Math.random() - .5) * .34, { s0: .05, s1: .09, vy: .12, op: .9, dur: .8 })); if (p[5] === "dorme") efeitos.aCada("bz" + p[0], 2.6, dt, () => efeitos.solta("ronco", q.x, topo - .08, q.z, { s0: .06, s1: .13, vy: .16, vx: .05, op: .8, dur: 2.2 })); }
     }
     for (const [id, b] of this.L) if (!pos.some(p => p[0] === id)) b.grupo.visible = false; if (this.nv !== nivelViva){ this.nv = nivelViva; for (const b of this.L.values()) b.viva(nivelViva); }

@@ -10,7 +10,7 @@ import { D } from "./pecas.js?v=18";
 import "./pecas2.js?v=18";
 import "./pecas3.js?v=18";
 import { RODA } from "./pecas4.js?v=18";
-import { P, nivel, paredeDe } from "./planta.js?v=18";
+import { P, nivel, paredeDe, andarDe, poeAndar } from "./planta.js?v=18";
 import { CHUTOU } from "./poses.js?v=18";
 import { TAU, clamp, mist, suave, perseguir, paraMundo } from "./base.js?v=18";
 
@@ -92,21 +92,23 @@ SOLTAS.rodagigante = (mv, q) => { // o aro gira inteiro; as gôndolas só andam 
 };
 
 // o que vai pendurado: entra na malha das paredes, pra abaixar junto com elas. Chamar situa() antes
-export function decoraParedes(m, na){
-  for (const mv of P.moveis){ if (!CAT[mv.t].parede || (na && na.has(mv.id))) continue; const par = paredeDe(mv.x, mv.z, mv.ry); if (!par) continue; m.marca = par.t.g + Math.round((mv.alt || 0) * 100) / 1000; m.sel = (mv.n + 1) / 4096; m.cola(forma(mv), mv.x, mv.alt || 0, mv.z, mv.ry); } m.sel = 0; m.marca = 0;
+export function decoraParedes(m, na, andar = 0){
+  for (const mv of P.moveis){ if (!CAT[mv.t].parede || andarDe(mv.z) !== andar || (na && na.has(mv.id))) continue; const par = paredeDe(mv.x, mv.z, mv.ry); if (!par) continue; m.marca = par.t.g + Math.round((mv.alt || 0) * 100) / 1000; m.sel = (mv.n + 1) / 4096; m.cola(forma(mv), mv.x, mv.alt || 0, mv.z, mv.ry); } m.sel = 0; m.marca = 0;
 }
 
 const vazia = () => { const g = new BufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array(9), 3)); return g; };
 export class Moveis {
   constructor(){
-    this.grupo = new Group(); this.lista = []; this.mat = material(); this.matPano = material({ dupla: true }); this.malha = new Mesh(vazia(), this.mat); this.malha.castShadow = this.malha.receiveShadow = true; this.malha.frustumCulled = false; this.grupo.add(this.malha);
+    this.grupo = new Group(); this.lista = []; this.mat = material(); this.matPano = material({ dupla: true }); this.andares = [new Group(), new Group()]; this.grupo.add(...this.andares); this.malhas = this.andares.map(g => { const k = new Mesh(vazia(), this.mat); k.castShadow = k.receiveShadow = true; k.frustumCulled = false; g.add(k); return k; }); this.vista(0);
     this.soltas = []; this.halos = []; this.guarda = new Map(); this.tex = halo(); this.mao = null; const m = new Molde(); m.bola(.022, .03, .022, 0, 0, 0, "#fff", { nu: 6, nv: 4 }); this.gota = m.geo(); const d = new Molde(); d.torno([[0, 0, 0, 1], [1, 0, 0, 1]], 0, 0, 0, "#fff", { n: 32, rx: Math.PI / 2 }); this.disco = d.geo();
   }
+  vista(a){ poeAndar(...this.andares, a); }
+  de(z){ return this.andares[andarDe(z)]; }
   // lista = P.moveis. Quem está na mão fica de fora da malha grande
   refaz(lista, lampadas){
     this.lista = lista; situa(lista); const na = this.mao || SUMIDOS.size ? new Set([...(this.mao ? this.mao.ids : []), ...SUMIDOS]) : null, itens = lista.filter(mv => !CAT[mv.t].parede && !(na && na.has(mv.id))).map(mv => [mv, formaDe(mv), mv.n]);
-    this.malha.geometry.dispose(); this.malha.visible = itens.length > 0; this.malha.geometry = itens.length ? junta(itens) : vazia(); this.triangulos = itens.reduce((s, [, f]) => s + f.i.length / 3, 0);
-    for (const s of this.soltas) this.larga(s); this.soltas = []; for (const mv of lista) if (!(na && na.has(mv.id))){ const s = this.solta(mv, mv.n); if (s){ s.obj.position.set(mv.x, mv.y, mv.z); s.obj.rotation.y = mv.ry; this.grupo.add(s.obj); this.soltas.push(s); } }
+    this.malhas.forEach((k, a) => { const L = itens.filter(q => andarDe(q[0].z) === a); k.geometry.dispose(); k.visible = L.length > 0; k.geometry = L.length ? junta(L) : vazia(); }); this.triangulos = itens.reduce((s, [, f]) => s + f.i.length / 3, 0);
+    for (const s of this.soltas) this.larga(s); this.soltas = []; for (const mv of lista) if (!(na && na.has(mv.id))){ const s = this.solta(mv, mv.n); if (s){ s.obj.position.set(mv.x, mv.y, mv.z); s.obj.rotation.y = mv.ry; this.de(mv.z).add(s.obj); this.soltas.push(s); } }
     if (lampadas) this.claroes(lampadas);
   }
   // a parte que mexe de um móvel, pronta pra pendurar num grupo
@@ -117,7 +119,7 @@ export class Moveis {
   larga(s){ this.guarda.set(s.mv.id, s.k); s.obj.removeFromParent(); for (const g of s.geos) g.dispose(); }
   claroes(lampadas){ // clarão em volta das lâmpadas acesas
     for (const h of this.halos){ h.s.removeFromParent(); h.s.material.dispose(); } this.halos = []; const por = new Map(this.lista.map(m => [m.id, m]));
-    for (const l of lampadas){ const mv = l.movel && por.get(l.movel); if (!l.halo || !mv) continue; const par = l.parede ? paredeDe(mv.x, mv.z, mv.ry) : null; for (const [x, y, z] of Array.isArray(l.halo[0]) ? l.halo : [l.halo]){ const s = new Sprite(new SpriteMaterial({ map: this.tex, color: new Color(l.cor), blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 })), [wx, wz] = paraMundo(mv, x, z); s.position.set(wx, mv.y + y, wz); s.scale.setScalar(l.fora ? 1.5 : l.raio < 2 ? .8 : 1.15); s.visible = false; this.grupo.add(s); this.halos.push({ s, l, g: par ? par.t.g : -1, tam: s.scale.x }); } }
+    for (const l of lampadas){ const mv = l.movel && por.get(l.movel); if (!l.halo || !mv) continue; const par = l.parede ? paredeDe(mv.x, mv.z, mv.ry) : null; for (const [x, y, z] of Array.isArray(l.halo[0]) ? l.halo : [l.halo]){ const s = new Sprite(new SpriteMaterial({ map: this.tex, color: new Color(l.cor), blending: AdditiveBlending, transparent: true, depthWrite: false, opacity: 0 })), [wx, wz] = paraMundo(mv, x, z); s.position.set(wx, mv.y + y, wz); s.scale.setScalar(l.fora ? 1.5 : l.raio < 2 ? .8 : 1.15); s.visible = false; this.de(mv.z).add(s); this.halos.push({ s, l, g: par ? par.t.g : -1, tam: s.scale.x }); } }
   }
   // ---- a peça na mão (e o que estiver em cima dela)
   pega(ids){ this.poeNaMao(ids.map(id => this.lista.find(m => m.id === id)).filter(Boolean)); }

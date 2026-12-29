@@ -1,7 +1,7 @@
 // Casinha 3D · as guias do modo Construir: o papel quadriculado no chão, a moldura da peça escolhida, a parede de mentirinha enquanto a pessoa
 // arrasta e o vermelho do que vai cair. Tudo leve, sem luz nem sombra, e só existe enquanto a obra está aberta.
 import { Group, Mesh, MeshBasicMaterial, ShaderMaterial, PlaneGeometry, BufferGeometry, BufferAttribute, DoubleSide } from "./tres.js?v=18";
-import { Q, OX, OZ, NI, NJ, ESPESSURA, CHAO_FORA } from "./planta.js?v=18";
+import { Q, OX, OZ, NI, NJ1, UP, ESPESSURA, CHAO_FORA } from "./planta.js?v=18";
 import { TAU } from "./base.js?v=18";
 
 const E = ESPESSURA / 2 + .012, vazia = () => { const g = new BufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array(9), 3)); return g; };
@@ -10,10 +10,11 @@ export class Guias {
   constructor(cena){
     this.grupo = new Group(); this.grupo.visible = false; cena.add(this.grupo); const mat = (cor, o) => new MeshBasicMaterial(Object.assign({ color: cor, transparent: true, depthWrite: false, side: DoubleSide }, o)), malha = (m, ordem) => { const k = new Mesh(vazia(), m); k.frustumCulled = false; k.visible = false; k.renderOrder = ordem; this.grupo.add(k); return k; };
     // linha fina a cada meio metro, mais forte a cada metro
-    this.grade = new Mesh(new PlaneGeometry(NI * Q, NJ * Q), new ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: "varying vec2 v; void main(){ v = uv * vec2(" + (NI * Q).toFixed(1) + ", " + (NJ * Q).toFixed(1) + "); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-      fragmentShader: "varying vec2 v; float li(vec2 p){ vec2 g = abs(fract(p - .5) - .5) / fwidth(p); return 1. - min(min(g.x, g.y), 1.); } void main(){ float a = max(li(v * 2.) * .2, li(v) * .3); if (a < .01) discard; gl_FragColor = vec4(.16, .08, .3, a); }" })); this.grade.rotation.x = -Math.PI / 2; this.grade.position.set(OX + NI * Q / 2, .006, OZ + NJ * Q / 2); this.grade.visible = false; this.grade.renderOrder = 1; this.grupo.add(this.grade);
+    this.grade = new Mesh(new PlaneGeometry(NI * Q, NJ1 * Q), new ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: "varying vec2 v; void main(){ v = uv * vec2(" + (NI * Q).toFixed(1) + ", " + (NJ1 * Q).toFixed(1) + "); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
+      fragmentShader: "varying vec2 v; float li(vec2 p){ vec2 g = abs(fract(p - .5) - .5) / fwidth(p); return 1. - min(min(g.x, g.y), 1.); } void main(){ float a = max(li(v * 2.) * .2, li(v) * .3); if (a < .01) discard; gl_FragColor = vec4(.16, .08, .3, a); }" })); this.grade.rotation.x = -Math.PI / 2; this.grade.position.set(OX + NI * Q / 2, .006, OZ + NJ1 * Q / 2); this.grade.visible = false; this.grade.renderOrder = 1; this.grupo.add(this.grade);
     this.anel = malha(mat(BOM, { opacity: .95 }), 4); this.muro = malha(mat("#ffffff", { opacity: .62, vertexColors: true, depthWrite: true }), 3); this.chao = malha(mat(BOM, { opacity: .3 }), 2);
   }
+  vista(a){ this.grade.position.z = OZ + NJ1 * Q / 2 + (a ? UP : 0); }
   some(){ this.anel.visible = this.muro.visible = this.chao.visible = false; }
   troca(k, pos, idx, cor){ k.geometry.dispose(); const g = new BufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array(pos), 3)); if (cor) g.setAttribute("color", new BufferAttribute(new Float32Array(cor), 3)); g.setIndex(idx); k.geometry = g; k.visible = true; }
   // moldura em volta de uma peça: w × d, no chão ou (em pé = true) na parede. Fica pronta em (0, 0); quem chama põe no lugar

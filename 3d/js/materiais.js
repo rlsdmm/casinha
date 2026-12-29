@@ -12,6 +12,7 @@ export const U = {
   uSel: { value: -1 }, uSelF: { value: 0 }, uCorSel: { value: new Color("#fff4d6") }, uCorte: { value: new Float32Array(GRUPOS).fill(9) }, uAro: { value: new Color("#ffffff") },
   uDentro: { value: null }, uNeve: { value: 0 }, uMolha: { value: 0 }, uEstG: { value: new Vector4(1, 1, 1, 0) }, uEstF: { value: new Vector4(1, 1, 1, 0) } // o tempo lá fora: onde é dentro de casa, neve no chão, chão molhado e a cor da estação na grama e na folha
 };
+const SEM_CORTE = { value: new Float32Array(GRUPOS).fill(9) }; // alta = parede do andar de baixo vista lá de cima: nunca abaixa
 const CORTE = `float tr_ = floor(aInfo.x + .0005), bs_ = (aInfo.x - tr_) * 10.; float ct_ = uCorte[int(tr_)];
   if (bs_ > .02 && bs_ > ct_ - .02) transformed.y = -4.; else transformed.y = min(transformed.y, ct_);`;
 
@@ -20,7 +21,7 @@ const CEU = `{ float fora_ = smoothstep(.45, .55, 1. - texture2D(uDentro, vLuz.x
   diffuseColor.rgb = mix(diffuseColor.rgb, lu_ * uEstG.rgb, gr_ * uEstG.w); diffuseColor.rgb = mix(diffuseColor.rgb, lu_ * uEstF.rgb, fo_ * uEstF.w * max(fora_, step(2.3, vLuz.z)));
   diffuseColor.rgb *= 1. - .3 * uMolha * ch_ * fora_; if (uNeve > .01){ float gao_ = texture(uPadroes, vec3(vPad.xy * .45, ${PAD.grama}.)).r * 2. - 1., n_ = uNeve * fora_ * max(ch_, smoothstep(.3, .7, vCima)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.83, .87, .93), smoothstep(.15, .6, n_ + gao_ * .5 * (1. - n_)) * .97); } }`;
 function remendo(sh, o){
-  for (const k in U) sh.uniforms[k] = U[k];
+  for (const k in U) sh.uniforms[k] = U[k]; if (o.alta) sh.uniforms.uCorte = SEM_CORTE;
   sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>
 attribute vec2 aInfo; uniform vec4 uOrigem; varying vec3 vLuz;
 ${o.pessoa ? "varying float vMolhado;" : ""}
@@ -33,7 +34,7 @@ ${o.pessoa ? "vMolhado = aInfo.x;" : ""}
 ${o.parede ? CORTE : ""}`)
     .replace("#include <worldpos_vertex>", `#include <worldpos_vertex>
 { vec4 mp_ = modelMatrix * vec4(transformed, 1.); vec3 mn_ = normalize(mat3(modelMatrix) * objectNormal);
-  vLuz = vec3((mp_.xz + mn_.xz * .17 - uOrigem.xy) * uOrigem.zw, mp_.y);
+  vLuz = vec3((mp_.xz + mn_.xz * .17 - uOrigem.xy) * uOrigem.zw, mp_.y + (modelMatrix[3].y < -1.5 ? 2.6 : 0.)); // visto do andar de cima, o de baixo continua contando a altura do próprio chão
   ${o.gente ? "" : `vec3 an_ = abs(mn_); vPad = vec3((abs(aInfo.y - FOLHA_) < .5 ? mp_.xz + mp_.y * vec2(.62, .78) : an_.y > .6 ? mp_.xz : an_.x > an_.z ? mp_.zy : mp_.xy) * .5, aInfo.y); vSel = ${o.parede ? "abs(fract(aInfo.y) * 4096. - uSel - 1.) < .5 ? 1. : 0." : "abs(aInfo.x - uSel) < .5 ? 1. : 0."};`}
   ${o.gente || o.parede ? "" : "vCima = mn_.y;"} }`);
   sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
@@ -61,10 +62,10 @@ export function material(o = {}){
   return m;
 }
 // a sombra da parede também abaixa
-export function materialSombraParede(){
+export function materialSombraParede(alta){
   const m = new MeshDepthMaterial();
   m.onBeforeCompile = sh => {
-    sh.uniforms.uCorte = U.uCorte;
+    sh.uniforms.uCorte = alta ? SEM_CORTE : U.uCorte;
     sh.vertexShader = sh.vertexShader.replace("#include <common>", `#include <common>
 attribute vec2 aInfo; uniform float uCorte[${GRUPOS}];`).replace("#include <begin_vertex>", `#include <begin_vertex>
 ${CORTE}`);

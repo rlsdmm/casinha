@@ -12,7 +12,18 @@ export const PORTAO = { z: 11.6, x0: 5.8, x1: 7.2 }; // a cerca da frente e o v�
 export const CERCAS = [[LOTE.x0 + .3, PORTAO.z - .05, PORTAO.x0, PORTAO.z + .05], [PORTAO.x1, PORTAO.z - .05, LOTE.x1 - .3, PORTAO.z + .05]];
 
 // ---- o papel quadriculado: 38 por 26 quadradinhos
-export const Q = .5, OX = -3, OZ = -2, NI = 38, NJ = 26;
+// O segundo andar mora no mesmo papel, 22 metros adiante: o quadradinho (x, z + UP) fica bem em cima do (x, z). Assim parede, piso, móvel, luz e caminho valem igual nos dois.
+export const Q = .5, OX = -3, OZ = -2, NI = 38, NJ1 = 26, J2 = 44, NJ = 70, UP = 22, SOBE = 2.6; // NJ1 = linhas de um andar · J2 = primeira linha de cima · SOBE = altura de um andar
+export const LOTE2 = { x0: LOTE.x0, z0: LOTE.z0 + UP, x1: LOTE.x1, z1: LOTE.z1 + UP }, VISTA = { a: 0 }; // VISTA.a = o andar que está na tela
+export const andarDe = z => z > 17 ? 1 : 0, lote = (a = VISTA.a) => a ? LOTE2 : LOTE, naVista = z => andarDe(z) === VISTA.a;
+// como desenhar quem está no outro andar: quanto somar em z e em y, ou null se não aparece. De cima se vê o quintal lá embaixo; de baixo, só quem está na escada
+export function desloca(z, y){ const a = andarDe(z); return a === VISTA.a ? [0, 0] : VISTA.a ? [UP, -SOBE] : y < -.1 ? [-UP, SOBE] : null; }
+// o mesmo, mas sem quem está dentro de casa embaixo quando se olha de cima (o piso esconde)
+export function ondeSeVe(p){ const d = desloca(p.z, p.y); return d && d[0] > 0 && p.y < .1 && lugar(p.x, p.z) >= 0 ? null : d; }
+export const trechoNaVista = t => andarDe(t.deitada ? t.fixo : t.a) === VISTA.a;
+// visto de cima, o de baixo desce um andar e vai pra debaixo dele; visto de baixo, o de cima some
+export function poeAndar(baixo, alto, a){ baixo.position.set(0, a ? -SOBE : 0, a ? UP : 0); alto.visible = !!a; alto.position.set(0, 0, 0); }
+export const longe = (x0, z0, x1, z1) => { const a = andarDe(z0), b = andarDe(z1); return a === b ? Math.hypot(x1 - x0, z1 - z0) : Math.hypot(x1 - x0, z1 - z0 + (a - b) * UP) + 5; }; // a escada conta uns passos a mais
 export const FACHADA = "ripa#ef8a76|tijolo#8c6a78@.3", PAREDE = "liso#fff1dc", PISO = "tabua#d59a62";
 // estilo = "estampa#cor", com uma barra embaixo se quiser: "liso#ffe9c9|pastilha#5fb8ad@1"
 const lidos = new Map();
@@ -21,7 +32,7 @@ export function estilo(s){ let e = lidos.get(s); if (!e){ const [a, b] = s.split
 const iH = (i, j) => j * NI + i, iV = (i, j) => j * (NI + 1) + i, iC = (i, j) => j * NI + i;
 const vazio = () => ({ h: new Array(NI * (NJ + 1)).fill(null), v: new Array((NI + 1) * NJ).fill(null), piso: new Array(NI * NJ).fill(null), vaos: [], moveis: [], n: 1, gasto: null, solo: "" }); // solo = chão especial de um destino de férias (solos.js); "" = o terreno de casa
 // a casa de agora. h e v = pedacinhos de parede deitados e em pé, cada um com [estilo de um lado, estilo do outro]
-export const P = Object.assign(vazio(), { comodo: new Int16Array(NI * NJ), zona: new Int16Array(NI * NJ), comodos: [], trechos: [], portas: [], lampadas: [], versao: 0 });
+export const P = Object.assign(vazio(), { comodo: new Int16Array(NI * NJ), zona: new Int16Array(NI * NJ), comodos: [], trechos: [], portas: [], lampadas: [], versao: 0, cima: false, escadas: [], furo: new Set() });
 export const temH = (i, j) => i >= 0 && i < NI && j >= 0 && j <= NJ && !!P.h[iH(i, j)], temV = (i, j) => i >= 0 && i <= NI && j >= 0 && j < NJ && !!P.v[iV(i, j)];
 export const lerH = (i, j) => P.h[iH(i, j)], lerV = (i, j) => P.v[iV(i, j)];
 export const poeH = (i, j, e) => { if (i >= 0 && i < NI && j >= 0 && j <= NJ) P.h[iH(i, j)] = e; }, poeV = (i, j, e) => { if (i >= 0 && i <= NI && j >= 0 && j < NJ) P.v[iV(i, j)] = e; };
@@ -37,6 +48,19 @@ export const nivel = (x, z) => temPiso(x, z) || temPiso(x - .14, z) || temPiso(x
 export const CALCADA = { z0: 11.86, z1: 12.9, alt: .038 }; // um tiquinho mais alta que a grama
 export const chao = (x, z) => nivel(x, z) + (z > CALCADA.z0 && z < CALCADA.z1 && !temPiso(x, z) ? CALCADA.alt : 0); // onde o pé pisa
 
+// a escada fica embaixo e fura o andar de cima. base = onde se pisa pra subir, topo = onde se sai lá em cima, furo = os quadradinhos de cima que viram vão
+export const ESC = { l: 1, d: 3, pisa: 1.85 };
+export function vaoDa(m){ const s = Math.round(Math.sin(m.ry)), c = Math.round(Math.cos(m.ry)), hx = c ? ESC.l / 2 : ESC.d / 2, hz = c ? ESC.d / 2 : ESC.l / 2; return { id: m.id, x: m.x, z: m.z, dx: s, dz: c, r: [m.x - hx, m.z - hz + UP, m.x + hx, m.z + hz + UP], base: [m.x + s * ESC.pisa, m.z + c * ESC.pisa], topo: [m.x - s * ESC.pisa, m.z - c * ESC.pisa + UP] }; }
+// alguém na escada: t vai de 0 a 1, subindo ou descendo. Na metade de baixo ele está no térreo; na de cima, no outro andar, ainda abaixo do piso
+export function naEscada(s, sobe, t){ const l = ESC.pisa * (sobe ? 1 - 2 * t : 2 * t - 1), y = SOBE * Math.min(1, Math.max(0, (1.54 - l) / 2.84)), alto = y > SOBE / 2; return [s.x + s.dx * l, s.z + s.dz * l + (alto ? UP : 0), alto ? y - SOBE : y]; }
+function escadas(){
+  P.escadas = P.moveis.filter(m => m.t === "escada" && !andarDe(m.z)).map(vaoDa); P.furo = new Set();
+  for (const e of P.escadas) for (let j = linJ(e.r[1] + .1); j <= linJ(e.r[3] - .1); j++) for (let i = colI(e.r[0] + .1); i <= colI(e.r[2] - .1); i++) if (dentroDaGrade(i, j)) P.furo.add(iC(i, j));
+  P.cima = false; for (let k = J2 * NI; k < P.piso.length && !P.cima; k++) P.cima = !!P.piso[k]; for (let k = iH(0, J2); k < P.h.length && !P.cima; k++) P.cima = !!P.h[k]; for (let k = iV(0, J2); k < P.v.length && !P.cima; k++) P.cima = !!P.v[k];
+}
+// cômodo sem porta nem escada: ninguém entra
+export const fechados = () => P.comodos.filter(c => !P.portas.some(p => p.a === c.id || p.b === c.id) && !P.escadas.some(e => lugar(...e.topo) === c.id || lugar(...e.base) === c.id));
+
 // ---- o que se deduz do desenho: cômodos, trechos de parede, portas e lâmpadas. Chamar depois de qualquer mudança
 export function deduz(){
   const C = P.comodo; C.fill(-2); const pilha = []; let k = -1;
@@ -47,7 +71,7 @@ export function deduz(){
   for (const q of P.comodos) q.area = q.cel.length * Q * Q;
   trechos(); for (const m of P.moveis){ const c = comodoEm(m.x, m.z), t = CAT[m.t]; if (!c || t.parede) continue; (c.tem || (c.tem = new Set())).add(usoDe(m)); }
   for (const q of P.comodos){ const t = q.tem || new Set(), tem = (...a) => a.some(x => t.has(x)); q.tipo = tem("privada", "chuveiro", "banheira") && !tem("fogao", "geladeira", "sofa", "camacasal", "camasolteiro") ? "banheiro" : tem("fogao", "geladeira") ? "cozinha" : tem("camacasal", "camasolteiro") ? "quarto" : "sala"; }
-  lampadas(); P.versao++;
+  escadas(); lampadas(); P.versao++;
 }
 // trecho = parede reta com o mesmo tipo de vizinho dos dois lados. Só existem 8 grupos (deitada ou em pé × rua ou cômodo de cada lado), e cada grupo abaixa junto
 function trechos(){
@@ -179,6 +203,6 @@ const casaVaranda = () => ergue(
     ["camasolteiro", "camasolteiro", -.36, 5.66, S], ["criado3", "criado", .5, 4.86, S, { lua: true }], ["casaboneca", "casaboneca", 1.5, 4.9, S], ["estantinha", "estantinha", -.7, 7.75, L], ["cabana", "cabana", 2.65, 8.15, O], ["tapete4", "tapete", 1.05, 7.15, S, { redondo: 1.1, k: { t0: "#bfe3e4", t1: "#ff9d7a", t2: "#fff3dc" } }], ["brinquedos", "brinquedos", 1.05, 7.15, S], ["ursao", "ursao", .15, 8.45, N],
     ["piscina", "piscininha", 12.2, 7.75, S], ["espreguicadeira", "espreguicadeira", 9.95, 7.75, S], ["mesajardim", "mesajardim", 12.35, 6, S], ["cadeirajardim1", "cadeirajardim", 11.52, 6, L], ["cadeirajardim2", "cadeirajardim", 13.2, 6, O], ["varal", "varal", 11.25, 8.85, S], ["churrasqueira", "churrasqueira", 14.6, 6.5, O], ["flamingo", "flamingo", 14.4, 9.6, -.6], ["canteiro1", "canteiro", 2.5, 9.42, S, { w: 2.1 }], ["arbusto1", "arbusto", 8.1, 9.6, S], ["arbusto2", "arbusto", -1.6, 9.2, 1], ["arandela1", "arandela", 7.42, 9 + E, S, null, 1.68], ["numero1", "numero", 7.42, 9 + E, S, null, 1.3], ...deFora(...RUA)], "ripa#ffe6a3|tijolo#d1734f@.3");
 // olha outra planta sem estragar a de agora: faz() monta, le() tira o que precisa e a casa volta como estava
-const DELA = ["solo", "h", "v", "piso", "vaos", "moveis", "n", "gasto", "comodo", "zona", "comodos", "trechos", "portas", "lampadas", "versao"];
+const DELA = ["solo", "h", "v", "piso", "vaos", "moveis", "n", "gasto", "comodo", "zona", "comodos", "trechos", "portas", "lampadas", "versao", "cima", "escadas", "furo"];
 export function deLado(faz, le){ const antes = {}; for (const k of DELA) antes[k] = P[k]; P.comodo = new Int16Array(NI * NJ); P.zona = new Int16Array(NI * NJ); try { faz(); return le ? le(P) : null; } finally { Object.assign(P, antes); } }
 export const CASAS = [["comeco", "Casa do começo", casaDoComeco], ["semmoveis", "Só as paredes", casaSemMoveis], ["simples", "Casinha simples", casaSimples], ["pequena", "Casa pequena", casaPequena], ["varanda", "Casa com varanda", casaVaranda], ["terreno", "Terreno vazio", terrenoVazio]].map(([id, nome, faz]) => ({ id, nome, faz }));

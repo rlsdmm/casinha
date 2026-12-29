@@ -5,7 +5,7 @@ import { Scene, Group, Mesh, Sprite, SpriteMaterial, PerspectiveCamera, Directio
 import { Molde, cor, escuro, claro, mesclar } from "./formas.js?v=18";
 import { material, U } from "./materiais.js?v=18";
 import { PAD } from "./padroes.js?v=18";
-import { P, Q, OX, OZ, NI, NJ, LOTE, CHAO_FORA, PE_DIREITO, deLado, carrega, comodoDe, lugar } from "./planta.js?v=18";
+import { P, Q, OX, OZ, NI, NJ1, J2, UP, SOBE, andarDe, pisoDe, LOTE, CHAO_FORA, PE_DIREITO, deLado, carrega, comodoDe, lugar } from "./planta.js?v=18";
 import { CAT } from "./catalogo.js?v=18";
 import { forma, situa } from "./moveis.js?v=18";
 import { folhas } from "./casa.js?v=18";
@@ -21,21 +21,22 @@ const PASSO = LOTE.x1 - LOTE.x0 + .64, NOS = CASAS_DA_RUA.findIndex(c => c.id ==
 const ultima = CASAS_DA_RUA.length - 1, oeste = -NOS * PASSO + LOTE.x0, leste = (ultima - NOS) * PASSO + LOTE.x1; // a cidade tem uma tábua a mais que a rua: quem precisa do tamanho certo pergunta pra this.fim
 
 // ---- o telhado: cada pontinho sobe conforme a distância até a beirada, então a água cai pros quatro lados em qualquer planta
-function telhado(m, c, plano){
-  const W = NI + 4, H = NJ + 4, tem = new Uint8Array(W * H), dentro = (i, j) => comodoDe(i - 2, j - 2) >= 0; let algum = 0;
+// andar 1 = o telhado do segundo andar; embaixo, só cobre o que não tem nada em cima
+function telhado(m, c, plano, andar = 0){
+  const W = NI + 4, H = NJ1 + 4, J0 = andar ? J2 : 0, tem = new Uint8Array(W * H), dentro = (i, j) => comodoDe(i - 2, j - 2 + J0) >= 0 && (andar || !P.cima || !pisoDe(i - 2, j - 2 + J2)); let algum = 0;
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) for (let b = -1; b <= 1 && !tem[j * W + i]; b++) for (let a = -1; a <= 1; a++) if (dentro(i + a, j + b)){ tem[j * W + i] = 1; algum = 1; break; }
   if (!algum) return 0; const N = W + 1, d = new Int16Array(N * (H + 1)).fill(-1), T = (i, j) => i >= 0 && j >= 0 && i < W && j < H && tem[j * W + i] === 1; let fila = [], fundo = 0;
   for (let j = 0; j <= H; j++) for (let i = 0; i <= W; i++) if (!T(i, j) || !T(i - 1, j) || !T(i, j - 1) || !T(i - 1, j - 1)){ d[j * N + i] = 0; fila.push(j * N + i); }
   while (fila.length){ const prox = []; for (const k of fila){ const i = k % N, j = k / N | 0; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++){ const x = i + a, y = j + b, q = y * N + x; if (x >= 0 && y >= 0 && x <= W && y <= H && d[q] < 0){ d[q] = d[k] + 1; fundo = Math.max(fundo, d[q]); prox.push(q); } } } fila = prox; }
-  const passo = plano ? 0 : Math.min(.27, 2.7 / Math.max(fundo, 1)), Y = PE_DIREITO + (plano ? .2 : .03), X = i => OX + (i - 2) * Q, Z = j => OZ + (j - 2) * Q, y = k => Y + d[k] * passo, claros = [[], [], []], escuros = [[], [], []], borda = [[], [], []], C = cor(c);
+  const passo = plano ? 0 : Math.min(.27, 2.7 / Math.max(fundo, 1)), Y = PE_DIREITO + (plano ? .2 : .03) + (andar ? SOBE : 0), X = i => OX + (i - 2) * Q, Z = j => OZ + (j - 2) * Q, y = k => Y + d[k] * passo, claros = [[], [], []], escuros = [[], [], []], borda = [[], [], []], C = cor(c);
   const tri = (L, a, b, e) => { const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = e[0] - a[0], vy = e[1] - a[1], vz = e[2] - a[2]; let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx; const l = Math.hypot(nx, ny, nz) * (ny < 0 ? -1 : 1) || 1; nx /= l; ny /= l; nz /= l; const k = L[0].length / 3; L[0].push(...a, ...b, ...e); L[1].push(nx, ny, nz, nx, ny, nz, nx, ny, nz); L[2].push(k, k + 1, k + 2); };
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++){ if (!T(i, j)) continue; const k = [j * N + i, j * N + i + 1, (j + 1) * N + i + 1, (j + 1) * N + i], p = [[X(i), y(k[0]), Z(j)], [X(i + 1), y(k[1]), Z(j)], [X(i + 1), y(k[2]), Z(j + 1)], [X(i), y(k[3]), Z(j + 1)]], L = Math.min(...k.map(q => d[q])) & 1 && !plano ? escuros : claros;
     if (Math.abs(d[k[0]] - d[k[2]]) >= Math.abs(d[k[1]] - d[k[3]])){ tri(L, p[0], p[1], p[2]); tri(L, p[0], p[2], p[3]); } else { tri(L, p[0], p[1], p[3]); tri(L, p[1], p[2], p[3]); } }
   const alto = plano ? .42 : .17, cai = (x0, z0, x1, z1, nx, nz) => { const k = borda[0].length / 3; borda[0].push(x0, Y - alto + (plano ? .26 : 0), z0, x1, Y - alto + (plano ? .26 : 0), z1, x1, Y + (plano ? .26 : 0), z1, x0, Y + (plano ? .26 : 0), z0); for (let q = 0; q < 4; q++) borda[1].push(nx, 0, nz); borda[2].push(k, k + 1, k + 2, k, k + 2, k + 3); };
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) if (T(i, j)){ if (!T(i, j - 1)) cai(X(i), Z(j), X(i + 1), Z(j), 0, -1); if (!T(i, j + 1)) cai(X(i), Z(j + 1), X(i + 1), Z(j + 1), 0, 1); if (!T(i - 1, j)) cai(X(i), Z(j), X(i), Z(j + 1), -1, 0); if (!T(i + 1, j)) cai(X(i + 1), Z(j), X(i + 1), Z(j + 1), 1, 0); }
   m.poe(...claros, C, { ao: 0 }); if (escuros[2].length) m.poe(...escuros, escuro(C, .16), { ao: 0 }); m.poe(...borda, plano ? claro(C, .82) : claro(C, .62), { ao: 0 });
-  if (plano){ // a beirada da laje também aparece por dentro; em cima ficam a caixa d'água e as placas de sol
-    for (let q = 0; q < borda[1].length; q++) borda[1][q] *= -1; m.poe(...borda, claro(C, .6), { ao: 0 }); let mx = 0, mz = 0, n = 0, ox = 99; P.comodo.forEach((q, k) => { if (q < 0) return; ox = Math.min(ox, OX + k % NI * Q); mx += OX + (k % NI + .5) * Q; mz += OZ + ((k / NI | 0) + .5) * Q; n++; }); mx /= n; mz /= n; const cx = Math.max(mx - 3.2, ox + .95); m.cilindro(.62, .74, .8, cx, Y, mz - 1, "#5a9fd6", { n: 18 }); m.cilindro(.8, .7, .12, cx, Y + .8, mz - 1, "#4a8bc4", { n: 18 });
+  if (plano && !(P.cima && !andar)){ // a beirada da laje também aparece por dentro; em cima ficam a caixa d'água e as placas de sol
+    for (let q = 0; q < borda[1].length; q++) borda[1][q] *= -1; m.poe(...borda, claro(C, .6), { ao: 0 }); let mx = 0, mz = 0, n = 0, ox = 99; P.comodo.forEach((q, k) => { if (q < 0 || (k >= J2 * NI) !== !!andar) return; k -= J0 * NI; ox = Math.min(ox, OX + k % NI * Q); mx += OX + (k % NI + .5) * Q; mz += OZ + ((k / NI | 0) + .5) * Q; n++; }); mx /= n; mz /= n; const cx = Math.max(mx - 3.2, ox + .95); m.cilindro(.62, .74, .8, cx, Y, mz - 1, "#5a9fd6", { n: 18 }); m.cilindro(.8, .7, .12, cx, Y + .8, mz - 1, "#4a8bc4", { n: 18 });
     for (let k = 0; k < 3; k++) m.em(mx + .3 + k * 1.35, Y + .42, mz - .4, () => { m.caixa(1.2, .06, 1.7, 0, 0, 0, "#34447c", { r: .02 }); for (const u of [-.3, 0, .3]) m.caixa(.03, .012, 1.6, u, .06, 0, "#8fa6d8", { r: 0 }); m.caixa(1.1, .012, .03, 0, .06, 0, "#8fa6d8", { r: 0 }); }, 0, .42);
   }
   return (x, z) => { const i = clamp(Math.round((x - OX) / Q) + 2, 0, W), j = clamp(Math.round((z - OZ) / Q) + 2, 0, H); return y(j * N + i); };
@@ -44,19 +45,21 @@ function telhado(m, c, plano){
 // ---- uma casa inteira, vista de fora. Devolve os moldes: o corpo, o telhado (que é solto) e os vidros
 function ergueCasa(casa, desenho, plano){
   const m = new Molde(), t = new Molde(), g = new Molde(); m.marca = t.marca = MARCA + casa.n; situa(P.moveis); const vidros = [];
-  for (const w of P.trechos) if (w.fA || w.fB) desenho.parede(m, g, w);
-  for (const p of P.portas) if (p.a < 0 || p.b < 0) for (const f of folhas(p.v, 0)){ const [x, z, r] = p.t.deitada ? [f.s, p.t.fixo, 0] : [p.t.fixo, f.s, -Math.PI / 2]; m.cola(f.m.solta(), x, 0, z, r); if (f.g) g.cola(f.g.solta(), x, 0, z, r); }
-  desenho.chaos(m); const altura = telhado(t, casa.cor[1], plano);
-  for (const mv of P.moveis){
-    if (mv.t === "letreiro"){ m.cola(forma(mv), mv.x, PE_DIREITO + (plano ? .16 : .02), mv.z + (plano ? .5 : .66), mv.ry); continue; } if (CAT[mv.t].parede){ if (lugar(mv.x + Math.sin(mv.ry) * .25, mv.z + Math.cos(mv.ry) * .25) < 0) m.cola(forma(mv), mv.x, mv.alt || 0, mv.z, mv.ry); continue; } if (mv.sobre ? lugar(mv.x, mv.z) >= 0 : lugar(mv.x, mv.z) >= 0){ if (mv.t === "lareira" && altura && !plano) chamine(t, mv, altura(mv.x, mv.z)); continue; }
+  const m0 = m, g0 = g, m2 = new Molde(), g2 = new Molde(), alto = z => andarDe(z) ? [m2, g2] : [m0, g0]; // o que é de cima é montado à parte e depois encaixa
+  for (const w of P.trechos) if (w.fA || w.fB) desenho.parede(...alto(w.deitada ? w.fixo : w.a), w);
+  for (const p of P.portas) if (p.a < 0 || p.b < 0) for (const f of folhas(p.v, 0)){ const [m, g] = alto(p.z), [x, z, r] = p.t.deitada ? [f.s, p.t.fixo, 0] : [p.t.fixo, f.s, -Math.PI / 2]; m.cola(f.m.solta(), x, 0, z, r); if (f.g) g.cola(f.g.solta(), x, 0, z, r); }
+  desenho.chaos(m); const baixo = telhado(t, casa.cor[1], plano); let altura = baixo; if (P.cima){ desenho.chaos(m2, 1); const cima = telhado(t, casa.cor[1], plano, 1); if (cima) altura = baixo ? (x, z) => lugar(x, z + UP) >= 0 ? cima(x, z) : baixo(x, z) : cima; }
+  for (const mv of P.moveis){ const m = alto(mv.z)[0];
+    if (mv.t === "letreiro"){ m.cola(forma(mv), mv.x, PE_DIREITO + (plano ? .16 : .02), mv.z + (plano ? .5 : .66), mv.ry); continue; } if (CAT[mv.t].parede){ if (lugar(mv.x + Math.sin(mv.ry) * .25, mv.z + Math.cos(mv.ry) * .25) < 0) m.cola(forma(mv), mv.x, mv.alt || 0, mv.z, mv.ry); continue; } if (mv.sobre ? lugar(mv.x, mv.z) >= 0 : lugar(mv.x, mv.z) >= 0){ if (mv.t === "lareira" && altura && !plano) chamine(t, mv, altura(mv.x, mv.z - (andarDe(mv.z) ? UP : 0))); continue; }
     m.cola(forma(mv), mv.x, mv.y, mv.z, mv.ry); if (mv.t === "piscininha") m.torno([[0, 0, 0, 1], [.82, 0, 0, 1]], mv.x, mv.y + .2, mv.z, "#9adcf0", { n: 24, ao: 0 });
     if (mv.t === "balanco") m.em(mv.x, mv.y + 2.1, mv.z, () => { for (const s of [-1, 1]) m.capsula([s * .24, -1.62, 0], [s * .28, 0, 0], .014, .014, "#e6cfa8", { nu: 5, nv: 1 }); m.caixa(.6, .04, .26, 0, -1.66, 0, "#ef7f6d", { r: .014 }); }, mv.ry);
   }
+  if (m2.i.length) m.cola(m2.solta(), 0, SOBE, -UP); if (g2.i.length) g.cola(g2.solta(), 0, SOBE, -UP);
   for (let k = 0; k < m.a.length; k += 2) m.a[k] = MARCA + casa.n; for (let k = 0; k + 3 < g.p.length / 3; k += 4) vidros.push([k, hash(casa.id + k) % 100 < 62]); // nem toda janela de casa acordada fica acesa
-  const topo = Math.max(PE_DIREITO, ...t.p.filter((_, k) => k % 3 === 1)), luzes = []; for (const l of P.lampadas){ const mv = l.fora && l.halo && P.moveis.find(q => q.id === l.movel); if (mv) for (const h of Array.isArray(l.halo[0]) ? l.halo : [l.halo]){ const [x, z] = paraMundo(mv, h[0], h[2]); luzes.push([x, mv.y + h[1], z, l.cor]); } }
+  const topo = Math.max(PE_DIREITO, ...t.p.filter((_, k) => k % 3 === 1)), luzes = []; for (const l of P.lampadas){ const mv = l.fora && l.halo && P.moveis.find(q => q.id === l.movel); if (mv) for (const h of Array.isArray(l.halo[0]) ? l.halo : [l.halo]){ const [x, z] = paraMundo(mv, h[0], h[2]); const c = andarDe(mv.z); luzes.push([x, mv.y + h[1] + (c ? SOBE : 0), z - (c ? UP : 0), l.cor]); } }
   return { m, t, g, vidros, topo: t.i.length ? topo : 1.6, luzes };
 }
-function chamine(m, mv, y){ const a = Math.max(.9, y - PE_DIREITO + .75); m.caixa(.72, a, .6, mv.x, PE_DIREITO - .1, mv.z, TIJOLO, { r: .02, camada: PAD.tijolo, ao: 0 }); m.caixa(.86, .12, .74, mv.x, PE_DIREITO - .1 + a, mv.z, BRANCO, { r: .02 }); m.caixa(.46, .1, .34, mv.x, PE_DIREITO + .02 + a, mv.z, "#5b4a52", { r: .02 }); }
+function chamine(m, mv, y){ if (andarDe(mv.z)) mv = { x: mv.x, z: mv.z - UP }; const a = Math.max(.9, y - PE_DIREITO + .75); m.caixa(.72, a, .6, mv.x, PE_DIREITO - .1, mv.z, TIJOLO, { r: .02, camada: PAD.tijolo, ao: 0 }); m.caixa(.86, .12, .74, mv.x, PE_DIREITO - .1 + a, mv.z, BRANCO, { r: .02 }); m.caixa(.46, .1, .34, mv.x, PE_DIREITO + .02 + a, mv.z, "#5b4a52", { r: .02 }); }
 
 // a sombra que cada tábua deixa na mesa em volta dela. Onde duas se encontram vale a mais escura (MinEquation), e não a soma: a rua inteira parece uma sombra só
 function apoio(){

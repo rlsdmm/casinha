@@ -1,7 +1,7 @@
 // Casinha 3D · o modo Construir: o gesto (dedo ou mouse), o que está na mão, as ferramentas de obra e o desfazer.
 // As regras do que cabe onde estão no projeto.js, a tela na vitrine.js e as linhas-guia no guias.js. Enquanto isso o tempo da família fica parado.
 import { som } from "./som.js?v=18";
-import { P, Q, OX, OZ, NI, NJ, LOTE, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=18";
+import { P, Q, OX, OZ, NI, NJ, NJ1, J2, VISTA, lote, naVista, trechoNaVista, fechados, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=18";
 import { prontas } from "./casas.js?v=18";
 import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=18";
 import * as R from "./projeto.js?v=18";
@@ -17,7 +17,7 @@ import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } f
 
 const L = Math.PI / 2, LONGE = 1e8, copia = o => o ? JSON.parse(JSON.stringify(o)) : undefined, metros = n => String(n * Q).replace(".", ","), junto = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
 const altura = mv => { const b = mv.sobre && P.moveis.find(m => m.id === mv.sobre); return CAT[mv.t].parede ? mv.alt || 0 : b ? nivel(b.x, b.z) + (mv.alt || 0) : nivel(mv.x, mv.z); };
-const semPorta = () => P.comodos.filter(c => !P.portas.some(p => p.a === c.id || p.b === c.id)).length;
+const semPorta = () => fechados().length;
 
 export class Obra {
   constructor(G, o){
@@ -42,13 +42,15 @@ export class Obra {
   usa(f){ // troca de ferramenta: larga o que tiver na mão e limpa o que estava aceso
     this.firma(); this.cancela(); this.tiraPrevia(); this.risco = this.ges = this.segura = null; this.f = f; if (f.t !== "mao") this.escolhe(null); this.g.some(); this.copiar = false; const G = this.G; G.tela.etiqueta(null); this.g.grade.visible = f.t === "comodo" || f.t === "parede" || (f.t === "piso" && this.piso.onde === "area"); G.casa.modo = f.t === "comodo" || f.t === "parede" ? "baixas" : f.t === "tinta" && this.tinta.onde === "fora" ? "inteiras" : G.modoParede; this.moldura(); this.dica(); this.vt.ferramenta(); G.suja = 60;
   }
+  // trocou de andar: o que estava na mão volta pro lugar
+  andar(a){ this.g.vista(a); if (a && !P.cima) this.avisa("duvida", P.comodos.length ? "Aqui em cima ainda não tem nada. Comece por um cômodo e traga a escada" : "Primeiro faça a casa embaixo"); }
   cima(){ const c = this.G.cam; if (this.deCima){ c.gel = this.deCima; this.deCima = 0; } else { this.deCima = c.gel; c.gel = 1.38; } this.G.suja = 10; return !!this.deCima; }
 
   // ---- remontar a casa, guardar e desfazer
   refaz(soMoveis){ this.o.monta(this.mao && this.mao.ids, true, soMoveis); this.restoT = .3; this.sujo = 0; this.moldura(); }
   resto(){ if (this.restoT == null) return; this.restoT = null; this.o.resto(); }
   marca(){ // guarda este ponto pra poder voltar
-    let t = serializa(); if (t === this.agora) return false; if (this.din){ const antes = P.gasto || 0; P.gasto = this.baseG + custo(this.base, t); if (P.gasto > antes && this.saldo < 0) return this.semDinheiro(); t = serializa(); } this.desf.push(this.agora); if (this.desf.length > 80) this.desf.shift(); this.refs.length = 0; this.agora = t; this.gravaT = .5; this.vt.volta(); const f = this.f && this.f.t; som.toque(f === "derruba" ? "derruba" : f === "tinta" || f === "piso" ? "pinta" : "poe"); return true;
+    let t = serializa(); if (t === this.agora) return false; const ar = R.noAr(); if (ar){ carrega(this.agora); this.sel = null; this.refaz(); this.escolhe(null); this.avisa("duvida", ar); return false; } if (this.din){ const antes = P.gasto || 0; P.gasto = this.baseG + custo(this.base, t); if (P.gasto > antes && this.saldo < 0) return this.semDinheiro(); t = serializa(); } this.desf.push(this.agora); if (this.desf.length > 80) this.desf.shift(); this.refs.length = 0; this.agora = t; this.gravaT = .5; this.vt.volta(); const f = this.f && this.f.t; som.toque(f === "derruba" ? "derruba" : f === "tinta" || f === "piso" ? "pinta" : "poe"); return true;
   }
   // ---- o dinheiro da obra: a conta é sempre entre a casa de quando ela começou e a de agora
   get din(){ return this.G.vida.e.din; }
@@ -65,14 +67,14 @@ export class Obra {
   avisa(ic, t){ this.G.tela.aviso(ic, t); }
   // o que a obra tirou do lugar, em uma frase
   conta(r, porta){
-    if (!r) return; const nome = l => l.length > 3 ? l.length + " coisas" : junto(l.map(m => R.oa(R.nomeDe(m)))), g = r.guardou.filter(m => !m.sobre), t = []; if (r.empurrou.length) t.push("empurrei " + nome(r.empurrou)); if (g.length) t.push("guardei " + nome(g)); if (t.length){ const f = t.join(" e "); this.avisa(g.length ? "guardar" : "mao", f[0].toUpperCase() + f.slice(1) + " pra caber"); } if (porta) this.avisa("porta", porta > 1 ? "Tem " + porta + " cômodos sem porta" : "Falta uma porta pra entrar nesse cômodo");
+    if (!r) return; const nome = l => l.length > 3 ? l.length + " coisas" : junto(l.map(m => R.oa(R.nomeDe(m)))), g = r.guardou.filter(m => !m.sobre), t = []; if (r.empurrou.length) t.push("empurrei " + nome(r.empurrou)); if (g.length) t.push("guardei " + nome(g)); if (t.length){ const f = t.join(" e "); this.avisa(g.length ? "guardar" : "mao", f[0].toUpperCase() + f.slice(1) + " pra caber"); } if (porta) this.avisa("porta", VISTA.a && !P.escadas.length ? "Falta a escada, que vai no andar de baixo" : porta > 1 ? "Tem " + porta + " cômodos sem porta" : "Falta uma porta pra entrar nesse cômodo");
   }
 
   // ---- o que está embaixo do dedo
   mira(x, y, so){
     const r = this.raio(x, y), fo = this.dedo ? .08 : .015, C = this.cortes, par = naParede(r, C); let k0 = 1e9, a = null, dono = null;
     for (const m of P.moveis){
-      const c = CAT[m.t]; if (c.chao || (so && m.id !== so)) continue; let k; if (c.parede){ const q = paredeDe(m.x, m.z, m.ry); if (!q || C[q.t.g] < (m.alt || 0) + .15) continue; const [px, pz] = paraMundo(m, 0, m.d / 2); k = caixa(r, { x: px, z: pz, ry: m.ry }, m.w + fo, m.h + fo, m.d + .02, (m.alt || 0) - fo / 2); }
+      const c = CAT[m.t]; if (c.chao || (so && m.id !== so) || !naVista(m.z)) continue; let k; if (c.parede){ const q = paredeDe(m.x, m.z, m.ry); if (!q || C[q.t.g] < (m.alt || 0) + .15) continue; const [px, pz] = paraMundo(m, 0, m.d / 2); k = caixa(r, { x: px, z: pz, ry: m.ry }, m.w + fo, m.h + fo, m.d + .02, (m.alt || 0) - fo / 2); }
       else k = m.t === "arvore" || m.t === "pinheiro" ? caixa(r, m, 1.5, 2.6, 1.5, m.y + .7) ?? caixa(r, m, .5, 1, .5, m.y) : caixa(r, m, m.w + fo, m.h, m.d + fo, m.y); if (k != null && k < k0){ k0 = k; a = { movel: m.id }; dono = m; }
     }
     const fan = !so && this.noFantasma(r); if (fan && fan.k < k0 && !(par && par.vao === fan.v)) return { vao: fan.v };
@@ -105,7 +107,7 @@ export class Obra {
 
   // ---- pegar, levar e soltar
   novo(item){ const c = CAT[item.t], mv = { id: idNovo(), t: item.t, x: 0, z: 0, ry: difAng(0, Math.round(this.G.cam.az / L) * L) }; if (item.o) mv.o = copia(item.o); if (c.parede) mv.alt = c.alt; return mv; }
-  meio(){ const m = this.G.cam.margem, G = this.G, [k, x, z] = noChao(this.raio((m.l + G.w - m.r) / 2, (m.t + G.h - m.b) / 2)); return k > LONGE ? [G.cam.x, G.cam.z] : [clamp(x, LOTE.x0 + 1, LOTE.x1 - 1), clamp(z, LOTE.z0 + 1, LOTE.z1 - 2)]; }
+  meio(){ const m = this.G.cam.margem, G = this.G, [k, x, z] = noChao(this.raio((m.l + G.w - m.r) / 2, (m.t + G.h - m.b) / 2)); return k > LONGE ? [G.cam.x, G.cam.z] : [clamp(x, lote().x0 + 1, lote().x1 - 1), clamp(z, lote().z0 + 1, lote().z1 - 2)]; }
   // clicou na vitrine. Com mouse, a peça fica presa nele; com o dedo (ou teclado), ela já aparece num lugar livre no meio da tela
   por(item, solto = this.dedo, base){
     if (!this.podePagar(base && base.o ? precoItem(Object.assign({}, item, { o: base.o })) : precoItem(item))) return this.cancela(); if (this.f.t !== "mao") this.usa({ t: "mao" }); this.cancela(); this.escolhe(null); if (item.v) return this.porVao(item, solto, base); const mv = this.novo(item); if (base){ mv.ry = base.ry; if (base.o) mv.o = copia(base.o); } const [x, z] = base && base.perto || this.meio();
@@ -130,7 +132,7 @@ export class Obra {
     if (c.parede){ if (par && C[par.t.g] > 1.6) o.parede = { t: par.t, lado: par.lado, s: par.s + M.ds, y: par.y }; }
     else if (par && par.k < k && !M.arrasto){ const n = par.lado ? .15 : -.15; [wx, wz] = par.t.deitada ? [par.s, par.t.fixo + n] : [par.t.fixo + n, par.s]; } // atrás da parede de pé não vale: fica no pé dela
     if (c.em){ let kt = par ? par.k + .05 : 1e9; for (const m of P.moveis){ const T = CAT[m.t].topo; if (!T || M.ids.has(m.id)) continue; const q = caixa(r, m, m.w + .1, T[0] + .02, m.d + .1, m.y); if (q != null && q < kt){ kt = q; const [, a, b] = naAltura(r, m.y + T[0]); o.cima = { m, x: a, z: b }; } } }
-    o.x = clamp(wx + M.dx, LOTE.x0, LOTE.x1); o.z = clamp(wz + M.dz, LOTE.z0, LOTE.z1); return o;
+    const B = lote(); o.x = clamp(wx + M.dx, B.x0, B.x1); o.z = clamp(wz + M.dz, B.z0, B.z1); return o;
   }
   mexeMao(x, y){
     const M = this.mao; if (!M) return; if (M.puxado) y -= this.dedo ? 58 : 0; M.fora = false; if (M.vao) return this.mexeVao(x, y); const on = this.onde(x, y); if (!on) return; const mv = M.mv; M.on = on; R.ima(mv, on, { livre: M.livre, semi: M.semi, fora: M.ids, vale: this.ve, dy: M.dy }); M.motivo = R.cabe(mv, M.ids); this.mostraMao(x, y);
@@ -153,10 +155,10 @@ export class Obra {
   // ---- achar um lugar livre perto do meio da tela
   acha(mv, x, z){
     const c = CAT[mv.t], base = { x: mv.x, z: mv.z, ry: mv.ry }, fora = new Set([mv.id]), L2 = []; if (c.parede){
-      const h = medida(mv)[2]; for (const t of P.trechos) for (const lado of [0, 1]) if (this.ve(t, lado)) for (let s = t.s0 + .25; s < t.s1; s += .25) L2.push([Math.hypot((t.deitada ? s : t.fixo) - x, (t.deitada ? t.fixo : s) - z), t, lado, s]); L2.sort((a, b) => a[0] - b[0]); for (const [, t, lado, s] of L2){ R.ima(mv, { x, z, parede: { t, lado, s, y: c.alt + h / 2 } }, { fora }); if (!R.cabe(mv, fora)) return true; } return false; }
+      const h = medida(mv)[2]; for (const t of P.trechos) for (const lado of [0, 1]) if (trechoNaVista(t) && this.ve(t, lado)) for (let s = t.s0 + .25; s < t.s1; s += .25) L2.push([Math.hypot((t.deitada ? s : t.fixo) - x, (t.deitada ? t.fixo : s) - z), t, lado, s]); L2.sort((a, b) => a[0] - b[0]); for (const [, t, lado, s] of L2){ R.ima(mv, { x, z, parede: { t, lado, s, y: c.alt + h / 2 } }, { fora }); if (!R.cabe(mv, fora)) return true; } return false; }
     if (c.em){ for (const m of P.moveis){ const T = CAT[m.t].topo; if (!T) continue; const a = Math.hypot(m.x - x, m.z - z); if (a < 6) for (let i = -2; i <= 2; i++) for (let j = -1; j <= 1; j++) L2.push([a + (Math.abs(i) + Math.abs(j)) * .05, m, i * T[1] / 5, j * T[2] / 4]); } L2.sort((a, b) => a[0] - b[0]); for (const [, m, i, j] of L2){ const [a, b] = paraMundo(m, i, j); R.ima(mv, { x: a, z: b, cima: { m, x: a, z: b } }, { fora }); if (!R.cabe(mv, fora)) return true; } delete mv.sobre; delete mv.alt; }
     const livre = m => { const [w, d] = medida(m), r = Math.max(w, d) / 2; return P.portas.every(p => { const u = Math.abs((m.x - p.x) * p.nz + (m.z - p.z) * p.nx), v = Math.abs((m.x - p.x) * p.nx + (m.z - p.z) * p.nz); return u > p.v.l / 2 + r || v > .75 + r; }); }; // não nasce na frente de porta
-    const S = .3; for (let a = LOTE.x0 + .4; a < LOTE.x1; a += S) for (let b = LOTE.z0 + .4; b < LOTE.z1; b += S) L2.push([Math.hypot(a - x, b - z), a, b]); const F = L2.filter(q => q.length === 3).sort((a, b) => a[0] - b[0]); for (const [, a, b] of F){ Object.assign(mv, base); R.ima(mv, { x: a, z: b }, { fora }); if (!R.cabe(mv, fora) && (c.chao || livre(mv))) return true; } return false;
+    const S = .3, B = lote(); for (let a = B.x0 + .4; a < B.x1; a += S) for (let b = B.z0 + .4; b < B.z1; b += S) L2.push([Math.hypot(a - x, b - z), a, b]); const F = L2.filter(q => q.length === 3).sort((a, b) => a[0] - b[0]); for (const [, a, b] of F){ Object.assign(mv, base); R.ima(mv, { x: a, z: b }, { fora }); if (!R.cabe(mv, fora) && (c.chao || livre(mv))) return true; } return false;
   }
 
   // ---- portas e janelas na mão
@@ -172,7 +174,7 @@ export class Obra {
   solto(x, z){ const M = this.mao, v = M.vao, m = v.em + v.l / 2; if (x != null){ M.g.position.set(x, nivel(x, z), z); M.g.rotation.y = Math.round(this.G.cam.az / L) * L; } else { M.g.position.set(v.d ? m : v.f, 0, v.d ? v.f : m); M.g.rotation.y = v.d ? 0 : -L; } }
   mexeVao(x, y){
     const M = this.mao, v = M.vao, f = M.off || [0, 0], r = this.raio(x + f[0], y + f[1]), porta = VAOS[v.t].porta; let p = naParede(r, this.cortes); if (p && !porta && this.cortes[p.t.g] < 1.6) p = null; const [k, wx, wz] = noChao(r); if (!p && k < LONGE) p = R.facePerto(wx, wz, M.preso ? 2.4 : 1.4, { osDois: 1, vale: porta ? null : this.ve });
-    if (p){ M.preso = true; R.imaVao(v, { t: p.t, lado: p.lado, s: p.s + M.ds }); M.motivo = R.cabeVao(v); const l = ladoDe(p.t, v); this.poeSolto(v.d ? l : -l); this.solto(); } else if (k < LONGE){ M.preso = false; M.motivo = "Leve até uma parede"; this.solto(clamp(wx, LOTE.x0, LOTE.x1), clamp(wz, LOTE.z0, LOTE.z1)); } this.mostraMao(x, y);
+    if (p){ M.preso = true; R.imaVao(v, { t: p.t, lado: p.lado, s: p.s + M.ds }); M.motivo = R.cabeVao(v); const l = ladoDe(p.t, v); this.poeSolto(v.d ? l : -l); this.solto(); } else if (k < LONGE){ M.preso = false; M.motivo = "Leve até uma parede"; this.solto(clamp(wx, lote().x0, lote().x1), clamp(wz, lote().z0, lote().z1)); } this.mostraMao(x, y);
   }
   largaVao(){
     const M = this.mao, v = M.vao; if (M.fora){ this.cancela(); return false; } if (M.motivo){ if (!M.arrasto){ this.treme(); return false; } const t = M.motivo; this.cancela(); this.avisa("duvida", t); return false; } this.tiraSolto(M); this.mao = null; this.G.tela.etiqueta(null); if (!R.poeVao(v)){ this.refaz(); this.avisa("duvida", "Não coube nessa parede"); return false; } this.refaz(); this.marca(); this.sel = null; this.escolhe({ vao: v }); this.vibra(); return true;
@@ -180,9 +182,9 @@ export class Obra {
 
   // ---- os botões da peça escolhida
   gira(dir = 1){
-    const M = this.mao; if (M){ if (M.vao){ if (VAOS[M.vao.t].folha){ M.vao.inv = M.vao.inv ? 0 : 1; if (!M.vao.inv) delete M.vao.inv; M.chave = null; if (this.px) this.mexeVao(...this.px); } return; } const mv = M.mv; if (CAT[mv.t].parede) return; M.livre = true; mv.ry = difAng(0, mv.ry + dir * (CAT[mv.t].enc ? L : L / 2)); if (M.on){ R.ima(mv, M.on, { livre: 1, fora: M.ids, vale: this.ve }); M.motivo = R.cabe(mv, M.ids); } this.mostraMao(...(this.px || [0, 0])); return; }
+    const M = this.mao; if (M){ if (M.vao){ if (VAOS[M.vao.t].folha){ M.vao.inv = M.vao.inv ? 0 : 1; if (!M.vao.inv) delete M.vao.inv; M.chave = null; if (this.px) this.mexeVao(...this.px); } return; } const mv = M.mv; if (CAT[mv.t].parede) return; M.livre = true; mv.ry = difAng(0, mv.ry + dir * (CAT[mv.t].enc || CAT[mv.t].reta ? L : L / 2)); if (M.on){ R.ima(mv, M.on, { livre: 1, fora: M.ids, vale: this.ve }); M.motivo = R.cabe(mv, M.ids); } this.mostraMao(...(this.px || [0, 0])); return; }
     if (this.sel && this.sel.vao){ const v = this.sel.vao; if (!VAOS[v.t].folha) return; v.inv ? delete v.inv : v.inv = 1; this.refaz(); this.marca(); return; }
-    const mv = this.escolhido; if (!mv || CAT[mv.t].parede) return; const de = { x: mv.x, z: mv.z, ry: mv.ry }, passo = CAT[mv.t].enc ? L : L / 2, fs = R.filhosDe(mv.id), df = fs.map(f => ({ x: f.x, z: f.z, ry: f.ry })), fora = new Set([mv.id, ...fs.map(f => f.id)]), leva = () => fs.forEach((f, i) => { Object.assign(f, df[i]); R.leva(f, de, mv); });
+    const mv = this.escolhido; if (!mv || CAT[mv.t].parede) return; const de = { x: mv.x, z: mv.z, ry: mv.ry }, passo = CAT[mv.t].enc || CAT[mv.t].reta ? L : L / 2, fs = R.filhosDe(mv.id), df = fs.map(f => ({ x: f.x, z: f.z, ry: f.ry })), fora = new Set([mv.id, ...fs.map(f => f.id)]), leva = () => fs.forEach((f, i) => { Object.assign(f, df[i]); R.leva(f, de, mv); });
     for (let n = 1; n * passo < Math.PI * 2 - .01; n++){ Object.assign(mv, de, { ry: difAng(0, de.ry + dir * n * passo) }); leva(); if (!R.cabe(mv, fora) || (!mv.sobre && this.ajeita(mv, .7, fora))){ leva(); deduz(); this.refaz(); this.marca(); return; } } Object.assign(mv, de); leva(); this.avisa("duvida", "Não dá pra virar aqui: falta espaço");
   }
   // empurra um tiquinho sem deixar o ímã desvirar a peça
@@ -237,7 +239,7 @@ export class Obra {
   }
 
   // ---- riscar no chão: cômodo, parede, área de piso, e o que cai
-  quadrado(x, z){ return [clamp(Math.floor((x - OX) / Q), 0, NI - 1), clamp(Math.floor((z - OZ) / Q), 0, NJ - 1)]; }
+  quadrado(x, z){ return [clamp(Math.floor((x - OX) / Q), 0, NI - 1), clamp(Math.floor((z - OZ) / Q), VISTA.a ? J2 : 0, (VISTA.a ? NJ : NJ1) - 1)]; }
   comecaRisco(x, y){
     const F = this.f.t; if (F === "derruba"){ const a = this.alvoParede(x, y); this.risco = { a, l: new Map(), u: [x, y] }; this.mostraDerruba(a && (a.vao ? { vao: a.vao, t: a.t } : { l: R.entreQuinas(a.w) })); return true; }
     const [k, wx, wz] = noChao(this.raio(x, y)); if (k > LONGE) return false; const c = F === "piso" ? this.quadrado(wx, wz) : R.noDaGrade(wx, wz); this.risco = { a: c, b: c }; this.mostraRisco(x, y); return true;

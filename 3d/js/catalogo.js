@@ -98,6 +98,7 @@ export const CAT = {
   comoda: { nome: "Cômoda com espelho", tam: [1.1, .5], h: 1.7, enc: 1, vagas: [frente(.58)], cores: [["Madeira", "madC", "mad", "madE"], ["Gavetas", "creme"], ["Puxador", "coral"]] },
   penteadeira: { uso: "comoda", nome: "Penteadeira", tam: [1.0, .46], h: 1.45, enc: 1, vagas: [frente(.58)], cores: [["Cor", "branco"], ["Gavetas", "rosa"], ["Pés", "madE"]] },
   espelhope: { uso: "comoda", nome: "Espelho de corpo inteiro", tam: [.6, .42], h: 1.75, enc: 1, vagas: [frente(.72)], cores: [MAD] },
+  escada: { nome: "Escada", tam: [.84, 2.84], h: 2.6, reta: 1, vagas: [], cores: [["Degraus", "madC"], ["Lateral", "creme"], ["Corrimão", "madE"]] }, // reta = só gira de quarto em quarto de volta, e gruda no papel quadriculado
   guardaroupa: { nome: "Guarda-roupa", tam: [1.7, .6], h: 2.05, enc: 1, vagas: [frente(.66)], cores: [["Madeira", "madC", "mad", "madE"], ["Portas", "creme"], ["Porta do meio", "lilas"]] },
   arara: { uso: "guardaroupa", nome: "Arara de roupas", tam: [1.3, .46], h: 1.62, enc: 1, vagas: [frente(.62)], cores: [["Ferro", "graf"], ["Base", "madC"]] },
   mesapc: { nome: "Computador", tam: [1.3, .62], h: 1.2, enc: 1, vagas: [], cadeira: 1, cores: [["Madeira", "madC"], ["Gaveteiro", "coral"], ["Pés", "graf"]] },

@@ -8,7 +8,7 @@ export const COMECO = { terreno: 8500, casinha: 2000, ligar: 2000 }; // com quan
 const VOLTA = .6, MURO = 30, TINTA = 4, VAOS = { porta: 180, portafrente: 260, portavidro: 520, passagem: 60, janela: 130, janelao: 340, janelinha: 80 };
 const CHAO = { tabua: 5, espinha: 9, azulejo: 6, ladrilho: 9, pastilha: 8, marmore: 16, caquinho: 4, xadrez: 6, tecido: 6, pedra: 9, tijolo: 6, cimento: 3 };
 const PRECO = {
-  guardasol: 130, coqueiro: 190, fogueira: 340, ofuro: 2900, quiosque: 1800, castelo: 20, ondas: 10, boia: 40, prancha: 220, mirante: 700, placatrilha: 60, lenha: 60, rodagigante: 9000, palco: 5000, coracaofoto: 900, lembranca: 25,
+  escada: 680, guardasol: 130, coqueiro: 190, fogueira: 340, ofuro: 2900, quiosque: 1800, castelo: 20, ondas: 10, boia: 40, prancha: 220, mirante: 700, placatrilha: 60, lenha: 60, rodagigante: 9000, palco: 5000, coracaofoto: 900, lembranca: 25,
   geladeira: 620, geladeira2: 2100, balcao: 180, ilha: 780, fogao: 480, fogaolenha: 1250, pia: 260, armarioalto: 420, lixeira: 40, mesa: 320, mesaredonda: 280, mesapequena: 150, cadeira: 60, cadeira2: 160, microondas: 290, maqalgodao: 240, cafeteira: 210,
   sofa: 1450, sofa2: 620, poltrona: 580, poltrona2: 340, pufe: 110, mesinha: 180, mesinha2: 90, tv: 1650, tv2: 390, estante: 640, estante2: 290, aparador: 360, som: 720, piano: 4200, violao: 380, lareira: 1900, aquario: 850, fliperama: 2600, relogiope: 780, biombo: 220,
   capacho: 30, privada: 230, piabanheiro: 190, chuveiro: 380, banheira: 1600, cesto: 45, armariobanheiro: 160, camacasal: 1450, camacasal2: 560, berco: 380, trocador: 290, camasolteiro: 620, camasolteiro2: 290, criado: 90, comoda: 430, penteadeira: 690, espelhope: 210, guardaroupa: 760, arara: 170,
