@@ -1,0 +1,13 @@
+eval_dois;
+let [A, B] = await osDois({}, { w: 390, h: 760 }); await espera(800);
+const [X, Y] = await A.evaluate(() => { const v = casinha.vida; v.aplicar({ t: "auto", v: false }); for (const a of v.gente) for (const b of v.gente) if (a !== b && a.nosso && b.nosso && v.rel(a, b).casal) return [a.id, b.id]; });
+const calma = () => A.evaluate(() => { const v = casinha.vida; v.rua.naPorta = () => []; for (const p of v.gente) if (p.nosso){ v.largaTudo(p); p.s.fila = []; for (const n in p.nec) p.nec[n] = 85; p.folga = 9999; delete p.s.asos; if (p.idade !== "adulto"){ const c = v.moveis.find(m => /^sofa/.test(m.t)), k = v.mapa.perto(c.x, c.z + .8, 6); p.x = v.mapa.cx(k % v.mapa.w); p.z = v.mapa.cz(k / v.mapa.w | 0); } } v.e.vel = 1; }); await calma();
+const cartao = p => p.evaluate(() => { const c = document.getElementById("campainha"); return c.hidden ? "" : c.innerText.replace(/\n+/g, " | "); });
+await A.evaluate(x => casinha.dois.escolheMeu(x), X); await ate(() => B.evaluate(x => casinha.dois.outros()[0].meu === x, X));
+const chama = (ond, cam) => A.evaluate(([p, com, ond, cam]) => casinha.tela.o.manda({ t: "fazer", p, com, a: "asos", ond, cam }), [X, Y, ond, cam]);
+await chama("quarto", 1); confere("convite diz onde e como", await ate(async () => /no quarto, com camisinha/.test(await cartao(B)), 8), await cartao(B)); await fotoDe(B, "asos-convite"); await B.click("#campainha .leve"); confere("disse não: nada acontece", await ate(() => A.evaluate(x => !casinha.vida.e.conv && !casinha.vida.de.get(x).s.fila.length, X), 8));
+await calma(); await chama("chuveiro", 0); await ate(async () => /no chuveiro, sem camisinha/.test(await cartao(B)), 8); await B.click("#campainha .cheio"); const sos = p => p.evaluate(L => L.every(id => { const g = casinha.vida.de.get(id); return g.faz && g.faz.oculto === "chuveiro"; }), [X, Y]);
+await ate(() => A.evaluate(() => { const v = casinha.vida; let n = 0; while (n++ < 60 && !v.gente.some(p => p.faz && p.faz.oculto)) v.passo(.05); return v.gente.some(p => p.faz && p.faz.oculto); }), 40);
+confere("aceitou: os dois a sós, em A", await ate(() => sos(A), 15)); confere("B vê igual", await ate(() => sos(B), 8)); await espera(700); for (const p of [A, B]) confere(p.quem + ": ninguém aparece", await p.evaluate(L => L.every(id => !casinha.bonecos.get(id).grupo.visible), [X, Y]));
+await A.evaluate(() => { const v = casinha.vida; let n = 0; while (n++ < 9000 && v.gente.some(p => p.faz && p.faz.oculto)) v.passo(.05); }); confere("voltam nos dois", await ate(() => B.evaluate(L => L.every(id => casinha.bonecos.get(id).grupo.visible), [X, Y]), 10));
+fimDois();

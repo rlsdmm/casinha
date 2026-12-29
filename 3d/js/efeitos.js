@@ -151,6 +151,8 @@ export class Efeitos {
       if (f.banho && mv) this.aCada("b" + k, .26, dt, () => this.solta("vapor", mv.x + (r() - .5) * .6, mv.y + 1.45, mv.z + (r() - .5) * .5, { s0: .25, s1: .6, dur: 2, vy: .3 }));
       if (f.vapor && mv) this.aCada("v" + k, .5, dt, () => { const [x, z] = paraMundo(mv, (r() - .5) * 1.1, (r() - .5) * .4); this.solta("vapor", x, mv.y + .72, z, { s0: .16, s1: .42, dur: 2.2, vy: .22, op: .4 }); });
       if (f.petala && mv) this.aCada("pe" + k, .42, dt, () => { const [x, z] = paraMundo(mv, (r() - .5) * 1, (r() - .5) * .4); this.solta("petala", x, mv.y + 1.3, z, { vy: -.34, vx: (r() - .5) * .12, vz: (r() - .5) * .12, s0: .07, s1: .075, op: 1, dur: 2 }); });
+      if (f.oculto){ if (f.lado < 0) this.aSos(k, f, dt); continue; }
+      if (f.pinga) this.aCada("pg" + k, .16, dt, () => this.solta("gota", g.x + (r() - .5) * .3, g.y + (g.idade === "crianca" ? .8 : 1.2), g.z + (r() - .5) * .3, { s0: .04, s1: .035, op: .95, vy: .1, g: 5, dur: .6 }));
       if (f.ceu) this.aCada("ce" + k, 1.5, dt, () => this.solta("estrela", g.x + (r() - .5) * 1.6, g.y + 1.2 + r() * .8, g.z + (r() - .5) * 1.4, { vy: .1, s0: .03, s1: .1, op: .95, dur: 1.8 }));
       if (g.gesto === "enrola" && mv) this.aCada("al" + k, .3, dt, () => this.solta("vapor", mv.x + (r() - .5) * .25, mv.y + .3, mv.z + (r() - .5) * .25, { s0: .08, s1: .2, vy: .16, op: .6, dur: 1 }));
       if (f.festa && !D.fes && g.acao && g.acao.a === "realizou") this.festa(g); D.fes = !!f.festa;
@@ -172,6 +174,12 @@ export class Efeitos {
       for (const o of vida.pares) if (o.fase === "faz"){ const x = (o.a.x + o.b.x) / 2, z = (o.a.z + o.b.z) / 2; if (o.tipo === "casar") this.aCada("pt", .09, dt, () => this.solta("petala", x + (r() - .5) * 1.7, o.a.y + 2.3 + r() * .3, z + (r() - .5) * 1.7, { vy: -.62, vx: (r() - .5) * .3, vz: (r() - .5) * .3, s0: .07, s1: .075, op: 1, dur: 2.9 })); if (["beijar", "abracar", "dancarjunto", "cafune", "namorar", "pedircasamento", "casar"].includes(o.tipo) || (["paquerar", "cantada"].includes(o.tipo) && o.t > 3)) this.aCada("h", .7, dt, () => this.solta("coracao", x + (r() - .5) * .3, o.a.y + 1.62, z + (r() - .5) * .3, { vy: .38, s0: .08, s1: .17, op: .95, dur: 1.7 })); if (o.tipo === "dancarjunto"){ const l = lugar(x, z), s = (vida.porUso.get("som") || []).find(m => lugar(m.x, m.z) === l); if (s) this.aCada("nd", .62, dt, () => this.nota(s.x, s.y + 1.12, s.z)); } }
     }
     for (const q of this.parts){ if (q.t >= q.dur){ if (q.s.visible) q.s.visible = false; continue; } if (q.esp > 0){ q.esp -= dt; q.s.visible = q.esp <= 0; continue; } q.t += dt; const k = clamp(q.t / q.dur, 0, 1); q.vy -= q.g * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.z += q.vz * dt; q.s.position.set(q.x, q.y, q.z); q.s.scale.setScalar(q.s0 + (q.s1 - q.s0) * k); q.s.material.opacity = q.op * Math.min(1, k * 6) * (1 - suave(.55, 1, k)); }
+  }
+  // um casal a sós: ninguém aparece. Só corações subindo, e vapor onde tem água quente ou vidro embaçado
+  aSos(k, f, dt){
+    const r = Math.random, [x, z] = f.onde, y = nivel(x, z), agua = ["chuveiro", "banheira", "ofuro"].includes(f.oculto), h = { chuveiro: 1.9, provador: 2.05, carro: 1.15, quarto: 1 }[f.oculto] || .8, larg = f.oculto === "quarto" ? 1.1 : .6;
+    this.aCada("as" + k, .55, dt, () => this.solta("coracao", x + (r() - .5) * larg, y + h, z + (r() - .5) * larg, { vy: .42, vx: (r() - .5) * .1, s0: .1, s1: .24, op: .95, dur: 2.1 }));
+    if (agua || f.oculto === "carro") this.aCada("av" + k, agua ? .14 : .4, dt, () => this.solta("vapor", x + (r() - .5) * 1.3, y + (agua ? h * .75 : .95), z + (r() - .5) * .9, { s0: .3, s1: .8, vy: .22, op: agua ? .75 : .45, dur: 2.2 }));
   }
   nota(x, y, z){ const a = Math.random() * TAU; this.solta("nota", x + Math.sin(a) * .22, y, z + Math.cos(a) * .22, { vx: Math.sin(a) * .22, vz: Math.cos(a) * .22, vy: .5, s0: .14, s1: .2, op: .95, dur: 1.9 }); }
 }

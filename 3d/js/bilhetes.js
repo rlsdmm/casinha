@@ -2,6 +2,7 @@
 import { I } from "./icones.js?v=20";
 import { base, novo, botao } from "./carteira.js?v=20";
 import { TXT_MAX } from "./carinhos.js?v=20";
+import { lugares, podeVir } from "./asos.js?v=20";
 
 // o = { vida, manda, ap }
 export function escreveBilhete(o, p, com){
@@ -14,3 +15,13 @@ export function abreBilhetes(o, id){
   const v = o.vida, d = base("Bilhetes guardados"), s = novo("section"), L = (v.e.bilv || []).filter(b => b.para === id || b.de === id).reverse(), u = novo("ul", "bilhetes"); for (const b of L){ const li = novo("li"); li.append(novo("p", "", b.txt), novo("small", "", "De " + v.nome(b.de) + " pra " + v.nome(b.para))); u.append(li); } s.append(u); d.append(s);
 }
 export const icone = () => I("carta");
+
+// chamar pra namorar: onde, e com ou sem camisinha. Quem responde é a outra pessoa
+export function chamaPraNamorar(o, p, com){
+  const v = o.vida, a = v.de.get(p), b = v.de.get(com); if (!a || !b) return; const L = lugares(v, a, b), bebe = podeVir(a, b), S = { ond: (L.find(x => !x.mot) || {}).id, cam: 1 }, d = base("Namorar com " + v.nome(com)), s = novo("section", "garagem asos"); d.append(s);
+  const pinta = () => {
+    s.textContent = ""; const u = novo("div", "atvs"); for (const x of L){ const k = botao("", x.nome, () => { S.ond = x.id; pinta(); }); k.setAttribute("aria-pressed", S.ond === x.id); k.disabled = !!x.mot; if (x.mot) k.append(novo("small", "", x.mot)); u.append(k); } s.append(novo("h3", "", "Onde"), u);
+    if (bebe){ const c = novo("div", "atvs"); for (const [k, t] of [[1, "Com camisinha"], [0, "Sem camisinha"]]){ const x = botao("", t, () => { S.cam = k; pinta(); }); x.setAttribute("aria-pressed", S.cam === k); c.append(x); } s.append(novo("h3", "", "Proteção"), c, novo("p", "nota", S.cam ? "A chance de vir um bebê é bem pequena." : "Pode vir um bebê.")); }
+    const vai = botao("cheio", "Chamar", () => { if (o.manda({ t: "fazer", p, a: "asos", com, ond: S.ond, cam: bebe ? S.cam : 0 }) !== false) d.close(); }); vai.disabled = !S.ond; s.append(vai); if (!S.ond) s.append(novo("p", "nota", "Agora não tem nenhum lugar livre."));
+  }; pinta();
+}

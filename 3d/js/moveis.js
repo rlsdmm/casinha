@@ -62,6 +62,9 @@ const SOLTAS = {
     const g = new Group(), cort = [0, 1].map(() => { const c = q.menta, me = q.malha(k => k.superficie((u, v) => [u, .16 + v * 1.64, Math.sin(u * TAU * 5.5) * .022], 40, 1, c, { meio: [.5, .8, -9], camada: PAD.tecido, ao: 0, topo: claro(c, .3) }), q.pano); g.add(me); return me; });
     cort[0].position.set(.47, 0, .47); cort[1].position.set(-.47, 0, -.47); cort[1].rotation.y = -Math.PI / 2; return { obj: g, vel: 5, anda(dt, t, uso, k){ cort[0].scale.x = -mist(.16, .94, k); cort[1].scale.x = mist(.16, .94, k); } };
   },
+  provador(mv, q){ // uma folha só, que corre no varão da frente
+    const g = new Group(), c = q.vio, me = q.malha(k => k.superficie((u, v) => [u, .14 + v * 1.8, Math.sin(u * TAU * 6.5) * .024], 44, 1, c, { meio: [.5, .8, -9], camada: PAD.tecido, ao: 0, topo: claro(c, .3) }), q.pano); g.add(me); me.position.set(-.51, 0, .53); return { obj: g, vel: 5, anda(dt, t, uso, k){ me.scale.x = mist(.2, 1.02, k); } };
+  },
   violao(mv, q){ const g = new Group(), me = q.malha(k => comPaleta(paleta(mv), () => D._violao(k))); me.position.set(0, .15, .03); me.rotation.x = -.13; g.add(me); return { obj: g, anda(dt, t, uso){ me.visible = !uso; } }; },
   balanco(mv, q){ const g = new Group(), me = q.malha(k => { for (const s of [-1, 1]) k.capsula([s * .24, -1.62, 0], [s * .28, 0, 0], .011, .011, "#e6cfa8", { nu: 5, nv: 1 }); k.caixa(.6, .04, .26, 0, -1.66, 0, q.coral, { r: .014 }); }); me.position.y = 2.1; g.add(me); return { obj: g, anda(dt, t, uso, k, ang){ me.rotation.x = ang || 0; } }; },
   gol(mv, q){ // a bola: parada perto da rede ou indo e voltando no ritmo de quem chuta
@@ -113,7 +116,7 @@ export class Moveis {
   }
   // a parte que mexe de um móvel, pronta pra pendurar num grupo
   solta(mv, marca){
-    const f = SOLTAS[mv.t]; if (!f) return null; const criadas = [], pal = paleta(mv), q = { menta: pal.menta, coral: pal.coral, pano: this.matPano, disco: this.disco, gota: this.gota, malha: (fn, mat) => { const k = new Molde(); k.marca = marca; fn(k); const me = new Mesh(k.geo(), mat || this.mat); me.castShadow = me.receiveShadow = true; me.frustumCulled = false; criadas.push(me.geometry); return me; } };
+    const f = SOLTAS[mv.t]; if (!f) return null; const criadas = [], pal = paleta(mv), q = { menta: pal.menta, coral: pal.coral, vio: pal.vio, pano: this.matPano, disco: this.disco, gota: this.gota, malha: (fn, mat) => { const k = new Molde(); k.marca = marca; fn(k); const me = new Mesh(k.geo(), mat || this.mat); me.castShadow = me.receiveShadow = true; me.frustumCulled = false; criadas.push(me.geometry); return me; } };
     const s = f(mv, q); s.mv = mv; s.geos = criadas; s.k = this.guarda.get(mv.id) || 0; s.anda(0, 0, 0, s.k, 0); return s;
   }
   larga(s){ this.guarda.set(s.mv.id, s.k); s.obj.removeFromParent(); for (const g of s.geos) g.dispose(); }

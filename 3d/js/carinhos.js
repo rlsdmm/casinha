@@ -13,6 +13,7 @@ import * as FI from "./fichas.js?v=20";
 import * as FE from "./festas.js?v=20";
 import { naViagem } from "./destinos.js?v=20";
 import * as CL from "./clima.js?v=20";
+import * as AS from "./asos.js?v=20";
 
 export const DOCEIRA = "doceira", CARRO = 8, TXT_MAX = 140;
 export const gosta = (f, d) => (f.doces || []).includes(d) || (d === "arroz" && (f.doces || []).includes("canela"));
@@ -80,11 +81,11 @@ export const ACOES_CA = {
 };
 
 // ---- quem precisa dizer sim na própria tela. Conversa, carinho de surpresa e provocação não perguntam
-const PERGUNTA = new Set(["abracar", "brincarjunto", "pegapega", "dancarjunto", "beijar", "namorar", "pedircasamento", "casar", "tentarbebe", "adotar", "adotarbebe", "estrelaspra", "encontro", "conchinha"]);
+const PERGUNTA = new Set(["abracar", "brincarjunto", "pegapega", "dancarjunto", "beijar", "namorar", "pedircasamento", "casar", "tentarbebe", "adotar", "adotarbebe", "estrelaspra", "encontro", "conchinha", "asos"]);
 export const pergunta = (v, c) => { const q = v.de.get(c.com); return c.t === "fazer" && !c.ok && PERGUNTA.has(c.a) && !!q && !q.dormindo; };
-export function convida(v, c, de, para){ v.e.conv = { n: v.e.n++, c: { t: "fazer", p: c.p, a: c.a, com: c.com }, de, para }; v.pensa(v.de.get(c.p), "carta", 3); }
+export function convida(v, c, de, para){ v.e.conv = { n: v.e.n++, c: Object.assign({ t: "fazer", p: c.p, a: c.a, com: c.com }, AS.CANTOS[c.ond] ? { ond: c.ond, cam: c.cam ? 1 : 0 } : null), de, para }; v.pensa(v.de.get(c.p), "carta", 3); }
 export function cansou(v){ const C = v.e.conv; if (!C) return; v.e.conv = null; v.avisa("relogio", "O convite de " + v.nome(C.c.p) + " ficou sem resposta", v.de.get(C.c.p) || null); }
-export const dizConvite = (v, C) => { const T = JUNTOS[C.c.a], a = v.nome(C.c.p), b = v.nome(C.c.com); return a + ({ abracar: " quer um abraço de " + b, beijar: " quer beijar " + b, dancarjunto: " chamou " + b + " pra dançar juntinho", brincarjunto: " chamou " + b + " pra brincar", pegapega: " chamou " + b + " pra brincar de pega-pega", namorar: " quer pedir " + b + " em namoro", pedircasamento: " quer pedir a mão de " + b, casar: " quer casar agora com " + b, dancarchuva: " chamou " + b + " pra dançar na chuva", boladeneve: " quer fazer guerra de bola de neve com " + b, estrelaspra: " chamou " + b + " pra ver as estrelas", encontro: " chamou " + b + " pra um encontro em casa", conchinha: " quer dormir de conchinha com " + b }[C.c.a] || " chamou " + b + ": " + T.nome.toLowerCase()); };
+export const dizConvite = (v, C) => { if (C.c.a === "asos") return AS.diz(v, C); const T = JUNTOS[C.c.a], a = v.nome(C.c.p), b = v.nome(C.c.com); return a + ({ abracar: " quer um abraço de " + b, beijar: " quer beijar " + b, dancarjunto: " chamou " + b + " pra dançar juntinho", brincarjunto: " chamou " + b + " pra brincar", pegapega: " chamou " + b + " pra brincar de pega-pega", namorar: " quer pedir " + b + " em namoro", pedircasamento: " quer pedir a mão de " + b, casar: " quer casar agora com " + b, dancarchuva: " chamou " + b + " pra dançar na chuva", boladeneve: " quer fazer guerra de bola de neve com " + b, estrelaspra: " chamou " + b + " pra ver as estrelas", encontro: " chamou " + b + " pra um encontro em casa", conchinha: " quer dormir de conchinha com " + b }[C.c.a] || " chamou " + b + ": " + T.nome.toLowerCase()); };
 
 const limpaTexto = t => String(t == null ? "" : t).replace(/[<>\u0000-\u0009\u000b-\u001f\u200b-\u200f\u2028-\u202e]/g, "").replace(/[ ]+/g, " ").replace(/\n{2,}/g, "\n").trim().slice(0, TXT_MAX);
 const LUGARES = ["geladeira", "guardaroupa", "cafeteira", "pia", "piabanheiro", "sofa", "poltrona", "mesapc", "comoda", "arara", "camacasal", "camasolteiro", "fogao", "estante"];
@@ -122,12 +123,13 @@ export function depois(v, o){
   if (T.mimo && T.b){ b.nec.fome = Math.min(100, b.nec.fome + (T.fome || 0)); const ama = T.doce && gosta(b.f, T.doce); v.sente(b, ama ? a.nome + " trouxe meu doce preferido" : a.nome + " " + T.b[0], ama ? 17 : T.b[1], ama ? 900 : T.b[2]); if (ama){ v.sinal(a, b, v.mexe(a, b, 6, v.rel(a, b).casal ? 6 : 0)); v.pensa(b, "coracao", 4); if (a.nosso && !a.acao.auto) v.avisa(T.ic, b.nome + " amou: é o doce preferido " + dela(b.f) + "!", b); } if (v.rel(a, b).casal && !(a.acao && a.acao.auto)) MM.marca(v, b.id, "mimo", a.id, null, T.nome.toLowerCase().replace("fazer ", "").replace("cozinhar só pra essa pessoa", "um jantar só pra mim").replace("levar ", "")); }
   if (tipo === "banhopra" && e.ban && e.ban.para === b.id){ v.sente(b, a.nome + " preparou um banho pra mim", 6, 300); (v.duos || (v.duos = [])).push({ so: b.id, m: e.ban.m }); }
   if (tipo === "passeiocarro") CR.sai(v, a.id, [b.id]);
-  if (T.duo) (v.duos || (v.duos = [])).push({ a: a.id, b: b.id, duo: T.duo, auto: a.acao && a.acao.auto });
+  if (T.duo) (v.duos || (v.duos = [])).push({ a: a.id, b: b.id, duo: T.duo, auto: a.acao && a.acao.auto, ond: a.acao && a.acao.ond, cam: a.acao && a.acao.cam });
 }
 function combina(v, d){ // os dois toparam: cada um vai pro seu canto
   if (d.so){ const q = v.de.get(d.so); if (!q || q.s.fila.some(a => a.a === "banhopronto")) return; if (q.acao && q.acao.auto) v.largaTudo(q); q.s.cmd = v.e.min; v.poe(q, { a: "banhopronto", m: d.m }); q.folga = 0; return; }
   const a = v.de.get(d.a), b = v.de.get(d.b); if (!a || !b) return; let A = null, B = null, o = {}; const nao = t => v.avisa(ACOES[d.duo].ic, t, a);
-  if (CL.meuDuo(d.duo)){ const g = CL.ondeDuo(v, a, d.duo); if (!g) return nao("Falta espaço no quintal"); A = B = g; }
+  if (d.duo === "ficarasos"){ const c = AS.canto(v, a, b, d.ond || "quarto"); if (typeof c === "string") return nao(c); A = c.a; B = c.b; o = { ond: d.ond || "quarto", cam: d.cam ? 1 : 0, m: c.m, l: c.l, olha: [c.x, c.z] }; }
+  else if (CL.meuDuo(d.duo)){ const g = CL.ondeDuo(v, a, d.duo); if (!g) return nao("Falta espaço no quintal"); A = B = g; }
   else if (d.duo === "verestrelas"){ const g = gramado(v, a); if (!g) return nao("Falta um pedaço de grama livre pra deitar"); A = B = g; }
   else if (d.duo === "jantarvela"){ const m = mesaDeDois(v, a, b); if (!m) return nao("Falta uma mesa com duas cadeiras livres"); A = [m.a.m, m.a.v]; B = [m.b.m, m.b.v]; o = { mesa: m.mesa }; }
   else { const m = camaDeDois(v, a, b); if (!m) return nao("Falta uma cama de casal livre"); const i = a.cama && a.cama[0] === m.id ? a.cama[1] : b.cama && b.cama[0] === m.id ? 1 - b.cama[1] : 0; A = [m.id, i]; B = [m.id, 1 - i]; }
@@ -168,6 +170,6 @@ export function tique(v){
 // o que os dois fazem com as mãos: [gesto de a, gesto de b, item de a, item de b]
 const NA_MAO = { jantarpra: "prato", lanchinho: "sanduba", brigadeiropra: "brigadeiro", algodaopra: "algodao", docedarua: "algodao" };
 export function cena(tipo, k, v, F, H, o){
-  if (tipo === "banhopra"){ if (k < .5) F("fala"); return [null, k < .35 ? "ouve" : "surpresa"]; } if (tipo === "estrelaspra" || tipo === "encontro" || tipo === "conchinha"){ if (k < .6) F(); return k < .6 ? null : ["viva", "derrete"]; }
+  if (tipo === "banhopra"){ if (k < .5) F("fala"); return [null, k < .35 ? "ouve" : "surpresa"]; } if (tipo === "estrelaspra" || tipo === "encontro" || tipo === "conchinha" || tipo === "asos"){ if (k < .6) F(); return k < .6 ? null : ["viva", "derrete"]; }
   const T = JUNTOS[tipo]; if (!T || !T.mimo) return null; const it = tipo === "arrozpra" ? (o.b.f.doces || []).includes("canela") ? "arrozcanela" : "arrozdoce" : NA_MAO[tipo], lambe = it === "algodao"; if (k < .2) return ["da", "surpresa", it]; if (k < .86) return ["derrete", lambe ? "lambe" : "come", null, it]; return [o.a.vaga || o.b.vaga || !v ? "ri" : "viva", "derrete"];
 }

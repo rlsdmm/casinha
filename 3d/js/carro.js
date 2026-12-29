@@ -16,7 +16,7 @@ const junta = l => l.length < 2 ? l[0] || "" : l.slice(0, -1).join(", ") + " e "
 const PE = 12.5, VISTAS = ["Deu pra ver a cidade inteira lá do mirante", "Teve pastel na beira da estrada", "O rádio tocou a música preferida de todo mundo", "Um arco-íris apareceu no caminho", "Passaram devagarinho pela orla", "Pararam pra tomar um sorvete"];
 
 export const revende = v => Math.round(MODELOS[v.e.carro.m].preco * .6 / 10) * 10;
-export const carroLivre = v => !!v.e.carro && !v.e.saiu;
+export const carroLivre = v => !!v.e.carro && !v.e.saiu && !dentro(v), dentro = v => v.gente.some(p => p.faz && p.faz.oculto === "carro"); // dentro = um casal está namorando nele: vidro embaçado e ninguém sai com ele
 // onde o carro está: null = longe. k = tamanho (some e aparece na ponta da rua), v = velocidade
 export function lugarDoCarro(e){
   if (!e.carro) return null; const s = e.saiu; if (!s || s.fase !== "fora") return { x: VAGA.x, k: 1, v: 0 };
@@ -39,7 +39,7 @@ const lugares = (v, n) => { const L = []; for (const dx of [-.5, .3, -1.2, 1, -1
 // quem vai de verdade: criança não fica sozinha em casa. "" = pode; senão, o porquê
 export function quemSaiDeCarro(v, ids){ const q = quemVai(v.rua, ids); return { ids: q.ids, junto: q.junto }; }
 export function podeSair(v, p, com = []){
-  const e = v.e, H = v.hora(), q = v.de.get(p), M = e.carro && MODELOS[e.carro.m]; if (!M) return "Falta comprar um carro"; if (e.saiu) return naRuaDoCarro(v); if (e.onde) return "Só na casa de vocês"; if (!q || !v.rua) return "Não está em casa"; if (q.idade !== "adulto") return "Só gente grande dirige"; if (e.fogo) return "Agora não: tem fogo em casa"; if (e.roubo) return "Agora não: tem ladrão em casa"; if (H < 7 || H >= 22) return "Está tarde pra passear de carro"; if (!v.rua.aberto()) return "Tem alguma coisa tapando o portão"; if (e.din && v.saldo < GASOLINA) return "Falta dinheiro pra gasolina";
+  const e = v.e, H = v.hora(), q = v.de.get(p), M = e.carro && MODELOS[e.carro.m]; if (!M) return "Falta comprar um carro"; if (e.saiu) return naRuaDoCarro(v); if (dentro(v)) return "O carro está ocupado"; if (e.onde) return "Só na casa de vocês"; if (!q || !v.rua) return "Não está em casa"; if (q.idade !== "adulto") return "Só gente grande dirige"; if (e.fogo) return "Agora não: tem fogo em casa"; if (e.roubo) return "Agora não: tem ladrão em casa"; if (H < 7 || H >= 22) return "Está tarde pra passear de carro"; if (!v.rua.aberto()) return "Tem alguma coisa tapando o portão"; if (e.din && v.saldo < GASOLINA) return "Falta dinheiro pra gasolina";
   const { ids, junto } = quemSaiDeCarro(v, [p, ...com]); if (ids.length > M.lug) return "Cabem só " + M.lug + " no carro"; for (const id of ids){ const g = v.de.get(id); if (!g || g.s.pl) return v.nome(id) + " está de saída"; if (g.dormindo && g.idade !== "bebe") return g.nome + " está dormindo" + (junto.includes(id) ? " e não pode ficar sem um adulto" : ""); if (g.nec.energia < 12) return g.nome + " está sem energia"; }
   const t = quemSai(v, PASSEIO + 35); if (t && ids.includes(t)) return "Daqui a pouco " + v.nome(t) + " tem hora marcada"; if (t && v.ficha(t).idade !== "adulto") return "Daqui a pouco " + v.nome(t) + " vai pra escola"; return "";
 }

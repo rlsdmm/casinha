@@ -81,4 +81,5 @@ Cada conferência é uma linha `ok("nome", condição, detalhe)`; no fim, `log("
 
 ## O que falta (dezembro de 2026)
 - Ver no PC e nos celulares de verdade, iPhone incluído.
-- Ideias ainda não pedidas: piscina de nadar, pescar, cinema, faculdade, gêmeos, doença, terceiro andar e porão, entrar na casa dos vizinhos do prédio.
+- Pedidas e ainda por fazer: piscina de nadar, pescar, cinema, faculdade, gripe, terceiro andar e porão (por último).
+- `asos.js` (namorar a sós): nada é mostrado, e continua assim. Quem está a sós tem `faz.oculto` e não é desenhado; só corações, vapor e vidro embaçado. Só adulto, casal, com aceite e sem ninguém por perto. Lugar novo = uma linha em `CANTOS` (a piscina de nadar entra ali quando existir).

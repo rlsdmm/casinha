@@ -105,3 +105,6 @@ uso|album|album|viz|1366 768|0|
 semtela|gemeos|gemeos.mjs|node||0|tudo certo
 semtela|predioplanta|predioplanta.mjs|node||0|tudo certo
 semtela|predioviz|predioviz.mjs|node||0|tudo certo
+semtela|asos|asos.mjs|node||0|tudo certo
+uso|apviz|apviz|viz|1366 768|0|
+uso|asos|asos|viz|1366 768|0|

@@ -416,3 +416,5 @@ body.obra #festa, body.rua #festa { display: none; }
 .fpar { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 10px; } .fpar figure { margin: 0; min-width: 0; } .fpar img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 12px; } .fpar figcaption { padding-top: 5px; font-weight: 600; font-size: 14px; overflow-wrap: anywhere; }
 @media (max-width: 420px) { .fgrade { grid-template-columns: 1fr 1fr; } }
 @media (max-height: 500px) { .fnova img, .fver img { max-height: 46vh; } }
+/* namorar a sós: o motivo de não dar fica embaixo do nome do lugar */
+#trabalho .asos .atvs button small { display: block; font-size: 13px; font-weight: 500; line-height: 1.2; } #trabalho .asos .atvs button:disabled { opacity: 1; color: var(--tinta2); background: transparent; border: 2px dashed var(--beira); padding-block: 5px; } #trabalho .asos .nota { padding: 0; }
