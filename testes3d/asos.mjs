@@ -1,5 +1,5 @@
 // namorar a sós, sem tela: lugares, privacidade, sim e não, camisinha, bebê, e nada aparece
-const J = new URL("../3d/js/", import.meta.url).href, Q = "?v=21"; const M = await import("./monta-casas.mjs"), { P, CAT, FAMILIA, CASAIS, Vida, sorteio, abre, JUNTOS } = M;
+const J = new URL("../3d/js/", import.meta.url).href, Q = "?v=20"; const M = await import("./monta-casas.mjs"), { P, CAT, FAMILIA, CASAIS, Vida, sorteio, abre, JUNTOS } = M;
 const [CA, AS, PL, BB] = await Promise.all(["carinhos", "asos", "planta", "bebes"].map(f => import(J + f + ".js" + Q)));
 let falhas = 0; const ok = (c, ...t) => { console.log(c ? "  ok" : "  XX", ...t); if (!c) falhas++; };
 const nasce = (s, h, extra) => { const m = abre("completa"); if (P.gasto == null) P.gasto = 0; if (extra){ extra(); m.refaz(P.moveis, M.CERCAS); } const v = new Vida(FAMILIA, m, Vida.nova(FAMILIA, CASAIS), sorteio(s), { rua: 1 }); v.tique(.1); v.e.calmo = 1; v.e.rua.sino = 1e9; v.aplicar({ t: "dinheiro", v: true, g: 9000 }); let g = 0; while (Math.abs(v.hora() - h) > .05 && g++ < 20000) v.tique(.1); return v; };
