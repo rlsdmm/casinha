@@ -23,6 +23,7 @@ export const LUGARES = [
   { id: "cantina", nome: "Cantina", em: "Na cantina", ao: "à cantina", cor: ["#d99b7a", "#8a2f34"], h: [11, 23], ic: "prato", sobre: "O garçom traz o prato do dia na mesa.", trab: ["restaurante"] },
   { id: "escola", nome: "Escola", em: "Na escola", ao: "à escola", cor: ["#ffe6a3", "#34558f"], h: [7, 17], util: 1, ic: "livro", sobre: "Sala de aula, biblioteca e a sala da diretora.", trab: ["escola"] },
   { id: "estudio", nome: "Ateliê", em: "No ateliê", ao: "ao ateliê", cor: ["#fbe3a8", "#8d74c4"], h: [9, 22.5], ic: "pincel", sobre: "Aula de pintura e de música, e uma sala pra ensaiar.", trab: ["arte", "musica"] },
+  { id: "cinema", nome: "Cinema", em: "No cinema", ao: "ao cinema", cor: ["#f7cfc4", "#d9433f"], h: [10, 23.8], ic: "pipoca", sobre: "Pipoca, telão e quatro filmes em cartaz. Quem compra paga pra família toda.", trab: [] },
   NG.LOJA // a loja da família: muda de nome, cor e tamanho (negocio.js)
 ];
 const DE = new Map([...LUGARES, ...DESTINOS].map(l => [l.id, l])), DO_TRABALHO = {}; for (const l of LUGARES) for (const c of l.trab) DO_TRABALHO[c] = l.id; DO_TRABALHO.loja = "loja";
@@ -56,6 +57,8 @@ export const PESSOAL = [
   gente("gil", "Gil", "m", "Recepcionista", ["fofoqueiro"], { porte: "magro", pele: "#d99c72", cabelo: { t: "franja", c: "#6e4a3a" }, cima: blusa("#5a8fd6", { gola: B }), baixo: calca("#4a5270"), sapato: "#6e4a3a" }),
   gente("marta", "Marta", "f", "Analista", ["nerd"], { pele: "#f4cfb0", cabelo: { t: "chanel", c: "#c98f5c" }, oculos: "#8d74c4", cima: blusa("#cbb9ea", { manga: "longa" }), baixo: calca("#3b3450"), sapato: "#8d74c4" }),
   gente("ravi", "Ravi", "m", "Artista do ateliê", ["artista"], { pele: "#9a6241", cabelo: { t: "longo", c: "#2a1b1a" }, barba: "#2a1b1a", cima: blusa("#ef8a3a"), baixo: calca("#6e4a3a"), sapato: "#3f4258" }),
+  gente("nando", "Nando", "m", "Bilheteiro do cinema", ["brincalhao"], { alt: 1.02, pele: "#c98a5e", cabelo: { t: "cacheado", c: "#1d181d" }, oculos: "#d9433f", cima: blusa("#d9433f", { manga: "longa", gola: "#f2b441" }), baixo: calca("#2b2440"), sapato: "#2b2440" }),
+  gente("rute", "Rute", "f", "Pipoqueira", ["sociavel"], { porte: "cheio", pele: "#8a5a3c", cabelo: { t: "coque", c: "#231a1c", laco: "#d9433f" }, brinco: "#f2b441", cima: blusa("#f2b441", { listra: B }), baixo: saia("#4a3f6b"), sapato: "#3b3450" }),
   gente("duda", "Duda", "f", "Aluna", ["brincalhao"], { pele: "#e8b48c", cabelo: { t: "trancas", c: "#8a4a2a", laco: "#5a8fd6" }, cima: blusa(B, { listra: "#5a8fd6" }), baixo: { t: "short", c: "#34558f" }, meia: B, sapato: "#ef7f6d" }, { idade: "crianca" }),
   gente("nico", "Nico", "m", "Aluno", ["comilao"], { pele: "#7b4e36", cabelo: { t: "curto", c: "#231a1c" }, cima: blusa(B, { gola: "#34558f" }), baixo: { t: "short", c: "#34558f" }, meia: B, sapato: "#6fae5c" }, { idade: "crianca" }),
   gente("taina", "Tainá", "f", "Aluna", ["nerd"], { pele: "#c68c60", cabelo: { t: "longo", c: "#1d181d" }, oculos: "#ef7f6d", cima: blusa(B, { gola: "#34558f" }), baixo: saia("#34558f"), meia: B, sapato: "#8d74c4" }, { idade: "crianca" })
@@ -73,6 +76,7 @@ const EQUIPE = {
   hospital: [["davi", 7.5, 20, [["caixa1", "a0"], ["maca2", 0, "espia"]]], ["soraia", 7.5, 18, [["maca1", 0, "espia"], ["doc", 0, "desenha", "lapis"], ["rem1", 0, "pega"]]]],
   escritorio: [["gil", 8.5, 18.5, [["caixa1", "a0"], ["cop1", 0, "pega"]]], ["marta", 8.5, 18, [["cad3", 0, "digita"], ["arq1", 0, "pega"]]]],
   estudio: [["ravi", 9, 22.5, [["caixa1", "a0"], ["cav1", 0, "pinta", "pincel"]]], ["marcos", 13.5, 18, [["piano", 0, "piano"], ["som1", 0]]]],
+  cinema: [["nando", 10, 23.8, [["caixa1", "a0"]]], ["rute", 10, 23.8, [["pipoca1", "a0", "pega"]]]],
   ...POSTOS
 };
 const vale = (R, id) => { if (BRUTO.has(id)) return true; const f = R.v.ficha(id); return !!f && R.moradores().includes(id) && (id === "teo" || id === "caio" ? estuda(f) : f.fase !== "idoso"); };

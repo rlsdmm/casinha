@@ -117,3 +117,6 @@ uso|painelcel|painel|viz|390 844|1|
 semtela|pescasem|pesca.mjs|node||0|tudo certo
 uso|pesca|pesca|viz|1200 750|0|
 uso|pescacel|pesca|viz|390 844|1|
+semtela|cinemasem|cinema.mjs|node|4|0|tudo certo
+uso|cinema|cinema|viz|1200 750|0|
+uso|cinemacel|cinema|viz|390 844|1|
