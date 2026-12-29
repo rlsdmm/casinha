@@ -14,7 +14,7 @@ export function parentesco(ficha, a, b){
   const B = ficha(b), A = acima(ficha, a), C = acima(ficha, b); if (!B || a === b) return ""; const s = (o, f) => flexao(B, o, f);
   if (A.get(b) === 1) return s("pai", "mãe"); if (A.get(b) === 2) return s("avô", "avó"); if (A.get(b) === 3) return s("bisavô", "bisavó"); if (C.get(a) === 1) return s("filho", "filha"); if (C.get(a) === 2) return s("neto", "neta"); if (C.get(a) === 3) return s("bisneto", "bisneta");
   let m = null; for (const [x, n] of A) if (C.has(x)){ const k = [n, C.get(x)]; if (!m || k[0] + k[1] < m[0] + m[1]) m = k; } if (!m) return "";
-  return m[0] === 1 && m[1] === 1 ? s("irmão", "irmã") : m[1] === 1 ? s("tio", "tia") : m[0] === 1 ? s("sobrinho", "sobrinha") : s("primo", "prima");
+  return m[0] === 1 && m[1] === 1 ? B.gem === a ? s("irmão gêmeo", "irmã gêmea") : s("irmão", "irmã") : m[1] === 1 ? s("tio", "tia") : m[0] === 1 ? s("sobrinho", "sobrinha") : s("primo", "prima");
 }
 // um viu o outro criança, já sendo adulto (idades.js): vira amizade, nunca romance
 export const viuCrescer = (A, B) => !!(A && B) && ((A.viu || []).includes(B.id) || (B.viu || []).includes(A.id));
