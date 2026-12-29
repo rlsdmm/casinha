@@ -2,14 +2,14 @@
 //  · e.onde = a visita de agora: em que casa, quem foi, onde cada um estava antes de sair e a comida que ficou na mesa de casa
 //  · quem fica em casa sai de cena e se vira sozinho; quem mora na casa visitada entra em cena e segue a própria vida (cozinha, dorme, sai pro trabalho)
 //  · a troca de casa é em duas partes, com o desenho no meio: parte (antes de trocar a planta) e pousa (depois). Quem pede é v.pede = { casa, quem, por }
-import * as PD from "./predio.js?v=21";
-import { quemSai } from "./empregos.js?v=21";
-import * as LU from "./lugares.js?v=21";
-import * as FE from "./festas.js?v=21";
-import * as FR from "./ferias.js?v=21";
-import { naViagem } from "./destinos.js?v=21";
-import { chegaram } from "./tarefas.js?v=21";
-import { P, OX, OZ, NI, Q, lugar } from "./planta.js?v=21";
+import * as PD from "./predio.js?v=22";
+import { quemSai } from "./empregos.js?v=22";
+import * as LU from "./lugares.js?v=22";
+import * as FE from "./festas.js?v=22";
+import * as FR from "./ferias.js?v=22";
+import { naViagem } from "./destinos.js?v=22";
+import { chegaram } from "./tarefas.js?v=22";
+import { P, OX, OZ, NI, Q, lugar } from "./planta.js?v=22";
 
 const DIA = 1440, junta = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1], valido = (c, min) => c && c.ate > min && c.n > 0 ? c : null;
 

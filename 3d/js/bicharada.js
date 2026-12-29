@@ -1,13 +1,13 @@
 // Casinha 3D · o desenho dos bichos: gato e cachorro de massinha, no mesmo jeito arredondado das pessoas. Só desenho: onde estão e o que fazem vem de bichos.js (e.bpos).
 //  · cada um é um bonequinho de poucas peças que giram (corpo, cabeça, orelhas, rabo e quatro patas). Nada de osso: é leve
 //  · as poses são poucos números que vão deslizando de uma pra outra, então ninguém dá pulo de pose
-import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from "./tres.js?v=21";
-import { Molde, claro, escuro } from "./formas.js?v=21";
-import { material } from "./materiais.js?v=21";
-import { sombraTex } from "./gente.js?v=21";
-import { perseguir, difAng, clamp } from "./base.js?v=21";
-import { chao, desloca, lugar } from "./planta.js?v=21";
-import { ESPECIES, COLEIRAS } from "./bichos.js?v=21";
+import { Group, Mesh, MeshBasicMaterial, PlaneGeometry, Vector3 } from "./tres.js?v=22";
+import { Molde, claro, escuro } from "./formas.js?v=22";
+import { material } from "./materiais.js?v=22";
+import { sombraTex } from "./gente.js?v=22";
+import { perseguir, difAng, clamp } from "./base.js?v=22";
+import { chao, desloca, lugar } from "./planta.js?v=22";
+import { ESPECIES, COLEIRAS } from "./bichos.js?v=22";
 
 const { sin, cos, PI, abs, max } = Math, NEGRO = "#1c1218", R = { nu: 18, nv: 12 };
 // medidas: q = quadril [altura, z] · p = perna · l = distância das patas da frente até as de trás · c = pescoço (onde a cabeça gira), a partir do quadril

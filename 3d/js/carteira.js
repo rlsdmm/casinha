@@ -1,14 +1,14 @@
 // Casinha 3D · a janela do dinheiro e do trabalho: quanto a família tem, o emprego de cada adulto e as vagas.
-import { estuda } from "./fases.js?v=21";
-import { I } from "./icones.js?v=21";
-import { reais } from "./precos.js?v=21";
-import { PROFISSOES, ajudaDe, profissao, cargo, salarioDe, horario, podeEmprego, falta, ondeEsta } from "./empregos.js?v=21";
-import { clamp } from "./base.js?v=21";
-import { pensao } from "./idades.js?v=21";
-import * as CO from "./contas.js?v=21";
-import { nota, mostra, como, temLicao, chama, matricula, ATIVIDADES, MENSAL, ATV } from "./escola.js?v=21";
-import * as EC from "./economia.js?v=21";
-import { lugarDoTrabalho, podeTurno } from "./lugares.js?v=21";
+import { estuda } from "./fases.js?v=22";
+import { I } from "./icones.js?v=22";
+import { reais } from "./precos.js?v=22";
+import { PROFISSOES, ajudaDe, profissao, cargo, salarioDe, horario, podeEmprego, falta, ondeEsta } from "./empregos.js?v=22";
+import { clamp } from "./base.js?v=22";
+import { pensao } from "./idades.js?v=22";
+import * as CO from "./contas.js?v=22";
+import { nota, mostra, como, temLicao, chama, matricula, ATIVIDADES, MENSAL, ATV } from "./escola.js?v=22";
+import * as EC from "./economia.js?v=22";
+import { lugarDoTrabalho, podeTurno } from "./lugares.js?v=22";
 
 export const novo = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 export const botao = (cls, txt, fn) => { const b = novo("button", cls, txt); b.type = "button"; b.addEventListener("click", fn); return b; };

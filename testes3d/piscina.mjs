@@ -1,5 +1,5 @@
 // a piscina de nadar, sem tela: node piscina.mjs
-const J = new URL("../3d/js/", import.meta.url).href, Q = "?v=21"; const M = await import("./monta-casas.mjs"), { P, CAT, FAMILIA, CASAIS, Vida, sorteio, abre, ACOES } = M;
+const J = new URL("../3d/js/", import.meta.url).href, Q = "?v=" + (await import("fs")).readFileSync(new URL("../3d/index.html", import.meta.url), "utf8").match(/jogo\.js\?v=(\d+)/)[1]; const M = await import("./monta-casas.mjs"), { P, CAT, FAMILIA, CASAIS, Vida, sorteio, abre, ACOES } = M;
 const [PI, AS, PL, CL] = await Promise.all(["piscina", "asos", "planta", "clima"].map(f => import(J + f + ".js" + Q)));
 let falhas = 0; const ok = (c, ...t) => { console.log(c ? "  ok" : "  XX", ...t); if (!c) falhas++; };
 const nasce = (s, h) => { const m = abre("comeco"); if (P.gasto == null) P.gasto = 0; M.poe("piscinao", -1.75, 2.25, null, Math.PI / 2); m.refaz(P.moveis, M.CERCAS); const v = new Vida(FAMILIA, m, Vida.nova(FAMILIA, CASAIS), sorteio(s), { rua: 1 }); v.tique(.1); v.e.calmo = 1; v.e.rua.sino = 1e9; let g = 0; do { while (Math.abs(v.hora() - h) > .05 && g++ < 60000) v.tique(.1); if (CL.agora(v).f > .1 || CL.agora(v).neve > .3){ v.e.min += 1440 - 5; v.tique(.1); } else break; } while (g < 60000); return v; };

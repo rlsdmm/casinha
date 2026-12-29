@@ -1,7 +1,7 @@
 // ajudantes: jogo com vizinhos
 let falhas = 0; const ok = (n, v, x = "") => { if (!v) falhas++; log((v ? "ok   " : "FALHA"), n, typeof x === "string" ? x : JSON.stringify(x)); };
 await page.addInitScript(q => { if (!localStorage.getItem("casinha3d-qualidade")) localStorage.setItem("casinha3d-qualidade", q); localStorage.setItem("casinha3d-viu", "2"); if (!localStorage.getItem("casinha3d-comeco")) localStorage.setItem("casinha3d-comeco", "livre"); }, process.env.QUAL || "leve");
-const abreJogo = async () => { await page.goto(url + "/3d/"); await page.waitForFunction(() => window.casinhaAbriu, null, { timeout: 40000 }); await ev(async () => { const T = await import("/3d/js/tres.js?v=21"); window.NT = (x, y, z) => casinha.cam.naTela(new T.Vector3(x, y, z)); window.LC = await import("/3d/js/lacos.js?v=21"); }); await espera(400); };
+const abreJogo = async () => { await page.goto(url + "/3d/"); await page.waitForFunction(() => window.casinhaAbriu, null, { timeout: 40000 }); await ev(async () => { const T = await import("/3d/js/tres.js?v=22"); window.NT = (x, y, z) => casinha.cam.naTela(new T.Vector3(x, y, z)); window.LC = await import("/3d/js/lacos.js?v=22"); }); await espera(400); };
 // anda o relógio sem desenhar até a condição valer
 const adianta = async (cond, max = 60000) => ev(([c, m]) => { const v = casinha.vida, f = new Function("v", "R", "return " + c); let n = 0; while (n < m && !f(v, v.rua)){ v.passo(.05); n++; } return { n, ok: !!f(v, v.rua), min: Math.round(v.e.min) }; }, [cond, max]);
 const para = v => ev(k => { casinha.vida.e.vel = k; }, v), gente = () => ev(() => casinha.vida.gente.map(p => [p.id, p.x.toFixed(1), p.z.toFixed(1), p.acao ? p.acao.a : "-", p.s.pl ? p.s.pl.k : ""].join(" ")));

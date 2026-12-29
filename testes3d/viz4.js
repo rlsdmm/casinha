@@ -1,6 +1,6 @@
 await abreJogo();
 // quanto custa montar cada corpo
-log("montar corpos (ms):", JSON.stringify(await ev(async () => { const { Pessoa } = await import("/3d/js/gente.js?v=21"), { VIZINHOS } = await import("/3d/js/vizinhos.js?v=21"); const r = {}; for (const f of VIZINHOS){ const t = performance.now(); const p = new Pessoa(f); r[f.id] = Math.round(performance.now() - t); } return r; })));
+log("montar corpos (ms):", JSON.stringify(await ev(async () => { const { Pessoa } = await import("/3d/js/gente.js?v=22"), { VIZINHOS } = await import("/3d/js/vizinhos.js?v=22"); const r = {}; for (const f of VIZINHOS){ const t = performance.now(); const p = new Pessoa(f); r[f.id] = Math.round(performance.now() - t); } return r; })));
 if (process.env.BOLO){
   await ev(() => { const v = casinha.vida; v.e.comida = { n: 6, ate: v.e.min + 400, m: v.moveisDe ? [...v.mv.values()].find(m => m.t.startsWith("mesa") && m.t !== "mesinha").id : "", bolo: 1 }; for (const p of v.nossos()) p.nec.fome = 30; });
   const m = await ev(() => { const q = casinha.vida.mv.get(casinha.vida.e.comida.m); return [q.x, q.z, q.t]; }); log("mesa", JSON.stringify(m)); await perto(m[0], m[1], 5, .5, .7); await espera(700); await foto("v4-bolo");
