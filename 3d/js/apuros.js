@@ -3,16 +3,16 @@
 //  · e.pocas = { móvel: { x, z, r } } (a água é de quem vazou) · e.fogo = { ini, f: [{ m, k, p }], bomb } (k = força de agora, p = a maior que já teve)
 //  · e.calmo = o jogador desligou os imprevistos · na casa dos outros nada disso acontece
 //  · ninguém se machuca de verdade e nunca tem beco sem saída: consertar em casa é de graça, e peça que falta dinheiro pra pagar sai pelo que tiver
-import { marca } from "./memorias.js?v=24";
-import { CAT, usoDe, medida } from "./catalogo.js?v=24";
-import { precoDe, reais } from "./precos.js?v=24";
-import { oa, nomeDe } from "./projeto.js?v=24";
-import { lugar } from "./planta.js?v=24";
-import { clamp, difAng, girarPara } from "./base.js?v=24";
-import { genero } from "./lacos.js?v=24";
-import { semLuz } from "./contas.js?v=24";
-import * as RO from "./roubo.js?v=24";
-import { mao as mestre } from "./saberes.js?v=24";
+import { marca } from "./memorias.js?v=25";
+import { CAT, usoDe, medida } from "./catalogo.js?v=25";
+import { precoDe, reais } from "./precos.js?v=25";
+import { oa, nomeDe } from "./projeto.js?v=25";
+import { lugar } from "./planta.js?v=25";
+import { clamp, difAng, girarPara } from "./base.js?v=25";
+import { genero } from "./lacos.js?v=25";
+import { semLuz } from "./contas.js?v=25";
+import * as RO from "./roubo.js?v=25";
+import { mao as mestre } from "./saberes.js?v=25";
 
 const DIA = 1440, NADA = {};
 // k = de água ou de luz · c = quanto costuma quebrar · o que aparece no aviso

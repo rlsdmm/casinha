@@ -1,10 +1,10 @@
 // Casinha 3D · as gerações: histórias dos mais velhos, coisas que passam de um pro outro, palpite de avó, e a despedida (só se a chave estiver ligada). Só regra, sem desenho.
 //  · e.her = { id: [{ n: objeto, de: quem deu }] } · e.morte = 1 os idosos morrem de velhice (começa desligada) · e.mortos = { id: { d: dia, par } } = quem já se foi: a ficha fica guardada
-import { ehAdulto, menor, estuda, ehBebe } from "./fases.js?v=24";
-import { genero, parentesco } from "./lacos.js?v=24";
-import { hash } from "./base.js?v=24";
-import { marca, lista } from "./memorias.js?v=24";
-import { reais } from "./precos.js?v=24";
+import { ehAdulto, menor, estuda, ehBebe } from "./fases.js?v=25";
+import { genero, parentesco } from "./lacos.js?v=25";
+import { hash } from "./base.js?v=25";
+import { marca, lista } from "./memorias.js?v=25";
+import { reais } from "./precos.js?v=25";
 
 const DIA = 1440, VELHICE = [0, 84, 42, 21], HERANCA = 1500; // dias de idoso até a despedida, em cada ritmo
 export const idoso = f => f.fase === "idoso", OBJETOS = ["o relógio de bolso", "o caderno de receitas", "a caixinha de música", "o rádio antigo", "a máquina de costura", "o álbum de fotos", "o anel da família", "a câmera antiga", "o canivete de estimação", "o lenço bordado"];

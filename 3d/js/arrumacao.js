@@ -1,11 +1,11 @@
 // Casinha 3D · o desenho do que está por arrumar: louça na pia, saco de lixo, farelo no chão e a conta esperando no correio. As regras moram em limpeza.js e contas.js.
 // Mora dentro dos efeitos e só olha pra vida: não decide nada.
-import { Mesh, MeshBasicMaterial } from "./tres.js?v=24";
-import { medida, usoDe } from "./catalogo.js?v=24";
-import { nivel } from "./planta.js?v=24";
-import { suja, lixeira, LIXO } from "./limpeza.js?v=24";
-import { abertas } from "./contas.js?v=24";
-import { clamp, paraMundo, hash, TAU } from "./base.js?v=24";
+import { Mesh, MeshBasicMaterial } from "./tres.js?v=25";
+import { medida, usoDe } from "./catalogo.js?v=25";
+import { nivel } from "./planta.js?v=25";
+import { suja, lixeira, LIXO } from "./limpeza.js?v=25";
+import { abertas } from "./contas.js?v=25";
+import { clamp, paraMundo, hash, TAU } from "./base.js?v=25";
 
 const CORES = ["#fffaf2", "#8fd0f0", "#fffaf2", "#f6c65a", "#fffaf2", "#f59bb0"];
 // pilha torta de pratos, com um copo e uma colher por cima

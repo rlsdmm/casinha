@@ -1,21 +1,21 @@
 // Casinha 3D · a rua em miniatura: oito tábuas lado a lado, cada uma com a casa inteira, de telhado e quintal.
 // Cada casa sai da mesma planta que o jogo usa por dentro: se vocês reformarem a de vocês, a miniatura muda junto.
 // De noite só acende a janela de quem está em casa e acordado.
-import { Scene, Group, Mesh, Sprite, SpriteMaterial, PerspectiveCamera, DirectionalLight, HemisphereLight, MeshBasicMaterial, MeshLambertMaterial, CustomBlending, MinEquation, OneFactor, BufferGeometry, BufferAttribute, DataTexture, AdditiveBlending, Color, Vector3 } from "./tres.js?v=24";
-import { Molde, cor, escuro, claro, mesclar } from "./formas.js?v=24";
-import { material, U } from "./materiais.js?v=24";
-import { PAD } from "./padroes.js?v=24";
-import { P, Q, OX, OZ, NI, NJ1, J2, UP, SOBE, andarDe, pisoDe, LOTE, CHAO_FORA, PE_DIREITO, deLado, carrega, comodoDe, lugar } from "./planta.js?v=24";
-import { CAT } from "./catalogo.js?v=24";
-import { forma, situa } from "./moveis.js?v=24";
-import { folhas } from "./casa.js?v=24";
-import { casaDaRua } from "./casas.js?v=24";
-import { CASAS_DA_RUA } from "./vizinhos.js?v=24";
-import { LUGARES } from "./lugares.js?v=24";
-import { LOJA } from "./negocio.js?v=24";
-import { DESTINOS } from "./destinos.js?v=24";
-import { NIVEIS } from "./desempenho.js?v=24";
-import { clamp, mist, perseguir, suave, paraMundo, hash, difAng, TAU } from "./base.js?v=24";
+import { Scene, Group, Mesh, Sprite, SpriteMaterial, PerspectiveCamera, DirectionalLight, HemisphereLight, MeshBasicMaterial, MeshLambertMaterial, CustomBlending, MinEquation, OneFactor, BufferGeometry, BufferAttribute, DataTexture, AdditiveBlending, Color, Vector3 } from "./tres.js?v=25";
+import { Molde, cor, escuro, claro, mesclar } from "./formas.js?v=25";
+import { material, U } from "./materiais.js?v=25";
+import { PAD } from "./padroes.js?v=25";
+import { P, Q, OX, OZ, NI, NJ1, J2, UP, SOBE, andarDe, pisoDe, LOTE, CHAO_FORA, PE_DIREITO, deLado, carrega, comodoDe, lugar } from "./planta.js?v=25";
+import { CAT } from "./catalogo.js?v=25";
+import { forma, situa } from "./moveis.js?v=25";
+import { folhas } from "./casa.js?v=25";
+import { casaDaRua } from "./casas.js?v=25";
+import { CASAS_DA_RUA } from "./vizinhos.js?v=25";
+import { LUGARES } from "./lugares.js?v=25";
+import { LOJA } from "./negocio.js?v=25";
+import { DESTINOS } from "./destinos.js?v=25";
+import { NIVEIS } from "./desempenho.js?v=25";
+import { clamp, mist, perseguir, suave, paraMundo, hash, difAng, TAU } from "./base.js?v=25";
 
 const PASSO = LOTE.x1 - LOTE.x0 + .64, NOS = CASAS_DA_RUA.findIndex(c => c.id === "nos"), MX = (LOTE.x0 + LOTE.x1) / 2, MZ = (LOTE.z0 + LOTE.z1) / 2, FOV = 26, MARCA = 10, BRANCO = "#fff8ec", TIJOLO = "#b0614c";
 const ultima = CASAS_DA_RUA.length - 1, oeste = -NOS * PASSO + LOTE.x0, leste = (ultima - NOS) * PASSO + LOTE.x1; // a cidade tem uma tábua a mais que a rua: quem precisa do tamanho certo pergunta pra this.fim

@@ -2,13 +2,13 @@
 //  · tudo entra por uma ordem { t: "adm", k: chave, f: qual, ... }, como as outras: a dois, quem está com a vez aplica e o outro lado recebe pronto
 //  · e.adm = a chave (o PIN embaralhado) · e.admd = o que dá pra desfazer · e.admq = 1 quando é pra não avisar · e.pula = até que minuto adiantar · e.ceu = o tempo escolhido pra um dia
 //  · adiantar o relógio é viver aquelas horas depressa, nunca trocar a hora: salário, contas, sono e escola acontecem de verdade
-import { clamp, hash } from "./base.js?v=24";
-import { NEC } from "./acoes.js?v=24";
-import { SABERES, nivel, precisa, inicia } from "./saberes.js?v=24";
-import { diaDe, TEMPOS } from "./clima.js?v=24";
-import { reais } from "./precos.js?v=24";
-import { suja } from "./limpeza.js?v=24";
-import { par } from "./lacos.js?v=24";
+import { clamp, hash } from "./base.js?v=25";
+import { NEC } from "./acoes.js?v=25";
+import { SABERES, nivel, precisa, inicia } from "./saberes.js?v=25";
+import { diaDe, TEMPOS } from "./clima.js?v=25";
+import { reais } from "./precos.js?v=25";
+import { suja } from "./limpeza.js?v=25";
+import { par } from "./lacos.js?v=25";
 
 const TETO = 9999999, VOLTAS = 20, num = (x, a, b) => Number.isFinite(+x) ? clamp(+x, a, b) : null;
 export const chaveDe = pin => hash("casinha-adm-" + pin).toString(36);

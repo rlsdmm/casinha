@@ -1,11 +1,11 @@
 // Casinha 3D · a janela da loja da família: abrir uma, repor o estoque, escolher o preço, a equipe e ver como foram os dias.
-import { I } from "./icones.js?v=24";
-import { reais } from "./precos.js?v=24";
-import { novo, botao, base, guarda } from "./carteira.js?v=24";
-import * as NG from "./negocio.js?v=24";
-import * as EC from "./economia.js?v=24";
-import { podeEmprego, ondeEsta } from "./empregos.js?v=24";
-import { clamp } from "./base.js?v=24";
+import { I } from "./icones.js?v=25";
+import { reais } from "./precos.js?v=25";
+import { novo, botao, base, guarda } from "./carteira.js?v=25";
+import * as NG from "./negocio.js?v=25";
+import * as EC from "./economia.js?v=25";
+import { podeEmprego, ondeEsta } from "./empregos.js?v=25";
+import { clamp } from "./base.js?v=25";
 
 const D = () => document.getElementById("trabalho"), { TIPOS } = NG, SEM = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"];
 let o = null, tela = null; // tela = [qual, chave, o que está escolhido]
