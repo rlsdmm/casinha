@@ -111,3 +111,6 @@ uso|apviz|apviz|viz|1366 768|0|
 uso|asos|asos|viz|1366 768|0|
 uso|piscina|piscina|viz|1200 750|0|
 uso|piscinacel|piscina|viz|390 844|1|
+semtela|admsem|adm.mjs|node||0|tudo certo
+uso|painel|painel|viz|1366 768|0|
+uso|painelcel|painel|viz|390 844|1|

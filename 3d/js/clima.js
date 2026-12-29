@@ -20,6 +20,7 @@ export const estacao = d => { const x = ((d % ANO) + ANO) % ANO; return x >= 25 
 const guarda = new Map();
 // o tempo do dia d: { k, de, ate } com as horas em minutos desde as 5h da manhã
 export function doDia(v, d){
+  if (v.e.ceu && v.e.ceu.d === d) return v.e.ceu; // escolhido no painel (adm.js)
   if (!v.e.rua || v.e.semclima || d < 0) return { k: "sol", de: 0, ate: 0 }; const s = v.e.rua.sem || 1, L = (naViagem(v) || {}).id || "", c = s + ":" + d + L; let r = guarda.get(c); if (r) return r;
   const E = estacao(d), h = n => hash("ceu" + s + "." + d + "." + n) % 1000 / 1000, x = ((d % ANO) + ANO) % ANO; let k = "sol", q = h(1) * 100; for (const [n, p] of CHANCE[E]){ k = n; if ((q -= p) < 0) break; }
   if (d < 1) k = "sol"; else if (x === 14) k = "neve"; else if (dataDe(d) && k !== "sol") k = "nublado"; // todo inverno neva pelo menos um dia, e em dia de festa não chove

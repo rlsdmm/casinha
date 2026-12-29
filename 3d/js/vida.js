@@ -6,6 +6,7 @@
 import * as PD from "./predio.js?v=22";
 import * as AS from "./asos.js?v=22";
 import * as PI from "./piscina.js?v=22";
+import * as AD from "./adm.js?v=22";
 import { ehBebe, menor, pequeno, estuda, topo, serve } from "./fases.js?v=22";
 import * as ES from "./escola.js?v=22";
 import { ACOES, JUNTOS, NEC, TRACOS, DE_VISITA, BRIGA } from "./acoes.js?v=22";
@@ -148,7 +149,7 @@ export class Vida {
   vazia(){ return !this.e.onde && !!this.e.din && !this.gente.some(p => p.nosso); }
   todosDormem(){ if (this.e.onde && !naViagem(this) || this.e.fogo || this.e.roubo) return false; let n = 0; for (const p of this.gente){ if (p.nosso && ehBebe(p)){ if (BB.chama(this, p)) return false; } else if (p.nosso){ if (!p.dormindo) return false; n++; } else if (p.s.pl && p.s.pl.k !== "passa" && !p.dormindo) return false; } return n > 0 || this.vazia(); }
   fator(){ const f = VELS[this.e.vel] || 0; return f && this.todosDormem() ? Math.max(f, NOITE) : f; }
-  passo(dt){ if (this.longe){ AP.confere(this); return this.longe.anda(dt); } if (this.travado) return 0; let r = dt * this.fator(); const tudo = r; while (r > 1e-6){ const h = Math.min(r, PASSO); this.tique(h); r -= h; } return tudo; }
+  passo(dt){ if (this.longe){ AP.confere(this); return this.longe.anda(dt); } if (this.travado) return 0; if (this.e.pula) AD.adianta(this, PASSO); let r = dt * this.fator(); const tudo = r; while (r > 1e-6){ const h = Math.min(r, PASSO); this.tique(h); r -= h; } return tudo; }
   tique(h){
     this.e.min += h; if (this.e.comida && (this.e.comida.n <= 0 || this.e.min > this.e.comida.ate)) this.e.comida = null;
     if (this.rua) this.rua.tique(h); AP.tique(this, h); ID.tique(this, h); SN.tique(this, h); MM.tique(this); if ((this._casa = (this._casa || 0) + h) >= 1){ this._casa = 0; CO.tique(this); EC.tique(this, LU.passeios); NG.tique(this); CA.tique(this); CL.tique(this); RO.tique(this); BI.tique(this); CR.tique(this); PI.tique(this); LI.tique(this); DS.tique(this); BB.tique(this); JV.tique(this); FM.tique(this); HI.tique(this); FE.tique(this); if (!this.e.onde) FR.tique(this); }
@@ -319,7 +320,7 @@ export class Vida {
     if (!this.longe) return; this.longe = null; this.pares = []; for (const p of this.gente){ const s = p.s; if (!Array.isArray(s.fila)) s.fila = []; this.limpa(p); p.par = null; p.desliza = null; p.esc_ = null; p.res = []; p.falhou = {}; p.fala = p.ouve = 0; p.vel = 0; p.pausa = 0; p.balao = null; p.folga = .6 + p.i * .4; if (!p.vaga){ p.pose = "pe"; p.gesto = null; } } this.acomoda(); this.versao++;
   }
   aplicar(c){
-    if (this.longe) return this.longe.manda(c); if (CA.minha(c.t)) return CA.aplicar(this, c); if (c.t === "pagar") return CO.paga(this, this.de.get(c.p) || null);
+    if (this.longe) return this.longe.manda(c); if (c.t === "adm") return AD.aplicar(this, c); if (CA.minha(c.t)) return CA.aplicar(this, c); if (c.t === "pagar") return CO.paga(this, this.de.get(c.p) || null);
     if (c.t === "vel"){ this.e.vel = clamp(c.v | 0, 0, 3); return true; } if (c.t === "bicho") return BI.aplicar(this, c); if (c.t === "carro") return CR.aplicar(this, c); if (c.t === "policia") return RO.aplicar(this, c); if (c.t === "clima") return CL.aplicar(this, c); if (c.t === "auto"){ this.e.auto = !!c.v; return true; } if (c.t === "apuros") return AP.calma(this, !c.v); if (c.t === "ritmo" || c.t === "jeito") return ID.aplicar(this, c); if (c.t === "morte" || c.t === "nomear" || c.t === "pedido") return c.t === "morte" ? FM.aplicar(this, c) : c.t === "nomear" ? BB.aplicar(this, c) : JV.aplicar(this, c); if (c.t === "sonho" || c.t === "presente") return SN.aplicar(this, c); if (c.t === "ficha" || c.t === "chega") return FI.aplicar(this, c);
     if (this.rua && ["porta", "convidar", "visitar", "voltar", "viajar"].includes(c.t)) return this.rua.aplicar(c); if (this.rua && ["emprego", "faltar", "dinheiro"].includes(c.t)) return TR.aplicar(this, c); if (c.t === "escola") return ES.aplicar(this, c); if (c.t === "neg") return NG.aplicar(this, c); if (c.t === "festa") return FE.aplicar(this, c); if (c.t === "historia") return HI.aplicar(this, c);
     const p = this.de.get(c.p); if (!p || !p.nosso) return false; if (ehBebe(p)){ if (c.t !== "cancelar") this.avisa("bebe", p.nome + " ainda é bebê: escolha alguém da casa e toque em " + (genero(p.f) === "a" ? "nela" : "nele"), p); return false; } if (p.s.pl && c.t !== "cancelar"){ if (p.s.pl.k === "trab"){ this.avisa("relogio", p.nome + (estuda(p) ? " está indo pra escola" : " está indo pro trabalho"), p); return false; } delete p.s.pl; p.esc = 1; p.cam = null; }

@@ -19,7 +19,7 @@ export const SABERES = [
 const DE = new Map(SABERES.map(s => [s.id, s])), ONDE = new Map(); for (const s of SABERES) for (const a in s.faz) ONDE.set(a, s.id);
 const NO_TRABALHO = { padaria: "cozinha", restaurante: "cozinha", escritorio: "raciocinio", hospital: "raciocinio", computador: "raciocinio", escola: "conversa", jardim: "jardim", arte: "pintura", musica: "musica" };
 export const doTrabalho = c => NO_TRABALHO[c] || null, saber = id => DE.get(id);
-const precisa = n => U * n * (n + 1) / 2; // prática pra chegar no nível n
+export const precisa = n => U * n * (n + 1) / 2; // prática pra chegar no nível n
 const nivelDe = x => { let n = 0; while (n < 10 && x >= precisa(n + 1)) n++; return n; };
 // quem já era adulto quando a novidade chegou não começa do zero naquilo que combina com ele
 export function inicia(v, id){ const s = v.e.p[id], f = v.ficha(id); if (!s || s.sab || !f) return; const o = {}; if (f.idade === "adulto"){ for (const S of SABERES) if (f.tracos.some(t => S.dom.includes(t)) && S.id !== "conserto") o[S.id] = precisa(2); const t = v.e.trab && v.e.trab[id], k = t && NO_TRABALHO[t.c]; if (k) o[k] = Math.max(o[k] || 0, precisa(1 + (t.n || 0))); } s.sab = o; }
