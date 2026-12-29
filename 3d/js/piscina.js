@@ -1,10 +1,10 @@
 // Casinha 3D · a piscina de nadar: nadar de um lado pro outro ou brincar na água. Só regra, sem desenho.
 //  · vagas 0 e 1 = raias (g.nada), 2 e 3 = de pé dentro d'água (g.pe). O vai e vem é conta do relógio do passo (raia), não muda o lugar guardado da pessoa
 //  · criança só entra com um adulto acordado lá fora, e sai se ele for embora. Bebê não entra
-import { suave } from "./base.js?v=23";
-import { lugar } from "./planta.js?v=23";
-import { faz } from "./acoes.js?v=23";
-import { estacao, diaDe } from "./clima.js?v=23";
+import { suave } from "./base.js?v=24";
+import { lugar } from "./planta.js?v=24";
+import { faz } from "./acoes.js?v=24";
+import { estacao, diaDe } from "./clima.js?v=24";
 
 export const VOLTA = 4.4, METADE = 1.05; // quanto demora uma ida e até onde vai
 // onde o nadador está na raia: [deslocamento, giro]

@@ -1,5 +1,5 @@
 // as 180 famílias da versão que está no ar abrem com a rua ligada: node antigo2.mjs parte de
-import { readFileSync } from "node:fs"; import { P, NEC, FAMILIA, Vida, sorteio } from "./monta-casas.mjs"; const J = new URL("../3d/js/", import.meta.url).href; const { carrega, CERCAS } = await import(J + "planta.js?v=23"), { Mapa } = await import(J + "mapa.js?v=23");
+import { readFileSync } from "node:fs"; import { P, NEC, FAMILIA, Vida, sorteio } from "./monta-casas.mjs"; const J = new URL("../3d/js/", import.meta.url).href; const { carrega, CERCAS } = await import(J + "planta.js?v=24"), { Mapa } = await import(J + "mapa.js?v=24");
 const L = JSON.parse(readFileSync("dados/saves.json", "utf8")), k0 = +process.argv[2] || 0, de = +process.argv[3] || 1; const porCasa = {}; let n = 0, baixo = 0, pulou = 0, vis = 0, maior = 0; const erros = {}, conta = k => erros[k] = (erros[k] || 0) + 1, t0 = Date.now();
 for (let k = k0; k < L.length; k += de){
   const s = L[k]; if (!carrega(s.casa)){ conta("casa não abriu"); continue; } const mapa = new Mapa(P.moveis, CERCAS), ant = JSON.parse(s.familia); let v = new Vida(FAMILIA, mapa, JSON.parse(s.familia), sorteio(k + 1), { rua: 1 });
