@@ -18,8 +18,8 @@ const pt = await tela(6.8, 0, 6.8); await page.mouse.move(...pt, { steps: 5 }); 
 log("esc", await ev(() => JSON.stringify([PL.P.escadas.map(e => e.r), PL.fechados().length, PR.noAr(), OB().sel]))); await foto("sob3-escada");
 await andarB(); await foto("sob3-vao"); ok("tem escada e chega", await ev(() => PL.P.escadas.length === 1 && PL.fechados().length === 0));
 // móvel em cima
-await aba("Decorar", "Quarto"); const cm = await peca("Cama de solteiro").catch(() => peca("Cama")); await page.mouse.click(cm.x + 30, cm.y + 30); await espera(900); const u = await ult(); ok("cama em cima", u.z > 17 && !u.cabe, u);
+await aba("Decorar", "Quarto"); const cm = await peca("Cama de solteiro").catch(() => peca("Cama")); await page.mouse.click(cm.x + 30, cm.y + 30); await espera(900); { const pc = await tela(5.2, 0, 28.2); await page.mouse.move(...pc, { steps: 5 }); await espera(300); await page.mouse.click(...pc); await espera(600); } const u = await ult(); ok("cama em cima", u.z > 17 && !u.cabe, u);
 await quieto(); await page.click('button:has-text("Pronto")'); await espera(1500); await foto("sob3-pronto"); const g = await ev(() => ({ a: PL.VISTA.a, txt: localStorage.getItem("casinha3d-casa").length, cima: PL.P.cima })); log(g);
-ok("dá pra ir lá em cima", await ev(() => { const m = casinha.mapa; return m.regiao(6, 28.8) === m.regiao(4, 8); })); await page.click("#construir"); await espera(900); // tentar derrubar embaixo do que tem em cima
+ok("dá pra ir lá em cima", await ev(() => { const m = casinha.mapa; return m.regiao(8.4, 29) === m.regiao(4, 8); })); await page.click("#construir"); await espera(900); // tentar derrubar embaixo do que tem em cima
 log("noar", await ev(() => { const o = OB(); PL.P.moveis.filter(m => m.t === "escada").length; PL.P.piso.forEach((s, k) => { if (k < PL.J2 * PL.NI) PL.P.piso[k] = null; }); PL.deduz(); const r = PR.noAr(); const f = o.marca(); return [r, f, PL.P.comodos.length]; }), await avisos());
 await page.reload(); await page.waitForFunction(() => window.casinhaAbriu, null, { timeout: 30000 }); ok("recarregou com andar de cima", await ev(async () => (await import("/3d/js/planta.js?v=24")).P.cima));

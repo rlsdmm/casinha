@@ -1,12 +1,12 @@
 // Casinha 3D · os enfeites das festas e das datas, no jardim da frente: bandeirinha na cerca, balão no portão, fogueira, árvore de Natal, ovos.
 // Só desenho: o que está em festa e onde fica cada coisa quem diz é festas.js. Tudo vira uma malha só, refeita quando muda o motivo ou a planta.
-import { Mesh, MeshBasicMaterial, RingGeometry, Float32BufferAttribute, AdditiveBlending } from "./tres.js?v=24";
-import { Molde, claro } from "./formas.js?v=24";
-import { material } from "./materiais.js?v=24";
-import { PAD } from "./padroes.js?v=24";
-import { LOTE, PORTAO, nivel } from "./planta.js?v=24";
-import { enfeite, foco, fogos, rolando } from "./festas.js?v=24";
-import { sorteio, TAU } from "./base.js?v=24";
+import { Mesh, MeshBasicMaterial, RingGeometry, Float32BufferAttribute, AdditiveBlending } from "./tres.js?v=26";
+import { Molde, claro } from "./formas.js?v=26";
+import { material } from "./materiais.js?v=26";
+import { PAD } from "./padroes.js?v=26";
+import { LOTE, PORTAO, nivel } from "./planta.js?v=26";
+import { enfeite, foco, fogos, rolando } from "./festas.js?v=26";
+import { sorteio, TAU } from "./base.js?v=26";
 
 const sin = Math.sin, cos = Math.cos, FESTA = ["#ef7f6d", "#ffc233", "#5fc4b5", "#8d74c4", "#f59bb0"];
 // ---- peças

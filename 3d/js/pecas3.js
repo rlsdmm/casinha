@@ -1,9 +1,9 @@
 // Casinha 3D · os desenhos dos lugares da cidade: mercadinho, padaria, praça, escola, hospital e escritório.
-import { escuro, claro } from "./formas.js?v=24";
-import { PAD } from "./padroes.js?v=24";
-import { C, BASE, VIVAS } from "./tintas.js?v=24";
-import { D, pes, livros, folha } from "./pecas.js?v=24";
-import { sorteio } from "./base.js?v=24";
+import { escuro, claro } from "./formas.js?v=26";
+import { PAD } from "./padroes.js?v=26";
+import { C, BASE, VIVAS } from "./tintas.js?v=26";
+import { D, pes, livros, folha } from "./pecas.js?v=26";
+import { sorteio } from "./base.js?v=26";
 
 const { sin, cos, PI } = Math, MAD = { camada: PAD.madeira }, TEC = { camada: PAD.tecido }, VIDRO = "#d3eef2", BR = "#fffaf2";
 // pãozinho, latinha, caixinha e garrafa: o que enche prateleira
