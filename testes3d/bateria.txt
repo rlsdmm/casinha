@@ -101,3 +101,4 @@ uso|cao2|cao|viz|1200 800|0|OUTRO=1
 uso|viagem8|viagem8|viz|1366 768|0|
 uso|lembranca|lembranca|obra|1366 768|0|
 uso|gola|gola|-|1600 700|0|
+uso|album|album|viz|1366 768|0|

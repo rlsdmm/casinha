@@ -48,6 +48,7 @@ Cada conferência é uma linha `ok("nome", condição, detalhe)`; no fim, `log("
 
 - `gola.js` é o estúdio dos bonecos: fotos grandes de gola, ombro, manga e saia em várias poses (`NOME=antes` e `NOME=depois` separam as fotos). Mexeu em `gente.js`, rode e olhe.
 - `cao.js` (cachorro e ladrão; `OUTRO=1` = a casa acorda antes dele), `viagem8.js` (painel de viagem com 8 pessoas em dez tamanhos), `lembranca.js` (o que fica depois da viagem).
+- `album.js` (álbum sozinho: guardar, encher, trocar, aparelho sem espaço); a dois, `./roda2.sh albumdois` e `./roda2.sh albumnega` (este muda as regras do emulador: rode sozinho).
 - `pc2` espera o teste de 15 segundos e pode estourar o tempo com a máquina cheia: rode sozinho.
 
 ## Como o jogo é montado
@@ -74,6 +75,10 @@ Cada conferência é uma linha `ok("nome", condição, detalhe)`; no fim, `log("
 - Construir: um por vez, com o tempo parado pros dois.
 - `vida.sinais` e `vida.avisos` são gastos pelo desenho: o dono copia pro fio antes.
 
+## Álbum de fotos (3d/js/album.js, carregado só quando se usa)
+- Sozinho: IndexedDB `casinha3d-album`. A dois: `album/lista` (legenda, dia, quem) e `album/fotos` (imagem, baixada só quando aparece na tela) na sala.
+- Foto que não chegou na sala fica no aparelho com `falta: 1` e sobe depois. Cabem 60; cheio, a pessoa escolhe qual sai, e a nova entra antes da antiga sair.
+
 ## O que falta (dezembro de 2026)
 - Ver no PC e nos celulares de verdade, iPhone incluído.
-- Ideias ainda não pedidas: álbum de fotos, piscina de nadar, pescar, cinema, faculdade, gêmeos, doença, terceiro andar e porão, entrar na casa dos vizinhos do prédio.
+- Ideias ainda não pedidas: piscina de nadar, pescar, cinema, faculdade, gêmeos, doença, terceiro andar e porão, entrar na casa dos vizinhos do prédio.
