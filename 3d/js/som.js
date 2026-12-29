@@ -34,7 +34,7 @@ class Som {
   get pronto(){ return !!this.c && !!this.P.on && this.c.state === "running"; }
   // ---- sons da tela: sem lugar, sempre no mesmo volume. O mesmo som não encavala
   toque(n){ if (!this.pronto || !TOQUES[n]) return; const t = this.c.currentTime; if (t - (this.ultimo[n] || -1) < (n === "clique" ? .04 : .35)) return; this.ultimo[n] = t; TOQUES[n](this.o, this.bus.casa, t + .005, NADA); }
-  aviso(ic, texto){ this.toque(/realizou o sonho|promovid|virou adult/i.test(texto) ? "festa" : ic === "estrela" ? "recado" : DO_AVISO[ic] || "recado"); }
+  aviso(ic, texto){ this.toque(/realizou o sonho|se formou em|promovid|virou adult/i.test(texto) ? "festa" : ic === "estrela" ? "recado" : DO_AVISO[ic] || "recado"); }
   // ---- sons de um lugar da casa: mais forte de perto, e do lado certo da tela
   onde(x, z){ const c = this.G.cam, dx = x - c.x, dz = z - c.z, r = Math.hypot(dx, dz) / (c.d * .35 + 2.2); return [Math.pow(clamp(13 / c.d, .28, 1), .75) / (1 + r * r), clamp((dx * Math.cos(c.az) - dz * Math.sin(c.az)) / (c.d * .42), -.75, .75)]; }
   saida(x, z, bus, v = 1){ const [k, lado] = this.onde(x, z); if (k * v < .035) return null; const c = this.c, g = c.createGain(); g.gain.value = k * v; if (c.createStereoPanner){ const p = c.createStereoPanner(); p.pan.value = lado; g.connect(p); p.connect(this.bus[bus]); } else g.connect(this.bus[bus]); return g; }

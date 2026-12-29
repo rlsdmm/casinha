@@ -155,7 +155,7 @@ export class Efeitos {
       if (f.pinga) this.aCada("pg" + k, .16, dt, () => this.solta("gota", g.x + (r() - .5) * .3, g.y + (g.idade === "crianca" ? .8 : 1.2), g.z + (r() - .5) * .3, { s0: .04, s1: .035, op: .95, vy: .1, g: 5, dur: .6 }));
       if (f.ceu) this.aCada("ce" + k, 1.5, dt, () => this.solta("estrela", g.x + (r() - .5) * 1.6, g.y + 1.2 + r() * .8, g.z + (r() - .5) * 1.4, { vy: .1, s0: .03, s1: .1, op: .95, dur: 1.8 }));
       if (g.gesto === "enrola" && mv) this.aCada("al" + k, .3, dt, () => this.solta("vapor", mv.x + (r() - .5) * .25, mv.y + .3, mv.z + (r() - .5) * .25, { s0: .08, s1: .2, vy: .16, op: .6, dur: 1 }));
-      if (f.festa && !D.fes && g.acao && g.acao.a === "realizou") this.festa(g); D.fes = !!f.festa;
+      if (f.festa && !D.fes && g.acao && ["realizou", "formou"].includes(g.acao.a)) this.festa(g); D.fes = !!f.festa;
       if (f.festa) this.aCada("pp" + k, .07, dt, () => this.papel(g.x + (r() - .5) * 1.7, g.y + 2.4 + r() * .3, g.z + (r() - .5) * 1.7, { vx: (r() - .5) * .3, vz: (r() - .5) * .3, vy: -.3, g: .5, dur: 2.2 }));
       if (f.musica) this.aCada("n" + k, .62, dt, () => { const m = f.musica === "eu" ? null : vida.mv.get(f.musica); this.nota(m ? m.x : g.x, m ? m.y + (usoDe(m) === "piano" ? 1.3 : 1.12) : g.y + 1.15, m ? m.z : g.z); });
       if (f.respinga) this.aCada("r" + k, f.nada ? .2 : .11, dt, () => { const a = r() * TAU, G = f.nada && g.v || g; this.solta("gota", G.x + Math.sin(a) * .34, g.y + (g.vaga && g.vaga.t === "piscinao" ? .42 : .34), G.z + Math.cos(a) * .34, { s0: .05, s1: .04, op: .95, vy: 1.3 + r() * .7, g: 6, dur: .55, vx: Math.sin(a) * .7, vz: Math.cos(a) * .7 }); });

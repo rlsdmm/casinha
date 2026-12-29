@@ -120,3 +120,6 @@ uso|pescacel|pesca|viz|390 844|1|
 semtela|cinemasem|cinema.mjs|node|4|0|tudo certo
 uso|cinema|cinema|viz|1200 750|0|
 uso|cinemacel|cinema|viz|390 844|1|
+semtela|faculdadesem|faculdade.mjs|node|3|0|tudo certo
+uso|faculdade|faculdade|viz|1200 750|0|
+uso|faculdadecel|faculdade|viz|390 844|1|

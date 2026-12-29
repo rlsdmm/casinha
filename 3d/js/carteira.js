@@ -2,7 +2,7 @@
 import { estuda } from "./fases.js?v=23";
 import { I } from "./icones.js?v=23";
 import { reais } from "./precos.js?v=23";
-import { PROFISSOES, ajudaDe, profissao, cargo, salarioDe, horario, podeEmprego, falta, ondeEsta } from "./empregos.js?v=23";
+import { PROFISSOES, ajudaDe, profissao, cargo, salarioDe, horario, podeEmprego, falta, ondeEsta, comeca } from "./empregos.js?v=23";
 import { clamp } from "./base.js?v=23";
 import { pensao } from "./idades.js?v=23";
 import * as CO from "./contas.js?v=23";
@@ -50,11 +50,11 @@ function geral(){
   }
 }
 function sai(id){
-  const v = o.vida, t = v.e.trab[id], d = base("Pedir demissão?", geral), s = novo("section"), l = novo("div", "linha"); tela = ["sai", id, ""]; s.append(novo("p", "", v.nome(id) + " deixa de ser " + cargo(v.ficha(id), t).toLowerCase() + ". Se voltar um dia, começa de novo do primeiro cargo.")); l.append(botao("cheio", "Pedir demissão", () => { o.manda({ t: "emprego", p: id, c: null }); setTimeout(geral, 60); }), botao("leve", "Continuar no emprego", geral)); s.append(l); d.append(s);
+  const v = o.vida, t = v.e.trab[id], d = base("Pedir demissão?", geral), s = novo("section"), l = novo("div", "linha"); tela = ["sai", id, ""]; s.append(novo("p", "", v.nome(id) + " deixa de ser " + cargo(v.ficha(id), t).toLowerCase() + ". Se voltar um dia, começa de novo do " + (comeca(v, id, t.c) ? "cargo que o diploma garante." : "primeiro cargo."))); l.append(botao("cheio", "Pedir demissão", () => { o.manda({ t: "emprego", p: id, c: null }); setTimeout(geral, 60); }), botao("leve", "Continuar no emprego", geral)); s.append(l); d.append(s);
 }
 function vagas(id, fica){
-  const v = o.vida, f = v.ficha(id), alto = D().scrollTop, d = base("Emprego pra " + f.nome, geral), u = novo("ul", "vagas"), T = v.e.trab[id]; tela = ["vagas", id, chave(v)]; if (T) d.append(novo("p", "nota", "Trocando de emprego, " + f.nome + " começa do primeiro cargo."));
+  const v = o.vida, f = v.ficha(id), alto = D().scrollTop, d = base("Emprego pra " + f.nome, geral), u = novo("ul", "vagas"), T = v.e.trab[id]; tela = ["vagas", id, chave(v)]; if (T) d.append(novo("p", "nota", "Trocando de emprego, " + f.nome + " recomeça de baixo, a não ser que tenha diploma da área."));
   const L = PROFISSOES.map(p => ({ p, bom: f.tracos.filter(t => p.gosta.includes(t)).length, nao: podeEmprego(v, id, p.id) })).sort((a, b) => !!a.nao - !!b.nao || b.bom - a.bom);
-  for (const { p, bom, nao } of L){ const li = novo("li"), b = botao("vaga", "", () => { if (nao) return; if (o.manda({ t: "emprego", p: id, c: p.id }) !== false) setTimeout(geral, 60); }), x = novo("span"); b.innerHTML = I(p.ic); x.append(novo("b", "", cargo(f, { c: p.id, n: 0 })), novo("em", "", reais(p.n[0][2]) + " por dia"), novo("small", "", p.nome + ", " + horario(p)), novo("small", nao ? "nao" : bom > 1 ? "bom" : "", nao || (bom > 1 ? "Combina muito com " + f.nome : bom ? "Combina um pouco. Pode chegar a " + reais(p.n[p.n.length - 1][2]) : "Pode chegar a " + reais(p.n[p.n.length - 1][2]) + " por dia"))); b.append(x); if (nao) b.setAttribute("aria-disabled", "true"); li.append(b); u.append(li); }
+  for (const { p, bom, nao } of L){ const li = novo("li"), b = botao("vaga", "", () => { if (nao) return; if (o.manda({ t: "emprego", p: id, c: p.id }) !== false) setTimeout(geral, 60); }), x = novo("span"); b.innerHTML = I(p.ic); x.append(novo("b", "", cargo(f, { c: p.id, n: comeca(v, id, p.id) })), novo("em", "", reais(p.n[comeca(v, id, p.id)][2]) + " por dia"), novo("small", "", p.nome + ", " + horario(p)), novo("small", nao ? "nao" : bom > 1 || comeca(v, id, p.id) ? "bom" : "", nao || (comeca(v, id, p.id) ? "Começa mais em cima, por causa do diploma" : bom > 1 ? "Combina muito com " + f.nome : bom ? "Combina um pouco. Pode chegar a " + reais(p.n[p.n.length - 1][2]) : "Pode chegar a " + reais(p.n[p.n.length - 1][2]) + " por dia"))); b.append(x); if (nao) b.setAttribute("aria-disabled", "true"); li.append(b); u.append(li); }
   d.append(u); if (fica) d.scrollTop = alto;
 }
