@@ -21,7 +21,7 @@ const QUEBRA = {
   tv: ["luz", 1.7, "parou de funcionar"], mesapc: ["luz", 1.8, "parou de ligar"], microondas: ["luz", 2, "queimou o fusível"], cafeteira: ["luz", 1.6, "pifou"], som: ["luz", 1.3, "parou de tocar"], fliperama: ["luz", 1.6, "travou"]
 };
 const FRACO = { tv: .6, tv2: 1.6, mesapc: .7, mesapc2: 1.5, banheira: .7, fogao: 1.3, fogaolenha: .5, churrasqueira: .8 }; // peça barata quebra mais
-const NAO_QUEIMA = new Set(["privada", "pia", "piabanheiro", "chuveiro", "banheira", "piscininha", "piscinao", "fonte", "poste", "violao", "balanco", "trampolim", "horta", "correio", "arvore", "aquario", "lanterna", "anao", "flamingo"]), FOCOS = 5, APAGA = .088;
+const NAO_QUEIMA = new Set(["privada", "pia", "piabanheiro", "chuveiro", "banheira", "piscininha", "piscinao", "lago", "fonte", "poste", "violao", "balanco", "trampolim", "horta", "correio", "arvore", "aquario", "lanterna", "anao", "flamingo"]), FOCOS = 5, APAGA = .088;
 const TEC = "tecnico", BOMB = "bombeira", ESSENCIAL = new Set(["geladeira", "fogao", "privada", "chuveiro", "banheira", "camacasal", "camasolteiro"]);
 // quem vem de fora resolver: não mora na rua, só aparece com o serviço
 export const SERVICO = [

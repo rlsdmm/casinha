@@ -29,7 +29,7 @@ function casaDeixa(mv){
   if (mv.t === "arvore" || mv.t === "pinheiro"){ const r = { x: mv.x, z: mv.z, r: (mv.t === "arvore" ? .95 : .7) * ((mv.o && mv.o.s) || 1) }; if (P.trechos.some(t => (t.fA || t.fB) && bate(r, retaDaParede(t)))) return "Muito perto da parede: a copa entra na casa"; if (mv.t === "pinheiro" && CERCAS.some(q => bate({ x: mv.x, z: mv.z, r: .9 * ((mv.o && mv.o.s) || 1) }, reta(...q)))) return "Muito perto da cerca"; }
   if (P.trechos.some(t => bate(f, retaDaParede(t)))) return "Tem parede no caminho"; return null;
 }
-const SO_TERRA = new Set(["arvore", "pinheiro", "horta", "canteiro", "correio", "coqueiro", "pedras", "pisantes", "cerquinha", "gol", "trampolim", "escorregador", "gangorra", "rodagigante", "letreiro", "ondas"]);
+const SO_TERRA = new Set(["lago", "arvore", "pinheiro", "horta", "canteiro", "correio", "coqueiro", "pedras", "pisantes", "cerquinha", "gol", "trampolim", "escorregador", "gangorra", "rodagigante", "letreiro", "ondas"]);
 function casaDeixaEmCima(mv, c, pt, chao){
   if (mv.t === "escada") return "A escada fica no andar de baixo"; if (SO_TERRA.has(mv.t)) return "Só vai no chão do quintal"; if (pt.some(([x, z]) => !temPiso(x, z))) return "Precisa de piso embaixo"; if (c.fora && pt.some(([x, z]) => lugar(x, z) >= 0)) return "Só vai no terraço, sem parede em volta";
   const f = forma(mv); if (P.escadas.some(e => bate(f, reta(...e.r)))) return "Aí é o vão da escada"; if (P.trechos.some(t => bate(f, retaDaParede(t)))) return "Tem parede no caminho"; return null;

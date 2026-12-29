@@ -15,6 +15,7 @@ import { escreveBilhete, abreBilhetes, temBilhete, chamaPraNamorar } from "./bil
 import { aSos } from "./asos.js?v=23";
 import { abrePainel, liberado } from "./painel.js?v=23";
 import { nadando } from "./piscina.js?v=23";
+import { abreCaderno } from "./caderno.js?v=23";
 import { falta, turnoDe } from "./empregos.js?v=23";
 import { doTurno } from "./tarefas.js?v=23";
 import { lugarDoTrabalho, podeTurno } from "./lugares.js?v=23";
@@ -171,7 +172,7 @@ function toque(x, y, e){
   if (a.carro) return T.menu("Nosso carro", [...(V.e.onde ? [] : [{ nome: "Dar uma volta", ic: "carro", fn: () => abreCarro(doCarro()) }]), ...V.opcoes(p.id, { carro: 1 }).map(faz), ...(V.e.onde ? [] : [{ nome: "Pintar ou vender", ic: "pincel", fn: () => abreCarro(doCarro()) }])], x, y, { sub: V.e.saiu ? naRuaDoCarro(V) : V.e.carro.suj > 55 ? "Bem sujinho" : "" });
   if (a.bicho){ const f = bichinho(V, a.bicho); return T.menu(f.nome, [...V.opcoes(p.id, { bicho: f.id }).map(faz), { nome: "Como está " + f.nome, ic: "pata", fn: () => abreBicho(dosBichos(), f.id) }], x, y, { sub: dizBicho(f) }); }
   if (a.pessoa){ const q = V.de.get(a.pessoa); if (q === p) return T.menu(p.nome, [...(V.e.onde || p.idade === "crianca" && !V.e.bic ? [] : [{ nome: (V.e.bic || []).length ? "Nossos bichinhos" : "Adotar um bichinho", ic: "pata", fn: () => abreBichos(dosBichos()) }]), ...(V.e.onde || p.idade !== "adulto" ? [] : [{ nome: V.e.carro ? "Nosso carro" : "Comprar um carro", ic: "carro", fn: () => abreCarro(doCarro()) }]), ...noTurno(p).map(faz), ...sonhar(p), diaDe(p), ...trabalho(p), ...irJunto(p), lembrar(p), daFamilia(p.id), ...(temBilhete(V, p.id) ? [{ nome: "Bilhetes guardados", ic: "carta", fn: () => abreBilhetes(bilhetes(), p.id) }] : []), { nome: "Mudar a aparência", ic: "espelho", fn: () => mudaGente(p.id) }, ...V.opcoes(p.id, { eu: 1 }).map(faz)], x, y, { sub: dizTurno(p) || dizIdade(V, p.id) }); const ops = V.opcoes(p.id, { pessoa: q.id }); return T.menu(q.nome, q.idade === "bebe" ? q.nosso ? [daFamilia(q.id), { nome: "Mudar a aparência", ic: "espelho", fn: () => mudaGente(q.id) }] : [] : q.nosso ? [...(posso(q.id) ? [{ nome: "Comandar " + q.nome, ic: "certo", fn: () => escolhe(q.id) }] : []), daFamilia(q.id)] : V.conhece(p, q) && !q.f.servico && !q.f.lugar ? [lembrar(q), daFamilia(q.id)] : [], x, y, Object.assign(quemE(p, q), { abas: ABAS.map(([id, nome]) => [id, nome, ops.filter(o => o.cat === id).map(faz)]).filter(a => a[2].length) })); }
-  const m = V.mv.get(a.movel), ops = V.opcoes(p.id, { movel: m.id }); G.preso = m.n; T.menu(nomeDe(m), ops.map(faz), x, y, { sub: { quebrado: "Precisa de conserto", queimado: "Queimou", fogo: "Pegando fogo!", semluz: "Sem luz: tem conta atrasada" }[em(V, m.id)] || "" });
+  const m = V.mv.get(a.movel), ops = V.opcoes(p.id, { movel: m.id }); G.preso = m.n; T.menu(nomeDe(m), [...ops.map(faz), ...(m.t === "lago" && V.e.peixes ? [{ nome: "Ver o caderno de peixes", ic: "peixe", fn: () => abreCaderno({ vida: V }) }] : [])], x, y, { sub: { quebrado: "Precisa de conserto", queimado: "Queimou", fogo: "Pegando fogo!", semluz: "Sem luz: tem conta atrasada" }[em(V, m.id)] || "" });
 }
 const doCarro = () => ({ vida: G.vida, manda, posso, quem: G.sel, fotoCarro });
 const dosBichos = () => ({ vida: G.vida, manda, fotoBicho });

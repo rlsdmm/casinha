@@ -29,7 +29,7 @@ export const TRACOS = {
   fofoqueiro: { nome: "Fofoqueiro(a)", queda: { social: 1.15 }, pref: { fofocar: 3.2, conversar: 1.4 } }, rabugento: { nome: "Rabugento(a)", queda: { social: .8 }, pref: { provocar: 1.8, reclamar: 1.6, verdades: 1.5, sentar: 1.5, piada: .4 } }, paquerador: { nome: "Paquerador(a)", pref: { paquerar: 2.4, cantada: 2.6, dancar: 1.3, dancarjunto: 1.4 } }, ciumento: { nome: "Ciumento(a)", pref: { abracar: 1.3 } }
 };
 // o que uma visita faz sozinha na casa dos outros (não toma banho, não mexe na geladeira, não deita na cama de ninguém)
-export const DE_VISITA = new Set("comer pipoca bolo fruta laranja cafezinho xixi maos tv ler jogar brincar piano violao dancar ouvir fliper balancar pulacama piscina sol estrelas lareira peixes moeda urso sombra sentar cheirar celular pensar pular festadata espreguicar apagar vergonha".split(" "));
+export const DE_VISITA = new Set("comer pipoca bolo fruta laranja cafezinho xixi maos tv ler jogar brincar piano violao dancar ouvir fliper balancar pulacama piscina pescar sol estrelas lareira peixes moeda urso sombra sentar cheirar celular pensar pular festadata espreguicar apagar vergonha".split(" "));
 
 export const faz = (pose, gesto, min, nec, o) => Object.assign({ k: "faz", pose, gesto, min, nec }, o), noite = (h, a, b) => a < b ? h >= a && h < b : h >= a || h < b, jantar = v => v.e.comida && !v.e.comida.bolo; // bolo de visita na mesa não impede ninguém de cozinhar
 export const vai = (v, p, tipos, o) => { const a = v.vagaLivre(p, tipos, o); return a && { k: "ir", m: a.m, v: a.v }; };

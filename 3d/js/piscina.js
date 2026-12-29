@@ -12,7 +12,7 @@ export function raia(t){ const n = Math.floor(t / VOLTA), k = t / VOLTA - n; ret
 // no outro aparelho (espelho) quem anda é o relógio do passo, não o da cópia em faz
 export const relogio = p => { const s = p.passos && p.passos[p.k]; return s && s.nada ? s.t || 0 : p.faz.t || 0; };
 export const nadando = p => !!(p.vaga && p.vaga.g.nada && !p.desliza && p.faz && p.faz.nada);
-const naAgua = p => !!(p.vaga && p.vaga.t === "piscinao"), crianca = p => p.idade === "crianca", olha = (v, p) => v.gente.some(q => q !== p && q.idade === "adulto" && !q.some && !q.dormindo && !(q.faz && q.faz.oculto) && lugar(q.x, q.z) < 0 && q.z < 12);
+const naAgua = p => !!(p.vaga && p.vaga.t === "piscinao"), crianca = p => p.idade === "crianca"; export const olha = (v, p) => v.gente.some(q => q !== p && q.idade === "adulto" && !q.some && !q.dormindo && !(q.faz && q.faz.oculto) && lugar(q.x, q.z) < 0 && q.z < 12);
 function vaga(v, p, a, L){
   const R = v.regiaoDe(p), ms = a && a.movel && v.serveDe(a.movel, ["piscinao"]) ? [v.mv.get(a.movel)] : v.moveisDe(["piscinao"]); let r = null, md = 1e9;
   for (const m of ms) for (const i of L){ const o = v.posto(m.id, i); if (!o || !o.regs.has(R) || v.ocupada(o, p)) continue; const d = Math.hypot(o.x - p.x, o.z - p.z); if (d < md){ md = d; r = { k: "ir", m: m.id, v: i }; } } return r;

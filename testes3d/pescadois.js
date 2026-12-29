@@ -1,0 +1,11 @@
+eval_dois;
+let [A, B] = await osDois({}, { w: 390, h: 760 }); await espera(800);
+await B.click("#construir"); await ate(() => B.evaluate(() => !!casinha.obra && casinha.obra.on), 6);
+await B.evaluate(async () => { const P = await import("/3d/js/planta.js?v=23"); P.P.moveis.push({ id: "la", t: "lago", x: -1.7, z: 2.6, ry: 0 }); P.deduz(); casinha.obra.refaz(); casinha.obra.marca(); }); confere("laguinho chega no outro", await ate(() => A.evaluate(() => casinha.vida.moveis.some(m => m.t === "lago")), 10)); await espera(1200); await B.evaluate(() => casinha.obra.sai()); await espera(1500);
+const [X, Y] = await A.evaluate(() => casinha.vida.nossos().filter(p => p.idade === "adulto").map(p => p.id));
+await A.evaluate(x => casinha.tela.o.manda({ t: "fazer", p: x, a: "pescar", m: "la" }), X); await B.evaluate(y => casinha.tela.o.manda({ t: "fazer", p: y, a: "pescar", m: "la" }), Y);
+const pesca = p => p.evaluate(([x, y]) => [x, y].every(i => { const g = casinha.vida.de.get(i), m = casinha.vida.emUso(g); return g.faz && g.faz.linha && g.item === "vara" && m && m.id === "la"; }), [X, Y]);
+confere("os dois pescam em A", await ate(() => pesca(A), 60)); confere("e em B", await ate(() => pesca(B), 10));
+await A.evaluate(() => { casinha.vida.e.vel = 2; }); await A.evaluate(x => { const v = casinha.vida; v.evento(v.de.get(x), { ev: "pescou", x: { id: "carpa", cm: 44 } }); }, X);
+confere("o caderno chega em B", await ate(() => B.evaluate(() => { const k = (casinha.vida.e.peixes || {}).carpa; return !!k && k.cm >= 44; }), 10));
+fimDois();
