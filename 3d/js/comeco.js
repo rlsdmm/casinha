@@ -3,17 +3,19 @@
 import { guardado } from "./base.js?v=18";
 import { I } from "./icones.js?v=18";
 import { CASAS, serializa } from "./planta.js?v=18";
+import { PRONTAS } from "./casas.js?v=18";
 import { plantinha } from "./vitrine.js?v=18";
 import { COMECO, reais } from "./precos.js?v=18";
 
-const novo = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }, casa = id => CASAS.find(c => c.id === id);
+const novo = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }, casa = id => CASAS.find(c => c.id === id) || PRONTAS.find(c => c.id === id);
 const OPCOES = [
   { id: "terreno", casa: "terreno", nome: "Terreno vazio", din: COMECO.terreno, diz: "Levante a casa do zero, do jeito de vocês. Dá pra um cômodo, um banheiro e o básico." },
   { id: "casinha", casa: "simples", nome: "Casinha simples", din: COMECO.casinha, diz: "Um cômodo e um banheiro, já com o básico. O resto vem do trabalho." },
+  { id: "predio", casa: "predio", nome: "Apartamento", din: COMECO.predio, diz: "No segundo andar de um prédio, com o básico e vizinhos de porta. Tem aluguel junto com as contas." },
   { id: "livre", casa: "comeco", nome: "Sem dinheiro", din: 0, diz: "Casa pronta, e no Construir tudo é de graça. Ninguém precisa trabalhar." }
 ];
 // onde cada um está na primeira manhã
-const LUGAR = { terreno: [[6.6, 7.4, 0], [5.3, 6.9, .6], [7.7, 6.6, -.5], [4.3, 7.6, .8], [8.8, 7.4, -.8], [6.4, 6, 0]], casinha: [[6.2, 7.6, -.6], [5.2, 6.2, .8], [7.4, 6.9, -1.6], [6.5, 10.4, 0], [5.4, 10.6, .4], [7.6, 10.6, -.4]] };
+const LUGAR = { predio: [[4.6, 26.6, 0], [3.4, 27.6, .8], [5.6, 26.2, -.5], [4.4, 29.9, .6], [7.3, 29.6, -.8], [3.9, 26, 0]], terreno: [[6.6, 7.4, 0], [5.3, 6.9, .6], [7.7, 6.6, -.5], [4.3, 7.6, .8], [8.8, 7.4, -.8], [6.4, 6, 0]], casinha: [[6.2, 7.6, -.6], [5.2, 6.2, .8], [7.4, 6.9, -1.6], [6.5, 10.4, 0], [5.4, 10.6, .4], [7.6, 10.6, -.4]] };
 
 export function escolheComeco(){
   const ja = guardado.le("comeco"); if (OPCOES.some(o => o.id === ja)) return Promise.resolve(ja); const tinha = !!guardado.le("casa");

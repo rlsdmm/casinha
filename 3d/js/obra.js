@@ -191,10 +191,10 @@ export class Obra {
   ajeita(mv, raio, fora){ const de = { x: mv.x, z: mv.z }, n = Math.ceil(raio / .05), l = []; for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++){ const d = Math.hypot(i, j) * .05; if (d <= raio) l.push([d, i * .05, j * .05]); } l.sort((a, b) => a[0] - b[0]); for (const [, a, b] of l){ mv.x = de.x + a; mv.z = de.z + b; if (!R.cabe(mv, fora)) return true; } Object.assign(mv, de); return false; }
   duplica(){
     if (this.mao) return; if (this.sel && this.sel.vao){ const { d, f, em, ...o } = this.sel.vao; return this.por({ v: o.t, o }, this.dedo, { perto: d ? [em + o.l / 2, f] : [f, em + o.l / 2] }); }
-    const mv = this.escolhido; if (!mv) return; this.por({ t: mv.t, o: copia(mv.o) }, this.dedo, { ry: mv.ry, livre: !CAT[mv.t].enc, perto: [mv.x, mv.z] });
+    const mv = this.escolhido; if (!mv || CAT[mv.t].fixo) return; this.por({ t: mv.t, o: copia(mv.o) }, this.dedo, { ry: mv.ry, livre: !CAT[mv.t].enc, perto: [mv.x, mv.z] });
   }
   guarda(){
-    if (this.mao){ const M = this.mao; if (M.novo) return this.cancela(); this.cancela(); } const s = this.sel; if (!s) return; if (s.vao){ R.tiraVao(s.vao); } else { const l = R.tira([s.movel]); if (l.length > 1) this.avisa("guardar", "Guardei também o que estava em cima"); deduz(); } this.sel = null; this.refaz(); this.marca(); this.escolhe(null);
+    if (this.mao){ const M = this.mao; if (M.novo) return this.cancela(); this.cancela(); } const s = this.sel; if (!s) return; if (s.movel && CAT[this.movel(s.movel).t].fixo) return this.avisa("porta", "É a porta de outra família: dá pra mudar de lugar e de cor, mas não pra tirar"); if (s.vao){ R.tiraVao(s.vao); } else { const l = R.tira([s.movel]); if (l.length > 1) this.avisa("guardar", "Guardei também o que estava em cima"); deduz(); } this.sel = null; this.refaz(); this.marca(); this.escolhe(null);
   }
   // cor (com ou sem estampa) de uma parte. ja = já vale pro desfazer; senão espera a pessoa parar de escolher
   cor(q, c, ja = true){

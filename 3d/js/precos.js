@@ -4,7 +4,7 @@
 //  · construindo, a conta é sempre a diferença entre a casa de quando a obra começou e a de agora: desfazer, ou tirar o que acabou de pôr, devolve tudo
 import { CAT, lerOp } from "./catalogo.js?v=18";
 
-export const COMECO = { terreno: 8500, casinha: 2000, ligar: 2000 }; // com quanto se começa: terreno vazio, casinha simples, ou ligando o dinheiro numa família que já existia
+export const COMECO = { terreno: 8500, casinha: 2000, predio: 1400, ligar: 2000 }; // com quanto se começa: terreno vazio, casinha simples, ou ligando o dinheiro numa família que já existia
 const VOLTA = .6, MURO = 30, TINTA = 4, VAOS = { porta: 180, portafrente: 260, portavidro: 520, passagem: 60, janela: 130, janelao: 340, janelinha: 80 };
 const CHAO = { tabua: 5, espinha: 9, azulejo: 6, ladrilho: 9, pastilha: 8, marmore: 16, caquinho: 4, xadrez: 6, tecido: 6, pedra: 9, tijolo: 6, cimento: 3 };
 const PRECO = {
@@ -27,7 +27,7 @@ export const melhora = mv => { const b = mv && BOA[mv.t]; return b ? b[0] : null
 export const reais = n => (n < 0 ? "−" : "") + "R$ " + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 export function precoDe(m){ // m = { t, o }
   const c = CAT[m.t]; if (!c) return 0; const o = m.o || {}, w = lerOp(m, "w"), d = lerOp(m, "d"); if (m.t === "tapete"){ const a = o.redondo ? 3.14 * o.redondo * o.redondo : (w || 2) * (d || 1.4); return Math.round((40 + a * 55) / 5) * 5; }
-  let p = PRECO[m.t] || 100; if (m.t === "canteiro") p = Math.round((w || 1) * 45 / 5) * 5; if (m.t === "cerquinha" && w) p = Math.round(w * 25 / 5) * 5; if (m.t === "pisantes" && o.n) p = o.n * 12; if (m.t === "balcao" && o.em) p += 50; if (m.t === "criado" && o.abajur) p += 60; if (m.t === "quadro" && o.g) p += o.g * 35; if (m.t === "arvore" && o.flor) p += 60; return p;
+  let p = m.t === "portaviz" ? 0 : PRECO[m.t] || 100; if (m.t === "canteiro") p = Math.round((w || 1) * 45 / 5) * 5; if (m.t === "cerquinha" && w) p = Math.round(w * 25 / 5) * 5; if (m.t === "pisantes" && o.n) p = o.n * 12; if (m.t === "balcao" && o.em) p += 50; if (m.t === "criado" && o.abajur) p += 60; if (m.t === "quadro" && o.g) p += o.g * 35; if (m.t === "arvore" && o.flor) p += 60; return p;
 }
 export const precoItem = it => it.v ? VAOS[it.v] || 100 : precoDe({ t: it.t, o: it.o || undefined });
 export const revenda = p => Math.round(p * VOLTA), precoVao = t => VAOS[t] || 100;

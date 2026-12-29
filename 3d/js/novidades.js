@@ -1,5 +1,6 @@
 // Casinha 3D · a vida que segue na rua sem ninguém mandar: quem começa a namorar, casa, briga, se separa, muda de casa, ganha um filho.
 // Roda uma vez por dia, quando amanhece. Quem está de namoro (ou quase) com alguém da casa de vocês fica de fora: esse romance é de vocês.
+import * as PD from "./predio.js?v=18";
 import { clamp } from "./base.js?v=18";
 import { geraPessoa } from "./vizinhos.js?v=18";
 import { par, genero, quimica, novoLaco, lacoDe } from "./lacos.js?v=18";
@@ -19,7 +20,7 @@ const DISCUTEM = ["% discutiram por causa do lixo na calçada", "% não se cumpr
 
 export function amanhece(R, d){
   const v = R.v, e = v.e, r = v.sorte, M = R.r.mora, F = id => v.ficha(id), N = id => v.nome(id), gente = R.moradores(), nossos = e.fam, laco = (a, b) => e.rel[par(a, b)] || (e.rel[par(a, b)] = novoLaco()), casa = c => R.casa(c).nome.toLowerCase(); let falou = false;
-  const conta = (ic, t, ids) => { falou = true; R.noticia(ic, t, ids); v.avisa("jornal", t, null); }, muda = (ids, c) => { for (const k in M) M[k] = M[k].filter(id => !ids.includes(id)); M[c].push(...ids); }, vaga = () => Object.keys(M).find(c => !M[c].length), dela = (a, b) => genero(F(a)) + genero(F(b)) === "aa", dias = x => x.desde == null ? 9 : (e.min - x.desde) / 1440;
+  const conta = (ic, t, ids) => { falou = true; R.noticia(ic, t, ids); v.avisa("jornal", t, null); }, muda = (ids, c) => { for (const k in M) M[k] = M[k].filter(id => !ids.includes(id)); M[c].push(...ids); }, vaga = () => Object.keys(M).find(c => !M[c].length && (!PD.eh(c) || PD.tem())), dela = (a, b) => genero(F(a)) + genero(F(b)) === "aa", dias = x => x.desde == null ? 9 : (e.min - x.desde) / 1440;
   const PAR = new Map(); for (const k in e.rel) if (e.rel[k].casal){ const [a, b] = k.split("|"); PAR.set(a, b); PAR.set(b, a); }
   const nosso = id => { let m = 0, com = null; for (const f of nossos){ const x = e.rel[par(id, f)]; if (x && x.ro > m){ m = x.ro; com = f; } } return [m, com]; }; // quanto ele está caído por alguém da casa de vocês
 

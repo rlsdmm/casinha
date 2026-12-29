@@ -12,6 +12,7 @@ import * as JV from "./jovens.js?v=18";
 import * as FM from "./geracoes.js?v=18";
 import * as LI from "./limpeza.js?v=18";
 import { clamp } from "./base.js?v=18";
+import * as PD from "./predio.js?v=18";
 import * as CO from "./contas.js?v=18";
 
 export const NEC = [
@@ -119,6 +120,9 @@ export const ACOES = {
   urso: { base: .04, nome: "Abraçar o ursão", ic: "coracao", em: ["ursao"], nec: { social: 9, diversao: 7 }, pref: .7, passos(v, p, a){ const c = nele(v, p, a, ["ursao"]); return c && [c, faz("pe", "abraco", 5, { social: 9, diversao: 7 })]; }, sente: ["Abraço fofinho", 4, 120] },
   sombra: { base: .04, nome: "Descansar na sombra", ic: "arvore", em: ["arvore"], onde: (v, p, m) => v.sombra(p, m), nec: { energia: 8, diversao: 12 }, pref: .6, hora: h => noite(h, 10, 16.5) ? 1.1 : .04, passos(v, p, a){ const c = v.sombra(p, a && a.movel && v.mv.get(a.movel)); return c && [c, faz("sombra", "", 22, { energia: 8, diversao: 12 })]; } },
   sentar: { base: .05, ger: "Descansando", nome: "Sentar um pouco", ic: "sofa", em: SENTAR, nec: { energia: 5, diversao: 5 }, pref: .5, passos(v, p, a){ const c = nele(v, p, a, SENTAR); return c && [c, faz("", "", 20, { energia: 5, diversao: 5 }, { soc: 1 })]; } },
+  // ---- morar em prédio (predio.js)
+  bater: { base: .02, nome: "Bater na porta", rotulo: (v, m) => { const n = m && PD.placa(v, m); return n ? "Bater na porta de " + n : "Bater na porta"; }, ger: "Batendo na porta", ic: "sino", em: ["portaviz"], quem: "adulto", jovem: 1, nec: { social: 6 }, pref: .4, hora: (h, v) => h > 9.5 && h < 20 ? 1 : .02, pode: (v, p, m) => PD.podeBater(v, m), passos(v, p, a){ const c = nele(v, p, a, ["portaviz"]); return c && [c, faz("pe", "sino", 2.6), { k: "ev", ev: "bateu", m: c.m }]; } },
+  reclamarsom: { base: .1, nome: "Reclamar do barulho", ger: "Reclamando do barulho", ic: "raio", em: ["portaviz"], quem: "adulto", nec: {}, some: v => !PD.barulho(v), serve: (v, m) => PD.barulho(v, m), passos(v, p, a){ const c = nele(v, p, a, ["portaviz"]); return c && [c, faz("pe", "sino", 2.4), faz("pe", "bravo", 4), { k: "ev", ev: "reclamou", m: c.m }]; } },
   // ---- casa e quintal
   regar: { base: .07, nome: "Regar", ic: "regador", em: ["planta", "canteiro"], nec: { diversao: 9 }, pref: .5, passos(v, p, a){ const c = nele(v, p, a, ["canteiro", "planta"]); return c && [com(c, { item: "regador" }), faz("pe", "rega", 5, { diversao: 9 }, { item: "regador", agua: 1 })]; } },
   regarhorta: { base: .07, nome: "Cuidar da horta", ic: "broto", em: ["horta"], nec: { diversao: 20 }, pref: .7, hora: (h, v) => v.dia() ? 1.1 : .05, passos(v, p, a){ const c = nele(v, p, a, ["horta"]); return c && [com(c, { item: "regador" }), faz("pe", "rega", 7, { diversao: 9 }, { item: "regador", agua: 1 }), faz("pe", "baixo", 8, { diversao: 11, higiene: -4 })]; } },

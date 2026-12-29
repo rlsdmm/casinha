@@ -2,6 +2,7 @@
 //  · e.fes = { t: tipo, ini, fim, conv: [convidados], vem: [quem falta chegar], pago, on: 1 já começou, ok: { meta: quem ou quantos }, clima, n } · e.fesja = { n: quantas, ult: última { t, nota, pts, dia, conv } }
 //  · a festa vale pelo que acontece nela: cada tipo tem quatro coisas pra fazer, e o humor dos convidados completa. Não existe festa que dá errado: a pior nota é "calma"
 //  · o ano tem 28 dias, com sete datas. Na data a casa se enfeita sozinha e aparece a festa daquele dia
+import * as PD from "./predio.js?v=18";
 import { menor } from "./fases.js?v=18";
 import { P, lugar } from "./planta.js?v=18";
 import { clamp } from "./base.js?v=18";
@@ -142,7 +143,7 @@ export const naDeles = v => { const c = v.e.con, on = v.e.onde; return !!(c && o
 export const convite = v => { const c = v.e.con; if (!c || v.e.onde || !v.rua.casaDe(c.id)) return null; const n = v.nome(c.id); return !c.vai && v.e.min < c.ini - 20 ? { k: "convida", id: c.id, t: n + " vai dar uma festa hoje, às " + c.ini / 60 % 24 + "h, e chamou vocês" } : c.vai && v.e.min >= c.ini ? { k: "agora", id: c.id, casa: c.casa, t: "A festa de " + n + " já começou" } : null; };
 function convites(v){
   const e = v.e, c = e.con, H = v.hora(), R = v.rua; if (e.conp == null) e.conp = Math.round(e.min + 3 * DIA); if (c){ if (e.min > c.fim || !R.casaDe(c.id) || !c.vai && e.min >= c.ini - 20){ if (c.vai && !c.foi && R.casaDe(c.id)) v.avisa("nota", "A festa de " + v.nome(c.id) + " acabou. Fica pra próxima", null); e.con = null; e.conp = Math.round(e.min + (5 + v.sorte() * 4) * DIA); } else if (naDeles(v) && !c.foi){ e.con = Object.assign({}, c, { foi: 1 }); for (const p of v.nossos()) v.sente(p, "Festa na casa dos vizinhos", 9, 720); } else if (c.vai && e.min > c.ini - 75) for (const p of [...v.gente]) if (R.casaDe(p.id) === c.casa && R.deVisita(p) && !R.grupo(p).some(q => q.s.pl.k === "sai")) R.despede(p); return; } // quem vai dar a festa não fica de visita na casa de vocês
-  if (e.min < e.conp || H < 10 || H > 15 || e.onde || e.fogo || dataHoje(v) || e.fes) return; const L = R.moradores().filter(id => { const f = v.ficha(id); return f.idade === "adulto" && R.melhor(id).am > 14 && !(R.turno(f) && R.turno(f)[1] > 18.5) && !v.gente.some(p => p.id === id); }); if (!L.length){ e.conp = Math.round(e.min + DIA * .5); return; }
+  if (e.min < e.conp || H < 10 || H > 15 || e.onde || e.fogo || dataHoje(v) || e.fes) return; const L = R.moradores().filter(id => { const f = v.ficha(id); return f.idade === "adulto" && !PD.eh(R.casaDe(id)) && R.melhor(id).am > 14 && !(R.turno(f) && R.turno(f)[1] > 18.5) && !v.gente.some(p => p.id === id); }); if (!L.length){ e.conp = Math.round(e.min + DIA * .5); return; }
   const id = L[Math.floor(v.sorte() * L.length)], d0 = Math.floor(e.min / DIA) * DIA; e.con = { id, casa: R.casaDe(id), ini: d0 + 19 * 60, fim: d0 + 22.4 * 60, vai: 0 }; for (const q of R.r.mora[e.con.casa] || []) R.r.nao[q] = Math.max(R.r.nao[q] || 0, e.con.fim); v.avisa("nota", v.nome(id) + " chamou vocês pra uma festa", null);
 }
 export const recebe = (v, id) => { const c = v.e.con; return !!(c && c.vai && c.casa === v.rua.casaDe(id) && v.e.min >= c.ini - 75 && v.e.min < c.fim); }; // quem dá a festa fica em casa esperando

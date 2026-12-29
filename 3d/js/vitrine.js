@@ -6,7 +6,7 @@ import { ABAS, CAT, VAOS, coresDe, medida, usoDe, lerOp, nomeDe } from "./catalo
 import { corDe } from "./tintas.js?v=18";
 import { cinzaDe, LADO } from "./padroes.js?v=18";
 import { forma, junta, MAO } from "./moveis.js?v=18";
-import { P, Q, OX, OZ, NI, NJ1, andarDe, trechoNaVista, deduz, estilo, serializa } from "./planta.js?v=18";
+import { P, Q, OX, OZ, NI, NJ1, J2, UP, andarDe, deduz, estilo, serializa } from "./planta.js?v=18";
 import { prontas } from "./casas.js?v=18";
 import { custo, reais, precoItem, porqueBoa } from "./precos.js?v=18";
 import { ACOES } from "./acoes.js?v=18";
@@ -101,7 +101,7 @@ export class Vitrine {
   fechaBusca(){ if (!this.buscando) return; this.buscando = false; this.painel.classList.remove("buscando"); this.campoB.hidden = true; liga(this.bl, "aria-pressed", false); this.poeAba(this.aba[this.modo], 1); }
   procura(){
     const t = this.cp.value, R = this.tb.r; R.textContent = ""; if (!limpa(t)){ for (const s of ["Sofá", "Cama", "Planta", "Tapete", "Luz", "Janela", "Quadro", "Brinquedo"]){ const b = botao("fichinha", "", "", () => { this.cp.value = s; this.procura(); }); b.textContent = s; R.append(b); } }
-    else { const L = acha(t); for (const it of L){ let b = this.cartas.get(it); if (!b) this.cartas.set(it, b = this.carta(it, this.tb)); R.append(b); } if (!L.length) R.append(novo("p", "oNada")), R.lastChild.textContent = "Nada com “" + t.trim() + "”. Tente outro nome, como mesa ou abajur."; }
+    else { const L = acha(t).filter(it => !this.trancada(it)); for (const it of L){ let b = this.cartas.get(it); if (!b) this.cartas.set(it, b = this.carta(it, this.tb)); R.append(b); } if (!L.length) R.append(novo("p", "oNada")), R.lastChild.textContent = "Nada com “" + t.trim() + "”. Tente outro nome, como mesa ou abajur."; }
     this.corpo.textContent = ""; this.corpo.append(this.tb); R.scrollLeft = 0; requestAnimationFrame(this.tb.ve); this.precos();
   }
 
@@ -178,10 +178,10 @@ const caixaDe = p => { const r = [1e9, 1e9, 1e9, -1e9, -1e9, -1e9]; for (let i =
 
 // a casa vista de cima, desenhada em papel
 export function plantinha(cv, casa){ // devolve o texto dela, pra fazer a conta do preço
-  const g = cv.getContext("2d"), W = cv.width, H = cv.height, antes = { h: P.h, v: P.v, piso: P.piso, vaos: P.vaos, moveis: P.moveis, n: P.n, gasto: P.gasto }, k = Math.min(W / (NI * Q), H / (NJ1 * Q)) * .98, X = x => (x - OX - NI * Q / 2) * k + W / 2, Z = z => (z - OZ - NJ1 * Q / 2) * k + H / 2;
-  try { casa.faz(); g.fillStyle = "#a9d48c"; g.beginPath(); g.roundRect ? g.roundRect(X(OX), Z(OZ), NI * Q * k, NJ1 * Q * k, 10) : g.rect(X(OX), Z(OZ), NI * Q * k, NJ1 * Q * k); g.fill(); for (let j = 0; j < NJ1; j++) for (let i = 0; i < NI; i++){ const s = P.piso[j * NI + i]; if (s){ g.fillStyle = estilo(s).c; g.fillRect(X(OX + i * Q), Z(OZ + j * Q), Q * k + .7, Q * k + .7); } }
-    for (const m of [...P.moveis].sort((a, b) => (CAT[b.t].chao || 0) - (CAT[a.t].chao || 0))){ if (CAT[m.t].parede || m.sobre || andarDe(m.z)) continue; const [w, d] = medida(m), c = coresDe(m)[0], q = m.t === "arvore" ? "#5d9a4e" : c ? parte(corDe(m, c[1]))[1] : "#c98f5c", R = m.t === "arvore" ? 1 : CAT[m.t].redonda || (m.o && m.o.redondo) ? w / 2 : 0; g.save(); g.translate(X(m.x), Z(m.z)); g.rotate(-m.ry); g.fillStyle = q; g.beginPath(); R ? g.arc(0, 0, R * k, 0, 7) : g.rect(-w / 2 * k, -d / 2 * k, w * k, d * k); g.fill(); if (!CAT[m.t].chao){ g.lineWidth = 1; g.strokeStyle = "rgba(51,34,77,.45)"; g.stroke(); } g.restore(); }
-    g.strokeStyle = "#33224d"; g.lineWidth = 3.4; g.lineCap = "round"; for (const t of P.trechos){ if (andarDe(t.deitada ? t.fixo : t.a)) continue; g.beginPath(); g.moveTo(X(t.deitada ? t.s0 : t.fixo), Z(t.deitada ? t.fixo : t.s0)); g.lineTo(X(t.deitada ? t.s1 : t.fixo), Z(t.deitada ? t.fixo : t.s1)); g.stroke(); } g.lineCap = "butt"; for (const q of P.vaos){ if (andarDe(q.d ? q.f : q.em)) continue; g.strokeStyle = VAOS[q.t].porta ? "#fbf7ff" : "#9adcf0"; g.lineWidth = VAOS[q.t].porta ? 4.4 : 2.2; g.beginPath(); g.moveTo(X(q.d ? q.em : q.f), Z(q.d ? q.f : q.em)); g.lineTo(X(q.d ? q.em + q.l : q.f), Z(q.d ? q.f : q.em + q.l)); g.stroke(); }
+  const g = cv.getContext("2d"), W = cv.width, H = cv.height, antes = { h: P.h, v: P.v, piso: P.piso, vaos: P.vaos, moveis: P.moveis, n: P.n, gasto: P.gasto }, k = Math.min(W / (NI * Q), H / (NJ1 * Q)) * .98, X = x => (x - OX - NI * Q / 2) * k + W / 2, A = casa.andar || 0, Z = z => (z - (A ? UP : 0) - OZ - NJ1 * Q / 2) * k + H / 2;
+  try { casa.faz(); g.fillStyle = "#a9d48c"; g.beginPath(); g.roundRect ? g.roundRect(X(OX), Z(OZ + A * UP), NI * Q * k, NJ1 * Q * k, 10) : g.rect(X(OX), Z(OZ + A * UP), NI * Q * k, NJ1 * Q * k); g.fill(); for (let j = A * J2; j < NJ1 + A * J2; j++) for (let i = 0; i < NI; i++){ const s = P.piso[j * NI + i]; if (s){ g.fillStyle = estilo(s).c; g.fillRect(X(OX + i * Q), Z(OZ + j * Q), Q * k + .7, Q * k + .7); } }
+    for (const m of [...P.moveis].sort((a, b) => (CAT[b.t].chao || 0) - (CAT[a.t].chao || 0))){ if (CAT[m.t].parede || m.sobre || andarDe(m.z) !== A) continue; const [w, d] = medida(m), c = coresDe(m)[0], q = m.t === "arvore" ? "#5d9a4e" : c ? parte(corDe(m, c[1]))[1] : "#c98f5c", R = m.t === "arvore" ? 1 : CAT[m.t].redonda || (m.o && m.o.redondo) ? w / 2 : 0; g.save(); g.translate(X(m.x), Z(m.z)); g.rotate(-m.ry); g.fillStyle = q; g.beginPath(); R ? g.arc(0, 0, R * k, 0, 7) : g.rect(-w / 2 * k, -d / 2 * k, w * k, d * k); g.fill(); if (!CAT[m.t].chao){ g.lineWidth = 1; g.strokeStyle = "rgba(51,34,77,.45)"; g.stroke(); } g.restore(); }
+    g.strokeStyle = "#33224d"; g.lineWidth = 3.4; g.lineCap = "round"; for (const t of P.trechos){ if (andarDe(t.deitada ? t.fixo : t.a) !== A) continue; g.beginPath(); g.moveTo(X(t.deitada ? t.s0 : t.fixo), Z(t.deitada ? t.fixo : t.s0)); g.lineTo(X(t.deitada ? t.s1 : t.fixo), Z(t.deitada ? t.fixo : t.s1)); g.stroke(); } g.lineCap = "butt"; for (const q of P.vaos){ if (andarDe(q.d ? q.f : q.em) !== A) continue; g.strokeStyle = VAOS[q.t].porta ? "#fbf7ff" : "#9adcf0"; g.lineWidth = VAOS[q.t].porta ? 4.4 : 2.2; g.beginPath(); g.moveTo(X(q.d ? q.em : q.f), Z(q.d ? q.f : q.em)); g.lineTo(X(q.d ? q.em + q.l : q.f), Z(q.d ? q.f : q.em + q.l)); g.stroke(); }
     return serializa();
   } finally { Object.assign(P, antes); deduz(); }
 }

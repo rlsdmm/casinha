@@ -14,6 +14,12 @@ Object.assign(D, {
     for (const s of [-1, 1]) for (let i = 0; i < N; i++){ const z = 1.42 - (i + .5) * P; m.caixa(.03, (i + 1) * E - .045, P + .002, s * (W / 2 - .02), 0, z, C.creme, { r: 0, ao: i ? 0 : .2 }); }
     for (const s of [-1, 1]){ const x = s * (W / 2 - .035), a = [x, 1.0, 1.36], b = [x, 2.5, -.42]; m.capsula(a, b, .024, .024, C.madE, { nu: 8, ...MAD }); for (let i = 0; i < 8; i += 1){ const z = 1.42 - (i + .5) * P, y = (i + 1) * E, t = (1.36 - z) / 1.78; m.capsula([x, y, z], [x, 1.0 + 1.5 * t, z], .013, .013, C.creme, { nu: 6, nv: 1 }); } m.caixa(.07, 1.04, .07, x, 0, 1.36, C.madE, { r: .016, ...MAD }); m.bola(.045, .045, .045, x, 1.07, 1.36, C.madC, { nu: 10, nv: 7 }); }
   },
+  // ---- a porta de outra família no corredor do prédio
+  portaviz(m){
+    for (const s of [-1, 1]) m.caixa(.07, 2.05, .12, s * .445, 0, 0, C.creme, { r: .012 }); m.caixa(.96, .08, .13, 0, 1.97, 0, C.creme, { r: .012 }); m.caixa(.82, 1.97, .05, 0, 0, -.01, C.teal, { r: .008, ...MAD });
+    for (const [y, h] of [[.18, .62], [.98, .78]]) for (const s of [-1, 1]) m.caixa(.28, h, .02, s * .18, y, .02, escuro(C.teal, .1), { r: .01, ...MAD }); m.bola(.032, .032, .032, .31, .95, .055, C.most, { nu: 10, nv: 8 }); m.cilindro(.022, .022, .012, 0, 1.52, .022, C.most, { n: 12, r: .003 });
+    m.caixa(.2, .13, .014, 0, 1.72, .02, BR, { r: .006 }); m.caixa(.07, .1, .03, .445, 1.12, .062, "#fffaf2", { r: .01 }); m.bola(.018, .018, .012, .445, 1.18, .08, C.coral, { nu: 8, nv: 6 }); m.caixa(.62, .018, .36, 0, 0, .3, C.madE, { r: .01, ...TEC }); m.caixa(.5, .002, .24, 0, .018, .3, claro(C.madE, .25), { r: 0, ...TEC });
+  },
   // ---- praia
   guardasol(m){ m.capsula([0, 0, 0], [0, 2.12, 0], .026, .022, BR, { nu: 8 }); m.bola(.045, .05, .045, 0, 2.2, 0, C.coral, { nu: 9, nv: 7 }); gomos(m, 1.12, .42, 1.76, [C.coral, BR]); gomos(m, 1.1, .4, 1.755, [escuro(C.coral, .12), "#e9e2dc"], 10, .001); m.bola(.2, .06, .2, 0, 0, 0, "#f7e4b8", { nu: 12, nv: 5 }); },
   quiosque(m){

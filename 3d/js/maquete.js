@@ -44,6 +44,7 @@ function telhado(m, c, plano, andar = 0){
 
 // ---- uma casa inteira, vista de fora. Devolve os moldes: o corpo, o telhado (que é solto) e os vidros
 function ergueCasa(casa, desenho, plano){
+  if (P.moveis.some(m => m.t === "portaviz")) plano = true; // prédio tem laje em cima
   const m = new Molde(), t = new Molde(), g = new Molde(); m.marca = t.marca = MARCA + casa.n; situa(P.moveis); const vidros = [];
   const m0 = m, g0 = g, m2 = new Molde(), g2 = new Molde(), alto = z => andarDe(z) ? [m2, g2] : [m0, g0]; // o que é de cima é montado à parte e depois encaixa
   for (const w of P.trechos) if (w.fA || w.fB) desenho.parede(...alto(w.deitada ? w.fixo : w.a), w);

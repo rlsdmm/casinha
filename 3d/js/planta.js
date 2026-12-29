@@ -59,7 +59,7 @@ function escadas(){
   P.cima = false; for (let k = J2 * NI; k < P.piso.length && !P.cima; k++) P.cima = !!P.piso[k]; for (let k = iH(0, J2); k < P.h.length && !P.cima; k++) P.cima = !!P.h[k]; for (let k = iV(0, J2); k < P.v.length && !P.cima; k++) P.cima = !!P.v[k];
 }
 // cômodo sem porta nem escada: ninguém entra
-export const fechados = () => P.comodos.filter(c => !P.portas.some(p => p.a === c.id || p.b === c.id) && !P.escadas.some(e => lugar(...e.topo) === c.id || lugar(...e.base) === c.id));
+export const fechados = () => P.comodos.filter(c => !P.moveis.some(m => m.t === "portaviz" && lugar(m.x - Math.sin(m.ry) * .4, m.z - Math.cos(m.ry) * .4) === c.id) && !P.portas.some(p => p.a === c.id || p.b === c.id) && !P.escadas.some(e => lugar(...e.topo) === c.id || lugar(...e.base) === c.id));
 
 // ---- o que se deduz do desenho: cômodos, trechos de parede, portas e lâmpadas. Chamar depois de qualquer mudança
 export function deduz(){
