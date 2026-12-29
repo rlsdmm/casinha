@@ -1,6 +1,6 @@
 // a família vivendo de verdade, com aniversários, adoção e dinheiro: node cresce.mjs dias semente ritmo [ver]
 const J = new URL("../3d/js/", import.meta.url).href; globalThis.localStorage ??= { getItem: () => null, setItem(){} };
-const [{ Vida }, { FAMILIA, CASAIS }, T, { Mapa }, B, ID] = await Promise.all(["vida", "familia", "planta", "mapa", "base", "idades"].map(n => import(J + n + ".js?v=22"))); const { P, CERCAS } = T;
+const [{ Vida }, { FAMILIA, CASAIS }, T, { Mapa }, B, ID] = await Promise.all(["vida", "familia", "planta", "mapa", "base", "idades"].map(n => import(J + n + ".js?v=23"))); const { P, CERCAS } = T;
 const [,, dias = 24, sem = 1, ritmo = 3, ver = ""] = process.argv; const { poe } = await import("./monta-casas.mjs"); const c = T.casaDoComeco(); if (process.argv[6] === "camas"){ for (const [x, z] of [[9, 8], [11, 8], [2, 8], [7, 7]]) poe("camasolteiro", x, z); } if (P.gasto == null) P.gasto = 0; const mapa = new Mapa(P.moveis, CERCAS), e = Vida.nova(FAMILIA, CASAIS); e.din = { g: P.gasto + 2000 }; e.trab = {};
 let v = new Vida(FAMILIA, mapa, e, B.sorteio(+sem), { rua: 1 }); for (const p of ["lia", "bento"]) v.aplicar({ t: "emprego", p, c: p === "lia" ? "padaria" : "restaurante" }); v.tique(.1); v.tique(1); v.aplicar({ t: "ritmo", v: +ritmo });
 const erros = {}, E = k => erros[k] = (erros[k] || 0) + 1, log = [], fim = e.min + dias * 1440, vistos = {}; let festas = 0, quieto = 0, max = 0, adotou = 0, sozinha = 0;

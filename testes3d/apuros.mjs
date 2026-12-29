@@ -1,6 +1,6 @@
 // imprevistos, sem tela: node apuros.mjs dias semente [livre] [ver]
 const J = new URL("../3d/js/", import.meta.url).href; globalThis.localStorage ??= { getItem: () => null, setItem(){} };
-const [{ Vida }, { FAMILIA, CASAIS }, T, { Mapa }, B, A, AP] = await Promise.all(["vida", "familia", "planta", "mapa", "base", "acoes", "apuros"].map(n => import(J + n + ".js?v=22"))); const { P, CERCAS } = T;
+const [{ Vida }, { FAMILIA, CASAIS }, T, { Mapa }, B, A, AP] = await Promise.all(["vida", "familia", "planta", "mapa", "base", "acoes", "apuros"].map(n => import(J + n + ".js?v=23"))); const { P, CERCAS } = T;
 const [,, dias = 28, sem = 1, modo = "", ver = ""] = process.argv; const c = T.casaDoComeco(); if (P.gasto == null) P.gasto = 0; const mapa = new Mapa(P.moveis, CERCAS), e = Vida.nova(FAMILIA, CASAIS); if (modo !== "livre"){ e.din = { g: P.gasto + 2000 }; e.trab = {}; }
 const v = new Vida(FAMILIA, mapa, e, B.sorteio(+sem), { rua: 1 }); if (e.din) for (const p of ["lia", "bento"]) v.aplicar({ t: "emprego", p, c: "escritorio" });
 const n = {}, soma = (k, x = 1) => n[k] = (n[k] || 0) + x, hum = [0, 0]; let fogos = [], F = null, max = 0, parado = 0; const fim = e.min + dias * 1440, t0 = performance.now(); const jaV = new Set(), abertos = {};

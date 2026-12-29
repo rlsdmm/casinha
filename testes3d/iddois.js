@@ -1,5 +1,5 @@
 eval_dois;
-const [A, B] = await osDois({ w: 1000, h: 640 }, { w: 390, h: 780 }); for (const p of [A, B]) await p.evaluate(async () => { window.ID = await import("/3d/js/idades.js?v=22"); });
+const [A, B] = await osDois({ w: 1000, h: 640 }, { w: 390, h: 780 }); for (const p of [A, B]) await p.evaluate(async () => { window.ID = await import("/3d/js/idades.js?v=23"); });
 const V = p => p.evaluate(() => { const v = casinha.vida; return { r: v.e.ida.r, fam: v.e.fam.map(id => id + ID.fase(v.ficha(id)) + (v.ficha(id).tracos || []).length), corpo: v.nossos().map(p => p.id + casinha.bonecos.get(p.id).etapa), jeito: Object.keys(v.e.ida.jeito).join(), cartao: !document.getElementById("campainha").hidden && /cresceu/.test(document.getElementById("campainha").innerText), hoje: Object.keys(v.e.ida.hoje).join() }; });
 const igual = async (t, f) => { let a, b; const ok = await ate(async () => { a = await V(A); b = await V(B); return JSON.stringify(a) === JSON.stringify(b) && f(a); }, 15); confere(t, ok, JSON.stringify([a, b])); };
 await A.evaluate(() => { const v = casinha.vida; v.e.rua.sino = 1e9; v.tique(.1); v.tique(1); }); await igual("começo igual", a => a.r === 2 && a.fam.includes("cacacrianca" + a.fam.find(x => x.startsWith("caca")).slice(-1)));

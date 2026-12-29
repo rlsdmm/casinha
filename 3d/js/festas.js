@@ -2,14 +2,14 @@
 //  · e.fes = { t: tipo, ini, fim, conv: [convidados], vem: [quem falta chegar], pago, on: 1 já começou, ok: { meta: quem ou quantos }, clima, n } · e.fesja = { n: quantas, ult: última { t, nota, pts, dia, conv } }
 //  · a festa vale pelo que acontece nela: cada tipo tem quatro coisas pra fazer, e o humor dos convidados completa. Não existe festa que dá errado: a pior nota é "calma"
 //  · o ano tem 28 dias, com sete datas. Na data a casa se enfeita sozinha e aparece a festa daquele dia
-import * as PD from "./predio.js?v=22";
-import { menor } from "./fases.js?v=22";
-import { P, lugar } from "./planta.js?v=22";
-import { clamp } from "./base.js?v=22";
-import { reais } from "./precos.js?v=22";
-import { podeVisitar } from "./visita.js?v=22";
-import * as MM from "./memorias.js?v=22";
-import * as HI from "./historias.js?v=22";
+import * as PD from "./predio.js?v=23";
+import { menor } from "./fases.js?v=23";
+import { P, lugar } from "./planta.js?v=23";
+import { clamp } from "./base.js?v=23";
+import { reais } from "./precos.js?v=23";
+import { podeVisitar } from "./visita.js?v=23";
+import * as MM from "./memorias.js?v=23";
+import * as HI from "./historias.js?v=23";
 
 const DIA = 1440, hoje = v => Math.floor((v.e.min - 300) / DIA), junta = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
 export const CONVIDADOS = 6, DURA = 240, ANO = 28;

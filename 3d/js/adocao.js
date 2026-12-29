@@ -1,8 +1,8 @@
 // Casinha 3D · a janela dos bichinhos: escolher gato ou cachorro, o pelo, a coleira e o nome; e ver como estão os que já moram na casa.
-import { base, novo, botao } from "./carteira.js?v=22";
-import { I } from "./icones.js?v=22";
-import { reais } from "./precos.js?v=22";
-import { ESPECIES, COLEIRAS, ENXOVAL, bichos, ficha, podeAdotar, dizBicho, favorito } from "./bichos.js?v=22";
+import { base, novo, botao } from "./carteira.js?v=23";
+import { I } from "./icones.js?v=23";
+import { reais } from "./precos.js?v=23";
+import { ESPECIES, COLEIRAS, ENXOVAL, bichos, ficha, podeAdotar, dizBicho, favorito } from "./bichos.js?v=23";
 
 const NOMES = [["fome", "Barriga cheia"], ["carinho", "Carinho"], ["brincar", "Brincadeira"], ["energia", "Energia"], ["banho", "Pelo limpo"]];
 const retrato = (o, f) => { const p = novo("span", "porta"), c = novo("canvas"); c.width = 200; c.height = 236; p.append(c); requestAnimationFrame(() => o.fotoBicho(f, c)); return [p, c]; };

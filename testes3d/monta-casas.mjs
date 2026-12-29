@@ -1,5 +1,5 @@
 // casas de teste montadas com as mesmas regras do modo Construir
-const J = typeof window === "object" ? "/3d/js/" : new URL("../3d/js/", import.meta.url).href; export const M = Object.assign({}, ...await Promise.all(["vida", "familia", "planta", "mapa", "base", "acoes", "catalogo", "projeto"].map(n => import(J + n + ".js?v=22"))));
+const J = typeof window === "object" ? "/3d/js/" : new URL("../3d/js/", import.meta.url).href; export const M = Object.assign({}, ...await Promise.all(["vida", "familia", "planta", "mapa", "base", "acoes", "catalogo", "projeto"].map(n => import(J + n + ".js?v=23"))));
 export const { P, CAT, VAOS, NEC, ACOES, JUNTOS, FAMILIA, CASAIS, Vida, Mapa, CERCAS, sorteio } = M; const T = M, R = M;
 export const poe = (t, x, z, o, ry) => { const mv = { id: T.idNovo(), t, x, z, ry: ry || 0 }; if (o) mv.o = o; if (ry == null) R.ima(mv, { x, z }); P.moveis.push(mv); if (R.cabe(mv) && !R.empurra(mv, 3)) { P.moveis.pop(); console.log("não coube", t, x, z); return null; } return mv; };
 export const emCima = (t, id, x = 0, z = 0) => { const b = P.moveis.find(m => m.id === id), [a, c] = T.paraMundo(b, x, z), mv = { id: T.idNovo(), t, x: a, z: c, ry: 0 }; R.ima(mv, { x: a, z: c, cima: { m: b, x: a, z: c } }); P.moveis.push(mv); const q = R.cabe(mv); if (q) console.log("em cima não coube", t, q); return mv; };
@@ -24,5 +24,5 @@ export const CASAS = {
     let x = -1.2, z = -.4, alto = 0; for (const t of dentro){ const [w, d] = CAT[t].tam; const ww = Math.max(w, d) + 1.0; if (x + ww > 12.6){ x = -1.2; z += alto; alto = 0; } alto = Math.max(alto, d + 1.0); por(t, x + ww / 2, Math.min(z + d / 2 + .2, 7), 7); x += ww; }
     const topos = P.moveis.filter(m => CAT[m.t].topo && !CAT[m.t].enc); let k = 0; for (const t of ["microondas", "cafeteira", "fruteira", "bolo", "vasoflor"]) emCima(t, topos[k++ % topos.length].id); if (nao.length) console.log("não couberam:", nao.join()); T.deduz(); }
 };
-const { DA_RUA } = await import(J + "casas.js?v=22"); export { DA_RUA };
+const { DA_RUA } = await import(J + "casas.js?v=23"); export { DA_RUA };
 export const abre = n => { (CASAS[n] || (T.CASAS.find(c => c.id === n) || DA_RUA.find(c => c.id === n)).faz)(); return new Mapa(P.moveis, CERCAS); };
