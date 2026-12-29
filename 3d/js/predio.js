@@ -1,9 +1,9 @@
 // Casinha 3D · morar em prédio: vizinhos de porta, a porta de casa no corredor, o barulho de noite e o aluguel. Só regra, sem desenho.
 //  · prédio = casa com "portaviz" (a porta de outra família). o.ap = "ap1" ou "ap2"; quem mora lá fica em rua.r.mora, igual às casas da rua
 //  · e.baru = { ap, ate }: alguém do prédio fazendo barulho
-import { P, lugar } from "./planta.js?v=19";
-import { nova } from "./novidades.js?v=19";
-import { par, novoLaco } from "./lacos.js?v=19";
+import { P, lugar } from "./planta.js?v=20";
+import { nova } from "./novidades.js?v=20";
+import { par, novoLaco } from "./lacos.js?v=20";
 
 const junta = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1], DIA = 1440, ALUGUEL = 55, FORA = .62; // passo de quem sai da porta
 let vis = -1, L = [], LAR = null;

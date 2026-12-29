@@ -3,20 +3,20 @@
 //  · o bebê (idade "bebe") não tem fila nem ação: quem cuida é que faz. Ele sente, chora, dorme, engatinha, e mais pra frente anda e fala
 //  · s.dorme = 1 dormindo · s.choro = { k: "fome" | "fralda" | "sono" | "colo", de } · s.bb = { anda, fala, q: quem levantou por último } · p.colo = em que colo está (só em cena, nunca guardado)
 //  · quem cuida tem uma ação com com = o bebê. O passo "faz" leva bb = o bebê e da = o que ele ganha naquele tempo
-import * as FE from "./festas.js?v=19";
-import { lugar } from "./planta.js?v=19";
-import { ehBebe, ehAdulto, menor, foraComigo } from "./fases.js?v=19";
-import { clamp } from "./base.js?v=19";
-import { mix, SO_ADULTO } from "./vizinhos.js?v=19";
-import { genero } from "./lacos.js?v=19";
-import { nova } from "./novidades.js?v=19";
-import { CABEM } from "./rua.js?v=19";
-import { limpaNome } from "./fichas.js?v=19";
-import { marca } from "./memorias.js?v=19";
-import { salario, volta } from "./empregos.js?v=19";
-import { reais } from "./precos.js?v=19";
-import { maisLixo } from "./limpeza.js?v=19";
-import * as ID from "./idades.js?v=19";
+import * as FE from "./festas.js?v=20";
+import { lugar } from "./planta.js?v=20";
+import { ehBebe, ehAdulto, menor, foraComigo } from "./fases.js?v=20";
+import { clamp } from "./base.js?v=20";
+import { mix, SO_ADULTO } from "./vizinhos.js?v=20";
+import { genero } from "./lacos.js?v=20";
+import { nova } from "./novidades.js?v=20";
+import { CABEM } from "./rua.js?v=20";
+import { limpaNome } from "./fichas.js?v=20";
+import { marca } from "./memorias.js?v=20";
+import { salario, volta } from "./empregos.js?v=20";
+import { reais } from "./precos.js?v=20";
+import { maisLixo } from "./limpeza.js?v=20";
+import * as ID from "./idades.js?v=20";
 
 const DIA = 1440, ESPERA = [4, 8, 4, 2], CRECHE = 70, LANCHE = 12, ACHA = .62; // dias de gravidez em cada ritmo dos anos
 const DESEJOS = ["pastel de feira", "melancia gelada", "bolo de milho", "pão de queijo", "jabuticaba", "tapioca", "sorvete de creme", "picles com goiabada"];
