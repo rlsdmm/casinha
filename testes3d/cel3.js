@@ -1,0 +1,3 @@
+await page.addInitScript(() => { localStorage.setItem("casinha3d-viu", "0"); localStorage.removeItem("casinha3d-viu"); });
+await page.goto(url + "/3d/"); await page.waitForFunction(() => window.casinhaAbriu, null, { timeout: 60000 }); await espera(500); await foto("r0"); await ev(() => document.querySelector("#dica .cheio").click()); await espera(900); await foto("r1");
+const pes = await ev(() => { const p = casinha.vida.de.get("bento"), v = casinha.cam.naTela(casinha.v3.set(p.x, p.y + 1, p.z)); return [v[0], v[1]]; }); await page.touchscreen.tap(...pes); await espera(500); await foto("r2"); await ev(() => { const b = document.querySelector("#menu .fecha"); b && b.click(); document.getElementById("liso").click(); }); await espera(400); await foto("r3");

@@ -1,0 +1,10 @@
+// as 180 famílias da versão que está no ar abrem com a rua ligada: node antigo2.mjs parte de
+import { readFileSync } from "node:fs"; import { P, NEC, FAMILIA, Vida, sorteio } from "./monta-casas.mjs"; const J = new URL("../3d/js/", import.meta.url).href; const { carrega, CERCAS } = await import(J + "planta.js?v=19"), { Mapa } = await import(J + "mapa.js?v=19");
+const L = JSON.parse(readFileSync("dados/saves.json", "utf8")), k0 = +process.argv[2] || 0, de = +process.argv[3] || 1; const porCasa = {}; let n = 0, baixo = 0, pulou = 0, vis = 0, maior = 0; const erros = {}, conta = k => erros[k] = (erros[k] || 0) + 1, t0 = Date.now();
+for (let k = k0; k < L.length; k += de){
+  const s = L[k]; if (!carrega(s.casa)){ conta("casa não abriu"); continue; } const mapa = new Mapa(P.moveis, CERCAS), ant = JSON.parse(s.familia); let v = new Vida(FAMILIA, mapa, JSON.parse(s.familia), sorteio(k + 1), { rua: 1 });
+  if (v.nossos().map(p => p.id).join() !== FAMILIA.map(f => f.id).join()) conta("família diferente"); for (const p of v.gente){ const a = ant.p[p.id]; if (Math.hypot(p.x - a.x, p.z - a.z) > .6) pulou++; } const r0 = v.rel(v.de.get("lia"), v.de.get("bento")), l0 = v.laco(r0); if (l0 !== "casados") conta("casal virou " + l0);
+  const fim = v.e.min + 900, meio = v.e.min + 450; let trocou = 0; while (v.e.min < fim){ v.tique(.1); if (!trocou && v.e.min > meio){ trocou = 1; const t = v.salva(); maior = Math.max(maior, t.length); v = new Vida(FAMILIA, mapa, JSON.parse(t), sorteio(k + 99), { rua: 1 }); } for (const p of v.gente){ if (!Number.isFinite(p.x + p.z + p.y + p.ry)) { conta("NaN"); break; } if (p.nosso) for (const N of NEC) if (p.nec[N.id] < 5){ baixo++; porCasa[s.id] = (porCasa[s.id] || 0) + 1; } } v.avisos.length = 0; v.sinais.length = 0; }
+  vis += Object.values(v.e.rel).filter(R => R.con).length - 3; n++;
+}
+console.log(`parte ${k0}: abriu ${n} | necessidade no chão ${baixo} | mudou de lugar ao abrir ${pulou} | gente conhecida ${vis} | salvo até ${maior} letras | ${Date.now() - t0} ms | por casa ${JSON.stringify(porCasa)} | erros ${JSON.stringify(erros)}`);

@@ -1,0 +1,11 @@
+eval_dois;
+const [A, B] = await osDois({ w: 700, h: 500 }, { w: 1000, h: 650 }); await espera(1000);
+const S = p => p.evaluate(async () => { const PL = await import("/3d/js/planta.js?v=19"), v = casinha.vida; return { cima: PL.P.cima, viz: PL.P.moveis.filter(m => m.t === "portaviz").length, mora: ["ap1", "ap2"].map(a => (v.rua.r.mora[a] || []).map(i => v.nome(i))), gente: v.gente.map(p => [p.id, p.s.pl && p.s.pl.k]), baru: v.e.baru || null, papel: casinha.dois.papel }; });
+await B.click("#construir"); await ate(() => B.evaluate(() => !!casinha.obra && casinha.obra.on), 6);
+await B.evaluate(async () => { (await import("/3d/js/casas.js?v=19")).PRONTAS.find(c => c.id === "predio").faz(); casinha.obra.refaz(); casinha.obra.marca(); }); confere("prédio chega no outro", await ate(async () => (await S(A)).viz === 2, 8)); await espera(1200); await B.evaluate(() => casinha.obra.sai());
+confere("moradores nos dois, iguais", await ate(async () => { const a = await S(A), b = await S(B); return a.mora[0].length && a.mora[1].length && JSON.stringify(a.mora) === JSON.stringify(b.mora); }, 15), [(await S(A)).mora, (await S(B)).mora]);
+const dono = (await S(A)).papel === "dono" ? A : B, outro = dono === A ? B : A;
+await dono.evaluate(() => { const v = casinha.vida; v.e.min = 5 * 1440 + 18.6 * 60; v.e.vel = 1; for (const c of ["ap1", "ap2"]) for (const i of v.rua.r.mora[c]) delete v.rua.r.saiu[i]; const p = v.de.get("lia"); v.largaTudo(p); }); await espera(800);
+await outro.evaluate(() => casinha.vida.aplicar({ t: "fazer", p: "lia", a: "bater", m: "viz2" })); confere("quem não é dono bate na porta e o vizinho aparece nos dois", await ate(async () => { const f = async p => (await S(p)).gente.some(g => /^n/.test(g[0])); return await f(A) && await f(B); }, 40), [(await S(A)).gente, (await S(B)).gente]);
+await dono.evaluate(() => { casinha.vida.e.baru = { ap: "ap1", ate: casinha.vida.e.min + 150 }; }); confere("barulho espelhado", await ate(async () => !!(await S(outro)).baru, 8));
+await outro.reload(); await outro.waitForFunction(() => window.casinhaAbriu, null, { timeout: 30000 }); confere("recarregou no prédio", await ate(async () => { const s = await S(outro); return s.viz === 2 && s.mora[0].length > 0; }, 15));

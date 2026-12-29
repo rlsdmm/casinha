@@ -1,0 +1,77 @@
+# Casinha 3D: guia de quem testa ou mexe
+
+Jogo de família em 3D no navegador (three.js, sem etapa de montagem), em `3d/`. Tudo em português do Brasil: nomes no código, textos do jogo e relatórios.
+
+## Regras que não mudam
+- Só `3d/` é assunto daqui. O jogo da raiz (`js/`, `index.html`) é de outra parte e não se mexe nem se abre no site.
+- Agente de teste não muda o jogo: escreve só nesta pasta (`testes3d`). Achou defeito, relata com prova.
+- Nada de git (commit, push) por agente. Nada de instalar pacote: o navegador já está pronto.
+- Arte, nomes e textos são nossos: nunca usar nome, marca ou desenho de outro jogo.
+- A máquina tem 4 núcleos e desenha sem placa de vídeo (de 4 a 16 quadros por segundo). No máximo 4 navegadores ao mesmo tempo. Lentidão aqui não é defeito.
+
+## Rodar a bateria
+`./tudo.sh rua` · `./tudo.sh uso` · `./tudo.sh obra` · `./tudo.sh semtela` · `./tudo.sh` (tudo) · `./tudo.sh rua3 cartao1` (só esses). `J=3 ./tudo.sh rua` usa 3 de cada vez.
+Só mostra o que falhou; a saída inteira de cada um fica em `saidas/<nome>.txt`. A lista está em `bateria.txt`. O número de versão (`?v=`) dos roteiros se acerta sozinho.
+Falhou? Rode de novo só ele. Se passar na segunda, foi tempo (máquina cheia): diga isso no relatório. Se falhar de novo, leia a saída e a foto `fotos/_falhou.png` ou `fotos/b-<nome>-*.png` antes de dizer que é defeito do jogo: pode ser o roteiro.
+
+## Escrever um teste
+`node t3.js roteiro.js largura altura` com `CEL=1` pra celular (toque), `DSF=2` pra foto boa, `LIM=80000` pro tempo máximo. O roteiro é o miolo de uma função assíncrona que já recebe `page, log, foto(nome), ev(função, valor), espera(ms), url, ctx`. Não declare `abre` (já existe). Foto sai em `fotos/`.
+Exemplo curto pra copiar o jeito: `cartao.js`. Teste de rua ou vizinho começa com `base-viz.js` colado na frente (`cat base-viz.js x.js > _x.js`), que traz `abreJogo, adianta(condição), traz(ids), perto(x, z, distância), laco(a, b, {...}), cena(a, b, ação, segundos), menu()`. Teste do Construir começa com `base-obra.js` (`abreJogo, entra, tela(x, y, z), aba, peca, tap, dedo`).
+Cada conferência é uma linha `ok("nome", condição, detalhe)`; no fim, `log("falhas", falhas)`.
+
+## O que existe na tela
+- `window.casinhaAbriu` fica verdadeiro quando o jogo abriu. `casinha` é o objeto geral: `casinha.vida` (a simulação), `.vida.e` (o que é guardado), `.cam` (câmera), `.bairro` (tela da rua, `fase === "rua"` quando pronta), `.obra` (Construir), `.tela`.
+- Botões: `#rua`, `#construir`, `#campainha`, `#dica` (cartão da primeira vez), `#bairro [role=tab]` (as oito casas), `#ajustes` (ajustes e teste de 15 segundos).
+- `document.body` ganha a classe `rua` na tela da rua, `obra` no Construir e `testando` no teste de 15 segundos.
+- Teclas: R rua, B construir, espaço pausa, 1 2 3 velocidade, Q e E giram, Esc fecha.
+- Guardado no aparelho com o começo `casinha3d-`: `familia, casa, quem, viu, qualidade, nivel, paredes`. `viu`: vazio = nunca jogou, "1" = jogava antes dos vizinhos, "2" = já leu o cartão. `qualidade`: `leve, media, alta`.
+- `casinha.vida.passo(.05)` anda o tempo sem desenhar; `casinha.vida.aplicar({t: ...})` é por onde entra toda ordem.
+
+## Onde fica cada coisa (3d/js)
+- Ligação e tempo: `jogo.js` (abre, teclado, laço), `base.js`, `desempenho.js`, `camera.js`, `mira.js`.
+- Família: `vida.js` (a simulação), `acoes.js` (o que dá pra fazer), `catalogo.js` (móveis), `familia.js`, `mapa.js` (caminhos), `conselhos.js`.
+- Vizinhança: `rua.js, vizinhos.js, lacos.js, novidades.js, visita.js`; a tela dela em `bairro.js, maquete.js, casas.js`.
+- Casa e Construir: `planta.js, projeto.js, casa.js, moveis.js`; `obra.js, vitrine.js, guias.js`.
+- Desenho: `gente.js, poses.js, efeitos.js` (bonecos), `pecas.js, pecas2.js, formas.js, materiais.js, tintas.js, padroes.js, luz.js, tres.js`.
+- Interface: `tela.js, icones.js`, e o estilo em `3d/estilo.css`.
+
+## Testes a dois (dois navegadores na mesma casa)
+- `./roda2.sh dois1 [dois2…]` roda `<nome>.js`, com `ROOT=` pra testar outra cópia. Cada teste começa com a linha `eval_dois;` (o prefixo é base-dois.js: leia-o inteiro, tem `osDois()`, `papel`, `est`, `confere`, `ate`, `fotoDe`, `fimDois`). Exemplo: dois1.js. Limite: 110 s por teste, no máximo 2 testes ao mesmo tempo.
+- Antes, ligue o emulador: `./emulador.sh` (127.0.0.1:9123). Nunca use o banco de verdade nem o site no ar.
+- Código: 3d/js/dois.js (papéis dono/convidado, vez, obra, presença), espelho.js (retrato vivo), fio.js (conexão), convite.js (janelas). Desenho no fim deste guia.
+- `casinha.dois` na página é o objeto Dois; `casinha.vida.aplicar({t:"ir",p:"lia",x,z})` manda uma ordem como se fosse o jogador.
+
+## Outras conferências
+- `./antiga.sh` (família salva na versão no ar abre inteira na nova) · `pesocasa.js` (triângulos por casa) · `sob*.js`, `pre*.js`, `sobmesa.js`, `chuvacima.js` (segundo andar, prédio, móveis alcançáveis, chuva em cima; os que usam `abreJogo` pedem `base-viz.js` na frente, e `sob3` pede `base-obra.js`).
+- Teste que falha ao tocar em alguém costuma ser cartão ou aviso na frente da pessoa. Olhe a foto antes de culpar o jogo.
+- Emparelhe conferência vazia com valor mínimo: "igual nos dois" também passa quando os dois estão vazios.
+
+## Como o jogo é montado
+- Sem compilação: módulos ES e three.js 0.184 em `js/tres.js`. Todo import interno leva o mesmo `?v=N`. Antes de publicar, trocar N em todos: `grep -rl "?v=19" --include=*.js --include=*.html --include=*.css 3d | grep -v lib/ | xargs sed -i 's/?v=19/?v=20/g'`.
+- 1 unidade = 1 metro, boneco olha pra +z, 1 minuto do jogo = 1 segundo na velocidade 1.
+- `vida.js` simula sem desenhar. Tudo que se guarda fica em `v.e` (JSON); troque o objeto inteiro, senão o espelho a dois não manda. Toda ordem do jogador entra por `v.aplicar({t:...})`. Mudou o que viaja entre os dois? Suba `VERSAO` em `dois.js`.
+- Módulo de regra importa só módulo leve e recebe o resto depois (`X.liga({...})`), pra não dar import em círculo.
+- Móvel novo: `catalogo.js` (CAT) + desenho em `pecas*.js` + `PRECO` em `precos.js` + ícone; sem ícone aparece "?".
+- Segundo andar: guardado em z + 22 (`UP`), desenhado 2,6 m acima. `andarDe(z)` diz o andar e `VISTA.a` o que este aparelho mostra. Cada aparelho olha o seu.
+- Prédio: casa com móvel `portaviz` (`predio.js`); quem mora nas portas fica em `rua.r.mora.ap1/ap2`.
+- Nunca ponha comentário `//` no meio de função de uma linha só: engole o resto.
+- `troca.py mudancas.py` aplica uma lista `T=[(arquivo, velho, novo)]` em `3d/js` só se cada trecho existir exatamente uma vez.
+
+## Regras do projeto
+- Publicar é mandar pro `main` (GitHub Pages) e só com ok de quem é dono. Trabalho vai no ramo.
+- Nada de nome, arte, música ou personagem de outro jogo. Nada de nome de pessoa de verdade em código, teste ou foto.
+- Nada guardado no aparelho pode sumir sem aviso. O jogo da raiz não muda.
+- Casa de boneca sem telhado, arte por código, textos em português simples, sem caixa alta e sem ponto no meio de rótulo. Nada de losango verde.
+- Ninguém se machuca. Morte só com a opção ligada. Bicho nunca morre nem foge. Criança nunca fica sozinha. Romance só entre adultos sem parentesco, no nível de beijo e abraço. Móvel roubado se perde de vez se a polícia não chega; dá pra desligar com os imprevistos; cama e geladeira nunca.
+
+## Jogar a dois, em resumo
+- Um aparelho simula (dono), o outro mostra e manda ordens (convidado). O dono manda um retrato curto umas 5 vezes por segundo e o estado guardado quando muda. Saiu ou escondeu a aba: o outro assume a partir do estado inteiro. Ninguém online: tempo parado.
+- Sala no banco: `casa`, `familia`, `vez`, `gente/<aparelho>`, `vivo`, `ordens`. Quem entra joga na casa de quem convidou; a família do próprio aparelho fica guardada à parte.
+- Construir: um por vez, com o tempo parado pros dois.
+- `vida.sinais` e `vida.avisos` são gastos pelo desenho: o dono copia pro fio antes.
+
+## O que falta (dezembro de 2026)
+- Ver no PC e nos celulares de verdade, iPhone incluído.
+- Conferir na tela: cachorro latindo pro ladrão, painel de viagem com 8 pessoas, lembrança depois da viagem.
+- Visual: gola comprida demais, emenda do ombro aparecendo, barra da saia pontuda quando senta.
+- Ideias ainda não pedidas: álbum de fotos, piscina de nadar, pescar, cinema, faculdade, gêmeos, doença, terceiro andar e porão, entrar na casa dos vizinhos do prédio.

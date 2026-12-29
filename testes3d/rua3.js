@@ -1,0 +1,22 @@
+// gestos na rua: arrastar, tocar numa casa, rodinha, setas, passar o mouse, fechar com Esc e com R
+await abreJogo(); await adianta("v.e.min > 1440 + 640", 60000); await para(1); await espera(400);
+const pronta = () => page.waitForFunction(() => casinha.bairro && casinha.bairro.fase === "rua" && !casinha.bairro.maq.falta() && Math.abs(casinha.bairro.maq.x - casinha.bairro.maq.gx) < .1 && Math.abs(casinha.bairro.maq.d - casinha.bairro.maq.gd) < .3 && !casinha.bairro.fila.length, null, { timeout: 40000 }), livre = () => page.waitForFunction(() => !casinha.bairro.on && !casinha.vida.pede && !casinha.bairro.fase, null, { timeout: 40000 });
+const qual = () => ev(() => [casinha.bairro.n, casinha.bairro.maq.n, document.querySelector(".bNome h2").textContent]), W = page.viewportSize().width, m0 = await ev(() => casinha.vida.e.min);
+if (CEL) await page.click("#rua"); else await page.keyboard.press("r"); await pronta(); ok("abriu na casa de vocês", (await qual())[0] === 3, await qual());
+const y = await ev(() => { const B = casinha.bairro, p = B.maq.placa(3); return p[1] + 60; });
+const arrasta = async (x0, x1, passos = 6) => { if (CEL){ await toq("touchStart", [[x0, y]]); for (let i = 1; i <= passos; i++){ await toq("touchMove", [[x0 + (x1 - x0) * i / passos, y]]); await espera(30); } await espera(140); await toq("touchEnd", []); } else { await page.mouse.move(x0, y); await page.mouse.down(); for (let i = 1; i <= passos; i++){ await page.mouse.move(x0 + (x1 - x0) * i / passos, y); await espera(30); } await espera(140); await page.mouse.up(); } await espera(250); };
+await arrasta(W * .6, W * .6 - 90); await pronta(); ok("arrastar um pouco pra esquerda vai pra próxima", (await qual())[0] === 4, await qual());
+await arrasta(W * .3, W * .3 + 120); await pronta(); ok("arrastar pra direita volta", (await qual())[0] === 3, await qual());
+await arrasta(W * .5, W * .5 + 20); await pronta(); ok("arrastar quase nada fica", (await qual())[0] === 3, await qual());
+if (!CEL){
+  const v = await ev(() => casinha.bairro.maq.placa(4)); await page.mouse.move(Math.min(W - 60, v[0] - 40), v[1] + 70); await espera(700); log("passando o mouse:", await ev(() => [casinha.bairro.maq.sobre, document.getElementById("nome").hidden ? "" : document.getElementById("nome").textContent, casinha.bairro.maq.brilho])); ok("nome da casa no mouse", await ev(() => casinha.bairro.maq.sobre === 4 && !document.getElementById("nome").hidden)); await foto("ges1-mouse");
+  await page.mouse.click(Math.min(W - 60, v[0] - 40), v[1] + 70); await pronta(); ok("clicar na casa do lado escolhe", (await qual())[0] === 4, await qual());
+  await page.mouse.move(W / 2, y); await page.mouse.wheel(0, 120); await pronta(); ok("rodinha passa uma", (await qual())[0] === 5, await qual()); await espera(400); await page.mouse.wheel(0, -120); await pronta(); ok("rodinha volta uma", (await qual())[0] === 4, await qual());
+  await page.keyboard.press("ArrowRight"); await page.keyboard.press("ArrowRight"); await pronta(); ok("setas", (await qual())[0] === 6, await qual()); for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowRight"); await pronta(); ok("setas param na última", (await qual())[0] === 7, await qual());
+  await page.keyboard.press("Escape"); await livre(); ok("Esc fecha", !(await ev(() => casinha.bairro.on))); await page.keyboard.press("r"); await pronta(); ok("abre de novo na casa de vocês", (await qual())[0] === 3, await qual()); await page.keyboard.press("r"); await livre();
+} else {
+  const v = await ev(() => casinha.bairro.maq.placa(3)); await page.touchscreen.tap(v[0], v[1] + 40); await espera(300); ok("tocar na própria fica", (await qual())[0] === 3);
+  // belisco não mexe na rua
+  await toq("touchStart", [[W * .3, y], [W * .7, y]]); for (let i = 1; i < 6; i++){ await toq("touchMove", [[W * .3 - i * 8, y], [W * .7 + i * 8, y]]); await espera(30); } await toq("touchEnd", []); await espera(300); ok("belisco não estraga", await ev(() => casinha.bairro.fase === "rua" && Math.abs(casinha.bairro.maq.d - casinha.bairro.maq.gd) < 1), await qual()); await page.click(".bFecha"); await livre();
+}
+const d = await ev(m => casinha.vida.e.min - m, m0); ok("o tempo parou com a rua aberta", d < 6, d); const c = await ev(() => { const c = casinha.cam; return [c.x, c.z, c.d, c.az, c.el].map(v => +v.toFixed(2)); }); log("câmera", c); await espera(500); await foto("ges2-fim"); log("falhas", falhas);

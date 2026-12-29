@@ -1,0 +1,7 @@
+await page.goto(url + "/3d/"); await page.waitForFunction(() => window.casinhaAbriu, null, { timeout: 60000 }); await ev(() => { document.querySelector("#dica .cheio").click(); casinha.vida.e.auto = false; casinha.vida.e.vel = 0; for (const p of casinha.vida.gente) casinha.vida.largaTudo(p); }); await espera(700);
+const T = async (x, y, z) => { const o = await ev(a => { const v = casinha.cam.naTela(casinha.v3.set(...a)); return [v[0], v[1]]; }, [x, y, z]); await page.touchscreen.tap(o[0], o[1]); await espera(450); };
+const pes = await ev(() => { const p = casinha.vida.de.get("bento"); return [p.x, p.y + 1, p.z]; }); await T(...pes); await foto("n1");
+log("fila depois do toque:", await ev(() => casinha.vida.de.get("lia").s.fila.length));
+await ev(() => document.querySelector("#menu .fecha").click()); await T(2.2, .6, 4.9); await foto("n2");
+await ev(() => { document.querySelector("#menu .fecha") && document.querySelector("#menu .fecha").click(); const v = casinha.vida; for (const [a, m] of [["cozinhar", "fogao"], ["tv", "sofa"], ["dormir", "camacasal"]]) v.aplicar({ t: "fazer", p: "lia", a, m }); casinha.tela.aviso("panela", "O jantar está na mesa"); casinha.pintar = 1; }); await espera(600); await foto("n3");
+log(JSON.stringify(await ev(() => { const r = s => { const e = document.querySelector(s), b = e.getBoundingClientRect(); return [s, Math.round(b.left), Math.round(b.right), Math.round(b.top), Math.round(b.bottom)]; }; return ["#liso", ".relogio", ".lateral", ".familia", ".fila"].map(r); })), "larg", await ev(() => innerWidth));

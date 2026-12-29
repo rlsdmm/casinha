@@ -1,0 +1,13 @@
+eval_dois;
+const [A, B] = await osDois(); await A.evaluate(async () => { casinha.vida.e.vel = 1; });
+for (const P of [A, B]) await P.evaluate(async () => { window.AP = await import("/3d/js/apuros.js?v=19"); window.CT = await import("/3d/js/catalogo.js?v=19"); window.PL = (await import("/3d/js/planta.js?v=19")).P; window.ache = u => PL.moveis.find(m => CT.usoDe(m) === u); });
+const ve = p => p.evaluate(() => { const v = casinha.vida, d = casinha.efeitos.des; return { papel: casinha.dois.papel, ruim: v.e.ruim, pocas: Object.keys(v.e.pocas || {}), fogo: v.e.fogo && { n: v.e.fogo.f.length, k: v.e.fogo.f[0].k, bomb: v.e.fogo.bomb }, tv: v.tem("tv"), focos: d.focos.size, placas: d.placas.size, poca: d.pocas.size, cart: document.getElementById("campainha").innerText, gente: v.gente.map(p => p.id + ":" + p.gesto + ":" + p.item) }; });
+await A.evaluate(() => { const v = casinha.vida; AP.quebra(v, ache("tv"), null); AP.quebra(v, ache("pia"), null); for (const p of v.gente) v.largaTudo(p); });
+confere("convidado vê quebrado e poça", await ate(async () => { const b = await ve(B); return !b.tv && b.placas === 2 && b.poca === 1; }, 10), JSON.stringify(await ve(B)));
+await A.evaluate(() => { const v = casinha.vida; AP.pegaFogo(v, ache("fogao"), null); v.e.fogo.f[0].k = v.e.fogo.f[0].p = .95; });
+confere("convidado vê o fogo e o cartão", await ate(async () => { const b = await ve(B); return b.focos >= 1 && /fogo/i.test(b.cart); }, 10), JSON.stringify(await ve(B)));
+await B.locator("#campainha button").click(); confere("convidado chama os bombeiros", await ate(async () => { const a = await ve(A); return a.fogo && a.fogo.bomb; }, 15), JSON.stringify((await ve(A)).fogo));
+confere("o fogo apaga nos dois", await ate(async () => { const a = await ve(A), b = await ve(B); return !a.fogo && !b.fogo && b.focos === 0; }, 45), JSON.stringify([await ve(A), await ve(B)]));
+confere("queimado aparece igual nos dois", await ate(async () => { const [a, b] = [await ve(A), await ve(B)]; return JSON.stringify(a.ruim) === JSON.stringify(b.ruim); }, 6), JSON.stringify((await ve(B)).ruim));
+await A.evaluate(() => casinha.dois.F.db.goOffline()); confere("B assume com o estrago", await ate(async () => { const b = await ve(B); return b.papel === "dono" && b.ruim; }, 15), JSON.stringify((await ve(B)).ruim));
+fimDois();

@@ -1,0 +1,12 @@
+eval_dois;
+const [A, B] = await osDois({ w: 700, h: 500 }, { w: 1000, h: 650 }); await espera(1000);
+const S = p => p.evaluate(async () => { const PL = await import("/3d/js/planta.js?v=19"), v = casinha.vida, l = v.de.get("lia"); return { cima: PL.P.cima, a: PL.VISTA.a, z: +l.z.toFixed(1), y: +l.y.toFixed(2), bic: JSON.stringify((v.e.bic || []).map(b => [b.id, b.nome])), carro: JSON.stringify(v.e.carro || null), onde: v.e.onde && v.e.onde.casa, papel: casinha.dois.papel, des: casinha.bicharada ? [...casinha.bicharada.L.values()].length : -1, tris: casinha.casa.triangulos }; });
+await B.click("#construir"); await ate(() => B.evaluate(() => !!casinha.obra && casinha.obra.on), 6);
+await B.evaluate(async () => { (await import("/3d/js/casas.js?v=19")).PRONTAS.find(c => c.id === "sobrado").faz(); casinha.obra.refaz(); casinha.obra.marca(); }); confere("sobrado chega no outro", await ate(async () => (await S(A)).cima, 8)); await espera(1200); await B.evaluate(() => casinha.obra.sai()); await espera(1500);
+await A.evaluate(() => { const v = casinha.vida; v.aplicar({ t: "dinheiro", v: true, g: 90000 }); v.e.semclima = 1; const p = v.de.get("lia"); v.largaTudo(p); p.x = 8; p.z = 7; p.y = 0; });
+await B.evaluate(() => casinha.vista(1)); let a = await S(A), b = await S(B); confere("cada um olha o seu andar", a.a === 0 && b.a === 1, [a.a, b.a]); confere("mesmo desenho", a.tris === b.tris, [a.tris, b.tris]);
+await espera(800); await B.evaluate(() => casinha.vida.aplicar({ t: "ir", p: "lia", x: 7, z: 25.4 })); confere("convidado vê subir", await ate(async () => { const b = await S(B); return b.z > 17 && b.y < -.05; }, 15)); await B.screenshot({ path: __dir + "/fotos/andardois-b.png" }); confere("chega em cima nos dois", await ate(async () => { const a = await S(A), b = await S(B); return a.z > 17 && b.z > 17 && a.y === 0 && Math.abs(b.y) < .02; }, 12), JSON.stringify([await S(A), await S(B)]));
+// bichos e carro
+await B.evaluate(() => { const v = casinha.vida; v.aplicar({ t: "carro", f: "compra", m: 1, c: 2 }); v.aplicar({ t: "bicho", f: "adota", e: "cachorro", nome: "Pipoca", c: 0, p: "lia" }); }); await espera(2500); a = await S(A); b = await S(B); log(JSON.stringify(a), JSON.stringify(b)); confere("bichos e carro iguais", a.bic.length > 4 && a.carro !== "null" && a.bic === b.bic && a.carro === b.carro);
+await B.reload(); await vivo(B); await papel(B, "convidado"); await espera(1500); b = await S(B); confere("recarregou com tudo", b.cima && b.bic === a.bic && b.carro === a.carro, JSON.stringify(b));
+fimDois();

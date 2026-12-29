@@ -1,0 +1,13 @@
+// imprevistos, sem tela: node apuros.mjs dias semente [livre] [ver]
+const J = new URL("../3d/js/", import.meta.url).href; globalThis.localStorage ??= { getItem: () => null, setItem(){} };
+const [{ Vida }, { FAMILIA, CASAIS }, T, { Mapa }, B, A, AP] = await Promise.all(["vida", "familia", "planta", "mapa", "base", "acoes", "apuros"].map(n => import(J + n + ".js?v=19"))); const { P, CERCAS } = T;
+const [,, dias = 28, sem = 1, modo = "", ver = ""] = process.argv; const c = T.casaDoComeco(); if (P.gasto == null) P.gasto = 0; const mapa = new Mapa(P.moveis, CERCAS), e = Vida.nova(FAMILIA, CASAIS); if (modo !== "livre"){ e.din = { g: P.gasto + 2000 }; e.trab = {}; }
+const v = new Vida(FAMILIA, mapa, e, B.sorteio(+sem), { rua: 1 }); if (e.din) for (const p of ["lia", "bento"]) v.aplicar({ t: "emprego", p, c: "escritorio" });
+const n = {}, soma = (k, x = 1) => n[k] = (n[k] || 0) + x, hum = [0, 0]; let fogos = [], F = null, max = 0, parado = 0; const fim = e.min + dias * 1440, t0 = performance.now(); const jaV = new Set(), abertos = {};
+while (e.min < fim){
+  const a = performance.now(); v.tique(.1); max = Math.max(max, performance.now() - a); v.pede = null; if (e.vel !== 1) e.vel = 1;
+  for (const x of v.avisos.splice(0)){ const q = { chave: "chave", extintor: "apagou", raio: "raio", fogo: "fogo", panela: "queimou", capacete: "bomb", gota: "gota" }[x.ic]; if (q) soma(q); if (ver && (ver === "tudo" || q)) console.log(`${Math.floor(e.min / 1440) + 1} ${String(Math.floor(v.hora())).padStart(2, "0")}:${String(Math.floor(e.min % 60)).padStart(2, "0")} ${x.texto}`); }
+  if (e.fogo && !F) F = { ini: e.min, max: 0, focos: 0 }; if (F && e.fogo){ F.max = Math.max(F.max, ...e.fogo.f.map(f => f.k)); F.focos = Math.max(F.focos, e.fogo.f.length); } if (F && !e.fogo){ fogos.push(`${Math.round(e.min - F.ini)}min k${F.max.toFixed(2)} f${F.focos}`); F = null; }
+  for (const id in e.ruim || {}) abertos[id] = (abertos[id] || 0) + .1; for (const p of v.gente){ if (!Number.isFinite(p.x + p.z + p.ry + p.y)) throw new Error("numero ruim " + p.id); if (p.nosso){ hum[0] += v.humor(p); hum[1]++; } if (p.f.servico && !jaV.has(p)){ jaV.add(p); soma("veio " + p.nome); } } JSON.stringify(e.ruim);
+}
+console.log(`sem ${sem} ${modo || "din"}`, JSON.stringify(n), "| fogos", fogos.join("; ") || "nenhum", "| ruins agora", JSON.stringify(e.ruim), "| horas quebrado", Object.entries(abertos).map(([k, x]) => k + ":" + (x / 60).toFixed(1)).join(" "), "| humor", (hum[0] / hum[1]).toFixed(0), "| pior", max.toFixed(1), "ms total", Math.round(performance.now() - t0), e.din ? "saldo " + Math.round(v.saldo) : "");

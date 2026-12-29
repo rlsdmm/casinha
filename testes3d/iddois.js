@@ -1,0 +1,11 @@
+eval_dois;
+const [A, B] = await osDois({ w: 1000, h: 640 }, { w: 390, h: 780 }); for (const p of [A, B]) await p.evaluate(async () => { window.ID = await import("/3d/js/idades.js?v=19"); });
+const V = p => p.evaluate(() => { const v = casinha.vida; return { r: v.e.ida.r, fam: v.e.fam.map(id => id + ID.fase(v.ficha(id)) + (v.ficha(id).tracos || []).length), corpo: v.nossos().map(p => p.id + casinha.bonecos.get(p.id).etapa), jeito: Object.keys(v.e.ida.jeito).join(), cartao: !document.getElementById("campainha").hidden && /cresceu/.test(document.getElementById("campainha").innerText), hoje: Object.keys(v.e.ida.hoje).join() }; });
+const igual = async (t, f) => { let a, b; const ok = await ate(async () => { a = await V(A); b = await V(B); return JSON.stringify(a) === JSON.stringify(b) && f(a); }, 15); confere(t, ok, JSON.stringify([a, b])); };
+await A.evaluate(() => { const v = casinha.vida; v.e.rua.sino = 1e9; v.tique(.1); v.tique(1); }); await igual("começo igual", a => a.r === 2 && a.fam.includes("cacacrianca" + a.fam.find(x => x.startsWith("caca")).slice(-1)));
+await B.evaluate(() => casinha.tela.o.manda({ t: "ritmo", v: 1 })); await igual("convidado muda o ritmo", a => a.r === 1);
+await A.evaluate(() => { const v = casinha.vida; v.e.ida.hoje.caca = Math.floor((v.e.min - 300) / 1440); }); await igual("aniversário nos dois", a => a.hoje === "caca");
+await A.evaluate(() => { ID.cresce(casinha.vida, "caca"); ID.cresce(casinha.vida, "caca"); }); await igual("cresceu nos dois, com cartão", a => a.jeito === "caca" && a.cartao && a.corpo.includes("cacaadulto")); await fotoDe(B, "iddois-cartao");
+await B.locator("#campainha button").first().click(); await igual("convidado escolhe o jeito", a => a.jeito === "" && !a.cartao && a.fam.includes("cacaadulto4"));
+await A.evaluate(() => { ID.cresce(casinha.vida, "lia"); ID.cresce(casinha.vida, "bento"); }); await igual("idosos nos dois", a => a.fam.filter(x => /idoso/.test(x)).length === 2 && a.corpo.filter(x => /idoso/.test(x)).length === 2); await fotoDe(B, "iddois-idosos");
+fimDois();

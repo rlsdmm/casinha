@@ -1,0 +1,98 @@
+rua|rua1|rua1|viz|1200 800|0|
+rua|rua2|rua2|viz|1200 800|0|
+rua|rua3|rua3|viz|390 844|1|
+rua|rua4|rua4|viz|1200 800|0|
+rua|rua5|rua5|viz|1200 800|0|
+rua|rua6|rua6|viz|1200 800|0|
+rua|rua7|rua7|viz|1200 800|0|
+rua|rua8|rua8|viz|1200 800|0|
+rua|rua10|rua10|viz|1200 800|0|
+rua|rua11|rua11|viz|1200 800|0|
+rua|rua12|rua12|viz|1200 800|0|
+rua|viz1|viz1|-|1200 800|0|
+rua|viz2|viz2|viz|1200 800|0|
+rua|viz3|viz3|viz|1200 800|0|CENA=dancarjunto,bento,livia,60,60,namoro,4;casar,bento,livia,80,90,noivos,6
+rua|viz3b|viz3|viz|1200 800|0|CENA=brigar,lia,marcos,-60,0,,2.4;provocar,bento,marcos,-20,0,,2;beijar,lia,rafa,50,60,namoro,2
+rua|viz4|viz4|viz|1200 800|0|
+rua|viz5|viz5|viz|1200 800|0|
+uso|pc1|pc1|-|1366 768|0|
+uso|pc2|pc2|-|1366 768|0|
+uso|cel1|cel1|-|390 844|1|
+uso|cel2|cel2|-|844 390|1|
+uso|cel3|cel3|-|390 844|1|
+uso|pequeno|pequeno|-|667 375|1|
+uso|deitado|deitado|-|844 390|1|
+uso|dica|dica|-|390 844|1|
+uso|uso1|uso1|-|1366 768|0|
+uso|uso2|uso2|-|1366 768|0|
+uso|cartao1|cartao|-|1366 700|0|
+uso|cartao2|cartao|-|1366 700|0|VIU=1
+uso|cartao3|cartao|-|390 760|1|
+uso|cartao4|cartao|-|390 760|1|VIU=1
+obra|ob1|ob1|obra|1366 768|0|
+obra|ob2|ob2|obra|1366 768|0|
+obra|ob3a|ob3a|obra|1366 768|0|
+obra|ob3b|ob3b|obra|1366 768|0|
+obra|ob5|ob5|obra|1366 768|0|
+obra|ob4a|ob4a|obra|390 844|1|
+obra|ob4b|ob4b|obra|390 844|1|
+obra|ob6|ob6|obra|390 844|1|
+semtela|antigo2|antigo2.mjs|node||0|erros {}
+semtela|visita2|visita2.mjs|node||0|tudo certo
+semtela|nomes2|nomes2.mjs|node||0|diferentes 0
+semtela|delado|delado.mjs|node||0|ruim 0
+semtela|visitas|visitas.mjs|node|comeco 4 1|0|sem erro
+semtela|pista|pista.mjs|node|comeco 10|0|"brigar certo":10
+uso|cartao5|cartao2|-|844 390|1|
+uso|cartao6|cartao2|-|568 320|1|
+uso|cartao7|cartao2|-|320 568|1|
+uso|estreito1|estreito|-|320 568|1|
+uso|estreito2|estreito|-|360 640|1|
+uso|estreito3|estreito|-|568 320|1|
+uso|estreito4|estreito|-|667 375|1|
+uso|trab|trab|viz|1100 700|0|
+uso|comeco|comeco|-|1100 700|0|
+semtela|contas|contas.mjs|node||0|tudo certo
+uso|ap_f1|ap_f1|viz|1200 800|0|
+uso|ap_f2|ap_f2|viz|1200 800|0|
+uso|ap_f3|ap_f3|viz|1200 800|0|
+uso|ap_f4|ap_f4|viz|1200 800|0|
+uso|ap_cel|ap_cel|viz|390 844|1|
+semtela|apuros|apuros.mjs|node|14 4|0|humor
+semtela|cantos|cantos.mjs|node||0|tudo certo
+uso|id_f1|id_f1|viz|1200 800|0|
+uso|id_cel|id_cel|viz|390 844|1|
+uso|id_velho|id_velho|viz|1200 800|0|
+semtela|cresce|cresce.mjs|node|24 1 3|0|erros {}
+semtela|geracoes|geracoes.mjs|node|120 4 2|0|erros {}
+semtela|festa|festa.mjs|node||0|semmoveis 3
+uso|so_f1|so_f1|viz|1200 800|0|
+uso|so_cel|so_f1|viz|390 844|1|
+semtela|sonhos2|sonhos2.mjs|node||0|tudo certo
+semtela|sonhos|sonhos.mjs|node|galeria 40 1|0|erros {}
+uso|so_tam|so_tam|viz|1200 800|0|
+uso|som1|som1|viz|1200 800|0|
+uso|comecocria|comeco_cria2|-|1200 800|0|
+uso|comecocel|comeco_criacel|-|390 844|1|
+uso|lembra1|lembra1|viz|1200 800|0|
+semtela|memo|memo.mjs|node|8 1|0|falhas 0
+semtela|juntas|juntas.mjs|node||0|falhas 0
+uso|juntasf|juntas_f|viz|1000 700|0|
+obra|busca|busca|obra|1200 800|0|
+obra|buscacel|busca|obra|390 844|1|
+semtela|dia|dia.mjs|node|||falhas 0
+uso|diaf|dia_f|viz|1200 800||
+uso|diac|dia_f|viz|390 844|1|
+semtela|bebe|bebe.mjs|node|1 2|0|tudo certo
+semtela|jovem|jovem.mjs|node||0|tudo certo
+semtela|lugares|lugares.mjs|node|2|0|tudo certo
+semtela|turnos|turnos.mjs|node||0|tudo certo
+semtela|lojareg|loja.mjs|node|regras 2|0|tudo certo
+semtela|lojadentro|loja.mjs|node|dentro 2|0|tudo certo
+semtela|lojaplanta|confere-loja.mjs|node||0|tudo certo
+semtela|hist-grafo|hist.mjs|node|grafo|0|tudo certo
+semtela|hist-festas|hist.mjs|node|festas 7 bolo|0|tudo certo
+semtela|hist-datas|hist.mjs|node|datas 9|0|tudo certo
+semtela|hist-fora|hist.mjs|node|fora 1|0|tudo certo
+semtela|carinho1|carinho.mjs|node|1|0|tudo certo
+semtela|carinho3|carinho.mjs|node|3|0|tudo certo

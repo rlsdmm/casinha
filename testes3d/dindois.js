@@ -1,0 +1,15 @@
+eval_dois;
+const [A, B] = await osDois({ w: 1000, h: 640 }, { w: 390, h: 780 }); const V = p => p.evaluate(() => { const v = casinha.vida; return { s: v.e.din ? v.saldo : null, chip: document.getElementById("din").hidden ? "" : document.querySelector("#din b").textContent, trab: JSON.stringify(v.e.trab), fora: v.e.fam.filter(id => v.e.p[id].fora).join(), gente: v.nossos().map(p => p.id).join(), ret: document.querySelectorAll(".retrato").length }; });
+const igual = async (t, f = () => true) => { let a, b; const ok = await ate(async () => { a = await V(A); b = await V(B); return JSON.stringify(a) === JSON.stringify(b) && f(a); }, 15); confere(t, ok, JSON.stringify([a, b])); };
+await igual("os dois sem dinheiro", a => a.s === null && a.chip === "");
+await B.evaluate(() => casinha.tela.o.manda({ t: "dinheiro", v: true, g: 2000 })); await igual("convidado liga o dinheiro", a => a.s === 2000 && a.chip === "R$ 2.000");
+await B.evaluate(() => casinha.tela.o.manda({ t: "emprego", p: "bento", c: "escritorio" })); await A.evaluate(() => casinha.tela.o.manda({ t: "emprego", p: "lia", c: "padaria" })); await igual("cada um arranja um emprego", a => a.trab.includes("escritorio") && a.trab.includes("padaria"));
+const obra = async (p, fn) => { await p.click("#construir"); await p.waitForFunction(() => casinha.obra && casinha.obra.on); await espera(500); const r = await p.evaluate(fn); await espera(400); await p.click(".oPronto"); return r; };
+log("convidado compra", await obra(B, () => { const o = casinha.obra; o.dedo = true; o.por({ t: "abajurpe" }, true); return o.saldo; })); await igual("compra do convidado", a => a.s === 1840);
+log("dono vende", await obra(A, () => { const o = casinha.obra; o.escolhe({ movel: "sofa" }); o.guarda(); return o.saldo; })); await igual("venda do dono", a => a.s > 1840); const antes = (await V(A)).s;
+await A.evaluate(() => { const v = casinha.vida; let n = 0; while (n++ < 40000 && !v.e.p.bento.fora) v.passo(.05); }); await igual("bento no trabalho nos dois", a => a.fora.includes("bento") && !a.gente.includes("bento") && a.ret === 3); await fotoDe(B, "dindois-fora");
+await A.evaluate(() => { const v = casinha.vida; let n = 0; while (n++ < 90000 && v.e.p.bento.fora) v.passo(.05); }); await igual("voltou com salário", a => a.gente.includes("bento") && a.s === antes + 155);
+// o dono sai com gente no trabalho: o outro assume e a pessoa volta do mesmo jeito
+await A.evaluate(() => { const v = casinha.vida; let n = 0; while (n++ < 90000 && !(v.vazia() && v.e.p.lia.fora)) v.passo(.05); v.e.vel = 0; }); await igual("casa vazia nos dois", a => a.gente === "" && a.ret === 3); await fotoDe(B, "dindois-vazia"); await espera(2500); await A.close(); confere("B assume com a casa vazia", await ate(() => B.evaluate(() => casinha.dois.papel === "dono"), 12));
+await B.evaluate(() => { const v = casinha.vida; v.e.vel = 1; let n = 0; while (n++ < 90000 && v.e.fam.some(id => v.e.p[id].fora)) v.passo(.05); }); const z = await V(B); confere("todos de volta e pagos", z.gente.split(",").length === 3 && z.s === antes + 155 + 155 + 125 - 25 || z.s === antes + 155 + 155 + 125, JSON.stringify([antes, z]));
+fimDois();
