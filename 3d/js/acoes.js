@@ -2,18 +2,18 @@
 // em = pra que serve o móvel onde a opção aparece · serve = confere se aquele móvel em particular dá · quem = "adulto" ou "crianca" (vazio = todos) · nec = quanto rende
 // passos: ir (até a vaga de um móvel), irx (até um ponto do chão), faz (pose por tantos minutos do jogo), ev (acontece algo na casa)
 // Nenhuma receita sabe onde as coisas ficam: ela pergunta pra vida qual é a geladeira mais perto, a pia perto do fogão, a cadeira na frente do computador.
-import * as FE from "./festas.js?v=19";
-import { temFruta, usoDe } from "./catalogo.js?v=19";
-import * as AP from "./apuros.js?v=19";
-import { temLicao } from "./escola.js?v=19";
-import { reais } from "./precos.js?v=19";
-import * as BB from "./bebes.js?v=19";
-import * as JV from "./jovens.js?v=19";
-import * as FM from "./geracoes.js?v=19";
-import * as LI from "./limpeza.js?v=19";
-import { clamp } from "./base.js?v=19";
-import * as PD from "./predio.js?v=19";
-import * as CO from "./contas.js?v=19";
+import * as FE from "./festas.js?v=20";
+import { temFruta, usoDe } from "./catalogo.js?v=20";
+import * as AP from "./apuros.js?v=20";
+import { temLicao } from "./escola.js?v=20";
+import { reais } from "./precos.js?v=20";
+import * as BB from "./bebes.js?v=20";
+import * as JV from "./jovens.js?v=20";
+import * as FM from "./geracoes.js?v=20";
+import * as LI from "./limpeza.js?v=20";
+import { clamp } from "./base.js?v=20";
+import * as PD from "./predio.js?v=20";
+import * as CO from "./contas.js?v=20";
 
 export const NEC = [
   { id: "fome", nome: "Fome", cor: "#ef9f27", hora: -6.4, peso: 1.3 }, { id: "energia", nome: "Energia", cor: "#4a90e2", hora: -5.2, peso: 1.25 }, { id: "banheiro", nome: "Banheiro", cor: "#9b7be0", hora: -9.5, peso: 1.5 },
@@ -121,8 +121,9 @@ export const ACOES = {
   sombra: { base: .04, nome: "Descansar na sombra", ic: "arvore", em: ["arvore"], onde: (v, p, m) => v.sombra(p, m), nec: { energia: 8, diversao: 12 }, pref: .6, hora: h => noite(h, 10, 16.5) ? 1.1 : .04, passos(v, p, a){ const c = v.sombra(p, a && a.movel && v.mv.get(a.movel)); return c && [c, faz("sombra", "", 22, { energia: 8, diversao: 12 })]; } },
   sentar: { base: .05, ger: "Descansando", nome: "Sentar um pouco", ic: "sofa", em: SENTAR, nec: { energia: 5, diversao: 5 }, pref: .5, passos(v, p, a){ const c = nele(v, p, a, SENTAR); return c && [c, faz("", "", 20, { energia: 5, diversao: 5 }, { soc: 1 })]; } },
   // ---- morar em prédio (predio.js)
-  bater: { base: .02, nome: "Bater na porta", rotulo: (v, m) => { const n = m && PD.placa(v, m); return n ? "Bater na porta de " + n : "Bater na porta"; }, ger: "Batendo na porta", ic: "sino", em: ["portaviz"], quem: "adulto", jovem: 1, nec: { social: 6 }, pref: .4, hora: (h, v) => h > 9.5 && h < 20 ? 1 : .02, pode: (v, p, m) => PD.podeBater(v, m), passos(v, p, a){ const c = nele(v, p, a, ["portaviz"]); return c && [c, faz("pe", "sino", 2.6), { k: "ev", ev: "bateu", m: c.m }]; } },
-  reclamarsom: { base: .1, nome: "Reclamar do barulho", ger: "Reclamando do barulho", ic: "raio", em: ["portaviz"], quem: "adulto", nec: {}, some: v => !PD.barulho(v), serve: (v, m) => PD.barulho(v, m), passos(v, p, a){ const c = nele(v, p, a, ["portaviz"]); return c && [c, faz("pe", "sino", 2.4), faz("pe", "bravo", 4), { k: "ev", ev: "reclamou", m: c.m }]; } },
+  bater: { base: .02, nome: "Bater na porta", rotulo: (v, m) => { const n = m && PD.placa(v, m); return n ? "Bater na porta de " + n : "Bater na porta"; }, ger: "Batendo na porta", ic: "sino", em: ["portaviz"], some: v => !!v.e.onde, quem: "adulto", jovem: 1, nec: { social: 6 }, pref: .4, hora: (h, v) => h > 9.5 && h < 20 ? 1 : .02, pode: (v, p, m) => PD.podeBater(v, m), passos(v, p, a){ const c = nele(v, p, a, ["portaviz"]); return c && [c, faz("pe", "sino", 2.6), { k: "ev", ev: "bateu", m: c.m }]; } },
+  entrarap: { base: 0, nome: "Visitar o apartamento", rotulo: (v, m) => { const n = m && PD.placa(v, m); return n ? "Visitar " + n : "Visitar o apartamento"; }, ger: "Indo visitar o vizinho", ic: "porta", em: ["portaviz"], quem: "adulto", nec: {}, hora: () => 0, some: v => !!v.e.onde, pode: (v, p, m) => PD.podeEntrar(v, p, m), passos(v, p, a){ const c = nele(v, p, a, ["portaviz"]); return c && [c, faz("pe", "sino", 2.6), { k: "ev", ev: "entrouap", m: c.m }]; } },
+  reclamarsom: { base: .1, nome: "Reclamar do barulho", ger: "Reclamando do barulho", ic: "raio", em: ["portaviz"], quem: "adulto", nec: {}, some: v => !!v.e.onde || !PD.barulho(v), serve: (v, m) => PD.barulho(v, m), passos(v, p, a){ const c = nele(v, p, a, ["portaviz"]); return c && [c, faz("pe", "sino", 2.4), faz("pe", "bravo", 4), { k: "ev", ev: "reclamou", m: c.m }]; } },
   // ---- casa e quintal
   regar: { base: .07, nome: "Regar", ic: "regador", em: ["planta", "canteiro"], nec: { diversao: 9 }, pref: .5, passos(v, p, a){ const c = nele(v, p, a, ["canteiro", "planta"]); return c && [com(c, { item: "regador" }), faz("pe", "rega", 5, { diversao: 9 }, { item: "regador", agua: 1 })]; } },
   regarhorta: { base: .07, nome: "Cuidar da horta", ic: "broto", em: ["horta"], nec: { diversao: 20 }, pref: .7, hora: (h, v) => v.dia() ? 1.1 : .05, passos(v, p, a){ const c = nele(v, p, a, ["horta"]); return c && [com(c, { item: "regador" }), faz("pe", "rega", 7, { diversao: 9 }, { item: "regador", agua: 1 }), faz("pe", "baixo", 8, { diversao: 11, higiene: -4 })]; } },

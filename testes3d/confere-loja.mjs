@@ -1,6 +1,6 @@
 // a planta da loja em todos os tipos e tamanhos
 import { P, CAT, M, Mapa, CERCAS, Vida, FAMILIA, CASAIS } from "./monta-casas.mjs";
-const NG = await import("../3d/js/negocio.js?v=19"), c = (await import("../3d/js/cidade.js?v=19")).DA_CIDADE.find(c => c.id === "loja"); let mau = 0;
+const NG = await import("../3d/js/negocio.js?v=20"), c = (await import("../3d/js/cidade.js?v=20")).DA_CIDADE.find(c => c.id === "loja"); let mau = 0;
 for (const t of [null, ...Object.keys(NG.TIPOS)]) for (const nv of t ? [1, 2, 3] : [1]){ NG.veste({ e: { neg: t && { t, nv, nome: "Flor do Dia" } } }); c.faz();
   const ruins = P.moveis.map(m => [m.id, M.cabe(m)]).filter(x => x[1]), vaos = P.vaos.map(v => { const q = M.cabeVao(v); return q && v.t + ": " + q; }).filter(Boolean), txt = M.serializa(); M.carrega(txt); const igual = M.serializa() === txt, mapa = new Mapa(P.moveis, CERCAS), vida = new Vida(FAMILIA, mapa, Vida.nova(FAMILIA, CASAIS)); vida.casaMudou(); const lia = vida.gente[0], longe = P.moveis.filter(m => CAT[m.t].vagas.length && !vida.alcanca(lia, m)).map(m => m.id);
   const vg = P.moveis.filter(m => /^exp|caixa/.test(m.id)).map(m => m.id + ":" + CAT[m.t].vagas.map((_, k) => { const o = vida.posto(m.id, k); return o.regs && o.regs.has(vida.regiaoDe(lia)) || vida.mapa.regiao(o.x, o.z) === vida.regiaoDe(lia) ? 1 : 0; }).join("")).join(" ");

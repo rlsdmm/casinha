@@ -1,13 +1,13 @@
 // Casinha 3D · morar em prédio: vizinhos de porta, a porta de casa no corredor, o barulho de noite e o aluguel. Só regra, sem desenho.
 //  · prédio = casa com "portaviz" (a porta de outra família). o.ap = "ap1" ou "ap2"; quem mora lá fica em rua.r.mora, igual às casas da rua
 //  · e.baru = { ap, ate }: alguém do prédio fazendo barulho
-import { P, lugar } from "./planta.js?v=19";
-import { nova } from "./novidades.js?v=19";
-import { par, novoLaco } from "./lacos.js?v=19";
+import { P, lugar } from "./planta.js?v=20";
+import { nova } from "./novidades.js?v=20";
+import { par, novoLaco } from "./lacos.js?v=20";
 
 const junta = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1], DIA = 1440, ALUGUEL = 55, FORA = .62; // passo de quem sai da porta
 let vis = -1, L = [], LAR = null;
-function ve(){ if (vis === P.versao) return; vis = P.versao; L = P.moveis.filter(m => m.t === "portaviz"); LAR = L.length ? acha() : null; }
+function ve(){ if (vis === P.versao) return; vis = P.versao; const T = P.moveis.filter(m => m.t === "portaviz"); L = T.filter(m => !(m.o && m.o.enf)); LAR = T.length ? acha() : null; }
 export const tem = () => { ve(); return L.length > 0; };
 export const portaDe = ap => { ve(); return L.find(m => apDe(m) === ap); };
 export const apDe = m => m.o && m.o.ap || "ap1";
@@ -30,9 +30,12 @@ export function podeBater(v, m){
   const ad = l.filter(id => v.ficha(id).idade === "adulto"); if (l.some(id => R.onde(id) === "aqui")) return "Já saíram de casa"; return ad.some(id => R.onde(id) === "dorme") ? "Estão dormindo" : "Não tem ninguém em casa agora";
 }
 export const barulho = (v, m) => !!v.e.baru && (!m || apDe(m) === v.e.baru.ap);
-export const meu = ev => ev === "bateu" || ev === "reclamou";
+// entrar pra visitar: quem sabe se dá é visita.js, que chega por liga()
+let VI = null; export const liga = o => { VI = o; };
+export function podeEntrar(v, p, m){ if (!m) return true; const q = VI.podeVisitar(v.rua, apDe(m), [p.id]); return q || true; }
+export const meu = ev => ev === "entrouap" || ev === "bateu" || ev === "reclamou";
 export function evento(v, p, s){
-  const m = v.mv.get(s.m), R = v.rua; if (!m || !R) return; const ap = apDe(m), l = mora(v, ap).filter(id => R.onde(id) === "casa" && v.ficha(id).idade !== "bebe");
+  const m = v.mv.get(s.m), R = v.rua; if (!m || !R) return; const ap = apDe(m); if (s.ev === "entrouap"){ const q = VI.podeVisitar(R, ap, [p.id]); if (q) return v.avisa("porta", q, p); v.pede = { casa: ap, quem: VI.quemVai(R, [p.id]).ids }; return; } const l = mora(v, ap).filter(id => R.onde(id) === "casa" && v.ficha(id).idade !== "bebe");
   if (s.ev === "reclamou"){ const b = v.e.baru; if (!b) return; v.e.baru = null; const id = mora(v, ap).find(i => v.ficha(i).idade === "adulto"); if (!id) return; const f = v.ficha(id), manso = !f.tracos.includes("rabugento"), rel = v.e.rel[par(p.id, id)] || (v.e.rel[par(p.id, id)] = novoLaco()); rel.con = 1; rel.am = Math.max(-100, rel.am - (manso ? 1 : 6)); v.avisa(manso ? "aceno" : "raio", f.nome + (manso ? " pediu desculpa e abaixou o som" : " abaixou o som, mas não gostou nada"), null); v.sente(p, "Silêncio, enfim", 5, 240); return; }
   const vem = l.sort((a, b) => (v.ficha(a).idade !== "adulto") - (v.ficha(b).idade !== "adulto")).slice(0, Math.max(0, Math.min(2, R.livres()))); if (!vem.length){ v.avisa("porta", "Ninguém atendeu", p); return; }
   R.chega(vem, 1, () => ({ k: "toca", por: "porta", t: 0 })); const b = v.de.get(vem[0]); if (b) R.entra(b, p);

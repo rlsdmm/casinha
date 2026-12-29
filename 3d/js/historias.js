@@ -2,9 +2,9 @@
 //  · e.his = { at: [{ h: qual, q: { a, b }, p: passo, em: quando entrou, prox: quando anda, ve: [passos], n: [com quem já falou], ok }], ja: { história: dia em que acabou }, fim: [últimas], prox }
 //  · passo com op = um cartão espera a escolha · passo com faz = um pedido, com prazo · passo com vai = anda sozinho depois de uns dias · passo com fim = acabou
 //  · ninguém perde nada por não ligar: sem resposta, a história segue o rumo dela e a vida continua
-import { par, genero, quimica } from "./lacos.js?v=19";
-import { clamp } from "./base.js?v=19";
-import * as SA from "./saberes.js?v=19";
+import { par, genero, quimica } from "./lacos.js?v=20";
+import { clamp } from "./base.js?v=20";
+import * as SA from "./saberes.js?v=20";
 
 const DIA = 1440, JUNTAS = 2, VOLTA = 24, hoje = v => Math.floor((v.e.min - 300) / DIA), um = (v, L) => L[Math.floor(v.sorte() * L.length)];
 const adulto = f => f.idade === "adulto", velho = f => f.fase === "idoso", crianca = f => f.idade === "crianca", tem = (f, ...t) => f.tracos.some(x => t.includes(x));

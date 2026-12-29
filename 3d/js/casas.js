@@ -1,9 +1,9 @@
 // Casinha 3D · as casas dos vizinhos. Cada uma tem o jeito de quem mora nela, e todas têm cama de casal e cama de solteiro, porque a família da rua cresce.
 // Mesmo formato das casas de planta.js: cômodos, paredes, vãos e móveis [id, tipo, x, z, giro, opções, altura, em cima de quem].
-import { ergue, deFora, CASAS, ESPESSURA, carrega } from "./planta.js?v=19";
-import { guardado } from "./base.js?v=19";
-import { DA_CIDADE } from "./cidade.js?v=19";
-import { DE_FERIAS } from "./viagens.js?v=19";
+import { ergue, deFora, CASAS, ESPESSURA, carrega } from "./planta.js?v=20";
+import { guardado } from "./base.js?v=20";
+import { DA_CIDADE } from "./cidade.js?v=20";
+import { DE_FERIAS } from "./viagens.js?v=20";
 
 const N = Math.PI, L = Math.PI / 2, S = 0, O = -Math.PI / 2, E = ESPESSURA / 2;
 const pt = (em, p, f = 9) => ({ t: "portafrente", d: 1, f, em, l: 1, p }), jan = (d, f, em, l, c, y0) => Object.assign({ t: "janela", d, f, em, l }, c ? { c } : {}, y0 ? { y0 } : {}), jao = (d, f, em, l, c) => Object.assign({ t: "janelao", d, f, em, l }, c ? { c } : {}), inha = (d, f, em) => ({ t: "janelinha", d, f, em, l: .8 }), por = (d, f, em, p) => Object.assign({ t: "porta", d, f, em, l: .86 }, p ? { p } : {}), vid = (d, f, em) => ({ t: "portavidro", d, f, em, l: 1.7 }), pas = (d, f, em, l) => ({ t: "passagem", d, f, em, l });
@@ -125,10 +125,31 @@ const predio = () => ergue(
     ["privada", "privada", 1.5, 30.45, N], ["pia2", "piabanheiro", 2.3, 28.85, S], ["chuveiro", "chuveiro", 2.9, 30.4, N], ["camacasal", "camacasal2", 10.5, 25.7, S], ["camasolteiro", "camasolteiro2", 11.4, 29.85, N], ["guardaroupa", "arara", 9.3, 30.65, N],
     ["capacho", "capacho", 6.5, 9.5, S], ["capacho2", "capacho", 6.95, 25.15, L], ["arandela1", "arandela", 7.42, 9 + E, S, null, 1.68], ["canteiro1", "canteiro", 2.75, 9.42, S, { w: 3 }], ["canteiro2", "canteiro", 10.25, 9.42, S, { w: 3 }], ...CALCADA(), ...deFora("arvore1", "arvore2")]);
 
+// por dentro das duas portas do prédio: a mesma portaria, com a porta deles aberta e a de vocês fora de cena. o.enf = porta só de enfeite (predio.js)
+const LARGO = [["capacho", "capacho", 6.5, 9.5, S], ["arandela1", "arandela", 7.42, 9 + E, S, null, 1.68], ["plantaportaria", "planta", 5.4, 2.95, S, { tipo: "costela" }], ["bancoportaria", "sofa2", 7.1, 3.0, S, { k: { rosa: "#8d74c4" } }], ["canteiro1", "canteiro", 2.75, 9.42, S, { w: 3 }], ["canteiro2", "canteiro", 10.25, 9.42, S, { w: 3 }], ...CALCADA(), ...deFora("arvore1", "arvore2")];
+const ap1 = () => ergue(
+  [{ r: [5, 2.5, 8.5, 9], piso: "marmore#e9e2d6", parede: "liso#fff1dc|ripa#c9b6e6@1" }, { r: [8.5, 2.5, 12, 9], piso: "carpete#4a3b66", parede: "liso#5d4d7c" }, { r: [-2.5, 5, 5, 9], piso: "tabua#d59a62", parede: "liso#ffe3d6" }, { r: [-2.5, 1.5, 0, 5], piso: "tabua#e2b27a", parede: "estrela#a9cfe8" }, { r: [0, 1.5, 2, 5], piso: "pastilha#f7c2d0", parede: "liso#fffaf2|pastilha#f7c2d0@1.25" }, { r: [2, 1.5, 5, 5], piso: "tabua#c08455", parede: "florzinha#f7c2d0" }],
+  [[-2.5, 1.5, 5, 1.5], [5, 2.5, 12, 2.5], [-2.5, 9, 12, 9], [-2.5, 1.5, -2.5, 9], [5, 1.5, 5, 9], [8.5, 2.5, 8.5, 9], [12, 2.5, 12, 9], [-2.5, 5, 5, 5], [0, 1.5, 0, 5], [2, 1.5, 2, 5]],
+  [pt(6, "#8d74c4"), { t: "portafrente", d: 0, f: 5, em: 6.1, l: 1, p: "#ef7f6d" }, por(1, 5, -1.1), por(1, 5, .6), por(1, 5, 2.25), jan(1, 9, -1.6, 1.8, "#ef7f6d"), jan(1, 9, 1.6, 1.4, "#ef7f6d"), jan(0, -2.5, 6.3, 1.4, null, 1.12), jan(0, -2.5, 2.4, 1.4, "#ffc233"), inha(1, 1.5, .6), jan(1, 1.5, 3, 1.4, "#ef7f9d"), jan(1, 9, 9.55, 1.4, "#5fb8ad")],
+  [["viz2", "portaviz", 8.35, 7.9, O, { enf: 1, ap: "ap2", k: { teal: "#5fb8ad" } }], ["capacho2", "capacho", 5.45, 6.6, L], quadro("quadro5", 8.5 - E, 5.2, O, "ramo", 1, "#8f5f41"),
+    ["geladeira", "geladeira", -2.06, 5.5, L], ["fogao", "fogao", -2.09, 6.28, L], ["pia", "pia", -2.09, 7.08, L], ["balcao1", "balcao", -2.09, 7.88, L, { em: "frutas" }], ["lixeira", "lixeira", -2.2, 8.5, S], ["mesa", "mesapequena", -.2, 7.1, S], ["cadeira1", "cadeira", -.2, 6.4, S], ["cadeira2", "cadeira", -.2, 7.8, N], ["sofa", "sofa2", 3.1, 6.55, S, { k: { rosa: "#ef8a3a" } }], ["tapete1", "tapete", 3.1, 7.7, S, { w: 2.2, d: 1.2, k: { t0: "#fff1dc", t1: "#ef7f6d", t2: "#ffc233" } }], ["tv", "tv2", 3.1, 8.64, N], ["estante", "estante2", 1.3, 8.74, N], ["planta1", "planta", 4.6, 8.6, S, { tipo: "ficus" }], quadro("quadro1", 4.2, 5 + E, S, "desenho", 0, "#ffc233", 1.5),
+    ["camasolteiro", "camasolteiro2", -1.9, 2.62, S], ["brinquedos", "brinquedos", -.55, 2.1, S], ["bau", "bau", -1.95, 4.6, N], ["tapete2", "tapete", -.7, 3.4, S, { redondo: .6, k: { t0: "#fffaf2", t1: "#ffc233", t2: "#8fd0f0" } }], quadro("quadro2", 0 - E, 3.4, O, "gato", 0, "#ffc233", 1.3),
+    ["privada", "privada", .4, 2.0, S], ["chuveiro", "chuveiro", 1.41, 2.11, S], ["pia2", "piabanheiro", 1.66, 3.6, O], ["espelho1", "espelhooval", 2 - E, 3.6, O, null, 1.2], ["cesto", "cesto", .3, 3.6, S],
+    ["camacasal", "camacasal2", 4.0, 2.66, S, { k: { azulE: "florzinha#ef7f6d", coral: "#ffc233" } }], ["criado1", "criado", 2.33, 1.85, S, { abajur: true }], ["guardaroupa", "arara", 4.2, 4.66, N], ...LARGO], "ripa#ead9f7|tijolo#8d74c4@.4");
+const ap2 = () => ergue(
+  [{ r: [5, 2.5, 8.5, 9], piso: "marmore#e9e2d6", parede: "liso#fff1dc|ripa#c9b6e6@1" }, { r: [1.5, 2.5, 5, 9], piso: "carpete#4a3b66", parede: "liso#5d4d7c" }, { r: [8.5, 5, 15, 9], piso: "espinha#c98f5c", parede: "liso#d9f0ec" }, { r: [8.5, 1.5, 12.5, 5], piso: "tabua#c08455", parede: "listra#cfe3e0" }, { r: [12.5, 1.5, 15, 5], piso: "pastilha#bfe3e4", parede: "liso#fffaf2|pastilha#7ccac6@1.25" }],
+  [[1.5, 2.5, 8.5, 2.5], [8.5, 1.5, 15, 1.5], [1.5, 9, 15, 9], [1.5, 2.5, 1.5, 9], [5, 2.5, 5, 9], [8.5, 1.5, 8.5, 9], [15, 1.5, 15, 9], [8.5, 5, 15, 5], [12.5, 1.5, 12.5, 5]],
+  [pt(6, "#8d74c4"), { t: "portafrente", d: 0, f: 8.5, em: 7.4, l: 1, p: "#5fb8ad" }, por(1, 5, 9), por(1, 5, 13.1), jan(1, 9, 10.6, 1.8, "#5fb8ad"), jan(1, 9, 12.9, 1.4, "#5fb8ad"), jan(0, 15, 6.4, 1.4, null, 1.12), jan(1, 1.5, 9, 1.4, "#2f8f8a"), inha(1, 1.5, 13.3), jan(1, 9, 2.6, 1.4, "#ef7f6d")],
+  [["viz1", "portaviz", 5.15, 6.6, L, { enf: 1, ap: "ap1", k: { teal: "#ef7f6d" } }], ["capacho2", "capacho", 8.05, 7.9, O], quadro("quadro5", 5 + E, 4.4, L, "ramo", 1, "#8f5f41"),
+    ["geladeira", "geladeira", 14.56, 5.5, O], ["fogao", "fogao", 14.59, 6.28, O], ["pia", "pia", 14.59, 7.08, O], ["balcao1", "balcao", 14.59, 7.88, O, { em: "torradeira" }], ["lixeira", "lixeira", 14.7, 8.5, S], ["mesa", "mesapequena", 13, 7.2, S], ["cadeira1", "cadeira", 13, 6.5, S], ["cadeira2", "cadeira", 13, 7.9, N], ["sofa", "sofa2", 11.1, 7.5, N, { k: { rosa: "#5fb8ad" } }], ["tapete1", "tapete", 11.1, 6.35, S, { w: 2.2, d: 1.2, k: { t0: "#d9f0ec", t1: "#2f8f8a", t2: "#ffc233" } }], ["tv", "tv2", 11.1, 5.36, S], ["som1", "som", 9.9, 8.7, N], ["violao1", "violao", 8.95, 5.45, S], ["planta1", "planta", 12.2, 8.6, S, { tipo: "espada" }], quadro("quadro1", 12.2, 5 + E, S, "montanha", 1, "#3b3450", 1.5),
+    ["camacasal", "camacasal", 9.8, 2.7, S, { k: { vio: "#2f8f8a", lilas: "#8fd0f0" } }], ["criado1", "criado", 11.0, 1.85, S, { abajur: true }], ["camasolteiro", "camasolteiro2", 11.88, 2.64, S], ["guardaroupa", "guardaroupa", 11.4, 4.6, N],
+    ["privada", "privada", 12.95, 2.0, S], ["chuveiro", "chuveiro", 14.38, 2.11, S], ["pia2", "piabanheiro", 14.66, 3.7, O], ["espelho1", "espelhooval", 15 - E, 3.7, O, null, 1.2], ["cesto", "cesto", 12.85, 3.9, S], ...LARGO], "ripa#ead9f7|tijolo#8d74c4@.4");
+const DO_PREDIO = [["ap1", ap1], ["ap2", ap2]].map(([id, faz]) => ({ id, nome: "Apartamento " + id.slice(2), faz, teto: "plano" }));
+
 // teto = "plano" na maquete da rua: casa de arquiteta não tem telhado de duas águas
 export const DA_RUA = [["livia", "Casa verde", verde], ["hideo", "Casa lilás", lilas], ["cida", "Casa rosa", rosa], ["azul", "Casa azul", azul, "plano"], ["laranja", "Casa laranja", laranja], ["osvaldo", "Casa branca", branca], ["vaga", "Casa amarela", amarela]].map(([id, nome, faz, teto]) => ({ id, nome, faz, teto }));
 // as casas prontas do modo Construir: as de sempre e, de quebra, as da rua
 export const PRONTAS = [...CASAS, { id: "sobrado", nome: "Sobrado", faz: sobrado }, { id: "predio", nome: "Apartamento", faz: predio, andar: 1 }, ...DA_RUA];
 // a casa que saiu do lugar quando a família começou de novo também dá pra trazer de volta
 export function prontas(){ const t = guardado.le("casa-antes"); return t ? [{ id: "antes", nome: "A casa de antes", faz: () => carrega(t) }, ...PRONTAS] : PRONTAS; }
-export const casaDaRua = id => DA_RUA.find(c => c.id === id) || DA_CIDADE.find(c => c.id === id) || DE_FERIAS.find(c => c.id === id) || null; // serve pros lugares da cidade também
+export const casaDaRua = id => DA_RUA.find(c => c.id === id) || DO_PREDIO.find(c => c.id === id) || DA_CIDADE.find(c => c.id === id) || DE_FERIAS.find(c => c.id === id) || null; // serve pros lugares da cidade também
