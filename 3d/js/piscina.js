@@ -9,6 +9,8 @@ import { estacao, diaDe } from "./clima.js?v=21";
 export const VOLTA = 4.4, METADE = 1.05; // quanto demora uma ida e até onde vai
 // onde o nadador está na raia: [deslocamento, giro]
 export function raia(t){ const n = Math.floor(t / VOLTA), k = t / VOLTA - n; return [(n % 2 ? -1 : 1) * METADE * (2 * suave(0, 1, k) - 1), Math.PI * (n + (k > .88 ? (k - .88) / .24 : k < .12 && n ? (k - .12) / .24 : 0))]; }
+// no outro aparelho (espelho) quem anda é o relógio do passo, não o da cópia em faz
+export const relogio = p => { const s = p.passos && p.passos[p.k]; return s && s.nada ? s.t || 0 : p.faz.t || 0; };
 export const nadando = p => !!(p.vaga && p.vaga.g.nada && !p.desliza && p.faz && p.faz.nada);
 const naAgua = p => !!(p.vaga && p.vaga.t === "piscinao"), crianca = p => p.idade === "crianca", olha = (v, p) => v.gente.some(q => q !== p && q.idade === "adulto" && !q.some && !q.dormindo && !(q.faz && q.faz.oculto) && lugar(q.x, q.z) < 0 && q.z < 12);
 function vaga(v, p, a, L){
