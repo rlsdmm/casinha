@@ -39,11 +39,12 @@ export const horas = h => Math.floor(h) + "h" + (h % 1 ? String(Math.round(h % 1
 export const ajudaDe = c => { const s = saber(doTrabalho(c)); return s ? s.nome.toLowerCase() : ""; };
 const combina = (f, p) => f.tracos.filter(t => p.gosta.includes(t)).length;
 
+const gripado = (v, id) => { const g = (v.e.p[id] || {}).gr; return !!g && g.f > 45; }; // gripe.js: com gripe forte a criança fica em casa, e alguém fica com ela
 export const comeca = (v, id, c) => c !== "loja" && formado(v, id, c) ? COMECA : 0; // diploma da área pula os dois primeiros cargos
 const crianca = (v, id) => v.ficha(id).idade === "crianca", diaDe = min => Math.floor(min / DIA), util = d => d % 7 < 5;
 // o horário de cada um neste dia, ou nada
 const escolar = (v, id) => estuda(v.ficha(id)), adulto = (v, id) => ehAdulto(v.ficha(id));
-export function turnoDe(v, id, d = diaDe(v.e.min)){ const e = v.e; if (!e.din || !util(d) || e.fer && e.fer.quem.includes(id)) return null; if (escolar(v, id)) return ES.horas(v, id, d) || ESCOLA; const t = e.trab && e.trab[id]; return t && DE.has(t.c) && d >= t.de && t.falta !== d ? DE.get(t.c).h : null; }
+export function turnoDe(v, id, d = diaDe(v.e.min)){ const e = v.e; if (!e.din || !util(d) || e.fer && e.fer.quem.includes(id)) return null; if (escolar(v, id) && gripado(v, id)) return null; if (escolar(v, id)) return ES.horas(v, id, d) || ESCOLA; const t = e.trab && e.trab[id]; return t && DE.has(t.c) && d >= t.de && t.falta !== d ? DE.get(t.c).h : null; }
 export const temEmprego = (v, id) => !!(v.e.din && v.e.trab && v.e.trab[id]);
 // sai já já? devolve em quantos minutos começa o próximo horário de hoje
 export function falta(v, id){ const t = turnoDe(v, id), s = v.e.p[id]; if (!t || !s || s.fora || (s.foiDia === diaDe(v.e.min))) return null; const m = t[0] * 60 - v.e.min % DIA; return m > -60 ? m : null; }
@@ -61,7 +62,7 @@ export function podeEmprego(v, id, c){
 export function aplicar(v, c){
   const e = v.e; if (c.t === "dinheiro"){ if (!!c.v === !!e.din) return false; const g = e.cofre; if (c.v){ e.din = g ? g.din : { g: (v.gasto || 0) + (c.g || 0) }; e.trab = g ? g.trab : {}; e.cofre = null; } else { e.cofre = { din: e.din, trab: e.trab }; e.din = e.trab = null; } if (!c.v) for (const id of e.fam){ const p = v.de.get(id); if (e.p[id] && e.p[id].fora){ if (!foraComigo(e.p[id].fora)) volta(v, id, true); } else if (p && p.s.pl && p.s.pl.k === "trab") desiste(v, p); } return true; }
   if (!e.din || !e.fam.includes(c.p) || !e.trab) return false; const f = v.ficha(c.p), T = e.trab[c.p];
-  if (c.t === "faltar"){ const m = falta(v, c.p); if (!T || m == null) return false; T.falta = diaDe(e.min); T.d = Math.max(2, T.d - 14); v.avisa("cama", f.nome + " vai faltar hoje. O pessoal do trabalho não gostou muito", null); const p = v.de.get(c.p); if (p && p.s.pl && p.s.pl.k === "trab") desiste(v, p); return true; }
+  if (c.t === "faltar"){ const m = falta(v, c.p); if (!T || m == null) return false; T.falta = diaDe(e.min); const at = !!(e.p[c.p] || {}).gr; if (!at) T.d = Math.max(2, T.d - 14); v.avisa("cama", f.nome + (at ? " vai ficar em casa hoje, com atestado" : " vai faltar hoje. O pessoal do trabalho não gostou muito"), null); const p = v.de.get(c.p); if (p && p.s.pl && p.s.pl.k === "trab") desiste(v, p); return true; }
   if (c.t !== "emprego") return false; if (e.p[c.p] && e.p[c.p].fora) return false;
   if (!c.c){ if (!T) return false; delete e.trab[c.p]; e.trab = Object.assign({}, e.trab); const p = v.de.get(c.p); if (p && p.s.pl && p.s.pl.k === "trab") desiste(v, p); v.avisa("saida", f.nome + (T.c === "loja" ? " não cuida mais da loja" : " pediu demissão"), null); return true; }
   if (podeEmprego(v, c.p, c.c)) return false; const p = DE.get(c.c), H = v.hora(), d = diaDe(e.min), hoje = util(d) && H < p.h[0] - .6 && e.p[c.p].foiDia !== d; let de = hoje ? d : d + 1; while (!util(de)) de++; e.trab = Object.assign({}, e.trab, { [c.p]: { c: c.c, n: comeca(v, c.p, c.c), d: 40, de } });

@@ -35,7 +35,7 @@ const ABAS = {
   },
   gente(s, v){
     grupo(s, "", v.e.fam.map(id => [v.nome(id), () => { S.p = id; pinta(); }, id]), x => x === S.p); const id = S.p, e = v.e.p[id], bb = v.ficha(id).idade === "bebe", N = novo("div", "volumes adm"); s.append(novo("h3", "", "Necessidades")); for (const n of NEC) if (e.nec[n.id] != null) barra(N, n.nome, 1, 100, () => v.e.p[id].nec[n.id], x => mexe("nec", { p: id, n: n.id, v: x })); s.append(N);
-    grupo(s, "", [["Encher tudo", () => mexe("nec", { p: id, n: "*", v: 100 })], ["Encher de todo mundo", () => mexe("nec", { p: "*", n: "*", v: 100 })], ["Tirar as tristezas", () => mexe("alegra", { p: id })]]);
+    grupo(s, "", [["Encher tudo", () => mexe("nec", { p: id, n: "*", v: 100 })], ["Encher de todo mundo", () => mexe("nec", { p: "*", n: "*", v: 100 })], ["Tirar as tristezas", () => mexe("alegra", { p: id })], ...(v.e.p[id].gr ? [["Curar a gripe", () => mexe("cura", { p: id })]] : [])]);
     if (!bb){ const H = novo("div", "volumes adm"); s.append(novo("h3", "", "Habilidades")); for (const q of SABERES) barra(H, q.nome, 0, 10, () => nivel(v, id, q.id), x => mexe("sab", { p: id, s: q.id, v: x })); s.append(H); }
   },
   lacos(s, v){

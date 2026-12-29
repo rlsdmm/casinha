@@ -9,7 +9,7 @@ import { liga, espera, ehCodigo, codigoNovo } from "./fio.js?v=23";
 import * as CA from "./carinhos.js?v=23";
 import { janelaConvite, janelaSala, janelaEntrada, janelaSemSala } from "./convite.js?v=23";
 
-export const VERSAO = 19; // muda quando os dois lados deixam de se entender
+export const VERSAO = 20; // muda quando os dois lados deixam de se entender
 const RITMO = .2, SUMIU = 7000, RESPONDE = 45000, agora = () => performance.now(), limpo = t => String(t || "").replace(/\s+/g, " ").trim().slice(0, 18);
 
 // ---- a sala que este aparelho lembra: { cod, nome, ativo, novo }
