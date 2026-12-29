@@ -1,9 +1,9 @@
 // Casinha 3D · as casas dos vizinhos. Cada uma tem o jeito de quem mora nela, e todas têm cama de casal e cama de solteiro, porque a família da rua cresce.
 // Mesmo formato das casas de planta.js: cômodos, paredes, vãos e móveis [id, tipo, x, z, giro, opções, altura, em cima de quem].
-import { ergue, deFora, CASAS, ESPESSURA, carrega } from "./planta.js?v=18";
-import { guardado } from "./base.js?v=18";
-import { DA_CIDADE } from "./cidade.js?v=18";
-import { DE_FERIAS } from "./viagens.js?v=18";
+import { ergue, deFora, CASAS, ESPESSURA, carrega } from "./planta.js?v=19";
+import { guardado } from "./base.js?v=19";
+import { DA_CIDADE } from "./cidade.js?v=19";
+import { DE_FERIAS } from "./viagens.js?v=19";
 
 const N = Math.PI, L = Math.PI / 2, S = 0, O = -Math.PI / 2, E = ESPESSURA / 2;
 const pt = (em, p, f = 9) => ({ t: "portafrente", d: 1, f, em, l: 1, p }), jan = (d, f, em, l, c, y0) => Object.assign({ t: "janela", d, f, em, l }, c ? { c } : {}, y0 ? { y0 } : {}), jao = (d, f, em, l, c) => Object.assign({ t: "janelao", d, f, em, l }, c ? { c } : {}), inha = (d, f, em) => ({ t: "janelinha", d, f, em, l: .8 }), por = (d, f, em, p) => Object.assign({ t: "porta", d, f, em, l: .86 }, p ? { p } : {}), vid = (d, f, em) => ({ t: "portavidro", d, f, em, l: 1.7 }), pas = (d, f, em, l) => ({ t: "passagem", d, f, em, l });
@@ -114,7 +114,7 @@ const sobrado = () => ergue(
 
 // Prédio: embaixo a portaria e as portas de duas famílias, em cima o corredor e o apartamento de vocês. As portas dos vizinhos estão em predio.js
 const predio = () => ergue(
-  [{ r: [4.5, 2.5, 8.5, 9], piso: "marmore#e9e2d6", parede: "liso#fff1dc|ripa#c9b6e6@1" }, { r: [1, 2.5, 4.5, 9], piso: "tabua#9a6444", parede: "liso#d9d5e0" }, { r: [8.5, 2.5, 12, 9], piso: "tabua#9a6444", parede: "liso#d9d5e0" },
+  [{ r: [4.5, 2.5, 8.5, 9], piso: "marmore#e9e2d6", parede: "liso#fff1dc|ripa#c9b6e6@1" }, { r: [1, 2.5, 4.5, 9], piso: "carpete#4a3b66", parede: "liso#5d4d7c" }, { r: [8.5, 2.5, 12, 9], piso: "carpete#4a3b66", parede: "liso#5d4d7c" },
     { r: [6.5, 24.5, 8.5, 28.5], piso: "marmore#e9e2d6", parede: "liso#fff1dc|ripa#c9b6e6@1" }, { r: [1, 28.5, 3.5, 31], piso: "azulejo#bfe3e4", parede: "liso#fffaf2|pastilha#7ccac6@1.25" }, { r: [8.5, 24.5, 12, 31], piso: "tabua#e2b27a", parede: "listra#e3d6f7" }, { r: [1, 24.5, 6.5, 28.5], piso: "tabua#d59a62", parede: "liso#ffe9c9" }, { r: [3.5, 28.5, 8.5, 31], piso: "tabua#d59a62", parede: "liso#ffe9c9" }],
   [[1, 2.5, 12, 2.5], [1, 9, 12, 9], [1, 2.5, 1, 9], [12, 2.5, 12, 9], [4.5, 2.5, 4.5, 9], [8.5, 2.5, 8.5, 9],
     [1, 24.5, 12, 24.5], [1, 31, 12, 31], [1, 24.5, 1, 31], [12, 24.5, 12, 31], [6.5, 24.5, 6.5, 28.5], [6.5, 28.5, 8.5, 28.5], [8.5, 24.5, 8.5, 31], [1, 28.5, 3.5, 28.5], [3.5, 28.5, 3.5, 31]],

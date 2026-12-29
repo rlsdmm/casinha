@@ -1,17 +1,17 @@
 // Casinha 3D · o que aparece e some: quem está escolhido, coberta de quem dorme, comida servida, vapor, notas, corações e água.
 // Nada aqui sabe como é a casa: olha quem está fazendo o quê e em que móvel. Quando a casa muda, refaz() troca as cobertas de lugar.
-import { pequeno } from "./fases.js?v=18";
-import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=18";
-import { Molde, claro, mesclar } from "./formas.js?v=18";
-import { material } from "./materiais.js?v=18";
-import { PAD } from "./padroes.js?v=18";
-import { CAT, medida, usoDe } from "./catalogo.js?v=18";
-import { P, nivel, lugar, ondeSeVe } from "./planta.js?v=18";
-import { BRIGA } from "./acoes.js?v=18";
-import { Desastres } from "./desastres.js?v=18";
-import { Arrumacao } from "./arrumacao.js?v=18";
-import { paleta } from "./tintas.js?v=18";
-import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=18";
+import { pequeno } from "./fases.js?v=19";
+import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=19";
+import { Molde, claro, mesclar } from "./formas.js?v=19";
+import { material } from "./materiais.js?v=19";
+import { PAD } from "./padroes.js?v=19";
+import { CAT, medida, usoDe } from "./catalogo.js?v=19";
+import { P, nivel, lugar, ondeSeVe } from "./planta.js?v=19";
+import { BRIGA } from "./acoes.js?v=19";
+import { Desastres } from "./desastres.js?v=19";
+import { Arrumacao } from "./arrumacao.js?v=19";
+import { paleta } from "./tintas.js?v=19";
+import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=19";
 
 function figura(fn){ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); fn(g); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
 const FIG_CORA = (g, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(32, 56); g.bezierCurveTo(-4, 32, 8, 4, 32, 20); g.bezierCurveTo(56, 4, 68, 32, 32, 56); g.fill(); };

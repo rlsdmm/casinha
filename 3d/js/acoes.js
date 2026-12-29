@@ -2,18 +2,18 @@
 // em = pra que serve o móvel onde a opção aparece · serve = confere se aquele móvel em particular dá · quem = "adulto" ou "crianca" (vazio = todos) · nec = quanto rende
 // passos: ir (até a vaga de um móvel), irx (até um ponto do chão), faz (pose por tantos minutos do jogo), ev (acontece algo na casa)
 // Nenhuma receita sabe onde as coisas ficam: ela pergunta pra vida qual é a geladeira mais perto, a pia perto do fogão, a cadeira na frente do computador.
-import * as FE from "./festas.js?v=18";
-import { temFruta, usoDe } from "./catalogo.js?v=18";
-import * as AP from "./apuros.js?v=18";
-import { temLicao } from "./escola.js?v=18";
-import { reais } from "./precos.js?v=18";
-import * as BB from "./bebes.js?v=18";
-import * as JV from "./jovens.js?v=18";
-import * as FM from "./geracoes.js?v=18";
-import * as LI from "./limpeza.js?v=18";
-import { clamp } from "./base.js?v=18";
-import * as PD from "./predio.js?v=18";
-import * as CO from "./contas.js?v=18";
+import * as FE from "./festas.js?v=19";
+import { temFruta, usoDe } from "./catalogo.js?v=19";
+import * as AP from "./apuros.js?v=19";
+import { temLicao } from "./escola.js?v=19";
+import { reais } from "./precos.js?v=19";
+import * as BB from "./bebes.js?v=19";
+import * as JV from "./jovens.js?v=19";
+import * as FM from "./geracoes.js?v=19";
+import * as LI from "./limpeza.js?v=19";
+import { clamp } from "./base.js?v=19";
+import * as PD from "./predio.js?v=19";
+import * as CO from "./contas.js?v=19";
 
 export const NEC = [
   { id: "fome", nome: "Fome", cor: "#ef9f27", hora: -6.4, peso: 1.3 }, { id: "energia", nome: "Energia", cor: "#4a90e2", hora: -5.2, peso: 1.25 }, { id: "banheiro", nome: "Banheiro", cor: "#9b7be0", hora: -9.5, peso: 1.5 },
