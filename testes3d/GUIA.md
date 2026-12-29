@@ -46,6 +46,10 @@ Cada conferência é uma linha `ok("nome", condição, detalhe)`; no fim, `log("
 - Teste que falha ao tocar em alguém costuma ser cartão ou aviso na frente da pessoa. Olhe a foto antes de culpar o jogo.
 - Emparelhe conferência vazia com valor mínimo: "igual nos dois" também passa quando os dois estão vazios.
 
+- `gola.js` é o estúdio dos bonecos: fotos grandes de gola, ombro, manga e saia em várias poses (`NOME=antes` e `NOME=depois` separam as fotos). Mexeu em `gente.js`, rode e olhe.
+- `cao.js` (cachorro e ladrão; `OUTRO=1` = a casa acorda antes dele), `viagem8.js` (painel de viagem com 8 pessoas em dez tamanhos), `lembranca.js` (o que fica depois da viagem).
+- `pc2` espera o teste de 15 segundos e pode estourar o tempo com a máquina cheia: rode sozinho.
+
 ## Como o jogo é montado
 - Sem compilação: módulos ES e three.js 0.184 em `js/tres.js`. Todo import interno leva o mesmo `?v=N`. Antes de publicar, trocar N em todos: `grep -rl "?v=19" --include=*.js --include=*.html --include=*.css 3d | grep -v lib/ | xargs sed -i 's/?v=19/?v=20/g'`.
 - 1 unidade = 1 metro, boneco olha pra +z, 1 minuto do jogo = 1 segundo na velocidade 1.
@@ -72,6 +76,4 @@ Cada conferência é uma linha `ok("nome", condição, detalhe)`; no fim, `log("
 
 ## O que falta (dezembro de 2026)
 - Ver no PC e nos celulares de verdade, iPhone incluído.
-- Conferir na tela: cachorro latindo pro ladrão, painel de viagem com 8 pessoas, lembrança depois da viagem.
-- Visual: gola comprida demais, emenda do ombro aparecendo, barra da saia pontuda quando senta.
 - Ideias ainda não pedidas: álbum de fotos, piscina de nadar, pescar, cinema, faculdade, gêmeos, doença, terceiro andar e porão, entrar na casa dos vizinhos do prédio.
