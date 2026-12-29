@@ -1,17 +1,17 @@
 // Casinha 3D · o que aparece e some: quem está escolhido, coberta de quem dorme, comida servida, vapor, notas, corações e água.
 // Nada aqui sabe como é a casa: olha quem está fazendo o quê e em que móvel. Quando a casa muda, refaz() troca as cobertas de lugar.
-import { pequeno } from "./fases.js?v=20";
-import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=20";
-import { Molde, claro, mesclar } from "./formas.js?v=20";
-import { material } from "./materiais.js?v=20";
-import { PAD } from "./padroes.js?v=20";
-import { CAT, medida, usoDe } from "./catalogo.js?v=20";
-import { P, nivel, lugar, ondeSeVe } from "./planta.js?v=20";
-import { BRIGA } from "./acoes.js?v=20";
-import { Desastres } from "./desastres.js?v=20";
-import { Arrumacao } from "./arrumacao.js?v=20";
-import { paleta } from "./tintas.js?v=20";
-import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=20";
+import { pequeno } from "./fases.js?v=21";
+import { Group, Mesh, MeshBasicMaterial, RingGeometry, Sprite, SpriteMaterial, CanvasTexture, SRGBColorSpace, Vector3 } from "./tres.js?v=21";
+import { Molde, claro, mesclar } from "./formas.js?v=21";
+import { material } from "./materiais.js?v=21";
+import { PAD } from "./padroes.js?v=21";
+import { CAT, medida, usoDe } from "./catalogo.js?v=21";
+import { P, nivel, lugar, ondeSeVe } from "./planta.js?v=21";
+import { BRIGA } from "./acoes.js?v=21";
+import { Desastres } from "./desastres.js?v=21";
+import { Arrumacao } from "./arrumacao.js?v=21";
+import { paleta } from "./tintas.js?v=21";
+import { TAU, paraMundo, perseguir, suave, clamp, mist } from "./base.js?v=21";
 
 function figura(fn){ const c = document.createElement("canvas"); c.width = c.height = 64; const g = c.getContext("2d"); fn(g); const t = new CanvasTexture(c); t.colorSpace = SRGBColorSpace; return t; }
 const FIG_CORA = (g, c) => { g.fillStyle = c; g.beginPath(); g.moveTo(32, 56); g.bezierCurveTo(-4, 32, 8, 4, 32, 20); g.bezierCurveTo(56, 4, 68, 32, 32, 56); g.fill(); };
@@ -158,7 +158,7 @@ export class Efeitos {
       if (f.festa && !D.fes && g.acao && g.acao.a === "realizou") this.festa(g); D.fes = !!f.festa;
       if (f.festa) this.aCada("pp" + k, .07, dt, () => this.papel(g.x + (r() - .5) * 1.7, g.y + 2.4 + r() * .3, g.z + (r() - .5) * 1.7, { vx: (r() - .5) * .3, vz: (r() - .5) * .3, vy: -.3, g: .5, dur: 2.2 }));
       if (f.musica) this.aCada("n" + k, .62, dt, () => { const m = f.musica === "eu" ? null : vida.mv.get(f.musica); this.nota(m ? m.x : g.x, m ? m.y + (usoDe(m) === "piano" ? 1.3 : 1.12) : g.y + 1.15, m ? m.z : g.z); });
-      if (f.respinga) this.aCada("r" + k, .11, dt, () => { const a = r() * TAU; this.solta("gota", g.x + Math.sin(a) * .34, g.y + .34, g.z + Math.cos(a) * .34, { s0: .05, s1: .04, op: .95, vy: 1.3 + r() * .7, g: 6, dur: .55, vx: Math.sin(a) * .7, vz: Math.cos(a) * .7 }); });
+      if (f.respinga) this.aCada("r" + k, f.nada ? .2 : .11, dt, () => { const a = r() * TAU, G = f.nada && g.v || g; this.solta("gota", G.x + Math.sin(a) * .34, g.y + (g.vaga && g.vaga.t === "piscinao" ? .42 : .34), G.z + Math.cos(a) * .34, { s0: .05, s1: .04, op: .95, vy: 1.3 + r() * .7, g: 6, dur: .55, vx: Math.sin(a) * .7, vz: Math.cos(a) * .7 }); });
       if (g.gesto === "rega" && g.item === "regador") this.aCada("a" + k, .07, dt, () => { const a = g.ry + Math.sin(t * .9) * .14, d = g.idade === "crianca" ? .42 : .52; this.solta("gota", g.x + Math.sin(a) * d + (r() - .5) * .08, g.y + (g.idade === "crianca" ? .4 : .66), g.z + Math.cos(a) * d + (r() - .5) * .08, { s0: .055, s1: .045, op: .95, vy: .2, g: 5, dur: .42, vx: Math.sin(a) * .5, vz: Math.cos(a) * .5 }); });
     }
     for (let i = 0; i < Math.max(lutas.length, this.nuvens.length); i++){ const o = lutas[i]; if (!this.nuvens[i]) this.nuvens[i] = this.poeira(); this.nuvens[i].forEach((m, w) => { m.visible = !!o; if (!o) return; const k = suave(0, .45, o.t) * (1 - .45 * suave(BRIGA.rola + .2, BRIGA.nuvem, o.t)), q = Math.floor(t * 8 + w * .5) + w * 7; m.position.set(o.c[0], nivel(o.c[0], o.c[1]), o.c[1]); m.rotation.y = q * 2.1; m.scale.set(k * (1 + .09 * Math.sin(q * 1.7)), k * (1 + .08 * Math.cos(q * 2.3)), k * (1 + .09 * Math.cos(q * 1.3))); }); }
@@ -177,7 +177,7 @@ export class Efeitos {
   }
   // um casal a sós: ninguém aparece. Só corações subindo, e vapor onde tem água quente ou vidro embaçado
   aSos(k, f, dt){
-    const r = Math.random, [x, z] = f.onde, y = nivel(x, z), agua = ["chuveiro", "banheira", "ofuro"].includes(f.oculto), h = { chuveiro: 1.9, provador: 2.05, carro: 1.15, quarto: 1 }[f.oculto] || .8, larg = f.oculto === "quarto" ? 1.1 : .6;
+    const r = Math.random, [x, z] = f.onde, y = nivel(x, z), agua = ["chuveiro", "banheira", "ofuro", "piscina"].includes(f.oculto), h = { chuveiro: 1.9, provador: 2.05, carro: 1.15, quarto: 1 }[f.oculto] || .8, larg = f.oculto === "quarto" ? 1.1 : .6;
     this.aCada("as" + k, .55, dt, () => this.solta("coracao", x + (r() - .5) * larg, y + h, z + (r() - .5) * larg, { vy: .42, vx: (r() - .5) * .1, s0: .1, s1: .24, op: .95, dur: 2.1 }));
     if (agua || f.oculto === "carro") this.aCada("av" + k, agua ? .14 : .4, dt, () => this.solta("vapor", x + (r() - .5) * 1.3, y + (agua ? h * .75 : .95), z + (r() - .5) * .9, { s0: .3, s1: .8, vy: .22, op: agua ? .75 : .45, dur: 2.2 }));
   }

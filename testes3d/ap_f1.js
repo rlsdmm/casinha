@@ -1,6 +1,6 @@
 const erros = []; page.on("pageerror", e => erros.push(String(e))); page.on("console", m => m.type() === "error" && erros.push(m.text()));
 await abreJogo(); await para(0);
-await ev(async () => { window.AP = await import("/3d/js/apuros.js?v=20"); window.CT = await import("/3d/js/catalogo.js?v=20"); window.PL = (await import("/3d/js/planta.js?v=20")).P; const v = casinha.vida; v.e.vel = 1; window.ache = u => PL.moveis.find(m => CT.usoDe(m) === u); window.solto = () => { for (const p of v.gente){ v.largaTudo(p); p.folga = 30; } }; });
+await ev(async () => { window.AP = await import("/3d/js/apuros.js?v=21"); window.CT = await import("/3d/js/catalogo.js?v=21"); window.PL = (await import("/3d/js/planta.js?v=21")).P; const v = casinha.vida; v.e.vel = 1; window.ache = u => PL.moveis.find(m => CT.usoDe(m) === u); window.solto = () => { for (const p of v.gente){ v.largaTudo(p); p.folga = 30; } }; });
 const and = async (c, m) => { await para(1); return adianta(c, m); };
 const alvoDe = u => ev(u => { const m = ache(u); return [m.x, m.z, m.id]; }, u);
 // 1 fogo

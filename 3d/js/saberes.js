@@ -1,9 +1,9 @@
 // Casinha 3D · o que cada um sabe fazer: oito habilidades de 0 a 10, que sobem praticando. Só regra, sem desenho.
 //  · e.p[id].sab = { habilidade: prática } · conserto sai do que já existia (e.p[id].mao)
 //  · cada uma muda alguma coisa de verdade: comida que não queima, quadro que vende, promoção mais rápida, amizade que cresce mais
-import { reais } from "./precos.js?v=20";
-import { clamp } from "./base.js?v=20";
-import { genero } from "./lacos.js?v=20";
+import { reais } from "./precos.js?v=21";
+import { clamp } from "./base.js?v=21";
+import { genero } from "./lacos.js?v=21";
 
 const DIA = 1440, U = 5, hoje = v => Math.floor((v.e.min - 300) / DIA);
 export const SABERES = [
@@ -13,7 +13,7 @@ export const SABERES = [
   { id: "jardim", nome: "Jardim", ic: "broto", faz: { regar: .8, regarhorta: 1.6 }, dom: ["jardineiro"], bom: "A horta dá mais, e a sobra da colheita é vendida.", como: "Regando as plantas e cuidando da horta." },
   { id: "raciocinio", nome: "Raciocínio", ic: "livro", faz: { ler: 2, jogar: .6, licao: 2 }, dom: ["nerd", "timido"], bom: "Ajuda no trabalho do escritório, do hospital e dos computadores.", como: "Lendo. Jogar no computador também ajuda um pouco." },
   { id: "conversa", nome: "Conversa", ic: "balao", faz: { conversar: .45, piada: .45, elogiar: .45, fofocar: .45, historia: .8, cumprimentar: .4, desculpa: .6, consolar: .6 }, dom: ["sociavel", "fofoqueiro", "paquerador", "brincalhao"], bom: "As amizades crescem mais depressa.", como: "Conversando, contando piada, elogiando." },
-  { id: "corpo", nome: "Fôlego", ic: "tenis", faz: { correr: 2, ginastica: 3, pulacama: 1.6, piscina: 1.2, dancar: 1.2, dancarjunto: .8, pegapega: 1.6 }, dom: ["aventureiro"], bom: "Cansa menos ao longo do dia.", como: "Fazendo ginástica, dançando, correndo." },
+  { id: "corpo", nome: "Fôlego", ic: "tenis", faz: { correr: 2, ginastica: 3, pulacama: 1.6, piscina: 1.2, nadar: 2.6, brincagua: 1, dancar: 1.2, dancarjunto: .8, pegapega: 1.6 }, dom: ["aventureiro"], bom: "Cansa menos ao longo do dia.", como: "Fazendo ginástica, dançando, correndo." },
   { id: "conserto", nome: "Conserto", ic: "chave", faz: {}, dom: ["nerd", "organizado"], bom: "Conserta mais rápido e erra menos.", como: "Consertando o que quebra em casa." }
 ];
 const DE = new Map(SABERES.map(s => [s.id, s])), ONDE = new Map(); for (const s of SABERES) for (const a in s.faz) ONDE.set(a, s.id);

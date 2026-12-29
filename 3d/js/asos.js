@@ -2,14 +2,14 @@
 //  · nada é mostrado: quem está a sós some da tela (faz.oculto = lugar), a luz apaga ou o vapor sobe, e saem só coraçõezinhos
 //  · só entre dois adultos que já são um casal, com o sim da outra pessoa e sem mais ninguém por perto. O jogo nunca começa isso sozinho
 //  · cam = 1 com camisinha, 0 sem. A chance de bebê sai daqui e a resposta chega por bebes.js (e.tent, com k)
-import { usoDe } from "./catalogo.js?v=20";
-import { LOTE, lugar } from "./planta.js?v=20";
-import { faz, nele } from "./acoes.js?v=20";
-import { naViagem } from "./destinos.js?v=20";
-import * as AP from "./apuros.js?v=20";
-import * as CR from "./carro.js?v=20";
-import * as BB from "./bebes.js?v=20";
-import * as PD from "./predio.js?v=20";
+import { usoDe } from "./catalogo.js?v=21";
+import { LOTE, lugar } from "./planta.js?v=21";
+import { faz, nele } from "./acoes.js?v=21";
+import { naViagem } from "./destinos.js?v=21";
+import * as AP from "./apuros.js?v=21";
+import * as CR from "./carro.js?v=21";
+import * as BB from "./bebes.js?v=21";
+import * as PD from "./predio.js?v=21";
 
 export const CHANCE = { com: .02, sem: .3 }, PAUSA = 120, TEMPO = 20;
 const noite = v => v.hora() >= 19 || v.hora() < 5, emCasa = v => !v.e.onde || !!naViagem(v), naLoja = v => !!v.e.onde && v.e.onde.casa === "loja";
@@ -18,6 +18,7 @@ export const CANTOS = {
   chuveiro: { nome: "No chuveiro", em: "no chuveiro", ic: "chuveiro", usos: ["chuveiro"], porta: 1, agua: 1 },
   banheira: { nome: "Na banheira", em: "na banheira", ic: "banheira", usos: ["banheira"], porta: 1, agua: 1 },
   ofuro: { nome: "No ofurô", em: "no ofurô", ic: "banheira", usos: ["ofuro"], fora: 1, noite: 1, agua: 1 },
+  piscina: { nome: "Na piscina", em: "na piscina", ic: "piscina", usos: ["piscinao"], fora: 1, noite: 1, agua: 1 },
   carro: { nome: "No carro", em: "no carro", ic: "carro", fora: 1 },
   provador: { nome: "No provador", em: "no provador", ic: "camiseta", usos: ["provador"], loja: 1 }
 };
@@ -38,7 +39,7 @@ export function canto(v, a, b, ond){
     if (!v.e.carro) return "Falta um carro"; if (!CR.carroLivre(v)) return CR.naRuaDoCarro(v) || "O carro não está aí"; const M = { x: CR.VAGA.x, z: CR.VAGA.z }, q = perto(v, C, M, a, b); if (q) return q.nome + " está bem ali perto";
     const P = [-.45, .45].map(d => { const k = v.mapa.perto(M.x + d, M.z - 1.06, 3); return k < 0 ? null : [v.mapa.cx(k % v.mapa.w), v.mapa.cz(k / v.mapa.w | 0)]; }); return P[0] && P[1] ? { m: "carro", x: M.x, z: M.z, a: P[0], b: P[1], l: -1 } : "Não dá pra chegar no carro";
   }
-  const L = v.moveis.filter(m => C.usos.includes(usoDe(m))); if (!L.length) return { quarto: "Falta uma cama de casal", chuveiro: "Falta um chuveiro", banheira: "Falta uma banheira", ofuro: "Falta um ofurô", provador: "Falta um provador" }[ond]; let mot = "";
+  const L = v.moveis.filter(m => C.usos.includes(usoDe(m))); if (!L.length) return { quarto: "Falta uma cama de casal", chuveiro: "Falta um chuveiro", banheira: "Falta uma banheira", ofuro: "Falta um ofurô", piscina: "Falta uma piscina", provador: "Falta um provador" }[ond]; let mot = "";
   for (const M of L.sort((x, y) => (a.cama && a.cama[0] === y.id) - (a.cama && a.cama[0] === x.id))){
     const l = lugar(M.x, M.z); if (AP.em(v, M.id)){ mot = mot || "Precisa de conserto"; continue; } if (C.fora ? l >= 0 : l < 0){ mot = mot || (C.fora ? "Tem que ser do lado de fora" : "Falta um lugar com porta"); continue; }
     const q = perto(v, C, M, a, b); if (q){ mot = q.nome + (C.fora ? " está lá fora" : C.loja ? " está na loja" : q.dormindo ? " está dormindo lá" : " está lá"); continue; } if (emCima(v, M, a, b)){ mot = "Está ocupado"; continue; } const P = dois(v, a, b, M, l); if (!P){ mot = mot || "Não dá pra chegar lá"; continue; } return { m: M.id, x: M.x, z: M.z, a: P[0], b: P[1], l };

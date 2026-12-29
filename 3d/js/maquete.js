@@ -1,21 +1,21 @@
 // Casinha 3D · a rua em miniatura: oito tábuas lado a lado, cada uma com a casa inteira, de telhado e quintal.
 // Cada casa sai da mesma planta que o jogo usa por dentro: se vocês reformarem a de vocês, a miniatura muda junto.
 // De noite só acende a janela de quem está em casa e acordado.
-import { Scene, Group, Mesh, Sprite, SpriteMaterial, PerspectiveCamera, DirectionalLight, HemisphereLight, MeshBasicMaterial, MeshLambertMaterial, CustomBlending, MinEquation, OneFactor, BufferGeometry, BufferAttribute, DataTexture, AdditiveBlending, Color, Vector3 } from "./tres.js?v=20";
-import { Molde, cor, escuro, claro, mesclar } from "./formas.js?v=20";
-import { material, U } from "./materiais.js?v=20";
-import { PAD } from "./padroes.js?v=20";
-import { P, Q, OX, OZ, NI, NJ1, J2, UP, SOBE, andarDe, pisoDe, LOTE, CHAO_FORA, PE_DIREITO, deLado, carrega, comodoDe, lugar } from "./planta.js?v=20";
-import { CAT } from "./catalogo.js?v=20";
-import { forma, situa } from "./moveis.js?v=20";
-import { folhas } from "./casa.js?v=20";
-import { casaDaRua } from "./casas.js?v=20";
-import { CASAS_DA_RUA } from "./vizinhos.js?v=20";
-import { LUGARES } from "./lugares.js?v=20";
-import { LOJA } from "./negocio.js?v=20";
-import { DESTINOS } from "./destinos.js?v=20";
-import { NIVEIS } from "./desempenho.js?v=20";
-import { clamp, mist, perseguir, suave, paraMundo, hash, difAng, TAU } from "./base.js?v=20";
+import { Scene, Group, Mesh, Sprite, SpriteMaterial, PerspectiveCamera, DirectionalLight, HemisphereLight, MeshBasicMaterial, MeshLambertMaterial, CustomBlending, MinEquation, OneFactor, BufferGeometry, BufferAttribute, DataTexture, AdditiveBlending, Color, Vector3 } from "./tres.js?v=21";
+import { Molde, cor, escuro, claro, mesclar } from "./formas.js?v=21";
+import { material, U } from "./materiais.js?v=21";
+import { PAD } from "./padroes.js?v=21";
+import { P, Q, OX, OZ, NI, NJ1, J2, UP, SOBE, andarDe, pisoDe, LOTE, CHAO_FORA, PE_DIREITO, deLado, carrega, comodoDe, lugar } from "./planta.js?v=21";
+import { CAT } from "./catalogo.js?v=21";
+import { forma, situa } from "./moveis.js?v=21";
+import { folhas } from "./casa.js?v=21";
+import { casaDaRua } from "./casas.js?v=21";
+import { CASAS_DA_RUA } from "./vizinhos.js?v=21";
+import { LUGARES } from "./lugares.js?v=21";
+import { LOJA } from "./negocio.js?v=21";
+import { DESTINOS } from "./destinos.js?v=21";
+import { NIVEIS } from "./desempenho.js?v=21";
+import { clamp, mist, perseguir, suave, paraMundo, hash, difAng, TAU } from "./base.js?v=21";
 
 const PASSO = LOTE.x1 - LOTE.x0 + .64, NOS = CASAS_DA_RUA.findIndex(c => c.id === "nos"), MX = (LOTE.x0 + LOTE.x1) / 2, MZ = (LOTE.z0 + LOTE.z1) / 2, FOV = 26, MARCA = 10, BRANCO = "#fff8ec", TIJOLO = "#b0614c";
 const ultima = CASAS_DA_RUA.length - 1, oeste = -NOS * PASSO + LOTE.x0, leste = (ultima - NOS) * PASSO + LOTE.x1; // a cidade tem uma tábua a mais que a rua: quem precisa do tamanho certo pergunta pra this.fim
@@ -52,7 +52,7 @@ function ergueCasa(casa, desenho, plano){
   desenho.chaos(m); const baixo = telhado(t, casa.cor[1], plano); let altura = baixo; if (P.cima){ desenho.chaos(m2, 1); const cima = telhado(t, casa.cor[1], plano, 1); if (cima) altura = baixo ? (x, z) => lugar(x, z + UP) >= 0 ? cima(x, z) : baixo(x, z) : cima; }
   for (const mv of P.moveis){ const m = alto(mv.z)[0];
     if (mv.t === "letreiro"){ m.cola(forma(mv), mv.x, PE_DIREITO + (plano ? .16 : .02), mv.z + (plano ? .5 : .66), mv.ry); continue; } if (CAT[mv.t].parede){ if (lugar(mv.x + Math.sin(mv.ry) * .25, mv.z + Math.cos(mv.ry) * .25) < 0) m.cola(forma(mv), mv.x, mv.alt || 0, mv.z, mv.ry); continue; } if (mv.sobre ? lugar(mv.x, mv.z) >= 0 : lugar(mv.x, mv.z) >= 0){ if (mv.t === "lareira" && altura && !plano) chamine(t, mv, altura(mv.x, mv.z - (andarDe(mv.z) ? UP : 0))); continue; }
-    m.cola(forma(mv), mv.x, mv.y, mv.z, mv.ry); if (mv.t === "piscininha") m.torno([[0, 0, 0, 1], [.82, 0, 0, 1]], mv.x, mv.y + .2, mv.z, "#9adcf0", { n: 24, ao: 0 });
+    m.cola(forma(mv), mv.x, mv.y, mv.z, mv.ry); if (mv.t === "piscinao") m.caixa(3.7, .01, 2, mv.x, mv.y + .37, mv.z, "#9adcf0", { r: 0, ry: mv.ry, ao: 0 }); if (mv.t === "piscininha") m.torno([[0, 0, 0, 1], [.82, 0, 0, 1]], mv.x, mv.y + .2, mv.z, "#9adcf0", { n: 24, ao: 0 });
     if (mv.t === "balanco") m.em(mv.x, mv.y + 2.1, mv.z, () => { for (const s of [-1, 1]) m.capsula([s * .24, -1.62, 0], [s * .28, 0, 0], .014, .014, "#e6cfa8", { nu: 5, nv: 1 }); m.caixa(.6, .04, .26, 0, -1.66, 0, "#ef7f6d", { r: .014 }); }, mv.ry);
   }
   if (m2.i.length) m.cola(m2.solta(), 0, SOBE, -UP); if (g2.i.length) g.cola(g2.solta(), 0, SOBE, -UP);

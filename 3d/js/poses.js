@@ -1,7 +1,7 @@
 // Casinha 3D · as poses. Cada uma escreve em T os ângulos (radianos) que o corpo deve perseguir; nada aqui é gravado, tudo é conta.
 // base (pé, andando, sentado, chão, deitado, balanço) cuida das pernas e do tronco; o gesto cuida dos braços, da cabeça e da cara.
 // Sinais: perna e braço pra frente = x negativo; joelho dobra com x positivo; abrir o braço esquerdo (lado +x) = z positivo, o direito = z negativo.
-import { clamp, mist, suave, difAng } from "./base.js?v=20";
+import { clamp, mist, suave, difAng } from "./base.js?v=21";
 
 const NOMES = "x y z rx ry rz trx try trz cax cay caz bEx bEy bEz aEx aEy aEz bDx bDy bDz aDx aDy aDz cEx cEy cEz kE cDx cDy cDz kD pE pD boca sorriso olho sob triste olhoG".split(" ");
 export const C = Object.fromEntries(NOMES.map((n, i) => [n, i])); export const N_CANAIS = NOMES.length;
@@ -35,6 +35,12 @@ const BASES = {
   },
   banheira(T, t, e){ // recostado na espuma, braços na borda
     const E = e.E, cri = E.quadril < .6; T[Y] = (e.h || .16) + .11 - E.quadril; T[RX] = -.36; T[TX] = -.04; T[HX] = .22; T[cEx] = -1.22; T[cDx] = -1.3; T[cEz] = .06; T[cDz] = -.06; T[kE] = .34 + .1 * sin(t * .5); T[kD] = .5; T[pE] = T[pD] = .3; T[bEz] = cri ? 1.7 : 1.42; T[bDz] = -T[bEz]; T[aEx] = T[aDx] = -1.2;
+  },
+  nada(T, t, e){ // nado de peito: o corpo deitado na flor da água, braços abrem e puxam, pernas de sapo
+    const E = e.E, c = (t * .55) % 1, br = suave(0, .45, c) * (1 - suave(.6, .95, c)), pn = suave(.3, .6, c) * (1 - suave(.62, .8, c)); T[RX] = 1.42 - .16 * br; T[Y] = (e.h || .4) - .1 + .04 * br - E.quadril; T[Z] = -(E.cab - E.quadril) * .5; T[HX] = -.75 - .25 * br; T[TX] = -.06; T[bEx] = T[bDx] = -2.95 + 1.1 * br; T[bEz] = .12 + 1.05 * br; T[bDz] = -T[bEz]; T[aEx] = T[aDx] = -.12 - .9 * br; T[cEx] = T[cDx] = -.05 - .7 * pn; T[cEz] = .08 + .5 * pn; T[cDz] = -T[cEz]; T[kE] = T[kD] = .1 + 1.3 * pn; T[pE] = T[pD] = .9; T[boca] = .5 * br; T[sorriso] = .6;
+  },
+  naagua(T, t, e){ // de pé dentro d'água, só o peito pra fora, balançando de leve
+    const E = e.E, s = sin(t * 1.6); T[Y] = (e.h || .4) + .2 + .018 * s - E.ombro; T[RZ] = .03 * s; T[bEz] = 1.05 + .1 * s; T[bDz] = -1.05 + .1 * s; T[aEx] = T[aDx] = -.5; T[cEx] = .12 * s; T[cDx] = -.12 * s; T[kE] = T[kD] = .2; T[sorriso] = .8;
   },
   pula(T, t, e){ // cama elástica: sobe com os braços pra cima, desce dobrando o joelho
     const q = e.E.quadril / .82, p = abs(sin(t * 3)), d = (1 - p) * (1 - p); T[Y] = (e.h || .6) + (.7 * p - .13 * d) * q; T[kE] = T[kD] = .95 * d + .28 * p; T[cEx] = -.46 * d - .1 * p; T[cDx] = -.46 * d - .24 * p; T[pE] = T[pD] = -.42 * d + .4 * p; T[bEz] = .5 + 1.75 * p; T[bDz] = -T[bEz]; T[bEx] = T[bDx] = -.3; T[aEx] = T[aDx] = -.35; T[TX] = .14 * d; T[HX] = -.12 * p; T[RY] = sin(t * .37) * 1.1; T[boca] = .35 + .8 * p; T[sorriso] = 1; T[olho] = 1 - .45 * p; T[sob] = .6;

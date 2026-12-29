@@ -1,18 +1,18 @@
 // Casinha 3D · a mobília inteira numa malha só. Cada móvel é modelado uma vez (forma) e colado no lugar dele, então pôr, girar ou mudar de cor
 // custa quase nada. O que mexe (cortina do chuveiro, balanço, tela da tevê, fogo, peixes) fica em peças soltas; a peça que está na mão também.
-import { Mesh, Group, MeshBasicMaterial, ShaderMaterial, PlaneGeometry, BufferGeometry, BufferAttribute, CanvasTexture, SpriteMaterial, Sprite, AdditiveBlending, Color } from "./tres.js?v=20";
-import { Molde, claro } from "./formas.js?v=20";
-import { material } from "./materiais.js?v=20";
-import { PAD } from "./padroes.js?v=20";
-import { CAT, medida } from "./catalogo.js?v=20";
-import { comPaleta, paleta, BASE } from "./tintas.js?v=20";
-import { D } from "./pecas.js?v=20";
-import "./pecas2.js?v=20";
-import "./pecas3.js?v=20";
-import { RODA } from "./pecas4.js?v=20";
-import { P, nivel, paredeDe, andarDe, poeAndar } from "./planta.js?v=20";
-import { CHUTOU } from "./poses.js?v=20";
-import { TAU, clamp, mist, suave, perseguir, paraMundo } from "./base.js?v=20";
+import { Mesh, Group, MeshBasicMaterial, ShaderMaterial, PlaneGeometry, BufferGeometry, BufferAttribute, CanvasTexture, SpriteMaterial, Sprite, AdditiveBlending, Color } from "./tres.js?v=21";
+import { Molde, claro } from "./formas.js?v=21";
+import { material } from "./materiais.js?v=21";
+import { PAD } from "./padroes.js?v=21";
+import { CAT, medida } from "./catalogo.js?v=21";
+import { comPaleta, paleta, BASE } from "./tintas.js?v=21";
+import { D } from "./pecas.js?v=21";
+import "./pecas2.js?v=21";
+import "./pecas3.js?v=21";
+import { RODA } from "./pecas4.js?v=21";
+import { P, nivel, paredeDe, andarDe, poeAndar } from "./planta.js?v=21";
+import { CHUTOU } from "./poses.js?v=21";
+import { TAU, clamp, mist, suave, perseguir, paraMundo } from "./base.js?v=21";
 
 const TELA = { vs: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
   fs: `varying vec2 v; uniform float t; uniform float lig;
@@ -56,6 +56,7 @@ export function junta(itens){
 }
 
 // ---- o que mexe em cada tipo. Cada um devolve { obj, anda(dt, t, uso, k) }: uso = 0..1 (alguém usando ou ligado), k = quanto já foi
+const TAMPO = new PlaneGeometry(3.72, 2.02);
 const FOGO = new MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .92 }), AGUA = new MeshBasicMaterial({ color: "#9adcf0", transparent: true, opacity: .55, depthWrite: false });
 const SOLTAS = {
   chuveiro(mv, q){ // duas folhas que correm no varão
@@ -75,6 +76,7 @@ const SOLTAS = {
   lareira(mv, q){ const g = new Group(), fs = [[-.14, .3, "#ff8a3c"], [.02, .42, "#ffab3f"], [.16, .28, "#ff8a3c"], [-.05, .26, "#ffe07a"], [.08, .22, "#ffe07a"]].map(([x, h, c], i) => { const me = q.malha(k => k.torno([[0, 0, 0, -1], [.075, .1, 1, 0], [.05, .5, .8, .4], [0, 1, .3, .9]], 0, 0, 0, c, { n: 9, ao: 0 }), FOGO); me.castShadow = me.receiveShadow = false; me.position.set(x, .16, i > 2 ? .06 : .0); me.userData.h = h; g.add(me); return me; }); return { obj: g, vel: 3, anda(dt, t, uso, k){ g.visible = k > .03; fs.forEach((f, i) => f.scale.set(k * (.9 + .12 * Math.sin(t * 9 + i * 2)), k * f.userData.h * (1 + .16 * Math.sin(t * 11 + i * 1.7) + .1 * Math.sin(t * 17 + i)), k)); } }; },
   aquario(mv, q){ const g = new Group(), ps = [["#f08a3c", .95, 0, .3], ["#ffcf5c", .85, 2, .24], ["#ef7fa0", 1.03, 4, .27]].map(([c, y, f, r]) => { const me = q.malha(k => { k.bola(.05, .032, .02, 0, 0, 0, c, { nu: 8, nv: 5, ao: 0 }); k.poe([-.04, 0, 0, -.085, .03, 0, -.085, -.03, 0], [0, 0, 1, 0, 0, 1, 0, 0, 1], [0, 1, 2], c, { ao: 0 }); k.poe([-.04, 0, 0, -.085, .03, 0, -.085, -.03, 0], [0, 0, -1, 0, 0, -1, 0, 0, -1], [0, 1, 2], c, { ao: 0 }); }); me.castShadow = false; g.add(me); return { me, y, f, r }; }), ag = new Mesh(new PlaneGeometry(.9, .46), AGUA); ag.position.set(0, .93, .182); ag.renderOrder = 3; g.add(ag); return { obj: g, sempre: 1, anda(dt, t){ for (const { me, y, f, r } of ps){ const a = t * .5 + f; me.position.set(Math.sin(a) * r, y + Math.sin(t * .9 + f) * .03, Math.cos(a) * .07); me.rotation.y = Math.cos(a) > 0 ? 0 : Math.PI; } } }; },
   banheira(mv, q){ const g = new Group(), ag = new Mesh(q.disco, AGUA), es = q.malha(k => { for (let i = 0; i < 15; i++){ const a = i * 2.4, r = .1 + (i % 5) * .13; k.bola(.12, .06 + (i % 3) * .02, .1, Math.sin(a) * r * 1.0, 0, Math.cos(a) * r * .46, "#ffffff", { nu: 9, nv: 5, ao: 0 }); } }); ag.scale.set(.72, .345, 1); ag.rotation.x = -Math.PI / 2; es.castShadow = false; g.add(ag, es); return { obj: g, vel: 1.4, anda(dt, t, uso, k){ g.visible = k > .02; ag.position.y = .2 + .32 * k; es.position.y = .2 + .33 * k; es.scale.setScalar(clamp(k * 1.3, .01, 1)); } }; },
+  piscinao(mv, q){ const g = new Group(), ag = new Mesh(TAMPO, AGUA); ag.rotation.x = -Math.PI / 2; ag.position.y = .38; ag.renderOrder = 3; g.add(ag); return { obj: g, sempre: 1, anda(dt, t){ ag.position.y = .38 + Math.sin(t * 1.3) * .006; } }; },
   piscininha(mv, q){ const g = new Group(), ag = new Mesh(q.disco, AGUA); ag.scale.set(.82, .82, 1); ag.rotation.x = -Math.PI / 2; ag.position.y = .2; g.add(ag); return { obj: g, anda(){} }; },
   fonte(mv, q){ const g = new Group(), gs = Array.from({ length: 14 }, (_, i) => { const me = new Mesh(q.gota, AGUA); g.add(me); return { me, a: i * 2.4, f: i / 14 }; }); return { obj: g, sempre: 1, anda(dt, t){ for (const { me, a, f } of gs){ const k = (t * .75 + f) % 1, r = k * .36; me.position.set(Math.sin(a) * r, 1.2 + k * .5 - k * k * 1.25, Math.cos(a) * r); } } }; }
 };

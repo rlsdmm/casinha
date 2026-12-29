@@ -52,7 +52,7 @@ Cada conferência é uma linha `ok("nome", condição, detalhe)`; no fim, `log("
 - `pc2` espera o teste de 15 segundos e pode estourar o tempo com a máquina cheia: rode sozinho.
 
 ## Como o jogo é montado
-- Sem compilação: módulos ES e three.js 0.184 em `js/tres.js`. Todo import interno leva o mesmo `?v=N`. Antes de publicar, trocar N em todos: `grep -rl "?v=20" --include=*.js --include=*.html --include=*.css 3d | grep -v lib/ | xargs sed -i 's/?v=20/?v=21/g'`.
+- Sem compilação: módulos ES e three.js 0.184 em `js/tres.js`. Todo import interno leva o mesmo `?v=N`. Antes de publicar, trocar N em todos: `grep -rl "?v=21" --include=*.js --include=*.html --include=*.css 3d | grep -v lib/ | xargs sed -i 's/?v=21/?v=22/g'`.
 - 1 unidade = 1 metro, boneco olha pra +z, 1 minuto do jogo = 1 segundo na velocidade 1.
 - `vida.js` simula sem desenhar. Tudo que se guarda fica em `v.e` (JSON); troque o objeto inteiro, senão o espelho a dois não manda. Toda ordem do jogador entra por `v.aplicar({t:...})`. Mudou o que viaja entre os dois? Suba `VERSAO` em `dois.js`.
 - Módulo de regra importa só módulo leve e recebe o resto depois (`X.liga({...})`), pra não dar import em círculo.
@@ -83,3 +83,4 @@ Cada conferência é uma linha `ok("nome", condição, detalhe)`; no fim, `log("
 - Ver no PC e nos celulares de verdade, iPhone incluído.
 - Pedidas e ainda por fazer: piscina de nadar, pescar, cinema, faculdade, gripe, terceiro andar e porão (por último).
 - `asos.js` (namorar a sós): nada é mostrado, e continua assim. Quem está a sós tem `faz.oculto` e não é desenhado; só corações, vapor e vidro embaçado. Só adulto, casal, com aceite e sem ninguém por perto. Lugar novo = uma linha em `CANTOS` (a piscina de nadar entra ali quando existir).
+- `piscina.js` (piscina de nadar): vagas 0 e 1 são raias (`nada`), 2 e 3 de pé (`pe`). O vai e vem sai do relógio do passo (`raia`), o lugar guardado não muda. Criança só com adulto acordado no quintal. Em móvel `fora`, os pontos de entrada (`de`) que caem do outro lado da parede não valem.

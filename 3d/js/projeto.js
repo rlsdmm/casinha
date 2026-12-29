@@ -1,8 +1,8 @@
 // Casinha 3D · as regras de construir: o que cabe onde, o ímã de parede e de mesa, cômodo, parede, porta, piso e tinta. Só contas, sem desenho,
 // então a mesma regra vale com o dedo na tela e num teste sem tela. Quem muda parede aqui já sai com deduz() feito e com os móveis arrumados.
-import { P, Q, OX, OZ, NI, NJ, LOTE, PORTAO, CERCAS, ESPESSURA, PE_DIREITO, ALT_PORTA, JANELA, FACHADA, PAREDE, PISO, temH, temV, lerH, lerV, poeH, poeV, pisoDe, poePiso, comodoDe, dentroDaGrade, colI, linJ, lugar, temPiso, deduz, paredeDe, NJ1, J2, UP, VISTA, andarDe, lote, vaoDa } from "./planta.js?v=20";
-import { CAT, VAOS, medida, usoDe, nomeDe } from "./catalogo.js?v=20";
-import { clamp, difAng, paraMundo, paraLocal } from "./base.js?v=20";
+import { P, Q, OX, OZ, NI, NJ, LOTE, PORTAO, CERCAS, ESPESSURA, PE_DIREITO, ALT_PORTA, JANELA, FACHADA, PAREDE, PISO, temH, temV, lerH, lerV, poeH, poeV, pisoDe, poePiso, comodoDe, dentroDaGrade, colI, linJ, lugar, temPiso, deduz, paredeDe, NJ1, J2, UP, VISTA, andarDe, lote, vaoDa } from "./planta.js?v=21";
+import { CAT, VAOS, medida, usoDe, nomeDe } from "./catalogo.js?v=21";
+import { clamp, difAng, paraMundo, paraLocal } from "./base.js?v=21";
 
 const E = ESPESSURA / 2, G5 = v => Math.round(v * 20) / 20, L = Math.PI / 2, A_MESA = { cadeira: .19, cadeirapc: .33, pufe: .3, poltrona: .42, banco: .27 };
 export { nomeDe };
@@ -53,7 +53,7 @@ export function cabe(mv, fora){
     if (bate(...entra)) return "Não cabe: tem " + um(nomeDe(m)) + " aí";
   } return null;
 }
-const FEM = /^(Geladeira|Ilha|Pia(?!no)|Lixeira|Mesa|Cadeira|Cafeteira|Poltrona|Televisão|Estante|Vitrola|Lareira|Banheira|Cama|Cômoda|Penteadeira|Arara|Escrivaninha|Casinha|Cabaninha|Árvore|Bolinha|Horta|Espreguiçadeira|Churrasqueira|Fonte|Piscininha|Luzinha|Cerquinha|Caixa|Plantinha|Suculenta|Pilha|Fruteira|Luminária|Luz|Prateleira|Plaquinha|Planta|Mesinha|Laranjeira|Cerejeira|Costela|Espada|Bananeira|Toalha|Janela|Janelinha|Porta(?!-retrato)|Passagem|Passadeira)/, PLU = /^(Brinquedos|Livros|Velas|Fotos|Bandeirinhas|Pedras)/;
+const FEM = /^(Geladeira|Ilha|Pia(?!no)|Lixeira|Mesa|Cadeira|Cafeteira|Poltrona|Televisão|Estante|Vitrola|Lareira|Banheira|Cama|Cômoda|Penteadeira|Arara|Escrivaninha|Casinha|Cabaninha|Árvore|Bolinha|Horta|Espreguiçadeira|Churrasqueira|Fonte|Piscina|Piscininha|Luzinha|Cerquinha|Caixa|Plantinha|Suculenta|Pilha|Fruteira|Luminária|Luz|Prateleira|Plaquinha|Planta|Mesinha|Laranjeira|Cerejeira|Costela|Espada|Bananeira|Toalha|Janela|Janelinha|Porta(?!-retrato)|Passagem|Passadeira)/, PLU = /^(Brinquedos|Livros|Velas|Fotos|Bandeirinhas|Pedras)/;
 export const um = nome => PLU.test(nome) ? nome.toLowerCase() : (FEM.test(nome) ? "uma " : "um ") + nome[0].toLowerCase() + nome.slice(1);
 export const oa = nome => (PLU.test(nome) ? /^(Velas|Fotos|Bandeirinhas|Pedras)/.test(nome) ? "as " : "os " : FEM.test(nome) ? "a " : "o ") + nome[0].toLowerCase() + nome.slice(1); // "o sofá", "a pia"
 

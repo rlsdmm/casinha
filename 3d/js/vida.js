@@ -3,47 +3,48 @@
 //  · tudo que o jogador manda entra por aplicar(comando), em texto simples. Quando forem dois aparelhos, é só mandar o mesmo comando
 //  · o que precisa ser guardado mora em this.e (dá pra virar JSON); o resto se refaz sozinho
 //  · nenhuma regra sabe como é a casa: ela pergunta onde tem fogão, qual cadeira olha pra tevê, qual porta é a do banheiro. Mudou a casa, casaMudou()
-import * as PD from "./predio.js?v=20";
-import * as AS from "./asos.js?v=20";
-import { ehBebe, menor, pequeno, estuda, topo, serve } from "./fases.js?v=20";
-import * as ES from "./escola.js?v=20";
-import { ACOES, JUNTOS, NEC, TRACOS, DE_VISITA, BRIGA } from "./acoes.js?v=20";
-import * as FI from "./fichas.js?v=20";
-import { par, lacoDe, novoLaco, parentesco, viuCrescer, quimica, genero } from "./lacos.js?v=20";
-import { VIZINHOS } from "./vizinhos.js?v=20";
-import { Rua } from "./rua.js?v=20";
-import { desfaz, parte, pousa, podeVisitar } from "./visita.js?v=20";
-import * as FR from "./ferias.js?v=20";
-import { naViagem } from "./destinos.js?v=20";
-import { melhora } from "./precos.js?v=20";
-import * as TR from "./empregos.js?v=20";
-import * as AP from "./apuros.js?v=20";
-import * as BB from "./bebes.js?v=20";
-import * as JV from "./jovens.js?v=20";
-import * as FM from "./geracoes.js?v=20";
-import * as ID from "./idades.js?v=20";
-import * as SN from "./sonhos.js?v=20";
-import * as CO from "./contas.js?v=20";
-import * as NG from "./negocio.js?v=20";
-import * as EC from "./economia.js?v=20";
-import * as SA from "./saberes.js?v=20";
-import * as LI from "./limpeza.js?v=20";
-import * as DS from "./desejos.js?v=20";
-import * as MM from "./memorias.js?v=20";
-import * as HI from "./historias.js?v=20";
-import * as FE from "./festas.js?v=20";
-import * as LU from "./lugares.js?v=20";
-import * as TF from "./tarefas.js?v=20";
-import * as CA from "./carinhos.js?v=20";
-import * as CL from "./clima.js?v=20";
-import * as RO from "./roubo.js?v=20";
-import * as BI from "./bichos.js?v=20"; import * as CR from "./carro.js?v=20"; import { faz } from "./acoes.js?v=20"; import { quemSai } from "./empregos.js?v=20"; import { quemVai } from "./visita.js?v=20";
-import { CAT, usoDe, medida } from "./catalogo.js?v=20";
-import { PORTAO, P, Q, OX, OZ, NI, lugar, zonaEm, nivel, chao, andarDe, longe, naEscada, ESC } from "./planta.js?v=20";
-import { TAU, clamp, mist, suave, difAng, girarPara, paraMundo, paraLocal, perseguir } from "./base.js?v=20";
+import * as PD from "./predio.js?v=21";
+import * as AS from "./asos.js?v=21";
+import * as PI from "./piscina.js?v=21";
+import { ehBebe, menor, pequeno, estuda, topo, serve } from "./fases.js?v=21";
+import * as ES from "./escola.js?v=21";
+import { ACOES, JUNTOS, NEC, TRACOS, DE_VISITA, BRIGA } from "./acoes.js?v=21";
+import * as FI from "./fichas.js?v=21";
+import { par, lacoDe, novoLaco, parentesco, viuCrescer, quimica, genero } from "./lacos.js?v=21";
+import { VIZINHOS } from "./vizinhos.js?v=21";
+import { Rua } from "./rua.js?v=21";
+import { desfaz, parte, pousa, podeVisitar } from "./visita.js?v=21";
+import * as FR from "./ferias.js?v=21";
+import { naViagem } from "./destinos.js?v=21";
+import { melhora } from "./precos.js?v=21";
+import * as TR from "./empregos.js?v=21";
+import * as AP from "./apuros.js?v=21";
+import * as BB from "./bebes.js?v=21";
+import * as JV from "./jovens.js?v=21";
+import * as FM from "./geracoes.js?v=21";
+import * as ID from "./idades.js?v=21";
+import * as SN from "./sonhos.js?v=21";
+import * as CO from "./contas.js?v=21";
+import * as NG from "./negocio.js?v=21";
+import * as EC from "./economia.js?v=21";
+import * as SA from "./saberes.js?v=21";
+import * as LI from "./limpeza.js?v=21";
+import * as DS from "./desejos.js?v=21";
+import * as MM from "./memorias.js?v=21";
+import * as HI from "./historias.js?v=21";
+import * as FE from "./festas.js?v=21";
+import * as LU from "./lugares.js?v=21";
+import * as TF from "./tarefas.js?v=21";
+import * as CA from "./carinhos.js?v=21";
+import * as CL from "./clima.js?v=21";
+import * as RO from "./roubo.js?v=21";
+import * as BI from "./bichos.js?v=21"; import * as CR from "./carro.js?v=21"; import { faz } from "./acoes.js?v=21"; import { quemSai } from "./empregos.js?v=21"; import { quemVai } from "./visita.js?v=21";
+import { CAT, usoDe, medida } from "./catalogo.js?v=21";
+import { PORTAO, P, Q, OX, OZ, NI, lugar, zonaEm, nivel, chao, andarDe, longe, naEscada, ESC } from "./planta.js?v=21";
+import { TAU, clamp, mist, suave, difAng, girarPara, paraMundo, paraLocal, perseguir } from "./base.js?v=21";
 
 export const VELS = [0, 1, 3, 8]; // pausa, normal, rápido, voando
-Object.assign(ACOES, BB.ACOES_BB, TF.ACOES_LU, CA.ACOES_CA, CL.ACOES_CL, BI.ACOES_BI, CR.ACOES_CR, AS.ACOES_AS, FR.acoes(faz)); PD.liga({ podeVisitar, quemVai }); FR.liga({ marca: MM.marca, carroLivre: CR.carroLivre, MODELOS: CR.MODELOS }); Object.assign(JUNTOS, CA.JUNTOS_CA, CL.JUNTOS_CL, CR.JUNTO_CR, AS.JUNTOS_AS); CR.liga({ faz, chove: CL.chove, quemSai, some: BB.some, quemVai, marca: MM.marca });
+Object.assign(ACOES, BB.ACOES_BB, TF.ACOES_LU, CA.ACOES_CA, CL.ACOES_CL, BI.ACOES_BI, CR.ACOES_CR, AS.ACOES_AS, PI.ACOES_PI, FR.acoes(faz)); PD.liga({ podeVisitar, quemVai }); FR.liga({ marca: MM.marca, carroLivre: CR.carroLivre, MODELOS: CR.MODELOS }); Object.assign(JUNTOS, CA.JUNTOS_CA, CL.JUNTOS_CL, CR.JUNTO_CR, AS.JUNTOS_AS); CR.liga({ faz, chove: CL.chove, quemSai, some: BB.some, quemVai, marca: MM.marca });
 const NOITE = 36, PASSO = .1, ANDAR = 1.22, FILA = 8, NECS = Object.fromEntries(NEC.map(n => [n.id, n]));
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 // enquanto alguém está usando (ou a caminho), ninguém mais pega
@@ -150,7 +151,7 @@ export class Vida {
   passo(dt){ if (this.longe){ AP.confere(this); return this.longe.anda(dt); } if (this.travado) return 0; let r = dt * this.fator(); const tudo = r; while (r > 1e-6){ const h = Math.min(r, PASSO); this.tique(h); r -= h; } return tudo; }
   tique(h){
     this.e.min += h; if (this.e.comida && (this.e.comida.n <= 0 || this.e.min > this.e.comida.ate)) this.e.comida = null;
-    if (this.rua) this.rua.tique(h); AP.tique(this, h); ID.tique(this, h); SN.tique(this, h); MM.tique(this); if ((this._casa = (this._casa || 0) + h) >= 1){ this._casa = 0; CO.tique(this); EC.tique(this, LU.passeios); NG.tique(this); CA.tique(this); CL.tique(this); RO.tique(this); BI.tique(this); CR.tique(this); LI.tique(this); DS.tique(this); BB.tique(this); JV.tique(this); FM.tique(this); HI.tique(this); FE.tique(this); if (!this.e.onde) FR.tique(this); }
+    if (this.rua) this.rua.tique(h); AP.tique(this, h); ID.tique(this, h); SN.tique(this, h); MM.tique(this); if ((this._casa = (this._casa || 0) + h) >= 1){ this._casa = 0; CO.tique(this); EC.tique(this, LU.passeios); NG.tique(this); CA.tique(this); CL.tique(this); RO.tique(this); BI.tique(this); CR.tique(this); PI.tique(this); LI.tique(this); DS.tique(this); BB.tique(this); JV.tique(this); FM.tique(this); HI.tique(this); FE.tique(this); if (!this.e.onde) FR.tique(this); }
     for (const p of this.gente){ this.gasta(p, h); if (p.esc_) this.sobeEscada(p, h); else this.vive(p, h); if (!p.colo && !p.esc_) p.y = perseguir(p.y, p.vaga ? p.vaga.y : chao(p.x, p.z), 9, h); p.sobe = perseguir(p.sobe || 0, p.gesto === "fliper" && p.idade === "crianca" && !p.desliza ? .3 : 0, 9, h); if (p.fala > 0) p.fala -= h; if (p.balao && (p.balao.ate -= h) < 0) p.balao = null; }
     for (const o of [...this.pares]) this.parAnda(o, h); this.conversinha(h); if ((this.tr += h) >= 1){ this.esfria(this.tr); this.tr = 0; }
     this.balanca(h); BI.passo(this, h);
@@ -169,9 +170,9 @@ export class Vida {
   posto(m, v = 0){
     const k = m + ":" + v; let r = this.postos.get(k); if (r !== undefined) return r; const mv = this.mv.get(m), c = mv && CAT[mv.t], g = c && c.vagas[v]; if (!g) return null;
     const t = usoDe(mv); let x, z, ry = mv.ry + (g.ry || 0); if (g.naFrente){ const b = this.beirada(mv); if (!b){ this.postos.set(k, null); return null; } [x, z, ry] = b; } else [x, z] = paraMundo(mv, g.x, g.z);
-    const ondes = l => l.map(([a, b]) => paraMundo(mv, a, b)), quais = l => new Set(l.filter(d => this.mapa.livre(d[0], d[1])).map(d => this.mapa.regiao(d[0], d[1]))); let de = ondes(g.de || []), regs = quais(g.de ? de : [[x, z]]);
+    const L0 = lugar(mv.x, mv.z), ondes = l => { const D = l.map(([a, b]) => paraMundo(mv, a, b)); return c.fora ? D.filter(d => lugar(d[0], d[1]) === L0) : D; }, quais = l => new Set(l.filter(d => this.mapa.livre(d[0], d[1])).map(d => this.mapa.regiao(d[0], d[1]))); let de = ondes(g.de || []), regs = quais(g.de ? de : [[x, z]]);
     if (g.deita && !regs.size && c.vagas.length > 1){ de = ondes(c.vagas.flatMap(q => q.de || [])); regs = quais(de); } // cama de casal no canto: quem dorme do lado da parede entra pelo outro
-    r = { k, m, v, mv, t, g, x, z, ry, y: nivel(mv.x, mv.z), h: g.h || 0, fofo: !!g.fofo, de, regs, dentro: !!g.de, assento: !!g.senta && !["privada", "balanco", "piano", "gangorra", "escorregador", "rodagigante"].includes(t), pose: g.banheira ? "banheira" : g.pula ? "pula" : t === "balanco" ? "balanco" : g.senta ? "senta" : g.deita ? "deita" : g.chao ? "chao" : "pe", lugar: lugar(mv.x, mv.z), mesa: null, pc: null };
+    r = { k, m, v, mv, t, g, x, z, ry, y: nivel(mv.x, mv.z), h: g.h || 0, fofo: !!g.fofo, de, regs, dentro: !!g.de, assento: !!g.senta && !["privada", "balanco", "piano", "gangorra", "escorregador", "rodagigante"].includes(t), pose: g.banheira ? "banheira" : g.nada ? "nada" : g.pe ? "naagua" : g.pula ? "pula" : t === "balanco" ? "balanco" : g.senta ? "senta" : g.deita ? "deita" : g.chao ? "chao" : "pe", lugar: lugar(mv.x, mv.z), mesa: null, pc: null };
     if (r.assento) for (const d of [.42, .52, .34]){ const [a, b] = paraMundo(r, 0, d); r.mesa = r.mesa || this.noMovel("mesa", a, b); r.pc = r.pc || this.noMovel("mesapc", a, b); }
     this.postos.set(k, r); return r;
   }
@@ -608,7 +609,7 @@ export class Vida {
   }
   // tudo que o boneco precisa pra se mexer, num objeto só
   visual(p){
-    const v = p.v || (p.v = {}), s = p.faz || {}, o = p.vaga, mov = p.vel > .02; v.x = p.x; v.z = p.z; v.y = p.y; if (p.sobe > .004){ v.y += p.sobe; v.x += Math.sin(p.ry) * p.sobe * .47; v.z += Math.cos(p.ry) * p.sobe * .47; } v.ry = p.ry; v.vel = p.vel; v.pose = mov ? "anda" : p.pose; v.gesto = mov ? null : p.gesto; v.item = p.item; v.h = o ? o.h : p.desliza && p.desliza.h ? p.desliza.h * (1 - Math.min(1, p.desliza.t / p.desliza.dur * .92)) : s.h || 0; if (o && o.t === "gangorra") v.y += Math.sin(this.angulo(o.m) || .12) * o.g.x; if (o && o.t === "rodagigante"){ const r = FR.roda(this, p, o); v.x += (r.x - o.g.x) * Math.cos(o.mv.ry); v.z -= (r.x - o.g.x) * Math.sin(o.mv.ry); v.y += r.y; } v.fofo = o && o.fofo; v.trav = o ? o.g.trav || 0 : s.trav || 0; v.empurra = p.id === CA.DOCEIRA; const cc = p.dormindo ? CA.concha(this, p) : null; p.cola = cc ? (p.cola || 0) + (1 - (p.cola || 0)) * .05 : 0; v.concha = cc && p.cola > .02 ? cc : null; if (v.concha){ const w = -Math.sign(o.g.x) * (Math.abs(o.g.x) - (cc.maior ? .2 : .12)) * p.cola; v.x += Math.cos(p.ry) * w; v.z -= Math.sin(p.ry) * w; } v.ang = o && o.pose === "balanco" ? this.angulo(o.m) : 0; v.sem = p.i; v.curva = p.f.fase === "idoso" ? 1 : 0; v.fala = p.fala > 0; v.humor = p.gesto ? null : this.humor(p) / 100; v.coberto = !!(o && o.pose === "deita" && CAT[o.mv.t].coberta && p.dormindo && !p.desliza); v.olhaK = null; v.chaoY = chao(p.x, p.z); v.leva = !ehBebe(p) && this.gente.some(q => q.colo === p.id); if (ehBebe(p)) BB.visual(this, p, v); const O = p.par, luta = !!O && p.gesto === "briga" && !!O.saidas && O.t < BRIGA.rola; v.luta = luta ? O.t : null; v.rapido = luta ? 15 : 0; if (luta){ v.lado = p === O.a ? 0 : 1; v.meio = O.g; v.saidas = O.saidas; }
+    const v = p.v || (p.v = {}), s = p.faz || {}, o = p.vaga, mov = p.vel > .02; v.x = p.x; v.z = p.z; v.y = p.y; if (p.sobe > .004){ v.y += p.sobe; v.x += Math.sin(p.ry) * p.sobe * .47; v.z += Math.cos(p.ry) * p.sobe * .47; } v.ry = p.ry; v.vel = p.vel; v.pose = mov ? "anda" : p.pose; v.gesto = mov ? null : p.gesto; v.item = p.item; v.h = o ? o.h : p.desliza && p.desliza.h ? p.desliza.h * (1 - Math.min(1, p.desliza.t / p.desliza.dur * .92)) : s.h || 0; if (o && o.t === "gangorra") v.y += Math.sin(this.angulo(o.m) || .12) * o.g.x; if (o && o.t === "rodagigante"){ const r = FR.roda(this, p, o); v.x += (r.x - o.g.x) * Math.cos(o.mv.ry); v.z -= (r.x - o.g.x) * Math.sin(o.mv.ry); v.y += r.y; } if (PI.nadando(p)){ const [d, g] = PI.raia(s.t || 0); v.x += Math.sin(o.ry) * d; v.z += Math.cos(o.ry) * d; v.ry = o.ry + g; } v.fofo = o && o.fofo; v.trav = o ? o.g.trav || 0 : s.trav || 0; v.empurra = p.id === CA.DOCEIRA; const cc = p.dormindo ? CA.concha(this, p) : null; p.cola = cc ? (p.cola || 0) + (1 - (p.cola || 0)) * .05 : 0; v.concha = cc && p.cola > .02 ? cc : null; if (v.concha){ const w = -Math.sign(o.g.x) * (Math.abs(o.g.x) - (cc.maior ? .2 : .12)) * p.cola; v.x += Math.cos(p.ry) * w; v.z -= Math.sin(p.ry) * w; } v.ang = o && o.pose === "balanco" ? this.angulo(o.m) : 0; v.sem = p.i; v.curva = p.f.fase === "idoso" ? 1 : 0; v.fala = p.fala > 0; v.humor = p.gesto ? null : this.humor(p) / 100; v.coberto = !!(o && o.pose === "deita" && CAT[o.mv.t].coberta && p.dormindo && !p.desliza); v.olhaK = null; v.chaoY = chao(p.x, p.z); v.leva = !ehBebe(p) && this.gente.some(q => q.colo === p.id); if (ehBebe(p)) BB.visual(this, p, v); const O = p.par, luta = !!O && p.gesto === "briga" && !!O.saidas && O.t < BRIGA.rola; v.luta = luta ? O.t : null; v.rapido = luta ? 15 : 0; if (luta){ v.lado = p === O.a ? 0 : 1; v.meio = O.g; v.saidas = O.saidas; }
     let q = (p.olha && this.de.get(p.olha)) || (s.olhaPar && this.de.get(s.olhaPar)); if (!q && (p.fala > 0 || p.ouve > this.e.min) && p.com){ q = this.de.get(p.com); v.olhaK = .8; } if (!q && !p.acao && !mov){ let md = 3.2; for (const g of this.gente) if (g !== p && dist(g, p) < md && lugar(g.x, g.z) === lugar(p.x, p.z)){ md = dist(g, p); q = g; } v.olhaK = .5; }
     if (q){ const oq = q.vaga; v.olha = v._o || (v._o = [0, 0, 0]); v.olha[0] = q.x; v.olha[2] = q.z; v.olha[1] = q.y + topo(q) - (oq ? oq.pose === "senta" ? .36 : oq.pose === "chao" ? .62 : 0 : 0); } else if (s.tv && this.mv.has(s.tv)){ const T = this.mv.get(s.tv); v.olha = v._o || (v._o = [0, 0, 0]); v.olha[0] = T.x; v.olha[1] = .95; v.olha[2] = T.z; v.olhaK = .75; } else v.olha = null; if (luta) v.olha = null; if (v.concha){ v.pose = "concha"; v.olha = null; } return v;
   }

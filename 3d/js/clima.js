@@ -2,12 +2,12 @@
 //  · quase nada é guardado: o tempo de cada dia sai da semente da rua (e.rua.sem) e do número do dia, então os dois aparelhos veem a mesma chuva e dá pra fazer previsão que sempre acerta
 //  · e.semclima = o jogador desligou chuva e neve · e.bon = { x, z, em } o boneco de neve do quintal, que derrete com a neve
 //  · o dia do jogo vira às 5h. As estações seguem as datas de festas.js: carnaval no verão, São João no inverno, Dia das Crianças na primavera, Natal no verão de novo
-import { hash, clamp, suave } from "./base.js?v=20";
-import { LOTE, PORTAO, P, Q, OX, OZ, NI, lugar } from "./planta.js?v=20";
-import { usoDe } from "./catalogo.js?v=20";
-import { ACOES, faz } from "./acoes.js?v=20";
-import { dataDe, ANO } from "./festas.js?v=20";
-import { naViagem } from "./destinos.js?v=20";
+import { hash, clamp, suave } from "./base.js?v=21";
+import { LOTE, PORTAO, P, Q, OX, OZ, NI, lugar } from "./planta.js?v=21";
+import { usoDe } from "./catalogo.js?v=21";
+import { ACOES, faz } from "./acoes.js?v=21";
+import { dataDe, ANO } from "./festas.js?v=21";
+import { naViagem } from "./destinos.js?v=21";
 
 const DIA = 1440, NADA = { k: "sol", f: 0, n: 0, neve: 0, molhado: 0 };
 export const ESTACOES = { verao: { nome: "Verão", ic: "sol", chega: "O verão chegou. Dias quentes, com pancada de chuva no fim da tarde" }, outono: { nome: "Outono", ic: "folhaseca", chega: "O outono chegou, e as folhas começaram a mudar de cor" }, inverno: { nome: "Inverno", ic: "neve", chega: "O inverno chegou. Pode até nevar" }, primavera: { nome: "Primavera", ic: "flor", chega: "A primavera chegou, e o jardim está florido" } };
@@ -41,7 +41,7 @@ export function previsao(v, n = 3){ // hoje e os próximos dias, com o período 
 }
 
 // ---- o que não combina com o tempo de agora. "" = pode
-const CEU = { sol: 1, estrelas: 1, sombra: 1, piscina: 1, correr: 1, regarhorta: 1, churrasco: 1, pulacama: 1, balancar: 1 }, SO_SOL = { sol: 1, estrelas: 1, sombra: 1 };
+const CEU = { sol: 1, estrelas: 1, sombra: 1, piscina: 1, nadar: 1, brincagua: 1, correr: 1, regarhorta: 1, churrasco: 1, pulacama: 1, balancar: 1 }, SO_SOL = { sol: 1, estrelas: 1, sombra: 1 };
 const laFora = m => !!m && lugar(m.x, m.z) < 0;
 export function impede(v, a, m){
   if (!CEU[a] || (m && !laFora(m))) return ""; const c = agora(v); if (c.f > .2) return c.k === "neve" ? "Está nevando" : a === "regarhorta" ? "A chuva já está regando" : "Está chovendo"; if (c.neve > .45 && a !== "churrasco" && a !== "correr") return "Está tudo coberto de neve"; if (SO_SOL[a] && c.n > .6) return "O céu está fechado"; return "";

@@ -1,6 +1,6 @@
 eval_dois;
 const [A, B] = await osDois(); await A.evaluate(async () => { casinha.vida.e.vel = 1; });
-for (const P of [A, B]) await P.evaluate(async () => { window.AP = await import("/3d/js/apuros.js?v=20"); window.CT = await import("/3d/js/catalogo.js?v=20"); window.PL = (await import("/3d/js/planta.js?v=20")).P; window.ache = u => PL.moveis.find(m => CT.usoDe(m) === u); });
+for (const P of [A, B]) await P.evaluate(async () => { window.AP = await import("/3d/js/apuros.js?v=21"); window.CT = await import("/3d/js/catalogo.js?v=21"); window.PL = (await import("/3d/js/planta.js?v=21")).P; window.ache = u => PL.moveis.find(m => CT.usoDe(m) === u); });
 const ve = p => p.evaluate(() => { const v = casinha.vida, d = casinha.efeitos.des; return { papel: casinha.dois.papel, ruim: v.e.ruim, pocas: Object.keys(v.e.pocas || {}), fogo: v.e.fogo && { n: v.e.fogo.f.length, k: v.e.fogo.f[0].k, bomb: v.e.fogo.bomb }, tv: v.tem("tv"), focos: d.focos.size, placas: d.placas.size, poca: d.pocas.size, cart: document.getElementById("campainha").innerText, gente: v.gente.map(p => p.id + ":" + p.gesto + ":" + p.item) }; });
 await A.evaluate(() => { const v = casinha.vida; AP.quebra(v, ache("tv"), null); AP.quebra(v, ache("pia"), null); for (const p of v.gente) v.largaTudo(p); });
 confere("convidado vê quebrado e poça", await ate(async () => { const b = await ve(B); return !b.tv && b.placas === 2 && b.poca === 1; }, 10), JSON.stringify(await ve(B)));

@@ -1,5 +1,5 @@
 // Casinha 3D · as plantas dos destinos de férias: a mesma casinha de três quartos (sete camas e um berço), vestida pra cada lugar, e o que tem em volta
-import { P, ergue, ESPESSURA } from "./planta.js?v=20";
+import { P, ergue, ESPESSURA } from "./planta.js?v=21";
 
 const N = Math.PI, L = Math.PI / 2, S = 0, O = -Math.PI / 2, E = ESPESSURA / 2, k = (id, t, x, z, ry, c, o) => [id, t, x, z, ry, Object.assign({}, o, { k: c })];
 const quadro = (id, x, z, ry, a, alt) => [id, "quadro", x, z, ry, { a, g: 1, k: { mold: "#8f5f41" } }, alt || 1.45];

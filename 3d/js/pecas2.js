@@ -1,10 +1,10 @@
 // Casinha 3D · os desenhos que vieram com o modo Construir: móveis, brinquedos, quintal, enfeites e o que vai pendurado na parede.
 // Peça de parede: y = 0 é a parte de baixo dela e z = 0 é a parede.
-import { mesclar, escuro, claro, cor } from "./formas.js?v=20";
-import { PAD } from "./padroes.js?v=20";
-import { C, BASE, VIVAS } from "./tintas.js?v=20";
-import { D, pes, cuba, torneira, livros, folha, vaso, abajur, almofada } from "./pecas.js?v=20";
-import { TAU, sorteio, hash } from "./base.js?v=20";
+import { mesclar, escuro, claro, cor } from "./formas.js?v=21";
+import { PAD } from "./padroes.js?v=21";
+import { C, BASE, VIVAS } from "./tintas.js?v=21";
+import { D, pes, cuba, torneira, livros, folha, vaso, abajur, almofada } from "./pecas.js?v=21";
+import { TAU, sorteio, hash } from "./base.js?v=21";
 
 const { sin, cos, PI } = Math, TEC = { camada: PAD.tecido }, MAD = { camada: PAD.madeira }, ESPELHO = "#d9f0f4", AGUA = "#8fd3ea";
 const roda = (n, fn, a0 = 0) => { for (let i = 0; i < n; i++){ const a = a0 + i / n * TAU; fn(sin(a), cos(a), i, a); } };
@@ -183,6 +183,13 @@ Object.assign(D, {
   fonte(m){
     const c = C.pedra, P = { camada: PAD.pedra, n: 32 }; m.torno([[0, 0, 0, -1], [.75, 0, 0, -1], [.75, .3, 1, 0], [.77, .32, .8, -.5], [.77, .37, .8, .5], [.66, .37, 0, 1], [.62, .33, -1, .2], [.6, .1, -1, .2], [0, .08, 0, 1]], 0, 0, 0, c, P); m.cilindro(.62, .62, .01, 0, .26, 0, AGUA, { n: 28, r: .001, ao: 0 }); m.torno([[.12, .1, 1, 0], [.09, .3, 1, 0], [.07, .6, 1, 0], [.12, .72, .7, -.6], [.34, .8, .6, -.8], [.36, .84, 1, 0], [.33, .85, 0, 1], [.28, .81, -.4, .9], [0, .79, 0, 1]], 0, 0, 0, c, { camada: PAD.cimento, n: 24 }); m.cilindro(.29, .29, .008, 0, .815, 0, AGUA, { n: 22, r: .001, ao: 0 });
     m.torno([[.06, .8, 1, 0], [.045, 1.0, 1, 0], [.08, 1.07, .5, -.8], [.16, 1.12, .8, -.5], [.15, 1.14, 0, 1], [0, 1.12, 0, 1]], 0, 0, 0, c, { camada: PAD.cimento, n: 18 }); m.bola(.045, .06, .045, 0, 1.19, 0, claro(c, .3), { nu: 9, nv: 7 });
+  },
+  piscinao(m){ // acima do chão, com deque em volta, degraus e escadinha de metal. A água é peça solta
+    const w = 2, d = 1.15, B = "#eaf7f8"; m.caixa(3.7, .03, 2, 0, .03, 0, "#7fd0e4", { r: 0, camada: PAD.azulejo, ao: 0 });
+    for (const s of [-1, 1]){ m.caixa(4, .44, .14, 0, 0, s * (d - .07), C.teal, { r: .02, camada: PAD.ripa }); m.caixa(.14, .44, 2.02, s * (w - .07), 0, 0, C.teal, { r: .02, camada: PAD.ripa }); m.caixa(3.72, .4, .02, 0, .02, s * (d - .15), B, { r: 0, ao: 0 }); m.caixa(.02, .4, 2, s * (w - .15), .02, 0, B, { r: 0, ao: 0 }); m.caixa(4.06, .06, .26, 0, .44, s * (d - .1), C.madC, { r: .02, ...MAD }); m.caixa(.26, .06, 1.84, s * (w - .1), .44, 0, C.madC, { r: .02, ...MAD }); }
+    for (const z of [-.29, .33]) for (let i = 0; i < 8; i++) m.caixa(.3, .004, .05, -1.5 + i * .43, .06, z, "#3f9fc0", { r: 0, ao: 0 });
+    for (const s of [-1, 1]) { m.capsula([s * .2, .12, d - .24], [s * .2, .82, d - .2], .018, .018, BASE.aco, { nu: 8 }), m.capsula([s * .2, .82, d - .2], [s * .2, .84, d + .02], .018, .018, BASE.aco, { nu: 8 }), m.capsula([s * .2, .84, d + .02], [s * .2, .5, d + .04], .018, .018, BASE.aco, { nu: 8 }); } for (const y of [.18, .32]) m.capsula([-.2, y, d - .235], [.2, y, d - .235], .014, .014, BASE.aco, { nu: 7 });
+    m.em(-1.65, .5, -d + .1, () => { m.torno(Array.from({ length: 11 }, (_, i) => { const a = i / 10 * TAU; return [.17 + cos(a) * .055, .05 + sin(a) * .05, cos(a), sin(a)]; }), 0, 0, 0, BASE.coral, { n: 26, ao: 0 }); });
   },
   piscininha(m){
     const T = [[C.most, .0], [BASE.menta, .1], [C.rosa, .2]]; for (const [c, y] of T) m.torno(Array.from({ length: 9 }, (_, i) => { const a = i / 8 * TAU; return [.87 + cos(a) * .075, .065 + sin(a) * .065 + y, cos(a), sin(a)]; }), 0, 0, 0, c, { n: 36, ao: 0 }); m.cilindro(.83, .83, .02, 0, 0, 0, claro(BASE.azul, .35), { n: 32, r: .003, camada: PAD.bolinha, ao: 0 });
