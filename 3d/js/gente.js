@@ -1,16 +1,16 @@
 // Casinha 3D · as pessoas: um corpo de massinha com esqueleto, montado a partir de uma ficha (pele, cabelo, roupa, idade).
 // Nenhuma animação gravada: cada pose é uma conta (poses.js) e o corpo persegue a pose, então toda troca sai macia.
-import { pequeno } from "./fases.js?v=26";
-import { SkinnedMesh, Skeleton, Bone, Group, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture, Vector3 } from "./tres.js?v=26";
-import { Molde, cor, mesclar, escuro, claro, vivo } from "./formas.js?v=26";
-import { material } from "./materiais.js?v=26";
-import { TAU, clamp, mist, suave, perseguir, difAng, girarPara } from "./base.js?v=26";
-import { C as K, N_CANAIS, posar } from "./poses.js?v=26";
-import { D } from "./pecas.js?v=26";
-import { BASE, comPaleta } from "./tintas.js?v=26";
-import "./pecas2.js?v=26";
-import "./pecas3.js?v=26";
-import "./pecas4.js?v=26";
+import { pequeno } from "./fases.js?v=27";
+import { SkinnedMesh, Skeleton, Bone, Group, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture, Vector3 } from "./tres.js?v=27";
+import { Molde, cor, mesclar, escuro, claro, vivo } from "./formas.js?v=27";
+import { material } from "./materiais.js?v=27";
+import { TAU, clamp, mist, suave, perseguir, difAng, girarPara } from "./base.js?v=27";
+import { C as K, N_CANAIS, posar } from "./poses.js?v=27";
+import { D } from "./pecas.js?v=27";
+import { BASE, comPaleta } from "./tintas.js?v=27";
+import "./pecas2.js?v=27";
+import "./pecas3.js?v=27";
+import "./pecas4.js?v=27";
 
 export const O = { quadril: 0, tronco: 1, cabeca: 2, bracoE: 3, anteE: 4, bracoD: 5, anteD: 6, coxaE: 7, canelaE: 8, coxaD: 9, canelaD: 10, peE: 11, peD: 12, olhos: 13, sorriso: 14, boca: 15, sobE: 16, sobD: 17, cabelo: 18, saiaF: 19, saiaT: 20 };
 const PAI = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9, 8, 10, 2, 2, 2, 2, 2, 2, 0, 0];
@@ -295,7 +295,7 @@ export class Pessoa {
     const vel = e.pose === "anda" ? 20 : e.rapido || 9, A = this.A, T = this.T; for (let i = 0; i < N_CANAIS; i++) A[i] = perseguir(A[i], T[i], i >= K.boca && i <= K.sob ? 22 : vel, dt * Math.max(1, Math.min(acel, 2.5)));
     this.pisca -= dt; if (this.pisca < 0) this.pisca = 1.6 + Math.random() * 3.6; const fecha = this.pisca < .11 ? 0 : 1; this.olhoK = perseguir(this.olhoK, Math.min(fecha, T[K.olho]), 34, dt);
     this.velC = perseguir(this.velC, clamp(difAng(this.dirAnt, e.ry) / Math.max(dt, .008), -4, 4), 6, dt); this.dirAnt = e.ry; this.aplica(e.pose === "anda" ? 1 : .3); this.segura(e.item || null); const d = this.maos.D, es = this.maos.E, co = this.maos.C; if (co.visible && co.userData.bolo){ co.position.set(0, .07 * this.E.quadril / .825, this.E.prof[3] + .22); co.rotation.x = -A[K.trx] - A[K.rx]; } else if (co.visible){ const k = this.E.quadril / .825; co.position.set(-.235 * k, (e.pose === "senta" ? .035 : -.055) * k, this.E.prof[3] + .05); } // prato fica deitado, não importa o braço
-    if (es.visible){ const n = es.userData.nome, q = A[K.bEx] + A[K.aEx] + A[K.trx] + A[K.rx]; es.rotation.set(-q + (n === "livro" ? .75 : 0), 0, 0); es.position.x = n === "livro" ? -.13 : .004; es.position.z = n === "livro" ? .1 : this.E.mao * .5; }
+    if (es.visible){ const n = es.userData.nome, q = A[K.bEx] + A[K.aEx] + A[K.trx] + A[K.rx]; es.rotation.set(-q + (n === "livro" ? -.75 : 0), 0, 0); es.position.x = n === "livro" ? -.13 : .004; es.position.z = n === "livro" ? .055 : this.E.mao * .5; }
     if (d.visible){ const n = d.userData.nome, q = A[K.bDx] + A[K.aDx] + A[K.trx] + A[K.rx]; d.rotation.set(n === "flores" || n === "alianca" ? -q * .9 + (n === "flores" ? .22 : 0) : n === "rodo" || n === "vassoura" ? -q - .42 : n === "vara" ? -q - (e.gesto === "fisga" ? .45 + .12 * Math.sin(this.t * 9) : 0) : n.startsWith("peixe") || n === "bota" ? -q : n === "extintor" ? -q * .9 : n.startsWith("guardachuva") || n === "sorvete" || n === "algodao" || n === "palito" || n === "bilhete" || n === "presente" ? -q : n === "mamadeira" ? -q + 2.1 : n === "copo" || n === "caneca" || n === "regador" ? -q * .85 + (e.verte || 0) : n === "celular" ? 1.3 : 0, 0, 0); }
     this.sombra.position.y = (e.chaoY || 0) - (e.y || 0) + .012;
   }

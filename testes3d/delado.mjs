@@ -1,5 +1,5 @@
 // deLado: olhar outra planta sem encostar na de agora
-const J = new URL("../3d/js/", import.meta.url).href; const PL = await import(J + "planta.js?v=26"), { DA_RUA, PRONTAS } = await import(J + "casas.js?v=26"); const { P, deLado, serializa, casaDoComeco } = PL;
+const J = new URL("../3d/js/", import.meta.url).href; const PL = await import(J + "planta.js?v=27"), { DA_RUA, PRONTAS } = await import(J + "casas.js?v=27"); const { P, deLado, serializa, casaDoComeco } = PL;
 casaDoComeco(); const antes = serializa(), v0 = P.versao, n0 = P.trechos.length, ref = P.trechos, mov = P.moveis; let ruim = 0;
 for (const c of [...DA_RUA, ...PRONTAS.filter(c => !DA_RUA.includes(c))]){ const t0 = performance.now(), r = deLado(c.faz, () => ({ trechos: P.trechos.length, fora: P.trechos.filter(t => t.fA || t.fB).length, moveis: P.moveis.length, comodos: P.comodos.length })), ms = performance.now() - t0; if (serializa() !== antes || P.trechos.length !== n0 || P.trechos !== ref || P.moveis !== mov){ ruim++; console.log("MEXEU NA DE AGORA", c.id); } console.log(c.id, JSON.stringify(r), ms.toFixed(1) + " ms"); }
 try { deLado(DA_RUA[0].faz, () => { throw new Error("x"); }); } catch (e){} if (serializa() !== antes || P.trechos !== ref){ ruim++; console.log("não voltou depois de um erro"); } console.log("versao", v0, P.versao, "ruim", ruim);

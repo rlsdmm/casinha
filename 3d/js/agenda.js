@@ -1,10 +1,10 @@
 // Casinha 3D · a agenda, que abre no relógio: a festa marcada (ou marcar uma), as datas que vêm aí e as histórias da rua.
-import { I } from "./icones.js?v=26";
-import { reais } from "./precos.js?v=26";
-import { base, novo, botao } from "./carteira.js?v=26";
-import * as FE from "./festas.js?v=26";
-import * as HI from "./historias.js?v=26";
-import { previsao, estacao, ESTACOES, diaDe } from "./clima.js?v=26";
+import { I } from "./icones.js?v=27";
+import { reais } from "./precos.js?v=27";
+import { base, novo, botao } from "./carteira.js?v=27";
+import * as FE from "./festas.js?v=27";
+import * as HI from "./historias.js?v=27";
+import { previsao, estacao, ESTACOES, diaDe } from "./clima.js?v=27";
 
 let o = null, tela = null, plano = null; const D = () => document.getElementById("trabalho"), porta = id => { const s = novo("span", "porta"), c = document.createElement("canvas"); c.width = 200; c.height = 236; s.append(c); o.foto(id, c); return s; };
 const hora = h => h % 24 + "h", quando = n => n <= 0 ? "Hoje" : n === 1 ? "Amanhã" : "Em " + n + " dias", falta = m => m < 60 ? Math.max(1, Math.round(m)) + " min" : Math.floor(m / 60) + "h" + (Math.round(m % 60) ? String(Math.round(m % 60)).padStart(2, "0") : "");

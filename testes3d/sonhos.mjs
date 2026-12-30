@@ -1,6 +1,6 @@
 // quanto tempo leva cada sonho com a família vivendo sozinha: node sonhos.mjs sonho dias semente
 const J = new URL("../3d/js/", import.meta.url).href; globalThis.localStorage ??= { getItem: () => null, setItem(){} };
-const { P, FAMILIA, CASAIS, Vida, Mapa, CERCAS, sorteio, casaDoComeco } = { ...(await import("./monta-casas.mjs")), ...(await import(J + "planta.js?v=26")) }; const M = await import("./monta-casas.mjs"), SN = await import(J + "sonhos.js?v=26");
+const { P, FAMILIA, CASAIS, Vida, Mapa, CERCAS, sorteio, casaDoComeco } = { ...(await import("./monta-casas.mjs")), ...(await import(J + "planta.js?v=27")) }; const M = await import("./monta-casas.mjs"), SN = await import(J + "sonhos.js?v=27");
 const [,, qual, dias = 45, sem = 1, quem = "lia"] = process.argv, erros = {}, E = k => erros[k] = (erros[k] || 0) + 1; M.CASAS.completa(); for (const [t, x, z] of [["cavalete", 11, 8.4], ["estante", 6.5, 7]]) if (!P.moveis.some(m => m.t === t)) M.poe(t, x, z); if (P.gasto == null) P.gasto = 0;
 const mapa = new Mapa(P.moveis, CERCAS), e = Vida.nova(FAMILIA, CASAIS); e.din = { g: P.gasto + 2000 }; e.trab = {}; const v = new Vida(FAMILIA, mapa, e, sorteio(+sem), { rua: 1 }); v.tique(.1); v.tique(1);
 const C = qual.startsWith("c-") ? qual.slice(2) : quem === "lia" ? "padaria" : "restaurante"; v.aplicar({ t: "emprego", p: quem, c: C }); if (!v.e.trab[quem]) v.aplicar({ t: "emprego", p: quem, c: "padaria" });

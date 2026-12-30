@@ -2,25 +2,25 @@
 //  · é por aqui que a família vai e volta: o telhado cai na casa de agora, a câmera anda pela rua e o telhado da outra levanta
 //  · enquanto a rua está aberta (this.on) o tempo da família fica parado e quem é desenhada é a maquete, não a casa
 //  · fases: desce (o telhado caindo na casa de verdade), rua (escolhendo), anda (mudando de casa), chega (a câmera voltando pro lugar) e sobe (o telhado indo embora, com o jogo já andando)
-import { Mesh } from "./tres.js?v=26";
-import { I } from "./icones.js?v=26";
-import { Maquete } from "./maquete.js?v=26";
-import { CASAS_DA_RUA } from "./vizinhos.js?v=26";
-import { casaDaRua } from "./casas.js?v=26";
-import { podeVisitar, quemVai } from "./visita.js?v=26";
-import { dizLaco, lacoDe, par } from "./lacos.js?v=26";
-import { jeito } from "./rua.js?v=26";
-import { LUGARES, lugarDe, eh, podeIr, podeTurno, lugarDoTrabalho, horario, aberto, destino, ondeAnda, equipe } from "./lugares.js?v=26";
-import * as NG from "./negocio.js?v=26";
-import * as FR from "./ferias.js?v=26";
-import { DESTINOS, destinoDe } from "./destinos.js?v=26";
-import { reais } from "./precos.js?v=26";
-import { diz } from "./economia.js?v=26";
-import * as PD from "./predio.js?v=26";
-import { serializa } from "./planta.js?v=26";
-import { tira } from "./vitrine.js?v=26";
-import { U } from "./materiais.js?v=26";
-import { difAng } from "./base.js?v=26";
+import { Mesh } from "./tres.js?v=27";
+import { I } from "./icones.js?v=27";
+import { Maquete } from "./maquete.js?v=27";
+import { CASAS_DA_RUA } from "./vizinhos.js?v=27";
+import { casaDaRua } from "./casas.js?v=27";
+import { podeVisitar, quemVai } from "./visita.js?v=27";
+import { dizLaco, lacoDe, par } from "./lacos.js?v=27";
+import { jeito } from "./rua.js?v=27";
+import { LUGARES, lugarDe, eh, podeIr, podeTurno, lugarDoTrabalho, horario, aberto, destino, ondeAnda, equipe } from "./lugares.js?v=27";
+import * as NG from "./negocio.js?v=27";
+import * as FR from "./ferias.js?v=27";
+import { DESTINOS, destinoDe } from "./destinos.js?v=27";
+import { reais } from "./precos.js?v=27";
+import { diz } from "./economia.js?v=27";
+import * as PD from "./predio.js?v=27";
+import { serializa } from "./planta.js?v=27";
+import { tira } from "./vitrine.js?v=27";
+import { U } from "./materiais.js?v=27";
+import { difAng } from "./base.js?v=27";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
