@@ -44,6 +44,7 @@ import * as CA from "./carinhos.js?v=27";
 import * as CL from "./clima.js?v=27";
 import * as RO from "./roubo.js?v=27";
 import * as BI from "./bichos.js?v=27"; import * as CR from "./carro.js?v=27"; import { faz } from "./acoes.js?v=27"; import { quemSai } from "./empregos.js?v=27"; import { quemVai } from "./visita.js?v=27";
+import * as RS from "./resumo.js?v=27";
 import { CAT, usoDe, medida } from "./catalogo.js?v=27";
 import { PORTAO, P, Q, OX, OZ, NI, lugar, zonaEm, nivel, chao, andarDe, longe, naEscada, ESC } from "./planta.js?v=27";
 import { TAU, clamp, mist, suave, difAng, girarPara, paraMundo, paraLocal, perseguir } from "./base.js?v=27";
@@ -313,7 +314,7 @@ export class Vida {
   clima(a, b){ const R = this.rel(a, b), o = this.parDe(b.id); let s = R.ro * .9 + R.am * .3 + quimica(a.f, b.f) * 26 + (this.humor(b) - 55) * .22 + (b.tracos.includes("paquerador") ? 12 : 0) + (b.tracos.includes("romantico") ? 5 : 0) - (this.magoa(a, b) ? 30 : 0); if (o && o !== a.id) s -= 30 + this.rel(b.id, o).ro * .6; return s; }
   podeBrigar(p, q, R){ return R.am <= -30 && !R.casal && p.f.fase !== "idoso" && q.f.fase !== "idoso" && !this.parente(p, q); }
   magoa(p, q){ return this.rel(p, q).mag > this.e.min; }
-  avisa(ic, texto, p){ this.avisos.push({ ic, texto, p: p ? p.id : null }); if (this.avisos.length > 20) this.avisos.shift(); }
+  avisa(ic, texto, p){ RS.nota(this, ic, texto); this.avisos.push({ ic, texto, p: p ? p.id : null }); if (this.avisos.length > 20) this.avisos.shift(); }
   pensa(p, ic, dura = 2.6){ p.balao = { ic, ate: dura }; }
 
   // ---- fila
@@ -326,7 +327,7 @@ export class Vida {
     if (!this.longe) return; this.longe = null; this.pares = []; for (const p of this.gente){ const s = p.s; if (!Array.isArray(s.fila)) s.fila = []; this.limpa(p); p.par = null; p.desliza = null; p.esc_ = null; p.res = []; p.falhou = {}; p.fala = p.ouve = 0; p.vel = 0; p.pausa = 0; p.balao = null; p.folga = .6 + p.i * .4; if (!p.vaga){ p.pose = "pe"; p.gesto = null; } } this.acomoda(); this.versao++;
   }
   aplicar(c){
-    if (this.longe) return this.longe.manda(c); if (c.t === "adm") return AD.aplicar(this, c); if (FA.minha(c.t)) return FA.aplicar(this, c); if (CA.minha(c.t)) return CA.aplicar(this, c); if (c.t === "pagar") return CO.paga(this, this.de.get(c.p) || null);
+    if (this.longe) return this.longe.manda(c); if (c.t === "adm") return AD.aplicar(this, c); if (c.t === "nov") return RS.aplicar(this, c); if (FA.minha(c.t)) return FA.aplicar(this, c); if (CA.minha(c.t)) return CA.aplicar(this, c); if (c.t === "pagar") return CO.paga(this, this.de.get(c.p) || null);
     if (c.t === "vel"){ this.e.vel = clamp(c.v | 0, 0, 3); return true; } if (c.t === "bicho") return BI.aplicar(this, c); if (c.t === "carro") return CR.aplicar(this, c); if (c.t === "policia") return RO.aplicar(this, c); if (c.t === "clima") return CL.aplicar(this, c); if (c.t === "auto"){ this.e.auto = !!c.v; return true; } if (c.t === "apuros") return AP.calma(this, !c.v); if (c.t === "ritmo" || c.t === "jeito") return ID.aplicar(this, c); if (c.t === "morte" || c.t === "nomear" || c.t === "pedido") return c.t === "morte" ? FM.aplicar(this, c) : c.t === "nomear" ? BB.aplicar(this, c) : JV.aplicar(this, c); if (c.t === "sonho" || c.t === "presente") return SN.aplicar(this, c); if (c.t === "ficha" || c.t === "chega") return FI.aplicar(this, c);
     if (this.rua && ["porta", "convidar", "visitar", "voltar", "viajar"].includes(c.t)) return this.rua.aplicar(c); if (this.rua && ["emprego", "faltar", "dinheiro"].includes(c.t)) return TR.aplicar(this, c); if (c.t === "escola") return ES.aplicar(this, c); if (c.t === "neg") return NG.aplicar(this, c); if (c.t === "festa") return FE.aplicar(this, c); if (c.t === "historia") return HI.aplicar(this, c);
     const p = this.de.get(c.p); if (!p || !p.nosso) return false; if (ehBebe(p)){ if (c.t !== "cancelar") this.avisa("bebe", p.nome + " ainda é bebê: escolha alguém da casa e toque em " + (genero(p.f) === "a" ? "nela" : "nele"), p); return false; } if (p.s.pl && c.t !== "cancelar"){ if (p.s.pl.k === "trab"){ this.avisa("relogio", p.nome + (estuda(p) ? " está indo pra escola" : " está indo pro trabalho"), p); return false; } delete p.s.pl; p.esc = 1; p.cam = null; }

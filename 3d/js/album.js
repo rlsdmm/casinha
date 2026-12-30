@@ -37,7 +37,7 @@ export async function lista(G){
   const P = await daqui(cod(G)).catch(() => []); for (const f of P) if (!S[f.id]) L.push(f); return L.sort((a, b) => b.em - a.em);
 }
 const vistas = new Map(); // o que já baixou não baixa de novo
-async function imagem(G, f){ if (f.img) return f.img; const k = cod(G) + "/" + f.id; if (vistas.has(k)) return vistas.get(k); const t = (await espera(naSala(G).child("fotos/" + f.id).once("value"), 25)).val(); if (!ehFoto(t)) throw new Error("foto vazia"); vistas.set(k, t); return t; }
+export async function imagem(G, f){ if (f.img) return f.img; const k = cod(G) + "/" + f.id; if (vistas.has(k)) return vistas.get(k); const t = (await espera(naSala(G).child("fotos/" + f.id).once("value"), 25)).val(); if (!ehFoto(t)) throw new Error("foto vazia"); vistas.set(k, t); return t; }
 async function tira(G, f){ if (G.dois && !f.falta){ if (!G.dois.lig) throw new Error("sem internet"); await espera(naSala(G).update({ ["lista/" + f.id]: null, ["fotos/" + f.id]: null }), 20); vistas.delete(cod(G) + "/" + f.id); } else { await tiraDaqui(cod(G), f.id); } }
 
 // ---- fotos que ainda não chegaram na sala

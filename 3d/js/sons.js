@@ -115,6 +115,7 @@ export const COISAS = {
 // ---- a tela e os recados
 export const TOQUES = {
   clique(o, s, t){ o.nota(s, t, { f: 520, f2: 680, d: .035, v: .1 }); }, abre(o, s, t){ o.nota(s, t, { f: 420, f2: 640, d: .07, v: .1 }); },
+  reacao(o, s, t){ o.sininho(s, t, { f: hz(79), v: .06, d: .25 }); o.sininho(s, t + .07, { f: hz(84), v: .06, d: .35 }); },
   recado(o, s, t){ o.sininho(s, t, { f: hz(76), v: .09, d: .4 }); o.sininho(s, t + .09, { f: hz(81), v: .09, d: .6 }); },
   nao(o, s, t){ o.nota(s, t, { f: 300, d: .08, v: .13, tipo: "triangle" }); o.nota(s, t + .12, { f: 235, d: .13, v: .13, tipo: "triangle" }); },
   moeda(o, s, t){ o.sininho(s, t, { f: 1318, v: .12, d: .18 }); o.sininho(s, t + .08, { f: 1760, v: .14, d: .55 }); },
