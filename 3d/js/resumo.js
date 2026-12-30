@@ -11,7 +11,7 @@ const VALE = [
   ["casinha", /agora moram? com vocês|chegando pra morar com vocês/, 9], ["pata", /chegando pra morar com vocês/, 9], ["pata", /foi morar com uma família/, 8], ["coracao", /são namorad/, 8, 1], ["partido", /terminaram/, 8, 1], ["partido", /perdeu o emprego/, 7, 1],
   ["estrela", /foi promovid|realizou o sonho|se formou em/, 8, 1], ["estrela", /cresceu! Agora/, 8, 1], ["bolo", /entrou na melhor idade/, 7, 1], ["estrela", /conseguiu o emprego|vai cuidar da loja/, 6, 1], ["carro", /O carro novo/, 8], ["carro", /foi vendido/, 6],
   ["mascara", /fugiu e levou/, 7], ["distintivo", /pegou o ladrão/, 7], ["extintor", /Fogo apagado/, 7], ["raio", /Cortaram a luz/, 6], ["beijo", /primeiro beijo/, 6, 1], ["pes", /primeiros passos/, 7, 1], ["balao", /primeira palavra/, 7, 1], ["moeda", /foi vendida por/, 7],
-  ["coracao", /fizeram as pazes/, 5, 1], ["peixe", /bateu o recorde/, 4, 1], ["termometro", /pegou uma gripe/, 3, 1]
+  ["presente", /cápsula do tempo/, 9], ["coracao", /fizeram as pazes/, 5, 1], ["peixe", /bateu o recorde/, 4, 1], ["termometro", /pegou uma gripe/, 3, 1]
 ];
 const chave = s => String(s || "").trim().toLowerCase(), curto = t => { const m = /^.{12,}?[.!?](?= [A-ZÀ-Ú])/.exec(t), s = (m ? m[0] : t).replace(/\.$/, ""); return s.length > 120 ? s.slice(0, 119) + "…" : s; };
 

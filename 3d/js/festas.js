@@ -2,6 +2,7 @@
 //  · e.fes = { t: tipo, ini, fim, conv: [convidados], vem: [quem falta chegar], pago, on: 1 já começou, ok: { meta: quem ou quantos }, clima, n } · e.fesja = { n: quantas, ult: última { t, nota, pts, dia, conv } }
 //  · a festa vale pelo que acontece nela: cada tipo tem quatro coisas pra fazer, e o humor dos convidados completa. Não existe festa que dá errado: a pior nota é "calma"
 //  · o ano tem 28 dias, com sete datas. Na data a casa se enfeita sozinha e aparece a festa daquele dia
+import { festaDeHoje } from "./casal.js?v=28";
 import * as PD from "./predio.js?v=28";
 import { menor } from "./fases.js?v=28";
 import { P, lugar } from "./planta.js?v=28";
@@ -52,7 +53,7 @@ const T = v => TIPOS[v.e.fes.t], NOTAS = [[88, "Inesquecível", 3], [66, "Animad
 export const marcada = v => v.e.fes || null, rolando = v => !!(v.e.fes && v.e.fes.on && !v.e.onde);
 export const quase = v => !!v.e.fes && !v.e.onde && v.e.min > v.e.fes.ini - 70; // perto da hora, ninguém mais toca a campainha à toa
 export const convidado = (v, id) => rolando(v) && v.e.fes.conv.includes(id);
-export const enfeite = v => { const x = dataHoje(v), f = v.e.fes; return v.e.onde ? "" : x ? x.id : f && v.e.min > f.ini - 90 ? "festa" : ""; }; // o que enfeita o jardim agora
+export const enfeite = v => { const x = dataHoje(v), f = v.e.fes; return v.e.onde ? "" : festaDeHoje(v) || (x ? x.id : f && v.e.min > f.ini - 90 ? "festa" : ""); }; // o que enfeita o jardim agora
 
 // ---- planejar
 export function tipos(v){ // as que dá pra fazer hoje, e o que falta nas outras

@@ -94,3 +94,8 @@ Cada conferência é uma linha `ok("nome", condição, detalhe)`; no fim, `log("
 - `resumo.js` é a regra: `vida.avisa` passa por `nota`, e só entra em `e.nov` o que casa com a lista `VALE` (ícone, texto, peso). Aviso novo que mereça aparecer pra quem não estava: ponha uma linha lá. Aviso do painel nunca entra. Mudou o texto de um aviso importante? Confira a lista.
 - `voltou.js` é a tela: a janela, o recadinho (`e.rec`, some depois de lido) e as reações (`gente/<aparelho>/re`, fica só a última). `dois.js` decide a hora (`livre()`, `resume()`).
 - O aparelho guarda até onde viu em `dois` (`viu`, `viuFoto`, `lidos`); a mesma pessoa em outro aparelho é reconhecida pelo nome. Testes: `resumo.mjs`, `./roda2.sh resumodois resumofoto`.
+
+## O que é de vocês de verdade
+- `casal.js` é a regra: datas digitadas no jogo (`e.dcas`), a festa de hoje (`e.fcas`), a cápsula (`e.cap`, abertas em `e.capv`) e quem deve a louça (`e.deve`). Segue o relógio do aparelho; nos testes, troque `relogio.agora`. **Data de verdade nunca entra em código, teste, foto ou commit.**
+- `nossas.js` tem as janelas (dentro da agenda), o bilhete do dia e a cópia da cápsula: cada aparelho guarda a sua em `capsulas`, e repõe se a família perder. Cápsula enterrada não tem como apagar pela tela.
+- `valendo.js` é o jogo da memória: passa por `gente/<aparelho>/jg`, e cada aparelho conta o próprio tempo. Testes: `casal.mjs`, `./roda2.sh valendodois capsuladois`.
