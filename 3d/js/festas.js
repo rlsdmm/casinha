@@ -88,7 +88,7 @@ function comeca(v){
   for (const p of v.gente) if (convidado(v, p.id) && p.s.pl && p.s.pl.k === "visita") p.s.pl.ate = e.fes.fim + 5;
 }
 function chegam(v){ // em duplas, uma a cada poucos minutos
-  const e = v.e, R = v.rua, F = e.fes, falta = F.vem.filter(id => R.casaDe(id)); if (falta.length !== F.vem.length) muda(v, { vem: falta }); if (!falta.length || e.min < (F.prox || 0) || e.min > F.fim - 40) return; const jaE = falta.filter(id => v.de.has(id) && v.de.get(id).s.pl && v.de.get(id).s.pl.k === "visita"); if (jaE.length) return muda(v, { vem: falta.filter(id => !jaE.includes(id)) });
+  const e = v.e, R = v.rua, F = e.fes, falta = F.vem.filter(id => R.casaDe(id)); if (falta.length !== F.vem.length) muda(v, { vem: falta }); if (!falta.length || e.min < (F.prox || 0) || e.min > F.fim - 40) return; const jaE = falta.filter(id => v.de.has(id) && v.de.get(id).s.pl && v.de.get(id).s.pl.k === "visita"); if (jaE.length) return muda(v, { vem: falta.filter(id => !jaE.includes(id)), n: F.n + jaE.length }); // quem já estava aqui também veio
   if (R.fora().some(p => p.s.pl && ["vem", "toca"].includes(p.s.pl.k)) || !R.aberto()) return; const vai = falta.filter(id => R.onde(id) === "casa"); if (!vai.length || R.livres() < 1) return; const a = vai[0], b = R.livres() > 1 && (vai.find(id => id !== a && R.casaDe(id) === R.casaDe(a)) || vai[1]), ids = b ? [a, b] : [a];
   R.vem(ids, "festa", { conv: 1 }); for (const id of ids) R.r.nao[id] = Math.round(e.min + 1700); muda(v, { vem: falta.filter(id => !ids.includes(id)), prox: Math.round(e.min + 7), n: F.n + ids.length });
 }

@@ -134,3 +134,4 @@ obra|sob3|sob3|obra|1200 800|0|
 semtela|grudapadaria|grudados.mjs|node|5 padaria|0|tudo certo
 semtela|grudahospital|grudados.mjs|node|6 hospital|0|tudo certo
 semtela|resumo|resumo.mjs|node||0|tudo certo
+semtela|hist-jaesta|hist.mjs|node|jaesta 5|0|tudo certo
