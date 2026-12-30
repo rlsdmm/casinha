@@ -3,8 +3,8 @@
 //  · estampas do padroes.js escolhidas por vértice
 //  · parede que abaixa: cada grupo de parede (deitada ou em pé, com rua ou cômodo de cada lado) tem a sua altura de corte
 //  · brilho na peça que está embaixo do mouse ou do dedo
-import { MeshLambertMaterial, MeshStandardMaterial, MeshDepthMaterial, Color, Vector4, DoubleSide, FrontSide } from "./tres.js?v=28";
-import { PAD } from "./padroes.js?v=28";
+import { MeshLambertMaterial, MeshStandardMaterial, MeshDepthMaterial, Color, Vector4, DoubleSide, FrontSide } from "./tres.js?v=29";
+import { PAD } from "./padroes.js?v=29";
 
 export const GRUPOS = 8;
 export const U = {

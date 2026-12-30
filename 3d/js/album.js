@@ -2,10 +2,10 @@
 //  · sozinho: as fotos ficam neste aparelho (IndexedDB, separado do resto do jogo)
 //  · a dois: ficam na sala, em album/lista (leve: legenda, dia, quem) e album/fotos (a imagem, baixada só quando aparece na tela)
 //  · foto que ainda não chegou na sala fica neste aparelho, marcada, e sobe depois. Nenhuma foto sai sem a pessoa escolher
-import { I } from "./icones.js?v=28";
-import { base, novo, botao } from "./carteira.js?v=28";
-import { espera } from "./fio.js?v=28";
-import { diaDaSemana } from "./vida.js?v=28";
+import { I } from "./icones.js?v=29";
+import { base, novo, botao } from "./carteira.js?v=29";
+import { espera } from "./fio.js?v=29";
+import { diaDaSemana } from "./vida.js?v=29";
 
 export const MAX = 60, LEGENDA = 60;
 const PESO = 90000, SO = "so", ehFoto = t => typeof t === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t);

@@ -1,14 +1,14 @@
 // Casinha 3D · a casa de brinquedo: paredes que abaixam sozinhas conforme a câmera, chão, portas, janelas, o terreno e a tábua de compensado embaixo.
 // O terreno é montado uma vez; a casa é remontada inteira toda vez que a planta muda (dura uns milésimos).
-import { Mesh, Group, MeshBasicMaterial, CircleGeometry, BufferGeometry, BufferAttribute } from "./tres.js?v=28";
-import { Molde, cor, mesclar, escuro, claro } from "./formas.js?v=28";
-import { material, materialSombraParede, U, GRUPOS } from "./materiais.js?v=28";
-import { PAD } from "./padroes.js?v=28";
-import { LOTE, PORTAO, PE_DIREITO, ALT_PORTA, ESPESSURA, CHAO_FORA, P, Q, OX, OZ, NI, NJ, NJ1, J2, UP, SOBE, ESC, VISTA, PORAO, NIVEL, ALTURA, acima, andarDe, poeAndar, estilo, faceDe, pisoDe, comodoDe, temPiso, temH, temV, colI, linJ } from "./planta.js?v=28";
-import { VAOS } from "./catalogo.js?v=28";
-import { alturasDoVao } from "./projeto.js?v=28";
-import { desenhaSolo } from "./solos.js?v=28";
-import { TAU, clamp, suave, sorteio, perseguir } from "./base.js?v=28";
+import { Mesh, Group, MeshBasicMaterial, CircleGeometry, BufferGeometry, BufferAttribute } from "./tres.js?v=29";
+import { Molde, cor, mesclar, escuro, claro } from "./formas.js?v=29";
+import { material, materialSombraParede, U, GRUPOS } from "./materiais.js?v=29";
+import { PAD } from "./padroes.js?v=29";
+import { LOTE, PORTAO, PE_DIREITO, ALT_PORTA, ESPESSURA, CHAO_FORA, P, Q, OX, OZ, NI, NJ, NJ1, J2, UP, SOBE, ESC, VISTA, PORAO, NIVEL, ALTURA, acima, andarDe, poeAndar, estilo, faceDe, pisoDe, comodoDe, temPiso, temH, temV, colI, linJ } from "./planta.js?v=29";
+import { VAOS } from "./catalogo.js?v=29";
+import { alturasDoVao } from "./projeto.js?v=29";
+import { desenhaSolo } from "./solos.js?v=29";
+import { TAU, clamp, suave, sorteio, perseguir } from "./base.js?v=29";
 
 const E = ESPESSURA / 2, H = PE_DIREITO, COMPENSADO = ["#e9c592", "#c9955f"], BRANCO = "#fff8ec", RODAPE_FORA = "#8c6a78", BAIXA = .26;
 

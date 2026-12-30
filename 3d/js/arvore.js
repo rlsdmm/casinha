@@ -1,9 +1,9 @@
 // Casinha 3D · a janela "Árvore da família": avós, pais, irmãos, par, filhos e netos de uma pessoa, e as coisas que passaram de um pro outro.
-import { I } from "./icones.js?v=28";
-import { base, novo } from "./carteira.js?v=28";
-import { arvore, seFoi, temHeranca } from "./geracoes.js?v=28";
-import { diz } from "./fases.js?v=28";
-import { genero } from "./lacos.js?v=28";
+import { I } from "./icones.js?v=29";
+import { base, novo } from "./carteira.js?v=29";
+import { arvore, seFoi, temHeranca } from "./geracoes.js?v=29";
+import { diz } from "./fases.js?v=29";
+import { genero } from "./lacos.js?v=29";
 
 const LINHAS = [["avos", "Avós"], ["pais", "Pais"], ["eu", ""], ["filhos", "Filhos"], ["netos", "Netos"], ["bisnetos", "Bisnetos"]];
 export function abreArvore({ vida: v, foto }, id){

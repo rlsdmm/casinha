@@ -1,5 +1,5 @@
 // gravidez, bebê, adolescente, gerações. node bebe.mjs
-import { abre, FAMILIA, CASAIS, Vida, sorteio, poe } from "./monta-casas.mjs"; const J = new URL("../3d/js/", import.meta.url).href, [BB, JV, FM, ID] = await Promise.all(["bebes", "jovens", "geracoes", "idades"].map(n => import(J + n + ".js?v=28")));
+import { abre, FAMILIA, CASAIS, Vida, sorteio, poe } from "./monta-casas.mjs"; const J = new URL("../3d/js/", import.meta.url).href, [BB, JV, FM, ID] = await Promise.all(["bebes", "jovens", "geracoes", "idades"].map(n => import(J + n + ".js?v=29")));
 let falhas = 0; const ok = (n, c, x) => { if (!c) falhas++; console.log((c ? "ok " : "FALHA ") + n, c ? "" : JSON.stringify(x)); };
 const prepara = (v, hora) => { v.e.min = 5 * 1440 + hora * 60; v.e.rua.sino = 1e9; v.e.calmo = 1; v.tique(.1); return v; };
 import { P, Mapa, CERCAS } from "./monta-casas.mjs";

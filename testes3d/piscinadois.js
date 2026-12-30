@@ -1,7 +1,7 @@
 eval_dois;
 let [A, B] = await osDois({}, { w: 390, h: 760 }); await espera(800);
 await B.click("#construir"); await ate(() => B.evaluate(() => !!casinha.obra && casinha.obra.on), 6);
-await B.evaluate(async () => { const P = await import("/3d/js/planta.js?v=28"); P.P.moveis.push({ id: "pisc", t: "piscinao", x: -1.75, z: 2.25, ry: Math.PI / 2 }); P.deduz(); casinha.obra.refaz(); casinha.obra.marca(); }); confere("piscina chega no outro", await ate(() => A.evaluate(() => casinha.vida.moveis.some(m => m.t === "piscinao")), 10)); await espera(1200); await B.evaluate(() => casinha.obra.sai()); await espera(1500);
+await B.evaluate(async () => { const P = await import("/3d/js/planta.js?v=29"); P.P.moveis.push({ id: "pisc", t: "piscinao", x: -1.75, z: 2.25, ry: Math.PI / 2 }); P.deduz(); casinha.obra.refaz(); casinha.obra.marca(); }); confere("piscina chega no outro", await ate(() => A.evaluate(() => casinha.vida.moveis.some(m => m.t === "piscinao")), 10)); await espera(1200); await B.evaluate(() => casinha.obra.sai()); await espera(1500);
 const [X, Y] = await A.evaluate(() => casinha.vida.nossos().filter(p => p.idade === "adulto").map(p => p.id));
 await A.evaluate(() => { const v = casinha.vida; v.aplicar({ t: "auto", v: false }); v.rua.naPorta = () => []; v.e.rua.sino = 1e9; for (const p of v.nossos()){ v.largaTudo(p); p.s.fila = []; for (const n in p.nec) p.nec[n] = 85; p.folga = 9999; } v.e.vel = 1; });
 await A.evaluate(x => casinha.tela.o.manda({ t: "fazer", p: x, a: "nadar", m: "pisc" }), X); await B.evaluate(y => casinha.tela.o.manda({ t: "fazer", p: y, a: "brincagua", m: "pisc" }), Y);
@@ -9,5 +9,5 @@ const nada = p => p.evaluate(x => { const g = casinha.vida.de.get(x); return !!(
 confere("A nada e a ordem de B vale", await ate(async () => await nada(A) && await pe(A), 45)); confere("B vê os dois na água", await ate(async () => await nada(B) && await pe(B), 10));
 const faixa = p => p.evaluate(async x => { const g = casinha.vida.de.get(x), L = []; const t0 = performance.now(); while (performance.now() - t0 < 5000){ L.push(casinha.vida.visual(g).z); await new Promise(r => setTimeout(r, 60)); } return Math.max(...L) - Math.min(...L); }, X), [fa, fb] = await Promise.all([faixa(A), faixa(B)]);
 confere("vai e volta em A", fa > 1.3, fa.toFixed(2)); confere("vai e volta em B", fb > 1.3, fb.toFixed(2));
-const z = await Promise.all([A, B].map(p => p.evaluate(async x => [casinha.vida.visual(casinha.vida.de.get(x)).z, (await import('/3d/js/piscina.js?v=28')).relogio(casinha.vida.de.get(x))], X))); confere("os dois veem quase no mesmo lugar", Math.abs(z[0][1] - z[1][1]) < 1.5, JSON.stringify(z));
+const z = await Promise.all([A, B].map(p => p.evaluate(async x => [casinha.vida.visual(casinha.vida.de.get(x)).z, (await import('/3d/js/piscina.js?v=29')).relogio(casinha.vida.de.get(x))], X))); confere("os dois veem quase no mesmo lugar", Math.abs(z[0][1] - z[1][1]) < 1.5, JSON.stringify(z));
 await B.evaluate(() => { const c = casinha.cam; c.seguir = null; c.x = c.gx = -1.75; c.z = c.gz = 2.25; c.d = c.gd = 7; }); await espera(500); await fotoDe(B, "piscina-b"); fimDois();

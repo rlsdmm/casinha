@@ -1,17 +1,17 @@
 // Casinha 3D · a vitrine do modo Construir: o painel de baixo, com o que dá pra pôr na casa, as ferramentas de obra, as cores e as estampas.
 // As fotos dos móveis saem do próprio jogo: cada peça é desenhada num cantinho da tela antes de o quadro aparecer e copiada pra ficha dela.
-import { PerspectiveCamera, Vector3, Group, Mesh } from "./tres.js?v=28";
-import { I } from "./icones.js?v=28";
-import { ABAS, CAT, VAOS, coresDe, medida, usoDe, lerOp, nomeDe } from "./catalogo.js?v=28";
-import { corDe } from "./tintas.js?v=28";
-import { cinzaDe, LADO } from "./padroes.js?v=28";
-import { forma, junta, MAO } from "./moveis.js?v=28";
-import { P, Q, OX, OZ, NI, NJ1, J2, UP, andarDe, deduz, estilo, serializa } from "./planta.js?v=28";
-import { prontas } from "./casas.js?v=28";
-import { custo, reais, precoItem, porqueBoa } from "./precos.js?v=28";
-import { ACOES } from "./acoes.js?v=28";
-import { U } from "./materiais.js?v=28";
-import { clamp } from "./base.js?v=28";
+import { PerspectiveCamera, Vector3, Group, Mesh } from "./tres.js?v=29";
+import { I } from "./icones.js?v=29";
+import { ABAS, CAT, VAOS, coresDe, medida, usoDe, lerOp, nomeDe } from "./catalogo.js?v=29";
+import { corDe } from "./tintas.js?v=29";
+import { cinzaDe, LADO } from "./padroes.js?v=29";
+import { forma, junta, MAO } from "./moveis.js?v=29";
+import { P, Q, OX, OZ, NI, NJ1, J2, UP, andarDe, deduz, estilo, serializa } from "./planta.js?v=29";
+import { prontas } from "./casas.js?v=29";
+import { custo, reais, precoItem, porqueBoa } from "./precos.js?v=29";
+import { ACOES } from "./acoes.js?v=29";
+import { U } from "./materiais.js?v=29";
+import { clamp } from "./base.js?v=29";
 
 const $ = id => document.getElementById(id), novo = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const botao = (cls, html, rot, fn) => { const b = novo("button", cls, html); b.type = "button"; if (rot){ b.setAttribute("aria-label", rot); b.title = rot; } if (fn) b.addEventListener("click", fn); return b; };
