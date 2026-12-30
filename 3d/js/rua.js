@@ -2,28 +2,28 @@
 //  · vizinho só tem corpo enquanto está no terreno: entra por uma ponta da calçada e some pela outra. Fora daí ele é um nome na lista de moradores
 //  · s.pl = o plano de quem é de fora: passa (atravessa a calçada), vem (a caminho da porta), toca (esperando abrirem), visita (dentro de casa, decide sozinho) e sai
 //  · tudo que precisa ser guardado mora em vida.e.rua, sem função nem referência: dá pra virar JSON
-import { estuda, menor } from "./fases.js?v=27";
-import * as MM from "./memorias.js?v=27";
-import { amanhece, nova } from "./novidades.js?v=27";
-import { emVisita, podeVisitar, quemVai } from "./visita.js?v=27";
-import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=27";
-import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=27";
-import { TRACOS } from "./acoes.js?v=27";
-import * as TR from "./empregos.js?v=27";
-import * as PD from "./predio.js?v=27";
-import { trabalha } from "./apuros.js?v=27";
-import { vive as ronda } from "./roubo.js?v=27";
-import * as CR from "./carro.js?v=27";
-import * as ES from "./escola.js?v=27";
-import * as LU from "./lugares.js?v=27";
-import * as FR from "./ferias.js?v=27";
-import { naViagem } from "./destinos.js?v=27";
-import * as NG from "./negocio.js?v=27";
-import * as FE from "./festas.js?v=27";
-import * as CA from "./carinhos.js?v=27";
-import { P, LOTE, lugar, andarDe } from "./planta.js?v=27";
-import { CAT } from "./catalogo.js?v=27";
-import { clamp, hash } from "./base.js?v=27";
+import { estuda, menor } from "./fases.js?v=28";
+import * as MM from "./memorias.js?v=28";
+import { amanhece, nova } from "./novidades.js?v=28";
+import { emVisita, podeVisitar, quemVai } from "./visita.js?v=28";
+import { CASAS_DA_RUA, LACOS_DA_RUA, geraPessoa } from "./vizinhos.js?v=28";
+import { par, novoLaco, lacoDe, genero, quimica, parentesco } from "./lacos.js?v=28";
+import { TRACOS } from "./acoes.js?v=28";
+import * as TR from "./empregos.js?v=28";
+import * as PD from "./predio.js?v=28";
+import { trabalha } from "./apuros.js?v=28";
+import { vive as ronda } from "./roubo.js?v=28";
+import * as CR from "./carro.js?v=28";
+import * as ES from "./escola.js?v=28";
+import * as LU from "./lugares.js?v=28";
+import * as FR from "./ferias.js?v=28";
+import { naViagem } from "./destinos.js?v=28";
+import * as NG from "./negocio.js?v=28";
+import * as FE from "./festas.js?v=28";
+import * as CA from "./carinhos.js?v=28";
+import { P, LOTE, lugar, andarDe } from "./planta.js?v=28";
+import { CAT } from "./catalogo.js?v=28";
+import { clamp, hash } from "./base.js?v=28";
 
 export const CABEM = 6; // quanta gente mora numa casa só
 const DE_FORA = 4, NOS = CASAS_DA_RUA.findIndex(c => c.id === "nos"), DIA = 1440;

@@ -2,14 +2,14 @@
 //  · nada é mostrado: quem está a sós some da tela (faz.oculto = lugar), a luz apaga ou o vapor sobe, e saem só coraçõezinhos
 //  · só entre dois adultos que já são um casal, com o sim da outra pessoa e sem mais ninguém por perto. O jogo nunca começa isso sozinho
 //  · cam = 1 com camisinha, 0 sem. A chance de bebê sai daqui e a resposta chega por bebes.js (e.tent, com k)
-import { usoDe } from "./catalogo.js?v=27";
-import { LOTE, lugar } from "./planta.js?v=27";
-import { faz, nele } from "./acoes.js?v=27";
-import { naViagem } from "./destinos.js?v=27";
-import * as AP from "./apuros.js?v=27";
-import * as CR from "./carro.js?v=27";
-import * as BB from "./bebes.js?v=27";
-import * as PD from "./predio.js?v=27";
+import { usoDe } from "./catalogo.js?v=28";
+import { LOTE, lugar } from "./planta.js?v=28";
+import { faz, nele } from "./acoes.js?v=28";
+import { naViagem } from "./destinos.js?v=28";
+import * as AP from "./apuros.js?v=28";
+import * as CR from "./carro.js?v=28";
+import * as BB from "./bebes.js?v=28";
+import * as PD from "./predio.js?v=28";
 
 export const CHANCE = { com: .02, sem: .3 }, PAUSA = 120, TEMPO = 20;
 const noite = v => v.hora() >= 19 || v.hora() < 5, emCasa = v => !v.e.onde || !!naViagem(v), naLoja = v => !!v.e.onde && v.e.onde.casa === "loja";

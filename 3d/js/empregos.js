@@ -2,17 +2,17 @@
 //  · e.trab[id] = { c: profissão, n: nível, d: desempenho (0 a 100), de: primeiro dia, falta: dia em que não vai } · e.p[id].fora = { k: "trab" ou "escola", ate, de } enquanto está fora de casa
 //  · quem trabalha sai a pé pela calçada, some na ponta e volta do mesmo jeito. Só existe com dinheiro ligado (e.din)
 //  · criança nunca fica sozinha em casa: o emprego que deixaria isso acontecer nem pode ser aceito, e na dúvida o adulto fica
-import * as CR from "./carro.js?v=27";
-import { estuda, ehAdulto, foraComigo } from "./fases.js?v=27";
-import * as ES from "./escola.js?v=27";
-import { formado, COMECA } from "./cursos.js?v=27";
-import { capricho } from "./lugares.js?v=27";
-import { noTrabalho, doTrabalho, saber } from "./saberes.js?v=27";
-import { genero } from "./lacos.js?v=27";
-import * as NG from "./negocio.js?v=27";
-import * as EC from "./economia.js?v=27";
-import { reais } from "./precos.js?v=27";
-import { clamp, hash } from "./base.js?v=27";
+import * as CR from "./carro.js?v=28";
+import { estuda, ehAdulto, foraComigo } from "./fases.js?v=28";
+import * as ES from "./escola.js?v=28";
+import { formado, COMECA } from "./cursos.js?v=28";
+import { capricho } from "./lugares.js?v=28";
+import { noTrabalho, doTrabalho, saber } from "./saberes.js?v=28";
+import { genero } from "./lacos.js?v=28";
+import * as NG from "./negocio.js?v=28";
+import * as EC from "./economia.js?v=28";
+import { reais } from "./precos.js?v=28";
+import { clamp, hash } from "./base.js?v=28";
 
 const DIA = 1440, ESCOLA = [7.6, 12], BUSCAR = 18.5, TURNO_EXTRA = 25, ANDANDO = .25;
 const g = (o, a) => [o, a], j = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];

@@ -1,9 +1,9 @@
 // Casinha 3D · o que cada um sabe fazer: nove habilidades de 0 a 10, que sobem praticando. Só regra, sem desenho.
 //  · e.p[id].sab = { habilidade: prática } · conserto sai do que já existia (e.p[id].mao)
 //  · cada uma muda alguma coisa de verdade: comida que não queima, quadro que vende, promoção mais rápida, amizade que cresce mais
-import { reais } from "./precos.js?v=27";
-import { clamp } from "./base.js?v=27";
-import { genero } from "./lacos.js?v=27";
+import { reais } from "./precos.js?v=28";
+import { clamp } from "./base.js?v=28";
+import { genero } from "./lacos.js?v=28";
 
 const DIA = 1440, U = 5, hoje = v => Math.floor((v.e.min - 300) / DIA);
 export const SABERES = [

@@ -2,11 +2,11 @@
 //  · tudo mora na pessoa: e.p[id].fac = { c: curso de agora, g: { curso: aulas feitas }, d: dia da última aula } · e.p[id].dip = [cursos formados]
 //  · uma aula por dia, na mesa ou no computador. A cada 4 aulas tem prova; quem não passa tenta de novo no dia seguinte
 //  · com diploma, o emprego da área já começa no terceiro cargo e a promoção vem mais rápido
-import { faz } from "./acoes.js?v=27";
-import { nivel, treina } from "./saberes.js?v=27";
-import { reais } from "./precos.js?v=27";
-import { clamp } from "./base.js?v=27";
-import { CURSOS, COMECA, curso, diplomas, formado } from "./cursos.js?v=27";
+import { faz } from "./acoes.js?v=28";
+import { nivel, treina } from "./saberes.js?v=28";
+import { reais } from "./precos.js?v=28";
+import { clamp } from "./base.js?v=28";
+import { CURSOS, COMECA, curso, diplomas, formado } from "./cursos.js?v=28";
 
 export { CURSOS, COMECA, curso, diplomas, formado }; export const AULA = 30, A_CADA = 4;
 const DE = new Map(CURSOS.map(c => [c.id, c])), dia = v => Math.floor(v.e.min / 1440);

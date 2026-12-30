@@ -1,8 +1,8 @@
 // Casinha 3D · as janelinhas do bilhete: escrever um pra esconder, e reler os que já foram achados. O texto entra sempre como texto, nunca como página.
-import { I } from "./icones.js?v=27";
-import { base, novo, botao } from "./carteira.js?v=27";
-import { TXT_MAX } from "./carinhos.js?v=27";
-import { lugares, podeVir } from "./asos.js?v=27";
+import { I } from "./icones.js?v=28";
+import { base, novo, botao } from "./carteira.js?v=28";
+import { TXT_MAX } from "./carinhos.js?v=28";
+import { lugares, podeVir } from "./asos.js?v=28";
 
 // o = { vida, manda, ap }
 export function escreveBilhete(o, p, com){

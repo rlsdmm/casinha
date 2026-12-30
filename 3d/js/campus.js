@@ -1,9 +1,9 @@
 // Casinha 3D · a janela da faculdade: o curso de agora, quanto falta e os cursos pra escolher.
-import { base, botao, novo } from "./carteira.js?v=27";
-import { I } from "./icones.js?v=27";
-import { reais } from "./precos.js?v=27";
-import { profissao, cargo } from "./empregos.js?v=27";
-import { CURSOS, AULA, COMECA, curso, facul, diplomas, temProva, chance, pode } from "./faculdade.js?v=27";
+import { base, botao, novo } from "./carteira.js?v=28";
+import { I } from "./icones.js?v=28";
+import { reais } from "./precos.js?v=28";
+import { profissao, cargo } from "./empregos.js?v=28";
+import { CURSOS, AULA, COMECA, curso, facul, diplomas, temProva, chance, pode } from "./faculdade.js?v=28";
 
 // o = { vida, manda }
 export function abreFaculdade(o, id){

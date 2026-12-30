@@ -2,12 +2,12 @@
 //  · mora na pessoa: e.p[id].gr = { f: quanto ainda falta passar (100 a 0), de: quando começou } · e.p[id].grv = até quando não pega de novo
 //  · vem de ficar na chuva, do frio e de ficar perto de quem está gripado. Passa sozinha em uns dois dias; descanso, chá e carinho apressam
 //  · é um imprevisto: com os imprevistos desligados ninguém gripa. Bebê, grávida e quem está viajando também não
-import { faz, vai, nele } from "./acoes.js?v=27";
-import { gravida } from "./bebes.js?v=27";
-import { agora, estacao, diaDe } from "./clima.js?v=27";
-import { naViagem } from "./destinos.js?v=27";
-import { lugar } from "./planta.js?v=27";
-import { clamp } from "./base.js?v=27";
+import { faz, vai, nele } from "./acoes.js?v=28";
+import { gravida } from "./bebes.js?v=28";
+import { agora, estacao, diaDe } from "./clima.js?v=28";
+import { naViagem } from "./destinos.js?v=28";
+import { lugar } from "./planta.js?v=28";
+import { clamp } from "./base.js?v=28";
 
 const DIA = 1440, PASSA = 100 / (2.2 * DIA), FORTE = 45, LIVRE = 12 * DIA;
 export const doente = (v, id) => { const s = v.e.p[id]; return !!(s && s.gr && s.gr.f > 0); }, forte = (v, id) => doente(v, id) && v.e.p[id].gr.f > FORTE;

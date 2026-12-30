@@ -2,12 +2,12 @@
 //  · quem está com a vez saiu, escondeu a página ou perdeu a internet: o outro assume dali. Ninguém com o jogo aberto = tempo parado
 //  · na sala: casa (a planta), familia (o que é guardado), vez (quem simula), gente (quem está aqui), obra (quem está construindo), vivo (o retrato), ordens
 //  · a casa e a família que cada um tinha sozinho ficam no aparelho, sem mexer: guardado.sala troca o lugar onde tudo é lido e gravado
-import { guardado } from "./base.js?v=27";
-import { serializa, carrega } from "./planta.js?v=27";
-import { Retrato, Espelho } from "./espelho.js?v=27";
-import { liga, espera, ehCodigo, codigoNovo } from "./fio.js?v=27";
-import * as CA from "./carinhos.js?v=27";
-import { janelaConvite, janelaSala, janelaEntrada, janelaSemSala } from "./convite.js?v=27";
+import { guardado } from "./base.js?v=28";
+import { serializa, carrega } from "./planta.js?v=28";
+import { Retrato, Espelho } from "./espelho.js?v=28";
+import { liga, espera, ehCodigo, codigoNovo } from "./fio.js?v=28";
+import * as CA from "./carinhos.js?v=28";
+import { janelaConvite, janelaSala, janelaEntrada, janelaSemSala } from "./convite.js?v=28";
 
 export const VERSAO = 21; // muda quando os dois lados deixam de se entender
 const RITMO = .2, SUMIU = 7000, RESPONDE = 45000, agora = () => performance.now(), limpo = t => String(t || "").replace(/\s+/g, " ").trim().slice(0, 18);
@@ -53,7 +53,7 @@ export class Dois {
   outros(){ return Object.keys(this.gente).filter(k => k !== this.eu && this.gente[k] && this.gente[k].on).map(k => Object.assign({ id: k }, this.gente[k])); }
   // o = { monta, salva, aviso, emObra, saiObra, pinta }
   comeca(G, o){
-    this.G = G; this.o = o; G.vida.travado = true; G.vida.presentes = () => this.fora ? [] : [{ ap: this.ap, nome: this.nome }, ...this.outros()]; import("./voltou.js?v=27").then(V => { this.V = V; this.bRe = V.botaoReacao(G, document.getElementById("lateral")); this.bRe.mostra(this.situacao().v === "junto"); }).catch(e => console.warn("resumo", e)); G.vida.convida = c => this.convida(c); const { R, F } = this, erro = e => { console.warn("a dois", e); if (!this.barrado){ this.barrado = true; o.aviso("raio", "A casa de vocês dois não está respondendo"); } };
+    this.G = G; this.o = o; G.vida.travado = true; G.vida.presentes = () => this.fora ? [] : [{ ap: this.ap, nome: this.nome }, ...this.outros()]; import("./voltou.js?v=28").then(V => { this.V = V; this.bRe = V.botaoReacao(G, document.getElementById("lateral")); this.bRe.mostra(this.situacao().v === "junto"); }).catch(e => console.warn("resumo", e)); G.vida.convida = c => this.convida(c); const { R, F } = this, erro = e => { console.warn("a dois", e); if (!this.barrado){ this.barrado = true; o.aviso("raio", "A casa de vocês dois não está respondendo"); } };
     F.db.ref(".info/connected").on("value", s => { const l = !!s.val(); if (l === this.lig && this.entrou) return; this.lig = l; if (l){ this.caiu = 0; this.ouviu = agora(); this.entra(); if (this.entrou) this.resolve(); this.entrou = true; } else if (this.entrou){ this.caiu = agora(); } this.o.pinta(); });
     R.child("familia/v").on("value", s => { this.v = s.val() || 0; if (this.convidado && this.pronto) this.sei = Math.max(this.sei, this.v); }, erro);
     R.child("casa").on("value", s => this.veioCasa(s.val()), erro); R.child("obra").on("value", s => this.mudouObra(s.val()), erro); R.child("gente").on("value", s => this.mudouGente(s.val() || {}), erro); R.child("vez").on("value", s => { this.vez = s.val(); this.resolve(); }, erro);

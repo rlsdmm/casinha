@@ -1,11 +1,11 @@
 // Casinha 3D · a janela do painel. Só abre no aparelho que sabe o PIN; nos outros não aparece nem o botão.
-import { base, novo, botao } from "./carteira.js?v=27";
-import { guardado } from "./base.js?v=27";
-import { NEC } from "./acoes.js?v=27";
-import { SABERES, nivel } from "./saberes.js?v=27";
-import { TEMPOS, diaDe } from "./clima.js?v=27";
-import { reais } from "./precos.js?v=27";
-import * as AD from "./adm.js?v=27";
+import { base, novo, botao } from "./carteira.js?v=28";
+import { guardado } from "./base.js?v=28";
+import { NEC } from "./acoes.js?v=28";
+import { SABERES, nivel } from "./saberes.js?v=28";
+import { TEMPOS, diaDe } from "./clima.js?v=28";
+import { reais } from "./precos.js?v=28";
+import * as AD from "./adm.js?v=28";
 
 export const liberado = v => !!v.e.adm && guardado.le("adm") === v.e.adm;
 let o = null, S = { aba: "tempo", p: null, b: null }, vivos = [], relogio = 0;

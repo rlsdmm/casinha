@@ -1,7 +1,7 @@
 eval_dois;
 let [A, B] = await osDois({}, { w: 390, h: 760 }); await espera(800);
 await B.click("#construir"); await ate(() => B.evaluate(() => !!casinha.obra && casinha.obra.on), 6);
-await B.evaluate(async () => { const P = await import("/3d/js/planta.js?v=27"); P.P.moveis.push({ id: "la", t: "lago", x: -1.7, z: 2.6, ry: 0 }); P.deduz(); casinha.obra.refaz(); casinha.obra.marca(); }); confere("laguinho chega no outro", await ate(() => A.evaluate(() => casinha.vida.moveis.some(m => m.t === "lago")), 10)); await espera(1200); await B.evaluate(() => casinha.obra.sai()); await espera(1500);
+await B.evaluate(async () => { const P = await import("/3d/js/planta.js?v=28"); P.P.moveis.push({ id: "la", t: "lago", x: -1.7, z: 2.6, ry: 0 }); P.deduz(); casinha.obra.refaz(); casinha.obra.marca(); }); confere("laguinho chega no outro", await ate(() => A.evaluate(() => casinha.vida.moveis.some(m => m.t === "lago")), 10)); await espera(1200); await B.evaluate(() => casinha.obra.sai()); await espera(1500);
 const [X, Y] = await A.evaluate(() => casinha.vida.nossos().filter(p => p.idade === "adulto").map(p => p.id));
 await A.evaluate(x => casinha.tela.o.manda({ t: "fazer", p: x, a: "pescar", m: "la" }), X); await B.evaluate(y => casinha.tela.o.manda({ t: "fazer", p: y, a: "pescar", m: "la" }), Y);
 const pesca = p => p.evaluate(([x, y]) => [x, y].every(i => { const g = casinha.vida.de.get(i), m = casinha.vida.emUso(g); return g.faz && g.faz.linha && g.item === "vara" && m && m.id === "la"; }), [X, Y]);
