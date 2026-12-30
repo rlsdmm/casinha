@@ -26,6 +26,7 @@ function remendo(sh, o){
 attribute vec2 aInfo; uniform vec4 uOrigem; varying vec3 vLuz;
 ${o.pessoa ? "varying float vMolhado;" : ""}
 #define FOLHA_ ${PAD.folha}.
+#define SEMPRE_ ${PAD.sempre}.
 ${o.gente || o.parede ? "" : "varying float vCima;"}
 ${o.gente ? "" : "varying vec3 vPad; varying float vSel; uniform float uSel;"}
 ${o.parede ? `uniform float uCorte[${GRUPOS}];` : ""}`)
@@ -35,7 +36,7 @@ ${o.parede ? CORTE : ""}`)
     .replace("#include <worldpos_vertex>", `#include <worldpos_vertex>
 { vec4 mp_ = modelMatrix * vec4(transformed, 1.); vec3 mn_ = normalize(mat3(modelMatrix) * objectNormal);
   vLuz = vec3((mp_.xz + mn_.xz * .17 - uOrigem.xy) * uOrigem.zw, mp_.y + (modelMatrix[3].y < -1.5 ? 2.6 : 0.)); // visto do andar de cima, o de baixo continua contando a altura do próprio chão
-  ${o.gente ? "" : `vec3 an_ = abs(mn_); vPad = vec3((abs(aInfo.y - FOLHA_) < .5 ? mp_.xz + mp_.y * vec2(.62, .78) : an_.y > .6 ? mp_.xz : an_.x > an_.z ? mp_.zy : mp_.xy) * .5, aInfo.y); vSel = ${o.parede ? "abs(fract(aInfo.y) * 4096. - uSel - 1.) < .5 ? 1. : 0." : "abs(aInfo.x - uSel) < .5 ? 1. : 0."};`}
+  ${o.gente ? "" : `vec3 an_ = abs(mn_); vPad = vec3((abs(aInfo.y - FOLHA_) < .5 || abs(aInfo.y - SEMPRE_) < .5 ? mp_.xz + mp_.y * vec2(.62, .78) : an_.y > .6 ? mp_.xz : an_.x > an_.z ? mp_.zy : mp_.xy) * .5, aInfo.y); vSel = ${o.parede ? "abs(fract(aInfo.y) * 4096. - uSel - 1.) < .5 ? 1. : 0." : "abs(aInfo.x - uSel) < .5 ? 1. : 0."};`}
   ${o.gente || o.parede ? "" : "vCima = mn_.y;"} }`);
   sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
 uniform sampler2D uMapa; uniform float uLamp; varying vec3 vLuz; uniform vec3 uAro;

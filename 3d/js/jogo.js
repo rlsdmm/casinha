@@ -42,7 +42,7 @@ import { Pessoa } from "./gente.js?v=26";
 import { Efeitos } from "./efeitos.js?v=26";
 import { Enfeites } from "./enfeites.js?v=26";
 import { Ceu } from "./ceu.js?v=26";
-import { guardaChuva } from "./clima.js?v=26";
+import { guardaChuva, agora as tempoAgora } from "./clima.js?v=26";
 import { Desempenho, NIVEIS, JUIZO, aparelho } from "./desempenho.js?v=26";
 import { Tela, faixa } from "./tela.js?v=26";
 import { Obra } from "./obra.js?v=26";
@@ -266,7 +266,9 @@ function quadro(agora){
 }
 // a rua aberta, ou a família a caminho: o tempo espera. Enquanto o telhado cai ainda é a casa que aparece; depois, só a miniatura
 function quadroRua(dt){
-  const B = G.bairro, mexe = B.passo(dt); G.tela.avisa(); G.des.pula(); if (!B.on) return false; if (mexe) G.suja = Math.max(G.suja || 0, 2); if (!(G.suja > 0)) return true; G.suja--; if (B.fase === "desce"){ G.cam.atualiza(dt); atualizaCasa(dt); desenha(G.cam.cam); } else B.maq.desenha(G.r); return true;
+  const B = G.bairro, mexe = B.passo(dt); G.tela.avisa(); G.des.pula(); if (!B.on) return false; if (mexe) G.suja = Math.max(G.suja || 0, 2);
+  if (B.fase !== "desce"){ const L = B.k === "viagem" && B.L[B.n], c = tempoAgora(G.vida, G.vida.e.min, L ? L.id : ""); for (const [u, x] of [[U.uNeve, c.neve], [U.uMolha, c.molhado]]) if (Math.abs(u.value - x) > .004){ u.value = perseguir(u.value, x, 7, dt); G.suja = Math.max(G.suja || 0, 2); } } // cada destino com o tempo de lá
+  if (!(G.suja > 0)) return true; G.suja--; if (B.fase === "desce"){ G.cam.atualiza(dt); atualizaCasa(dt); desenha(G.cam.cam); } else B.maq.desenha(G.r); return true;
 }
 // construindo: a família espera fora de cena e só a casa é desenhada
 function quadroObra(dt, ms, t0){

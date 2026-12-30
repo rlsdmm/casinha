@@ -19,9 +19,9 @@ export const diaDe = min => Math.floor((min - 300) / DIA);
 export const estacao = d => { const x = ((d % ANO) + ANO) % ANO; return x >= 25 || x <= 4 ? "verao" : x <= 11 ? "outono" : x <= 18 ? "inverno" : "primavera"; };
 const guarda = new Map();
 // o tempo do dia d: { k, de, ate } com as horas em minutos desde as 5h da manhã
-export function doDia(v, d){
-  if (v.e.ceu && v.e.ceu.d === d) return v.e.ceu; // escolhido no painel (adm.js)
-  if (!v.e.rua || v.e.semclima || d < 0) return { k: "sol", de: 0, ate: 0 }; const s = v.e.rua.sem || 1, L = (naViagem(v) || {}).id || "", c = s + ":" + d + L; let r = guarda.get(c); if (r) return r;
+export function doDia(v, d, la){
+  if (v.e.ceu && v.e.ceu.d === d && !la) return v.e.ceu; // escolhido no painel (adm.js)
+  if (!v.e.rua || v.e.semclima || d < 0) return { k: "sol", de: 0, ate: 0 }; const s = v.e.rua.sem || 1, L = la || (naViagem(v) || {}).id || "", c = s + ":" + d + L; let r = guarda.get(c); if (r) return r;
   const E = estacao(d), h = n => hash("ceu" + s + "." + d + "." + n) % 1000 / 1000, x = ((d % ANO) + ANO) % ANO; let k = "sol", q = h(1) * 100; for (const [n, p] of CHANCE[E]){ k = n; if ((q -= p) < 0) break; }
   if (d < 1) k = "sol"; else if (x === 14) k = "neve"; else if (dataDe(d) && k !== "sol") k = "nublado"; // todo inverno neva pelo menos um dia, e em dia de festa não chove
   if (L === "praia") k = k === "neve" || h(4) < .7 ? "sol" : k; else if (L === "serra" && E === "inverno") k = h(4) < .62 ? "neve" : k; else if (L === "capital" && k === "temporal") k = "chuva";
@@ -29,8 +29,9 @@ export function doDia(v, d){
   r = { k, de: Math.round(de), ate: Math.round(de + dura) }; if (guarda.size > 60) guarda.clear(); guarda.set(c, r); return r;
 }
 // o que está acontecendo agora: k = o tempo · f = força da chuva ou da neve · n = quanto o céu fechou · neve = neve no chão · molhado = chão molhado (tudo de 0 a 1)
-export function agora(v, min = v.e.min){
-  const d = diaDe(min), t = min - 300 - d * DIA, D = doDia(v, d), O = doDia(v, d - 1); if (D.k === "sol" && O.k !== "neve") return NADA;
+// la = o destino que a maquete está mostrando (lá pode fazer sol com neve aqui)
+export function agora(v, min = v.e.min, la){
+  const d = diaDe(min), t = min - 300 - d * DIA, D = doDia(v, d, la), O = doDia(v, d - 1, la); if (D.k === "sol" && O.k !== "neve") return NADA;
   const cai = D.k !== "sol" && D.k !== "nublado", f = cai ? suave(D.de, D.de + 24, t) * (1 - suave(D.ate - 35, D.ate, t)) : 0, n = D.k === "nublado" ? .55 * suave(0, 90, t) * (1 - suave(1290, 1430, t)) : cai ? (D.k === "neve" ? .5 : D.k === "temporal" ? 1 : .8) * suave(D.de - 90, D.de + 10, t) * (1 - suave(D.ate - 20, D.ate + 60, t)) : 0;
   let neve = D.k === "neve" ? suave(D.de + 10, D.de + 190, t) : 0; if (O.k === "neve") neve = Math.max(neve, 1 - suave(270, 500, t)); // a de ontem derrete no fim da manhã
   const molhado = cai && D.k !== "neve" ? suave(D.de, D.de + 40, t) * (1 - suave(D.ate + 20, D.ate + 170, t)) : O.k === "neve" ? suave(270, 330, t) * (1 - suave(500, 640, t)) * .7 : 0;

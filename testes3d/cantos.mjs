@@ -1,5 +1,5 @@
 // cantos dos imprevistos: fechar no meio do fogo, visita com técnico em casa, vender o quebrado, todos no trabalho, menus
-import { abre, P, FAMILIA, CASAIS, Vida, sorteio, M, CERCAS } from "./monta-casas.mjs"; const J = new URL("../3d/js/", import.meta.url).href; const { casaDaRua } = await import(J + "casas.js?v=23"), { quemVai, podeVisitar } = await import(J + "visita.js?v=23"), AP = await import(J + "apuros.js?v=23"), C = await import(J + "catalogo.js?v=23");
+import { abre, P, FAMILIA, CASAIS, Vida, sorteio, M, CERCAS } from "./monta-casas.mjs"; const J = new URL("../3d/js/", import.meta.url).href; const { casaDaRua } = await import(J + "casas.js?v=26"), { quemVai, podeVisitar } = await import(J + "visita.js?v=26"), AP = await import(J + "apuros.js?v=26"), C = await import(J + "catalogo.js?v=26");
 let mal = 0; const ok = (n, c, x = "") => { if (!c) mal++; console.log(c ? "ok   " : "FALHA", n, x); }; let mapa;
 const novo = (t) => { mapa = abre("comeco"); if (P.gasto == null) P.gasto = 0; const e = t ? JSON.parse(t) : Vida.nova(FAMILIA, CASAIS); if (!t){ e.din = { g: P.gasto + 3000 }; e.trab = {}; } return new Vida(FAMILIA, mapa, e, sorteio(5), { rua: 1 }); };
 const m = u => P.moveis.find(x => C.usoDe(x) === u), anda = (v, f, n = 20000) => { while (n-- > 0 && !f()) v.tique(.1); return !!f(); };

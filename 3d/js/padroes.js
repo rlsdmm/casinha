@@ -3,7 +3,8 @@
 import { DataArrayTexture, RedFormat, UnsignedByteType, RepeatWrapping, LinearFilter, LinearMipmapLinearFilter } from "./tres.js?v=26";
 import { clamp, mist, suave, sorteio, TAU } from "./base.js?v=26";
 
-export const PAD = { liso: 0, tabua: 1, azulejo: 2, pastilha: 3, grama: 4, listra: 5, ripa: 6, tijolo: 7, tecido: 8, estrela: 9, madeira: 10, folha: 11, cimento: 12, flor: 13, xadrez: 14, bolinha: 15, florzinha: 16, coracao: 17, losango: 18, espinha: 19, marmore: 20, pedra: 21, caquinho: 22, ladrilho: 23 };
+// sempre = a folha que não muda de cor com a estação (pinheiro, coqueiro)
+export const PAD = { liso: 0, tabua: 1, azulejo: 2, pastilha: 3, grama: 4, listra: 5, ripa: 6, tijolo: 7, tecido: 8, estrela: 9, madeira: 10, folha: 11, cimento: 12, flor: 13, xadrez: 14, bolinha: 15, florzinha: 16, coracao: 17, losango: 18, espinha: 19, marmore: 20, pedra: 21, caquinho: 22, ladrilho: 23, sempre: 24 };
 const T = 256;
 
 function ruido(per, sem, perY = per){
@@ -93,7 +94,7 @@ let CINZA = null; // os desenhos prontos, em tons de cinza: a vitrine mostra a m
 export const cinzaDe = nome => CINZA && CINZA.subarray(PAD[nome] * T * T, (PAD[nome] + 1) * T * T), LADO = T;
 export function texturaDePadroes(aniso = 4){
   const nomes = Object.keys(PAD), fs = desenhos(), d = CINZA = new Uint8Array(T * T * nomes.length);
-  nomes.forEach((nome, k) => { const f = fs[nome]; for (let j = 0, i = k * T * T; j < T; j++) for (let x = 0; x < T; x++, i++) d[i] = clamp(Math.round(f((x + .5) / T, (j + .5) / T) * 127.5), 0, 255); });
+  nomes.forEach((nome, k) => { if (nome === "sempre") return d.copyWithin(k * T * T, PAD.folha * T * T, (PAD.folha + 1) * T * T); const f = fs[nome]; for (let j = 0, i = k * T * T; j < T; j++) for (let x = 0; x < T; x++, i++) d[i] = clamp(Math.round(f((x + .5) / T, (j + .5) / T) * 127.5), 0, 255); });
   const t = new DataArrayTexture(d, T, T, nomes.length);
   t.format = RedFormat; t.type = UnsignedByteType; t.wrapS = t.wrapT = RepeatWrapping; t.magFilter = LinearFilter; t.minFilter = LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = aniso; t.unpackAlignment = 1; t.needsUpdate = true;
   return t;

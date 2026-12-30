@@ -216,13 +216,15 @@ export class Vida {
   trancados(){ const r = new Set(); for (const p of this.gente){ const l = p.tranca - 2; if (l >= 0 && lugar(p.x, p.z) === l && P.portas.every(d => (d.a !== l && d.b !== l) || Math.abs((p.x - d.x) * d.nx + (p.z - d.z) * d.nz) > .3 || Math.hypot(p.x - d.x, p.z - d.z) > 1)) r.add(l); } return r; }
   limpo(x, z, r){ if (!this.mapa.livre(x, z)) return false; for (const q of r > .3 ? [r, r * .5] : [r]) for (let i = 0; i < 8; i++) if (!this.mapa.livre(x + Math.sin(i * .785) * q, z + Math.cos(i * .785) * q)) return false; return true; }
   clareira(x, z, r, onde, serve){ let m = null, md = 1e9; for (let j = -9; j <= 9; j++) for (let i = -9; i <= 9; i++){ const a = x + i * .2, b = z + j * .2, d = Math.hypot(i, j); if (d < md && (onde == null || lugar(a, b) === onde) && (!serve || serve(a, b)) && this.limpo(a, b, r)){ md = d; m = [a, b]; } } return m; }
+  // alguém em pé e parado ali (fora p e q): ninguém para dentro de ninguém
+  ocupado(x, z, r, p, q){ return this.gente.some(g => g !== p && g !== q && !g.vaga && !g.some && !g.esc_ && !g.colo && !(g.cam && g.cam.length) && Math.abs(g.x - x) < r && Math.hypot(g.x - x, g.z - z) < r) || this.pares.some(o => o.c && o.a !== p && o.a !== q && o.b !== p && o.b !== q && [o.g, -o.g].some(l => Math.hypot(o.c[0] + o.d[0] * l - x, o.c[1] + o.d[1] * l - z) < r)); }
   // quem dança, briga ou casa procura um canto com mais chão livre, longe de quem está sentado ou parado ali
   espaco(o, pe, r, onde){
     const folga = JUNTOS[o.tipo].folga; if (!folga) return null; const R = this.regiaoDe(o.a), fora = this.gente.filter(q => q !== o.a && q !== o.b && !(q.cam && q.cam.length));
     for (const k of [1, .5]){ const m = r + folga * k, c = this.clareira(...pe, m, onde, (x, z) => this.mapa.regiao(x, z) === R && fora.every(q => Math.hypot(q.x - x, q.z - z) > m + .24)); if (c) return c; } return null;
   }
   roda(x, z, r, p, frente){ // ponto livre em volta de alguém, de preferência na frente dele e perto de quem chega
-    let m = null, md = 1e9; const l = lugar(x, z); for (let i = 0; i < 20; i++){ const a = i * Math.PI / 10, X = x + Math.sin(a) * r, Z = z + Math.cos(a) * r; if (!this.mapa.livre(X, Z) || lugar(X, Z) !== l) continue; const d = Math.hypot(X - p.x, Z - p.z) + (frente == null ? 0 : Math.abs(difAng(frente, a)) * 1.6); if (d < md){ md = d; m = [X, Z]; } } return m;
+    let m = null, md = 1e9; const l = lugar(x, z); for (let i = 0; i < 20; i++){ const a = i * Math.PI / 10, X = x + Math.sin(a) * r, Z = z + Math.cos(a) * r; if (!this.mapa.livre(X, Z) || lugar(X, Z) !== l) continue; const d = Math.hypot(X - p.x, Z - p.z) + (frente == null ? 0 : Math.abs(difAng(frente, a)) * 1.6) + (this.ocupado(X, Z, .5, p) ? 4 : 0); if (d < md){ md = d; m = [X, Z]; } } return m;
   }
   // ---- quem olha pra onde
   assentos(){ if (!this._as){ this._as = []; for (const mv of this.moveis) if (!AP.em(this, mv.id)) CAT[mv.t].vagas.forEach((g, v) => { if (!g.senta) return; const o = this.posto(mv.id, v); if (o && o.assento) this._as.push(o); }); } return this._as; }
@@ -372,7 +374,7 @@ export class Vida {
     if (a.a === "ir") return [{ k: "irx", x: a.x, z: a.z }]; const T = JUNTOS[a.a]; if (a.com && !this.de.has(a.com)) return this.nome(a.com) + " já não está aqui"; if (!T && TF.fora(this, a.a)) return "Isso é coisa pra fazer em casa"; if (!T && !p.mora && !DE_VISITA.has(a.a) && !TF.livre(this) && !(ACOES[a.a] || {}).fora) return "Aqui " + p.nome + " é visita";
     if (a.a === "brincarjunto"){ const c = this.vagaLivre(p, ["brinquedos"]), q = this.de.get(a.com); if (!c || q.dormindo) return null; return [...(a.conv ? [] : [{ k: "ev", ev: "chama", com: a.com }]), { k: "ir", m: c.m, v: c.v }, { k: "faz", pose: "", gesto: "brinca", min: 32, nec: { diversao: 30, social: 24 }, soc: 1, junto: a.com }]; }
     if (a.a === "pegapega"){ // quem chama foge, quem foi chamado vem atrás
-      const q = this.de.get(a.com); if (q.dormindo) return null; const pts = a.conv ? a.pts : this.voltas(p, 6); if (!pts) return "Falta espaço no quintal pra correr"; return [...(a.conv ? [] : [{ k: "ev", ev: "chama", com: a.com, a: "pegapega", pts }]), ...pts.map(([x, z]) => ({ k: "irx", x, z, corre: 1 })), { k: "faz", pose: "pe", gesto: a.conv ? "ri" : "viva", min: 6, nec: { diversao: 32, social: 24, energia: -7, higiene: -5 }, junto: a.com, olhaPar: a.com }];
+      const q = this.de.get(a.com); if (q.dormindo) return null; const pts = a.conv ? a.pts : this.voltas(p, 6); if (!pts) return "Falta espaço no quintal pra correr"; return [...(a.conv ? [] : [{ k: "ev", ev: "chama", com: a.com, a: "pegapega", pts }]), ...pts.map(([x, z], i) => { const u = a.conv && i && i === pts.length - 1 && this.roda(x, z, .8, { x: pts[i - 1][0], z: pts[i - 1][1] }); return { k: "irx", x: u ? u[0] : x, z: u ? u[1] : z, corre: 1 }; }), { k: "faz", pose: "pe", gesto: a.conv ? "ri" : "viva", min: 6, nec: { diversao: 32, social: 24, energia: -7, higiene: -5 }, junto: a.com, olhaPar: a.com }];
     }
     if (T && T.passos) return T.passos(this, p, this.de.get(a.com), a); if (T) return [{ k: "par", tipo: a.a, com: a.com }]; const A = ACOES[a.a]; if (!A || !serve(A, p)) return null; const k = A.pode ? A.pode(this, p, a.com && A.em[0] === "bebe" ? this.de.get(a.com) : a.m && this.mv.get(a.m)) : true; if (k !== true) return k; return A.passos(this, p, { movel: a.m, acao: a }, a.com && this.de.get(a.com));
   }
@@ -394,6 +396,7 @@ export class Vida {
     const c = p.cam; if (p.esc_) return false; if (!c || !c.length) return true; if (c[0].length > 2) return this.entraEscada(p, h); let d = ANDAR * h * (p.corre || 1) * (p.idade === "crianca" ? 1.12 : ehBebe(p) ? BB.passo(p) : p.f.fase === "idoso" ? .8 : p.f.ap.barriga > .6 ? .82 : 1); const alvo = Math.atan2(c[0][0] - p.x, c[0][1] - p.z), dif = Math.abs(difAng(p.ry, alvo)); p.ry = girarPara(p.ry, alvo, 8.5, h); d *= dif > 1.2 ? .25 : dif > .6 ? .7 : 1;
     // dá passagem: se alguém vem de frente, o de trás na lista espera um tiquinho
     if (p.cede > 0){ p.cede -= h; } else for (const q of this.gente) if (q !== p && q.i < p.i && q.cam && q.cam.length && dist(p, q) < .62){ const a = Math.atan2(q.x - p.x, q.z - p.z); if (Math.abs(difAng(p.ry, a)) < .9){ p.cedeu = (p.cedeu || 0) + h; if (p.cedeu < 1.1) return false; p.cedeu = 0; p.cede = 2; } }
+    if (!p.corre && this.gente.some(q => q !== p && q.i < p.i && q.vel > .02 && !q.vaga && !q.esc_ && dist(p, q) < .45 && Math.abs(difAng(p.ry, q.ry)) < .9)) d *= .55; // quem sai junto não anda grudado
     p.vel = d / h; while (d > 0 && c.length && c[0].length < 3){ const [x, z] = c[0], l = Math.hypot(x - p.x, z - p.z); if (l <= d){ p.x = x; p.z = z; c.shift(); d -= l; } else { p.x += (x - p.x) / l * d; p.z += (z - p.z) / l * d; d = 0; } } p.pose = "pe"; p.gesto = null; return !c.length;
   }
   // a escada: um atrás do outro no mesmo sentido; quem vem no sentido contrário espera embaixo (ou em cima)
@@ -455,6 +458,7 @@ export class Vida {
   }
   licenca(p){ // parado bem no caminho de alguém ou na frente de um móvel que outro vai usar: sai de lado
     for (const q of this.gente) if (q !== p && q.usa && !q.vaga){ const o = this.posto(...q.usa.split(":").map((x, i) => i ? +x : x)); if (o && !o.dentro && Math.hypot(o.x - p.x, o.z - p.z) < .5){ const r = this.roda(o.x, o.z, 1.1, p); if (r) p.cam = this.rota(p, ...r); return; } }
+    for (const q of this.gente) if (q !== p && !q.vaga && !q.some && !q.esc_ && !q.colo && !(q.cam && q.cam.length) && Math.hypot(q.x - p.x, q.z - p.z) < .42 && (q.acao || q.par || q.i < p.i)){ const r = this.roda(q.x, q.z, .75, p); if (r) p.cam = this.rota(p, ...r); return; }
   }
   decide(p){
     const e = this.e, H = this.hora(), C = [], urg = v => Math.pow((100 - v) / 100, 1.5) + (v < 26 ? (26 - v) / 26 * 1.8 : 0), rende = nec => { let u = 0; for (const n in nec) if (nec[n] > 0) u += Math.min(nec[n], 100 - p.nec[n]) / 60 * NECS[n].peso * urg(p.nec[n]); return u; };
@@ -506,7 +510,7 @@ export class Vida {
     if (T.sentado && !b.vaga && sb && sb.k === "faz" && TAREFA.has(sb.gesto) && !sb.apaga){ // quem está cozinhando continua cozinhando, e o outro chega do lado
       const l = this.roda(b.x, b.z, .85, a, b.ry + Math.PI / 2) || this.roda(b.x, b.z, 1.15, a, b.ry - Math.PI / 2); if (l){ a.cam = this.rota(a, ...l) || []; o.segue = sb; o.volta = null; o.fase = "junta"; o.fica = true; return; }
     }
-    const g = T.perto / 2, pe = b.vaga && b.vaga.de[0] || [b.x, b.z], L = lugar(b.x, b.z), c1 = this.clareira(...pe, g + .24, L), c2 = this.clareira(...pe, Math.max(.2, g + .12), L), longe = q => Math.hypot(q[0] - pe[0], q[1] - pe[1]), c0 = this.espaco(o, pe, g + .24, L) || (c1 && (!c2 || longe(c1) < longe(c2) + .7) ? c1 : c2 || [b.x, b.z]);
+    const g = T.perto / 2, pe = b.vaga && b.vaga.de[0] || [b.x, b.z], L = lugar(b.x, b.z), so = (x, z) => !this.ocupado(x, z, g + .42, a, b), R = this.regiaoDe(b), sozinho = r => this.clareira(...pe, r, L, (x, z) => so(x, z) && this.mapa.regiao(x, z) === R), c1 = sozinho(g + .24) || this.clareira(...pe, g + .24, L), c2 = sozinho(Math.max(.2, g + .12)) || this.clareira(...pe, Math.max(.2, g + .12), L), longe = q => Math.hypot(q[0] - pe[0], q[1] - pe[1]), c0 = this.espaco(o, pe, g + .24, L) || (c1 && (!c2 || longe(c1) < longe(c2) + .7) ? c1 : c2 || [b.x, b.z]);
     // cada um pisa num lugar que existe: se o melhor lado cai em cima de alguma coisa, a dupla gira um pouco; se nem assim, quem foi chamado fica onde está e o outro chega por onde dá
     const rumo = q => Math.hypot(a.x - q[0], a.z - q[1]) < .05 ? 0 : Math.atan2(a.x - q[0], a.z - q[1]), pisa = (q, x, z) => this.mapa.livre(q[0] + x * g, q[1] + z * g) && this.mapa.livre(q[0] - x * g, q[1] - z * g); let c = c0, d = null;
     for (const q of [c0, c1, c2]) if (q && !d) for (const k of [0, 1, -1, 2, -2, 3, -3, 4]){ const w = rumo(q) + k * Math.PI / 8, x = Math.sin(w), z = Math.cos(w); if (pisa(q, x, z)){ c = q; d = [x, z]; break; } }
@@ -519,7 +523,7 @@ export class Vida {
     if (o.fase === "chega"){
       const d = dist(a, b), junto = lugar(a.x, a.z) === lugar(b.x, b.z); olhar(a, b);
       if (junto && (d < 1.6 || (T.sentado && !T.lado && a.vaga && b.vaga && d < 2.4))){
-        const r = this.prende(o); if (r < 0) return this.fimPar(o, "dormindo"); if (!r){ o.espera += h; a.cam = null; if (!a.vaga) this.vira(a, Math.atan2(b.x - a.x, b.z - a.z), h); if (o.espera > (quer ? 45 : 14)) this.fimPar(o, this.cansou(o)); return; }
+        const r = this.prende(o); if (r < 0) return this.fimPar(o, "dormindo"); if (!r){ o.espera += h; if (a.vaga || o.lado && !(a.cam && a.cam.length)) o.lado = 0; if (!a.vaga && !o.lado && this.ocupado(a.x, a.z, .42, a, b)){ const l = this.roda(b.x, b.z, 1.15, a) || this.roda(b.x, b.z, 1.5, a); a.cam = l && this.rota(a, ...l); o.lado = 1; } if (o.lado && a.cam && a.cam.length){ this.anda(a, h); if (o.espera > (quer ? 45 : 14)) this.fimPar(o, this.cansou(o)); return; } a.cam = null; if (!a.vaga) this.vira(a, Math.atan2(b.x - a.x, b.z - a.z), h); if (o.espera > (quer ? 45 : 14)) this.fimPar(o, this.cansou(o)); return; }
         if ((o.nao = this.aceita(o))){ o.fase = "recusa"; o.t = 0; return; } if (T.sentado && a.vaga && a.vaga.assento && b.vaga && (!T.lado || d < 1.3)){ o.fase = "faz"; o.t = 0; const s = b.acao && b.passos[b.k]; o.segue = s && s.k === "faz" && s.soc ? s : null; o.fica = true; return; } if (a.vaga){ this.levanta(a, b.x, b.z); } return this.arranja(o);
       }
       if (a.vaga) return this.levanta(a, b.x, b.z); if (b.dormindo) return this.fimPar(o, "dormindo"); if (b.tranca && d < 3.4){ o.espera += h; a.cam = null; if (o.espera > (quer ? 45 : 25)) this.fimPar(o, this.cansou(o)); return; }

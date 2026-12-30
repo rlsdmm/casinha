@@ -131,3 +131,5 @@ uso|andares|andares|viz|1200 750|0|
 uso|andarescel|andares|viz|390 844|1|
 uso|sob2|sob2|viz|1200 800|0|
 obra|sob3|sob3|obra|1200 800|0|
+semtela|grudapadaria|grudados.mjs|node|5 padaria|0|tudo certo
+semtela|grudahospital|grudados.mjs|node|6 hospital|0|tudo certo
