@@ -1,8 +1,8 @@
 // Casinha 3D · a janela "Enquanto você não estava", o recadinho e as reações rápidas. Só é carregado jogando a dois.
-import { I } from "./icones.js?v=30";
-import { base, novo, botao } from "./carteira.js?v=30";
-import * as RS from "./resumo.js?v=30";
-import { lista, imagem } from "./album.js?v=30";
+import { I } from "./icones.js?v=31";
+import { base, novo, botao } from "./carteira.js?v=31";
+import * as RS from "./resumo.js?v=31";
+import { lista, imagem } from "./album.js?v=31";
 
 const eu = G => ({ ap: G.dois.ap, nome: G.dois.nome, ate: G.dois.s.viu || 0, lidos: G.dois.s.lidos });
 const dia = em => { const d = x => { const q = new Date(x); q.setHours(0, 0, 0, 0); return +q; }, n = Math.round((d(Date.now()) - d(em)) / 864e5); return n < 1 ? "hoje" : n === 1 ? "ontem" : "há " + n + " dias"; };

@@ -1,19 +1,19 @@
 // Casinha 3D · os carinhos: fazer uma coisa só pra alguém, programas a dois, bilhete escondido, doces, a roupa escolhida e o carrinho de algodão doce. Só regra, sem desenho.
 //  · mimo = prepara e entrega (a receita termina num passo "par", que leva na mão o item) · duo = chama, a outra pessoa topa, e cada um segue pro seu lugar e espera o outro
 //  · e.conv = convite na tela da outra pessoa { n, c, de, para } · e.bil = bilhetes escondidos · e.achou = achados que ninguém leu · e.bilv = os guardados · e.ban = banho preparado
-import { hash, paraMundo } from "./base.js?v=30";
-import { CAT, usoDe } from "./catalogo.js?v=30";
-import { LOTE, lugar } from "./planta.js?v=30";
-import { JUNTOS, ACOES, faz, vai, nele } from "./acoes.js?v=30";
-import { reais } from "./precos.js?v=30";
-import { genero } from "./lacos.js?v=30";
-import * as AP from "./apuros.js?v=30";
-import * as MM from "./memorias.js?v=30";
-import * as FI from "./fichas.js?v=30";
-import * as FE from "./festas.js?v=30";
-import { naViagem } from "./destinos.js?v=30";
-import * as CL from "./clima.js?v=30";
-import * as AS from "./asos.js?v=30";
+import { hash, paraMundo } from "./base.js?v=31";
+import { CAT, usoDe } from "./catalogo.js?v=31";
+import { LOTE, lugar } from "./planta.js?v=31";
+import { JUNTOS, ACOES, faz, vai, nele } from "./acoes.js?v=31";
+import { reais } from "./precos.js?v=31";
+import { genero } from "./lacos.js?v=31";
+import * as AP from "./apuros.js?v=31";
+import * as MM from "./memorias.js?v=31";
+import * as FI from "./fichas.js?v=31";
+import * as FE from "./festas.js?v=31";
+import { naViagem } from "./destinos.js?v=31";
+import * as CL from "./clima.js?v=31";
+import * as AS from "./asos.js?v=31";
 
 export const DOCEIRA = "doceira", CARRO = 8, TXT_MAX = 140;
 export const gosta = (f, d) => (f.doces || []).includes(d) || (d === "arroz" && (f.doces || []).includes("canela"));

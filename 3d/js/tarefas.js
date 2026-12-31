@@ -1,16 +1,16 @@
 // Casinha 3D · o que dá pra fazer nos lugares da cidade (e com os móveis de lá, quando a família compra um pra casa). Mesmo formato de acoes.js.
 //  · so = só naquele lugar · turno = tarefa de quem está trabalhando ou estudando agora · gasto = quanto custa: quem é da família só gasta quando o jogador manda
-import * as LU from "./lugares.js?v=30";
-import { naViagem } from "./destinos.js?v=30";
-import * as NG from "./negocio.js?v=30";
-import * as EC from "./economia.js?v=30";
-import * as ES from "./escola.js?v=30";
-import * as BB from "./bebes.js?v=30";
-import * as GR from "./gripe.js?v=30";
-import { fez as pratica, nivel } from "./saberes.js?v=30";
-import { reais } from "./precos.js?v=30";
-import { CAT, usoDe } from "./catalogo.js?v=30";
-import { paraMundo } from "./base.js?v=30";
+import * as LU from "./lugares.js?v=31";
+import { naViagem } from "./destinos.js?v=31";
+import * as NG from "./negocio.js?v=31";
+import * as EC from "./economia.js?v=31";
+import * as ES from "./escola.js?v=31";
+import * as BB from "./bebes.js?v=31";
+import * as GR from "./gripe.js?v=31";
+import { fez as pratica, nivel } from "./saberes.js?v=31";
+import { reais } from "./precos.js?v=31";
+import { CAT, usoDe } from "./catalogo.js?v=31";
+import { paraMundo } from "./base.js?v=31";
 
 const faz = (pose, gesto, min, nec, o) => Object.assign({ k: "faz", pose, gesto, min, nec }, o), FILA = { espera: 1 }, dia = (h, v) => v.dia() ? 1 : .06;
 const vai = (v, p, tipos, o) => { const a = v.vagaLivre(p, tipos, o); return a && { k: "ir", m: a.m, v: a.v }; }, nele = (v, p, a, tipos, o) => (a && a.movel && v.serveDe(a.movel, tipos) && vai(v, p, tipos, Object.assign({}, o, { so: a.movel }))) || vai(v, p, tipos, o);

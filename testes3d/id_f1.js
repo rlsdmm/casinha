@@ -1,5 +1,5 @@
 const erros = []; page.on("pageerror", e => erros.push(String(e))); page.on("console", m => m.type() === "error" && erros.push(m.text()));
-await abreJogo(); await para(0); await ev(async () => { window.ID = await import("/3d/js/idades.js?v=30"); const v = casinha.vida; v.aplicar({ t: "dinheiro", v: true, g: 2000 }); v.aplicar({ t: "emprego", p: "lia", c: "padaria" }); v.tique(.1); v.tique(1); });
+await abreJogo(); await para(0); await ev(async () => { window.ID = await import("/3d/js/idades.js?v=31"); const v = casinha.vida; v.aplicar({ t: "dinheiro", v: true, g: 2000 }); v.aplicar({ t: "emprego", p: "lia", c: "padaria" }); v.tique(.1); v.tique(1); });
 await ev(() => { const v = casinha.vida, I = v.e.ida; v.e.min = 5 * 1440 + 15 * 60; v.e.rua.sino = 1e9; I.f.caca = .999; I.d = 4; v.tique(1.1); }); ok("aviso de aniversário", await ev(() => ID.fazHoje(casinha.vida, "caca")));
 await ev(() => { const v = casinha.vida; v.e.vel = 1; for (const p of v.gente) for (const n in p.nec) p.nec[n] = 85; for (let i = 0; i < 40; i++) v.tique(.1); v.aplicar({ t: "fazer", p: "caca", a: "festejar" }); });
 let a = await adianta(`v.e.comida && v.e.comida.velas && v.gente.filter(p => p.gesto === "palmas").length > 1`, 3000); ok("bolo com velas e palmas", a.ok, a); await para(0); await vaiAte("caca", 5); await foto("velas");

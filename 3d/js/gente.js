@@ -1,16 +1,16 @@
 // Casinha 3D · as pessoas: um corpo de massinha com esqueleto, montado a partir de uma ficha (pele, cabelo, roupa, idade).
 // Nenhuma animação gravada: cada pose é uma conta (poses.js) e o corpo persegue a pose, então toda troca sai macia.
-import { pequeno } from "./fases.js?v=30";
-import { SkinnedMesh, Skeleton, Bone, Group, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture, Vector3 } from "./tres.js?v=30";
-import { Molde, cor, mesclar, escuro, claro, vivo } from "./formas.js?v=30";
-import { material } from "./materiais.js?v=30";
-import { TAU, clamp, mist, suave, perseguir, difAng, girarPara } from "./base.js?v=30";
-import { C as K, N_CANAIS, posar } from "./poses.js?v=30";
-import { D } from "./pecas.js?v=30";
-import { BASE, comPaleta } from "./tintas.js?v=30";
-import "./pecas2.js?v=30";
-import "./pecas3.js?v=30";
-import "./pecas4.js?v=30";
+import { pequeno } from "./fases.js?v=31";
+import { SkinnedMesh, Skeleton, Bone, Group, Mesh, MeshBasicMaterial, PlaneGeometry, CanvasTexture, Vector3 } from "./tres.js?v=31";
+import { Molde, cor, mesclar, escuro, claro, vivo } from "./formas.js?v=31";
+import { material } from "./materiais.js?v=31";
+import { TAU, clamp, mist, suave, perseguir, difAng, girarPara } from "./base.js?v=31";
+import { C as K, N_CANAIS, posar } from "./poses.js?v=31";
+import { D } from "./pecas.js?v=31";
+import { BASE, comPaleta } from "./tintas.js?v=31";
+import "./pecas2.js?v=31";
+import "./pecas3.js?v=31";
+import "./pecas4.js?v=31";
 
 export const O = { quadril: 0, tronco: 1, cabeca: 2, bracoE: 3, anteE: 4, bracoD: 5, anteD: 6, coxaE: 7, canelaE: 8, coxaD: 9, canelaD: 10, peE: 11, peD: 12, olhos: 13, sorriso: 14, boca: 15, sobE: 16, sobD: 17, cabelo: 18, saiaF: 19, saiaT: 20 };
 const PAI = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9, 8, 10, 2, 2, 2, 2, 2, 2, 0, 0];

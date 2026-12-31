@@ -2,14 +2,14 @@
 //  · e.bic = [{ id, e: "gato" | "cachorro", c: pelo, nome, nec: { fome, carinho, brincar, energia, banho }, am: { pessoa: 0 a 100 }, em }]
 //  · e.bpos = [[id, x, z, y, ry, estado, extra]] é o que muda o tempo todo. Quem joga do outro aparelho desenha só com isto
 //  · e.racao = porções no potinho. Bicho nenhum morre, foge nem envelhece: sem cuidado ele fica triste e pede atenção, e melhora assim que alguém cuida
-import { clamp, girarPara, difAng, hash } from "./base.js?v=30";
-import { lugar, chao, P, OX, OZ, NI, Q, andarDe, naEscada, ESC } from "./planta.js?v=30";
-import { usoDe } from "./catalogo.js?v=30";
-import { faz, ACOES } from "./acoes.js?v=30";
-import { genero } from "./lacos.js?v=30";
-import { marca } from "./memorias.js?v=30";
-import * as AP from "./apuros.js?v=30";
-import { chove } from "./clima.js?v=30";
+import { clamp, girarPara, difAng, hash } from "./base.js?v=31";
+import { lugar, chao, P, OX, OZ, NI, Q, andarDe, naEscada, ESC } from "./planta.js?v=31";
+import { usoDe } from "./catalogo.js?v=31";
+import { faz, ACOES } from "./acoes.js?v=31";
+import { genero } from "./lacos.js?v=31";
+import { marca } from "./memorias.js?v=31";
+import * as AP from "./apuros.js?v=31";
+import { chove } from "./clima.js?v=31";
 
 export const MAX = 3, ENXOVAL = 120, SACO = 12, POTE = 4;
 // pelo: c = cor do corpo · b = barriga e focinho · m = manchas · o = orelha · j = desenho do pelo
