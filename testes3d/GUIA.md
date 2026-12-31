@@ -98,4 +98,5 @@ Cada conferência é uma linha `ok("nome", condição, detalhe)`; no fim, `log("
 ## O que é de vocês de verdade
 - `casal.js` é a regra: datas digitadas no jogo (`e.dcas`), a festa de hoje (`e.fcas`), a cápsula (`e.cap`, abertas em `e.capv`) e quem deve a louça (`e.deve`). Segue o relógio do aparelho; nos testes, troque `relogio.agora`. **Data de verdade nunca entra em código, teste, foto ou commit.**
 - `nossas.js` tem as janelas (dentro da agenda), o bilhete do dia e a cópia da cápsula: cada aparelho guarda a sua em `capsulas`, e repõe se a família perder. Cápsula enterrada não tem como apagar pela tela.
+- `solta.mjs [sementes] [dias]`: famílias soltas com ordens sorteadas; pega gente presa e número quebrado (`VE=40` mostra o que o menu ofereceu e não deu certo).
 - `valendo.js` é o jogo da memória: passa por `gente/<aparelho>/jg`, e cada aparelho conta o próprio tempo. Testes: `casal.mjs`, `./roda2.sh valendodois capsuladois`.

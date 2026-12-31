@@ -24,7 +24,7 @@ const BOA = {
 };
 export const melhora = mv => { const b = mv && BOA[mv.t]; return b ? b[0] : null; }, porqueBoa = mv => { const b = mv && BOA[mv.t]; return b ? b[1] : ""; };
 
-export const reais = n => (n < 0 ? "−" : "") + "R$ " + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+export const reais = n => (n < 0 ? "−" : "") + "R$\u00a0" + String(Math.abs(Math.round(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 export function precoDe(m){ // m = { t, o }
   const c = CAT[m.t]; if (!c) return 0; const o = m.o || {}, w = lerOp(m, "w"), d = lerOp(m, "d"); if (m.t === "tapete"){ const a = o.redondo ? 3.14 * o.redondo * o.redondo : (w || 2) * (d || 1.4); return Math.round((40 + a * 55) / 5) * 5; }
   let p = m.t === "portaviz" ? 0 : PRECO[m.t] || 100; if (m.t === "canteiro") p = Math.round((w || 1) * 45 / 5) * 5; if (m.t === "cerquinha" && w) p = Math.round(w * 25 / 5) * 5; if (m.t === "pisantes" && o.n) p = o.n * 12; if (m.t === "balcao" && o.em) p += 50; if (m.t === "criado" && o.abajur) p += 60; if (m.t === "quadro" && o.g) p += o.g * 35; if (m.t === "arvore" && o.flor) p += 60; return p;
