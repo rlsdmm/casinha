@@ -72,7 +72,7 @@ export class Espelho {
     const v = this.v, e = v.e; if (r > 0){ const c = clamp(this.falta || 0, -r * .5, r); e.min += r + c; this.falta = (this.falta || 0) - c; }
     for (const p of v.gente){
       const a = this.alvo.get(p.id); if (a && a.t < 1){ a.t = Math.min(1, a.t + real / this.ritmo); const k = a.t; p.x = a.de[0] + (a.x - a.de[0]) * k; p.z = a.de[1] + (a.z - a.de[1]) * k; p.ry = a.de[2] + difAng(a.de[2], a.ry) * k; p.y = a.de[3] + (a.y - a.de[3]) * k; }
-      const s = p.passos && p.passos[p.k]; if (s && s.k === "faz" && !p.desliza) s.t = (s.t || 0) + r;
+      const s = p.passos && p.passos[p.k]; if (s && s.k === "faz" && !p.desliza){ s.t = (s.t || 0) + r; if (p.faz && p.faz !== s && p.faz.oculto) p.faz.t = s.t; } // aqui faz é uma cópia do passo: a cortina olha o relógio dela
     }
     for (const o of v.pares) if (o.fase === "faz") o.t = (o.t || 0) + r; v.balanca(r);
   }
