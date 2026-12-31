@@ -137,3 +137,6 @@ semtela|resumo|resumo.mjs|node||0|tudo certo
 semtela|hist-jaesta|hist.mjs|node|jaesta 5|0|tudo certo
 semtela|casal|casal.mjs|node||0|tudo certo
 semtela|solta|solta.mjs|node|1,2,3,4 7|0|tudo certo
+uso|rola|rola|viz|1366 650|0|
+uso|rolacel|rola|viz|390 700|1|
+uso|roladeitado|rola|viz|740 360|1|

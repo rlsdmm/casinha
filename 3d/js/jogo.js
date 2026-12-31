@@ -2,7 +2,7 @@
 import { abreArvore } from "./arvore.js?v=30";
 import { WebGLRenderer, Scene, PerspectiveCamera, Color, Vector3, PCFShadowMap } from "./tres.js?v=30";
 import { clamp, perseguir, difAng, paraLocal, guardado, hash, TAU } from "./base.js?v=30";
-import { P, CERCAS, LOTE, temPiso, NJ1, J2, UP, ALTURA, PORAO, acima, embaixo, folhaDaLinha, VISTA, lote, andarDe, naVista, ondeSeVe, lugar, CHAO_FORA, PE_DIREITO, casaDoComeco, carrega, serializa, OX, OZ, NI, Q } from "./planta.js?v=30";
+import { nivel, P, CERCAS, LOTE, temPiso, NJ1, J2, UP, ALTURA, PORAO, acima, embaixo, folhaDaLinha, VISTA, lote, andarDe, naVista, ondeSeVe, lugar, CHAO_FORA, PE_DIREITO, casaDoComeco, carrega, serializa, OX, OZ, NI, Q } from "./planta.js?v=30";
 import { casaDaRua } from "./casas.js?v=30";
 import { CAT, VAOS, nomeDe } from "./catalogo.js?v=30";
 import { vigia } from "./nossas.js?v=30"; import { precoDe } from "./precos.js?v=30"; import { obra as obraNova } from "./resumo.js?v=30";
@@ -14,6 +14,7 @@ import { ABAS, JUNTOS } from "./acoes.js?v=30";
 import { LIMITES } from "./solos.js?v=30";
 import { escreveBilhete, abreBilhetes, temBilhete, chamaPraNamorar } from "./bilhetes.js?v=30";
 import { aSos } from "./asos.js?v=30";
+const ALTO = { chuveiro: 2.3, provador: 2.4, carro: 1.75 }; // onde fica a plaquinha de quem está a sós
 import { abrePainel, liberado } from "./painel.js?v=30";
 import { nadando } from "./piscina.js?v=30";
 import { abreFaculdade } from "./campus.js?v=30";
@@ -263,7 +264,7 @@ function quadro(agora){
   G.bichos.atualiza(fator ? dt : 0, v, NIVEIS[G.nivel].viva, G.efeitos, G.bonecos);
   G.efeitos.atualiza(fator ? dt : 0, G.t, v, G.sel, G.bonecos, fator, dt); const mais = P.tem.lastIndexOf(true) > 0; if (mais || G.filtrou){ const m = G.efeitos.mim; if (m && m.carro.parent !== G.casa.baixo) G.casa.baixo.add(m.carro); filtra(G.efeitos.grupo); G.filtrou = mais; } if (G.enfeites.atualiza(fator ? dt : 0, v, G.efeitos)){ G.r.shadowMap.needsUpdate = true; G.suja = Math.max(G.suja || 0, 20); }
   if (!G.r.shadowMap.autoUpdate && G.nivel !== "leve"){ G.sombraT -= dt; if (G.sombraT <= 0){ G.sombraT = .4; G.r.shadowMap.needsUpdate = true; } }
-  desenha(G.cam.cam); for (const p of v.gente){ const b = G.bonecos.get(p.id), q = G.cam.naTela(b.topo(G.v3)); G.tela.balao(p, q[0], q[1], q[2] < 1 && q[1] > 40 && p.esc > .6 && b.grupo.visible); } G.des.quadro(ms, performance.now() - t0);
+  desenha(G.cam.cam); for (const p of v.gente){ const b = G.bonecos.get(p.id), q = G.cam.naTela(b.topo(G.v3)); G.tela.balao(p, q[0], q[1], q[2] < 1 && q[1] > 40 && p.esc > .6 && b.grupo.visible); } G.tela.aSos(v.gente.filter(p => aSos(p) && p.faz.lado > 0 && p.faz.onde && v.de.has(p.faz.com)).map(p => { const f = p.faz, q = G.cam.naTela(G.v3.set(f.onde[0], nivel(f.onde[0], f.onde[1]) + (ALTO[f.oculto] || 1.3), f.onde[1])); return { id: p.id, a: p, b: v.de.get(f.com), k: Math.min(1, (f.t || 0) / (f.min || 20)), x: q[0], y: q[1], ve: q[2] < 1 }; })); G.des.quadro(ms, performance.now() - t0);
 }
 // a rua aberta, ou a família a caminho: o tempo espera. Enquanto o telhado cai ainda é a casa que aparece; depois, só a miniatura
 function quadroRua(dt){

@@ -111,6 +111,9 @@ svg { display: block; width: 100%; height: 100%; }
 #menu .folha { background: var(--papel2); border-radius: 11px 11px 0 0; padding-top: 5px; scrollbar-width: thin; scrollbar-color: var(--beira) transparent; } #menu .folha li button:hover, #menu .folha li button:focus-visible { background: #e2d5f3; }
 #menu h2 { font-size: 17px; font-weight: 600; margin: 0; line-height: 1.2; } #menu .fecha { width: 40px; height: 40px; padding: 12px; color: var(--tinta2); border-radius: 11px; flex: none; } #menu .fecha:hover { background: var(--papel2); }
 #menu ul { list-style: none; margin: 0; padding: 0 6px 8px; overflow-y: auto; overscroll-behavior: contain; }
+/* menu com abas: quem rola é o corpo todo, com as abas presas no topo. Lista que rola dentro de outra segurava a rodinha, e no celular deitado as abas sumiam */
+#menu .corpo:has(> .abas) { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--beira) transparent; } #menu .corpo:has(> .abas) :is(ul, .folha) { flex: none; overflow: visible; overscroll-behavior: auto; } #menu .corpo > .abas { position: sticky; top: 0; z-index: 2; background: var(--papel); }
+@media (max-height: 500px) { #menu { max-height: calc(100vh - 28px); max-height: calc(100dvh - 28px); } }
 #menu li button { width: 100%; min-height: 46px; display: flex; align-items: center; gap: 11px; text-align: left; padding: 5px 10px; border-radius: 11px; line-height: 1.2; }
 #menu li button:hover, #menu li button:focus-visible { background: var(--papel2); } #menu li svg { width: 28px; height: 28px; flex: none; }
 #menu li button[aria-disabled=true] { color: var(--tinta2); cursor: default; } #menu li button[aria-disabled=true] svg { opacity: .4; } #menu li small { display: block; font-size: 13px; color: var(--tinta2); margin-top: 1px; }
@@ -125,6 +128,9 @@ svg { display: block; width: 100%; height: 100%; }
 .pensa { position: absolute; left: 0; top: 0; width: 46px; height: 46px; margin: -54px 0 0 -23px; padding: 8px; background: var(--papel); border-radius: 15px; box-shadow: 0 3px 0 var(--beira), 0 7px 14px -3px rgba(51, 34, 77, .4); opacity: 0; scale: .5; transition: opacity .14s, scale .2s cubic-bezier(.3, 1.6, .6, 1); transform-origin: 50% 100%; }
 .pensa::after { content: ""; position: absolute; left: 50%; bottom: -8px; margin-left: -6px; border: 6px solid transparent; border-top-color: var(--beira); border-bottom: 0; }
 .pensa.on { opacity: 1; scale: 1; }
+/* a plaquinha de quem está a sós: ninguém aparece na cena, e ela conta que os dois estão ali */
+.plaqsos { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 9px; padding: 6px 15px 9px 7px; translate: -50% -100%; background: var(--papel); border-radius: 17px; box-shadow: 0 3px 0 var(--beira), 0 7px 14px -3px rgba(51, 34, 77, .4); white-space: nowrap; font-size: 15px; font-weight: 600; line-height: 1.15; overflow: hidden; } .plaqsos span { display: flex; } .plaqsos canvas { width: 36px; height: 42px; border-radius: 18px 18px 12px 12px; background: var(--papel2); box-shadow: 0 0 0 2px var(--papel); } .plaqsos canvas + canvas { margin-left: -9px; }
+.plaqsos small { display: block; font-size: 13px; font-weight: 400; color: var(--tinta2); } .plaqsos i { position: absolute; left: 0; bottom: 0; height: 4px; width: 100%; transform-origin: 0 50%; background: #e2568b; }
 
 .alto { position: absolute; left: 50%; top: calc(82px + var(--c)); transform: translateX(-50%); display: grid; gap: 12px; justify-items: center; width: min(430px, calc(100% - 150px)); }
 /* alguém tocou: quem é, e a escolha */
