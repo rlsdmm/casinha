@@ -147,3 +147,5 @@ uso|cortprovador|cortina|viz|900 640|0|LG=provador
 uso|cortpiscina|cortina|viz|390 760|1|LG=piscina
 uso|cortofuro|cortina|viz|900 640|0|LG=ofuro
 uso|cortbanheira|cortina|viz|390 760|1|LG=banheira
+uso|banho1|banho|viz|900 640|0|QUAL=banheira
+uso|banho2|banho|viz|390 760|1|QUAL=banho
