@@ -1,8 +1,8 @@
 // Casinha 3D · as janelas das datas de vocês e da cápsula do tempo, o bilhete do dia especial e a cópia da cápsula que cada aparelho guarda. A regra é de casal.js
-import { I } from "./icones.js?v=29";
-import { base, novo, botao } from "./carteira.js?v=29";
-import { guardado } from "./base.js?v=29";
-import * as CS from "./casal.js?v=29";
+import { I } from "./icones.js?v=30";
+import { base, novo, botao } from "./carteira.js?v=30";
+import { guardado } from "./base.js?v=30";
+import * as CS from "./casal.js?v=30";
 
 const MES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"], IC = { namoro: "coracao", niver: "bolo", outra: "estrela" };
 const quando = n => n === 0 ? "hoje" : n === 1 ? "amanhã" : "em " + n + " dias", dataDe = t => new Date(t).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }), meses = n => n === 12 ? "1 ano" : n + (n > 1 ? " meses" : " mês");

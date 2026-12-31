@@ -3,15 +3,15 @@
 //  · e.semladrao = antes disso ele não aparece · e.levado = [móveis que foram embora]: quem está simulando tira da planta (jogo.js) e limpa a lista
 //  · ninguém se machuca nem chega perto dele: adulto e adolescente ligam pra polícia, criança se esconde. Desliga junto com os imprevistos (e.calmo)
 //  · nunca leva o que a casa precisa pra viver (cama, fogão, geladeira, banheiro) nem o que tem outra coisa em cima
-import { CAT, usoDe } from "./catalogo.js?v=29";
-import { precoDe } from "./precos.js?v=29";
-import { oa, nomeDe } from "./projeto.js?v=29";
-import { lugar } from "./planta.js?v=29";
-import { girarPara } from "./base.js?v=29";
-import { perto } from "./apuros.js?v=29";
-import { genero } from "./lacos.js?v=29";
-import { guarda } from "./bichos.js?v=29";
-import { marca } from "./memorias.js?v=29";
+import { CAT, usoDe } from "./catalogo.js?v=30";
+import { precoDe } from "./precos.js?v=30";
+import { oa, nomeDe } from "./projeto.js?v=30";
+import { lugar } from "./planta.js?v=30";
+import { girarPara } from "./base.js?v=30";
+import { perto } from "./apuros.js?v=30";
+import { genero } from "./lacos.js?v=30";
+import { guarda } from "./bichos.js?v=30";
+import { marca } from "./memorias.js?v=30";
 
 export const LADRAO = "ladrao", POLICIA = "policial"; const DIA = 1440, LEVA = new Set(["tv", "som", "violao", "microondas", "cafeteira", "aquario", "fliperama", "relogiope", "bicicleta"]);
 export const GENTE = [
