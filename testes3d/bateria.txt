@@ -140,3 +140,7 @@ semtela|solta|solta.mjs|node|1,2,3,4 7|0|tudo certo
 uso|rola|rola|viz|1366 650|0|
 uso|rolacel|rola|viz|390 700|1|
 uso|roladeitado|rola|viz|740 360|1|
+uso|cortina1|cortina|viz|900 640|0|LG=quarto,chuveiro
+uso|cortina2|cortina|viz|900 640|0|LG=carro,provador
+uso|cortina3|cortina|viz|390 760|1|LG=piscina,ofuro
+uso|cortina4|cortina|viz|900 640|0|LG=banheira

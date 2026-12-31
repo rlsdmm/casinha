@@ -1,8 +1,9 @@
 // Casinha 3D · namorar a sós: um chama, a outra pessoa topa (ou não), os dois vão pra um canto reservado e a porta fecha. Só regra, sem desenho.
-//  · nada é mostrado: quem está a sós some da tela (faz.oculto = lugar), a luz apaga ou o vapor sobe, e saem só coraçõezinhos
+//  · nada é mostrado: os dois se beijam, uma cortina fecha em volta (cortina.js) e, com tudo tapado, eles nem são desenhados. Saem só coraçõezinhos por cima
 //  · só entre dois adultos que já são um casal, com o sim da outra pessoa e sem mais ninguém por perto. O jogo nunca começa isso sozinho
 //  · cam = 1 com camisinha, 0 sem. A chance de bebê sai daqui e a resposta chega por bebes.js (e.tent, com k)
 import { usoDe } from "./catalogo.js?v=30";
+import { suave, mist, difAng } from "./base.js?v=30";
 import { LOTE, lugar } from "./planta.js?v=30";
 import { faz, nele } from "./acoes.js?v=30";
 import { naViagem } from "./destinos.js?v=30";
@@ -30,7 +31,8 @@ function perto(v, C, M, a, b){
 const emCima = (v, M, a, b) => v.gente.some(q => q !== a && q !== b && ((q.vaga && q.vaga.m === M.id) || (q.usa && q.usa.startsWith(M.id + ":"))));
 // um pé de cada lado: o segundo já conta com o primeiro no lugar
 function dois(v, a, b, M, l){
-  const p = AP.perto(v, a, M); if (!p || lugar(p.x, p.z) !== l) return null; const w = Object.create(v, { gente: { value: [...v.gente.filter(q => q !== a), { x: p.x, z: p.z }] } }), q = AP.perto(w, b, M, [.3, .5, .75, 1]); return [[p.x, p.z], q && lugar(q.x, q.z) === l ? [q.x, q.z] : [p.x, p.z]];
+  const p = AP.perto(v, a, M); if (!p || lugar(p.x, p.z) !== l) return null; const w = Object.create(v, { gente: { value: [...v.gente.filter(q => q !== a), { x: p.x, z: p.z }] } }), q = AP.perto(w, b, M, [.3, .5, .75, 1]); if (q && lugar(q.x, q.z) === l && Math.hypot(q.x - p.x, q.z - p.z) < 1.1) return [[p.x, p.z], [q.x, q.z]];
+  for (let i = 0; i < 8; i++){ const x = p.x + Math.sin(i * Math.PI / 4) * .5, z = p.z + Math.cos(i * Math.PI / 4) * .5; if (lugar(x, z) === l && v.mapa.livre(x, z) && v.mapa.regiao(x, z) === v.mapa.regiao(p.x, p.z)) return [[p.x, p.z], [x, z]]; } return [[p.x, p.z], [p.x, p.z]]; // sempre do mesmo lado do móvel, pra dar pra se beijar
 }
 // onde os dois ficam, ou por que não dá
 export function canto(v, a, b, ond){
@@ -55,11 +57,20 @@ export const JUNTOS_AS = {
     some: (v, p, q, R) => !R.casal || !(emCasa(v) || naLoja(v)) || !(p.nosso || p.mora) || !(q.nosso || q.mora) || !!v.e.fogo || !!v.e.roubo,
     trava: (v, p, q) => [p, q].some(x => descansa(v, x)) ? "Deem um tempinho" : [p, q].some(x => x.nec.energia < 12) ? "Falta energia" : v.magoa(p, q) || v.magoa(q, p) ? "Vocês ainda estão brigados" : "" }
 };
+// a cena: chegam perto, se beijam, o pano fecha em volta (cortina.js) e só abre no fim, com os dois abraçados. Enquanto está tapado, nada mais acontece na tela
+export const FECHA = 3.6, ABRE = TEMPO - 3, tapa = f => !!f && !!f.oculto && (f.t || 0) >= FECHA && f.t < ABRE, ligado = f => f.oculto ? tapa(f) && f.mv : f.liga;
+const ENTRA = { chuveiro: .17, provador: .2, carro: .25 }; // nesses os dois passam pra dentro; nos outros o pano dá a volta neles
+export function ponto(v, p){ const f = p.faz, q = f && v.de.get(f.com); if (!q) return null; const a = f.lado > 0 ? p : q, b = a === p ? q : p; let x = b.x - a.x, z = b.z - a.z, l = Math.hypot(x, z); if (l < .05){ x = f.onde[1] - a.z; z = a.x - f.onde[0]; l = Math.hypot(x, z) || 1; } return { a, b, x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, ux: x / l, uz: z / l }; }
+export function posa(v, p, e){
+  const P = ponto(v, p); if (!P) return; const f = P.a.faz && P.a.faz.oculto ? P.a.faz : p.faz, t = f.t || 0, s = p === P.a ? -1 : 1, d = ENTRA[p.faz.oculto], w = suave(0, 1, t) * (1 - suave(TEMPO - .7, TEMPO, t)), i = d ? suave(FECHA - 1, FECHA - .1, t) * (1 - suave(ABRE + .3, ABRE + 1.2, t)) : 0;
+  const M = p.faz.onde, x = mist(p.x, P.x + P.ux * s * .19, w), z = mist(p.z, P.z + P.uz * s * .19, w); e.x = mist(x, M[0] + P.ux * s * (d || 0), i); e.z = mist(z, M[1] + P.uz * s * (d || 0), i); e.ry = p.ry + difAng(p.ry, Math.atan2(-s * P.ux, -s * P.uz)) * w; e.item = null; e.olha = null; e.sc = p.faz.oculto === "carro" ? 1 - i : 1; if (p.faz.oculto === "chuveiro") e.y += .1 * i;
+  const anda = (w > .03 && w < .9) || (i > .03 && i < .97); e.vel = anda ? .7 : 0; e.pose = anda ? "anda" : "pe"; e.gesto = anda ? null : t < ABRE ? "beijo" : "abraco";
+}
 export const aSos = p => !!(p.faz && p.faz.oculto); // está a sós agora: não aparece e ninguém incomoda
 export const ACOES_AS = {
   ficarasos: { em: [], fora: 1, nec: {}, nome: "Namorar a sós", ger: "Namorando a sós", ic: "coracao", passos(v, p, a, q){
     const A = a.acao, C = CANTOS[A.ond]; if (!C || !A.ok || !q) return null; const M = A.m === "carro" ? null : A.m, nec = { diversao: 38, social: 34, energia: -8, higiene: C.agua ? 70 : -8 };
-    return [{ k: "irx", x: A.pos[0], z: A.pos[1], olha: A.olha }, faz("pe", "ouve", 1, null, { ate: "par", com: q.id, lim: 45, soc: 1 }), { k: "ev", ev: "asfecha" }, faz("pe", null, TEMPO, nec, Object.assign({ priv: 1, fecha: 1, oculto: A.ond, onde: A.olha, com: q.id, lado: A.lado }, M && C.agua ? { liga: M } : null)), { k: "ev", ev: "asabre" }, faz("pe", C.agua ? "espreguica" : "arruma", 3, null, C.agua ? { pinga: 1 } : null)];
+    return [{ k: "irx", x: A.pos[0], z: A.pos[1], olha: A.olha }, faz("pe", "ouve", 1, null, { ate: "par", com: q.id, lim: 45, soc: 1 }), { k: "ev", ev: "asfecha" }, faz("pe", null, TEMPO, nec, Object.assign({ priv: 1, fecha: 1, oculto: A.ond, onde: A.olha, com: q.id, lado: A.lado }, M ? { mv: M } : null)), { k: "ev", ev: "asabre" }, faz("pe", C.agua ? "espreguica" : "arruma", 3, null, C.agua ? { pinga: 1 } : null)];
   }, sente: null },
   provar: { nome: "Provar uma roupa", ger: "Provando roupa", ic: "camiseta", em: ["provador"], base: .05, nec: { diversao: 14 }, passos(v, p, a){ const c = nele(v, p, a, ["provador"], { espera: 1 }); return c && [c, faz("pe", "arruma", 7, { diversao: 14 }, { fecha: 1, priv: 1, liga: c.m }), { k: "ev", ev: "provou" }]; } }
 };

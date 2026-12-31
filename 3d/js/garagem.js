@@ -3,10 +3,11 @@ import { Group, Mesh } from "./tres.js?v=30";
 import { Molde, escuro, claro } from "./formas.js?v=30";
 import { material } from "./materiais.js?v=30";
 import { PAD } from "./padroes.js?v=30";
+import { tapa } from "./asos.js?v=30";
 import { CHAO_FORA } from "./planta.js?v=30";
 import { base, novo, botao } from "./carteira.js?v=30";
 import { reais } from "./precos.js?v=30";
-import { MODELOS, CORES, VAGA, GASOLINA, PINTURA, lugarDoCarro, podeComprar, podeSair, quemSaiDeCarro, revende, naRuaDoCarro, dentro } from "./carro.js?v=30";
+import { MODELOS, CORES, VAGA, GASOLINA, PINTURA, lugarDoCarro, podeComprar, podeSair, quemSaiDeCarro, revende, naRuaDoCarro } from "./carro.js?v=30";
 
 const LIMPO = "#bfe4ea", CROMO = "#eef1f4", PNEU = "#38343f", BARRO = "#9a7350", W = Math.PI / 2;
 // tudo olhando pra +z; w = largura, l = comprimento, r = raio da roda, a = altura do fundo, e = onde ficam as rodas
@@ -14,7 +15,7 @@ const F = [{ w: .94, l: 1.86, r: .2, a: .17, e: [-.58, .58] }, { w: .96, l: 2.3,
 const TAM = 1.2; // o carro perto do tamanho das pessoas
 function roda(m, x, r){ const s = Math.sign(x); m.cilindro(r, r, .16, x, -.08, 0, PNEU, { n: 24, rz: W, r: .035 }); m.cilindro(r * .62, r * .62, .02, x + s * .078, -.01, 0, CROMO, { n: 20, rz: W, r: .006, ao: 0 }); for (let i = 0; i < 5; i++){ const a = i * Math.PI * .4; m.bola(.014, .026, .026, x + s * .09, Math.sin(a) * r * .38, Math.cos(a) * r * .38, "#aab0bb", { nu: 8, nv: 6, ao: 0 }); } m.bola(.022, .04, .04, x + s * .088, 0, 0, "#c9ced8", { nu: 10, nv: 6, ao: 0 }); }
 function corpo(m, t, cor, sujo, emb){
-  const VIDRO = emb ? "#f3f7f8" : LIMPO; // embaçado por dentro
+  const VIDRO = emb ? "#ffffff" : LIMPO; // embaçado por dentro
   const f = F[t], w = f.w, l = f.l, a = f.a, c2 = claro(cor, .16), esc = escuro(cor, .16), j = t === 2, ze = l / 2;
   m.fofo(w, .43, l, 0, a, 0, cor, { e: .3, f: .42, nu: 40, nv: 12 }); m.fofo(w + .012, .1, l - .06, 0, a + .015, 0, sujo ? BARRO : esc, { e: .3, f: .5, nu: 36, nv: 6 }); // o corpo e a saia de baixo
   for (const z of f.e) for (const s of [-1, 1]) m.fofo(.2, f.r * 1.55, f.r * 2.75, s * (w / 2 - .075), f.r * .72, z, sujo ? BARRO : c2, { e: .7, f: .75, nu: 22, nv: 8 }); // para-lamas gordinhos
@@ -41,7 +42,7 @@ export class Garagem {
   solta(g){ g.removeFromParent(); g.traverse(o => { if (o.geometry) o.geometry.dispose(); }); }
   // devolve se algo mudou de lugar (a sombra precisa ser refeita)
   atualiza(dt, v, ef){
-    const e = v.e, C = e.carro, emb = !!C && dentro(v), ch = C ? [C.m, C.c, C.suj > 55 ? 1 : 0, emb ? 1 : 0].join() : ""; let mudou = false; if (ch !== this.ch){ this.ch = ch; if (this.g) this.solta(this.g); this.g = C ? this.faz(C.m, C.c, C.suj > 55, emb) : null; if (this.g){ this.g.rotation.y = W; this.cena.add(this.g); } mudou = true; }
+    const e = v.e, C = e.carro, emb = !!C && v.gente.some(p => p.faz && p.faz.oculto === "carro" && tapa(p.faz)), ch = C ? [C.m, C.c, C.suj > 55 ? 1 : 0, emb ? 1 : 0].join() : ""; let mudou = false; if (ch !== this.ch){ this.ch = ch; if (this.g) this.solta(this.g); this.g = C ? this.faz(C.m, C.c, C.suj > 55, emb) : null; if (this.g){ this.g.rotation.y = W; this.cena.add(this.g); } mudou = true; }
     const g = this.g; this.lugar = null; if (!g) return mudou; const L = lugarDoCarro(e), on = !!L; if (g.visible !== on){ g.visible = on; mudou = true; } if (!L) return mudou; this.t += dt; const anda = L.v > .05, x = L.x, d = Math.abs(x - this.x); this.x = x; g.position.set(x, CHAO_FORA + .008, VAGA.z); g.scale.setScalar(Math.max(.02, L.k * TAM));
     if (d > .0005){ mudou = true; for (const r of g.eixos) r.rotation.x += Math.min(d, .6) / g.raio / TAM; } const entra = e.saiu && e.saiu.fase === "entra" && v.gente.some(p => p.noCarro) ? 1 : 0; g.corpo.position.y = anda ? Math.abs(Math.sin(this.t * 13)) * .012 : entra ? Math.abs(Math.sin(this.t * 16)) * .006 : 0; g.corpo.rotation.x = anda ? Math.sin(this.t * 6) * .012 : 0;
     if (dt && (anda || entra) && ef) ef.aCada("fumaca", .16, dt, () => ef.solta("vapor", x - F[C.m].l * TAM / 2 - .05, CHAO_FORA + .16, VAGA.z + .22, { s0: .05, s1: .2, vy: .14, op: .55, dur: 1.1 })); this.lugar = L.k > .9 ? { x, z: VAGA.z, w: F[C.m].l * TAM, d: F[C.m].w * TAM } : null; return mudou;

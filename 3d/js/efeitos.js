@@ -7,6 +7,7 @@ import { material } from "./materiais.js?v=30";
 import { PAD } from "./padroes.js?v=30";
 import { CAT, medida, usoDe } from "./catalogo.js?v=30";
 import { P, nivel, lugar, ondeSeVe } from "./planta.js?v=30";
+import { tapa } from "./asos.js?v=30";
 import { BRIGA } from "./acoes.js?v=30";
 import { Desastres } from "./desastres.js?v=30";
 import { Arrumacao } from "./arrumacao.js?v=30";
@@ -138,7 +139,7 @@ export class Efeitos {
   }
   atualiza(dt, t, vida, sel, bonecos, fator, real = dt){
     if (this.versao !== vida.versao) this.confere(vida); const pr = this.pronto ? real : 9; this.pronto = true; // na primeira vez tudo já nasce no lugar
-    const lutas = vida.pares.filter(o => o.tipo === "brigar" && o.fase === "faz" && o.c && o.t < BRIGA.nuvem), p = vida.de.get(sel), b = bonecos.get(sel); { const o = this.outro && !this.quieto ? vida.de.get(this.outro) : null, k = o && pequeno(o) ? .8 : 1; this.anel2.visible = !!o && !o.desliza && (!o.vaga || o.vaga.pose === "pe") && !(o.par && lutas.includes(o.par)); const d2 = o && ondeSeVe(o); if (!d2) this.anel2.visible = false; if (this.anel2.visible){ this.anel2.position.set(o.x, o.y + .021 + d2[1], o.z + d2[0]); this.anel2.scale.set(k, k, 1); } } this.anel.visible = this.cora.visible = !!p && !this.quieto; if (p && !this.quieto){ const pe = !p.vaga || p.vaga.pose === "pe"; const luta = !!p.par && lutas.includes(p.par); this.anel.visible = pe && !p.desliza && !luta; const d = ondeSeVe(p) || [0, 0]; this.anel.position.set(p.x, p.y + .022 + d[1], p.z + d[0]); if (!b.grupo.visible) this.anel.visible = false; const s = 1 + Math.sin(t * 3) * .04; this.anel.scale.set(s * (pequeno(p) ? .8 : 1), s * (pequeno(p) ? .8 : 1), 1); b.topo(this.v); this.cora.position.set(this.v.x, this.v.y + .1 + Math.sin(t * 2.6) * .025, this.v.z); this.cora.rotation.y = t * 1.4; this.cora.visible = !p.balao && !luta && b.grupo.visible; }
+    const lutas = vida.pares.filter(o => o.tipo === "brigar" && o.fase === "faz" && o.c && o.t < BRIGA.nuvem), p = vida.de.get(sel), b = bonecos.get(sel); { const o = this.outro && !this.quieto ? vida.de.get(this.outro) : null, k = o && pequeno(o) ? .8 : 1; this.anel2.visible = !!o && !o.desliza && (!o.vaga || o.vaga.pose === "pe") && !(o.par && lutas.includes(o.par)); const d2 = o && ondeSeVe(o); if (!d2) this.anel2.visible = false; if (this.anel2.visible){ this.anel2.position.set(o.x, o.y + .021 + d2[1], o.z + d2[0]); this.anel2.scale.set(k, k, 1); } } const mostra = !!p && !this.quieto && !(p.faz && p.faz.oculto); this.anel.visible = this.cora.visible = mostra; if (mostra){ const pe = !p.vaga || p.vaga.pose === "pe"; const luta = !!p.par && lutas.includes(p.par); this.anel.visible = pe && !p.desliza && !luta; const d = ondeSeVe(p) || [0, 0]; this.anel.position.set(p.x, p.y + .022 + d[1], p.z + d[0]); if (!b.grupo.visible) this.anel.visible = false; const s = 1 + Math.sin(t * 3) * .04; this.anel.scale.set(s * (pequeno(p) ? .8 : 1), s * (pequeno(p) ? .8 : 1), 1); b.topo(this.v); this.cora.position.set(this.v.x, this.v.y + .1 + Math.sin(t * 2.6) * .025, this.v.z); this.cora.rotation.y = t * 1.4; this.cora.visible = !p.balao && !luta && b.grupo.visible; }
     for (const c of this.cobertas){ const q = vida.gente.find(q => q.vaga && q.vaga.k === c.chave && q.v && q.v.coberto); const cc = q && q.v.concha; if (q) c.alta = cc ? cc.maior ? 1.72 : 1.66 : c.so && q.idade === "adulto" ? 1.2 : 1; if (!c.so){ const w = cc ? q.v.x - q.x : 0, u = cc ? q.v.z - q.z : 0; c.me.position.x = c.x0 + w; c.me.position.z = c.z0 + u; } c.k = perseguir(c.k, q ? 1 : 0, 5, pr); c.me.visible = c.k > .03; if (c.me.visible) c.me.scale.y = Math.max(.02, c.k * c.alta * (1 + Math.sin(t * 1.05) * .018)); }
     this.mimos(vida, t); this.mesaPosta(vida); const r = Math.random, vivo = fator > 0 && dt > 0;
     for (const g of vida.gente){
@@ -177,9 +178,10 @@ export class Efeitos {
   }
   // um casal a sós: ninguém aparece. Só corações subindo, e vapor onde tem água quente ou vidro embaçado
   aSos(k, f, dt){
-    const r = Math.random, [x, z] = f.onde, y = nivel(x, z), agua = ["chuveiro", "banheira", "ofuro", "piscina"].includes(f.oculto), h = { chuveiro: 1.9, provador: 2.05, carro: 1.15, quarto: 1 }[f.oculto] || .8, larg = f.oculto === "quarto" ? 1.1 : .6;
+    if (!tapa(f)) return;
+    const r = Math.random, [x, z] = f.onde, y = nivel(x, z), agua = ["chuveiro", "banheira", "ofuro", "piscina"].includes(f.oculto), h = { chuveiro: 2.25, provador: 2.3, carro: 1.45, quarto: 2.4 }[f.oculto] || 2, larg = f.oculto === "quarto" ? 1.4 : .8;
     this.aCada("as" + k, .55, dt, () => this.solta("coracao", x + (r() - .5) * larg, y + h, z + (r() - .5) * larg, { vy: .42, vx: (r() - .5) * .1, s0: .1, s1: .24, op: .95, dur: 2.1 }));
-    if (agua || f.oculto === "carro") this.aCada("av" + k, agua ? .14 : .4, dt, () => this.solta("vapor", x + (r() - .5) * 1.3, y + (agua ? h * .75 : .95), z + (r() - .5) * .9, { s0: .3, s1: .8, vy: .22, op: agua ? .75 : .45, dur: 2.2 }));
+    if (agua || f.oculto === "carro") this.aCada("av" + k, agua ? .3 : .3, dt, () => this.solta("vapor", x + (r() - .5) * 1.3, y + (agua ? h : .95), z + (r() - .5) * .9, { s0: .3, s1: .8, vy: .22, op: agua ? .75 : .45, dur: 2.2 }));
   }
   nota(x, y, z){ const a = Math.random() * TAU; this.solta("nota", x + Math.sin(a) * .22, y, z + Math.cos(a) * .22, { vx: Math.sin(a) * .22, vz: Math.cos(a) * .22, vy: .5, s0: .14, s1: .2, op: .95, dur: 1.9 }); }
 }

@@ -612,9 +612,9 @@ export class Vida {
 
   // ---- o que a casa precisa saber pra se desenhar
   emUso(p){ const k = p.vaga ? p.vaga.m : p.usa ? p.usa.slice(0, p.usa.lastIndexOf(":")) : null; return k ? this.mv.get(k) || null : null; }
-  uso(id){ return this.acesos.has("m" + id) || this.gente.some(p => !p.desliza && ((p.faz && p.faz.liga === id) || (p.passos && p.passos[p.k] && p.passos[p.k].liga === id))) ? 1 : 0; }
+  uso(id){ return this.acesos.has("m" + id) || this.gente.some(p => !p.desliza && ((p.faz && AS.ligado(p.faz) === id) || (p.passos && p.passos[p.k] && p.passos[p.k].liga === id))) ? 1 : 0; }
   luzes(){
-    const r = this.acesos = new Set(), H = this.hora(), esc = this.escuro() && !(CO.semLuz(this) && !this.e.onde), zonas = new Set(), com = new Set(), dorme = new Set(); for (const p of this.gente){ if (p.faz && p.faz.tv && !p.desliza) r.add("m" + p.faz.tv); if (p.faz && p.faz.liga && !p.desliza) r.add("m" + p.faz.liga); const l = lugar(p.x, p.z); if (p.dormindo || AS.aSos(p) && p.tranca > 1) dorme.add(l); else { com.add(l); zonas.add(zonaEm(p.x, p.z)); } }
+    const r = this.acesos = new Set(), H = this.hora(), esc = this.escuro() && !(CO.semLuz(this) && !this.e.onde), zonas = new Set(), com = new Set(), dorme = new Set(); for (const p of this.gente){ if (p.faz && p.faz.tv && !p.desliza) r.add("m" + p.faz.tv); if (p.faz && !p.desliza && AS.ligado(p.faz)) r.add("m" + AS.ligado(p.faz)); const l = lugar(p.x, p.z); if (p.dormindo) dorme.add(l); else { com.add(l); zonas.add(zonaEm(p.x, p.z)); } }
     for (const l of P.lampadas){ if (l.tv || !esc) continue; if (l.fogo ? com.has(l.comodo) && (H >= 17.6 || H < 1) : l.fora || l.sempre || (l.movel ? com.has(l.comodo) : zonas.has(l.zona) && !dorme.has(l.comodo))) r.add(l.id); } return r;
   }
   // tudo que o boneco precisa pra se mexer, num objeto só
