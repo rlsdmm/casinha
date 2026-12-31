@@ -1,10 +1,10 @@
 // Casinha 3D · o cinema: os filmes em cartaz, a sessão e o que cada um sente. Só regra, sem desenho (a tela fica em moveis.js, "telao").
 //  · quem compra paga por todo mundo da família que está ali, e os outros vão atrás · e.onde.filme = gênero que está passando
 //  · o susto é leve, de casa mal-assombrada: criança também entra
-import * as LU from "./lugares.js?v=31";
-import { faz, vai } from "./acoes.js?v=31";
-import { usoDe } from "./catalogo.js?v=31";
-import { hash } from "./base.js?v=31";
+import * as LU from "./lugares.js?v=32";
+import { faz, vai } from "./acoes.js?v=32";
+import { usoDe } from "./catalogo.js?v=32";
+import { hash } from "./base.js?v=32";
 
 export const ENTRADA = 20, POL = "poltronacine";
 const dia = v => Math.floor(v.e.min / 1440);

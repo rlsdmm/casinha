@@ -1,11 +1,11 @@
 // Casinha 3D · o diretor do som: olha a cena e decide o que toca, de onde vem e com que força. Vale igual pra quem simula e pra quem só assiste (jogando a dois), porque só olha o que está acontecendo.
 //  · nada toca antes do primeiro toque na tela (o navegador não deixa) · tempo parado cala a casa · na velocidade máxima ninguém fala
-import { pequeno } from "./fases.js?v=31";
-import { guardado, hash, clamp } from "./base.js?v=31";
-import { genero } from "./lacos.js?v=31";
-import { lugarDoCarro, VAGA } from "./carro.js?v=31";
-import { lugar } from "./planta.js?v=31";
-import { Oficina, VOZES, COISAS, TOQUES, continuo, Musica } from "./sons.js?v=31";
+import { pequeno } from "./fases.js?v=32";
+import { guardado, hash, clamp } from "./base.js?v=32";
+import { genero } from "./lacos.js?v=32";
+import { lugarDoCarro, VAGA } from "./carro.js?v=32";
+import { lugar } from "./planta.js?v=32";
+import { Oficina, VOZES, COISAS, TOQUES, continuo, Musica } from "./sons.js?v=32";
 
 const PADRAO = { on: 1, casa: .8, vozes: .7, musica: .6 }, NADA = {}, NADA_L = [], MAX = 9;
 // recados: o desenho do recado já diz o clima dele

@@ -1,5 +1,5 @@
 // casos certos da visita, um por um
-import { abre, P, FAMILIA, CASAIS, Vida, sorteio, NEC, M, CERCAS } from "./monta-casas.mjs"; const J = new URL("../3d/js/", import.meta.url).href; const { casaDaRua } = await import(J + "casas.js?v=31"), { quemVai, podeVisitar } = await import(J + "visita.js?v=31"), { par } = await import(J + "lacos.js?v=31");
+import { abre, P, FAMILIA, CASAIS, Vida, sorteio, NEC, M, CERCAS } from "./monta-casas.mjs"; const J = new URL("../3d/js/", import.meta.url).href; const { casaDaRua } = await import(J + "casas.js?v=32"), { quemVai, podeVisitar } = await import(J + "visita.js?v=32"), { par } = await import(J + "lacos.js?v=32");
 let v, e, nossa, mapa, falhou = 0; const diz = []; const ok = (c, t) => { if (!c) falhou++; console.log((c ? "  certo  " : "  ERRADO ") + t); };
 const comeca = (sem, min) => { mapa = abre("comeco"); nossa = null; v = new Vida(FAMILIA, mapa, Vida.nova(FAMILIA, CASAIS), sorteio(sem), { rua: 1 }); e = v.e; e.min = min; diz.length = 0; e.rua.sino = 1e9; };
 const troca = () => { const q = v.pede; if (!nossa) nossa = M.serializa(); v.parte(); if (q.casa) casaDaRua(q.casa).faz(); else { M.carrega(nossa); nossa = null; } mapa.refaz(P.moveis, CERCAS); v.casaMudou(); v.pousa(); return q; };

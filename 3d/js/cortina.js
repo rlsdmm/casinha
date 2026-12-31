@@ -1,13 +1,13 @@
 // Casinha 3D · a cortina de quem está a sós: o pano que fecha em volta da cama, o biombo da banheira, do ofurô e da piscina, e a tampa do chuveiro e do provador.
 // Só desenho. Quem diz quando fecha é asos.js (FECHA, ABRE). O casal só deixa de ser desenhado quando já está tudo tapado: tapado(p)
-import { Group, Mesh, MeshBasicMaterial } from "./tres.js?v=31";
-import { Molde, claro } from "./formas.js?v=31";
-import { material } from "./materiais.js?v=31";
-import { PAD } from "./padroes.js?v=31";
-import { medida } from "./catalogo.js?v=31";
-import { nivel, ondeSeVe, lugar } from "./planta.js?v=31";
-import { clamp, suave, mist, paraLocal, paraMundo, TAU } from "./base.js?v=31";
-import { aSos, tapa, ponto } from "./asos.js?v=31";
+import { Group, Mesh, MeshBasicMaterial } from "./tres.js?v=32";
+import { Molde, claro } from "./formas.js?v=32";
+import { material } from "./materiais.js?v=32";
+import { PAD } from "./padroes.js?v=32";
+import { medida } from "./catalogo.js?v=32";
+import { nivel, ondeSeVe, lugar } from "./planta.js?v=32";
+import { clamp, suave, mist, paraLocal, paraMundo, TAU } from "./base.js?v=32";
+import { aSos, tapa, ponto } from "./asos.js?v=32";
 
 const ROSA = "#f6c3d0", TETO = "#dd6f94", MAD = "#c98f5c", PAPEL = "#fff3dc", LUZ = "#ffd98a", NUVEM = "#ffffff", TEC = { camada: PAD.tecido, ao: 0 };
 const TIPO = { quarto: "pano", banheira: "biombo", ofuro: "biombo", piscina: "biombo", chuveiro: "box", provador: "tampa" }, ALT = { pano: 2.1, biombo: 1.85, box: 1.98, tampa: 2.05 };

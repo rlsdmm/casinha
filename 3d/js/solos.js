@@ -1,7 +1,7 @@
 // Casinha 3D · o chão dos destinos de férias: areia e mar, serra com estradinha de terra, calçadão da cidade grande. Troca o terreno de casa (casa.js) quando P.solo diz.
-import { LOTE, CHAO_FORA as F } from "./planta.js?v=31";
-import { PAD } from "./padroes.js?v=31";
-import { sorteio } from "./base.js?v=31";
+import { LOTE, CHAO_FORA as F } from "./planta.js?v=32";
+import { PAD } from "./padroes.js?v=32";
+import { sorteio } from "./base.js?v=32";
 
 const { x0: X0, x1: X1, z0: Z0, z1: Z1 } = LOTE, RAIO = .7, { sin, sqrt, min, max } = Math;
 // até onde o terreno vai em cada x: os cantos são redondos

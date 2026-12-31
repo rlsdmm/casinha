@@ -1,8 +1,8 @@
 // Casinha 3D · peças dos destinos de férias (praia, serra, cidade grande) e as lembrancinhas que vêm de lá. O que mexe em cada uma está em moveis.js (SOLTAS).
-import { escuro, claro } from "./formas.js?v=31";
-import { PAD } from "./padroes.js?v=31";
-import { C, BASE } from "./tintas.js?v=31";
-import { D } from "./pecas.js?v=31";
+import { escuro, claro } from "./formas.js?v=32";
+import { PAD } from "./padroes.js?v=32";
+import { C, BASE } from "./tintas.js?v=32";
+import { D } from "./pecas.js?v=32";
 
 const { sin, cos, PI } = Math, TAU = PI * 2, MAD = { camada: PAD.madeira }, TEC = { camada: PAD.tecido }, BR = "#fffaf2", PALHA = "#d8a95a", AREIA = "#ecca8a";
 const gomos = (m, r, h, y, cores, n = 10, beira = .07) => { for (let i = 0; i < n; i++){ const a = i / n * TAU, b = (i + 1) / n * TAU, c = cores[i % cores.length], p = (s, q, k) => [sin(s) * r * q, y + h * (1 - q * q) - k, cos(s) * r * q]; m.superficie((u, v) => p(a + (b - a) * u, v, 0), 3, 5, c, { ...TEC, meio: [0, y - 1, 0], ao: 0 }); m.superficie((u, v) => p(a + (b - a) * u, 1, v * beira), 3, 1, claro(c, .15), { ...TEC, meio: [0, y - .05, 0], ao: 0 }); } };

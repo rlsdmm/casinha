@@ -2,8 +2,8 @@
 //  · e.dcas = [{ i, k: "namoro" | "niver" | "outra", n: nome, d, m, a: ano ou null }] datas digitadas no jogo. Nunca entram no código · e.fcas = { dia: "2030-01-31", ids, g: dia do jogo em que o bolo já saiu } a festa de hoje
 //  · e.cap = { i, fase: "carta" | "terra", l: [{ ap, de, t }], meses, em, abre, x, z } · e.capv = [cápsulas já abertas] · e.deve = quem perdeu o joguinho e lava a louça assim que der
 //  · tudo aqui segue o relógio de verdade, e não o do jogo
-import { LOTE, PORTAO, lugar } from "./planta.js?v=31";
-import { suja } from "./limpeza.js?v=31";
+import { LOTE, PORTAO, lugar } from "./planta.js?v=32";
+import { suja } from "./limpeza.js?v=32";
 
 export const relogio = { agora: () => Date.now() }; // os testes trocam
 export const CARTA = 1500, NOME = 24, DATAS = 12, MESES = [1, 3, 6, 12]; const DIA = 1440;

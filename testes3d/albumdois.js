@@ -1,6 +1,6 @@
 eval_dois;
 // a dois: a foto de um aparece pro outro, sem internet ela espera no aparelho, tirar some pros dois, e as fotos de quem jogava sozinho só entram se a pessoa trouxer
-const M = "/3d/js/album.js?v=31", tit = p => p.evaluate(async m => (await (await import(m)).lista(casinha)).map(f => f.t + "|" + f.n + "|" + (f.falta || 0)), M), bt = (p, t) => p.locator("#trabalho button", { hasText: t }).first();
+const M = "/3d/js/album.js?v=32", tit = p => p.evaluate(async m => (await (await import(m)).lista(casinha)).map(f => f.t + "|" + f.n + "|" + (f.falta || 0)), M), bt = (p, t) => p.locator("#trabalho button", { hasText: t }).first();
 const tira = async (p, leg) => { await p.click("#lateral [title='Tirar uma foto']"); await p.waitForSelector(".fnova img"); await p.fill(".fnova input", leg); await bt(p, "Guardar").click(); await p.waitForFunction(() => !document.getElementById("trabalho").open, null, { timeout: 45000 }); };
 const A = await novoAparelho("A"); await A.goto(url + "/3d/"); await vivo(A); await tira(A, "De antes"); await A.click("#dois"); await A.fill("#junto input", "Rafa"); await A.click("#junto .cheio"); await A.waitForFunction(() => location.hash.length > 5); await espera(500); await vivo(A); await papel(A, "dono"); await A.waitForSelector("#junto .link"); const link = await A.inputValue("#junto .link"); await A.click("#junto .fecha");
 const B = await novoAparelho("B", 390, 844); await B.goto(link); await B.fill("#junto input", "Duda"); await B.click("#junto .cheio"); await vivo(B); await papel(B, "convidado");

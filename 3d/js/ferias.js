@@ -2,8 +2,8 @@
 //  · e.fer = { casa, quem, de, ate, dias, dd (diária de todo mundo), lem (comprou lembrancinha) } do dia em que saem até voltarem. Lá dentro vale o mesmo e.onde das visitas
 //  · fechou o jogo no meio da viagem: ao abrir, todo mundo aparece em casa por um instante e volta pro mesmo destino (tique)
 //  · e.foi = os destinos que a família já conheceu: é o que libera as lembranças no modo Construir
-import { reais } from "./precos.js?v=31";
-import { destinoDe, naViagem } from "./destinos.js?v=31";
+import { reais } from "./precos.js?v=32";
+import { destinoDe, naViagem } from "./destinos.js?v=32";
 
 const DIA = 1440, diaDe = min => Math.floor(min / DIA), junta = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
 const TANQUE = 30, PRESENTE = 20, COCO = 9, VOLTA = 24; // VOLTA = minutos de uma volta da roda-gigante

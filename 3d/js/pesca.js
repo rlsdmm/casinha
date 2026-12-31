@@ -2,11 +2,11 @@
 //  · tudo é pesca e solta. e.peixes = { peixe: { n: quantos, cm: o maior, p: de quem } }
 //  · cada peixe tem hora, estação ou tempo de aparecer, e os raros pedem prática (a habilidade "pesca")
 //  · criança só pesca com um adulto acordado lá fora, como na piscina
-import { faz, nele } from "./acoes.js?v=31";
-import { estacao, diaDe, agora } from "./clima.js?v=31";
-import { nivel } from "./saberes.js?v=31";
-import { naViagem } from "./destinos.js?v=31";
-import { olha } from "./piscina.js?v=31";
+import { faz, nele } from "./acoes.js?v=32";
+import { estacao, diaDe, agora } from "./clima.js?v=32";
+import { nivel } from "./saberes.js?v=32";
+import { naViagem } from "./destinos.js?v=32";
+import { olha } from "./piscina.js?v=32";
 
 const cedo = c => c.h >= 5 && c.h < 10, noite = c => c.h >= 18.5 || c.h < 5, chuva = c => c.k === "chuva";
 // q = quanto aparece · cm = [menor, maior] · niv = prática que pede · se = quando

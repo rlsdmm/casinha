@@ -1,11 +1,11 @@
 // Casinha 3D · o começo de uma família: terreno vazio com o dinheiro todo, casinha simples com menos, ou casa pronta sem dinheiro nenhum.
 //  · só aparece quando este aparelho não tem família guardada. A escolha fica em "comeco": se a página fechar antes da primeira gravação, não pergunta de novo
-import { guardado } from "./base.js?v=31";
-import { I } from "./icones.js?v=31";
-import { CASAS, serializa } from "./planta.js?v=31";
-import { PRONTAS } from "./casas.js?v=31";
-import { plantinha } from "./vitrine.js?v=31";
-import { COMECO, reais } from "./precos.js?v=31";
+import { guardado } from "./base.js?v=32";
+import { I } from "./icones.js?v=32";
+import { CASAS, serializa } from "./planta.js?v=32";
+import { PRONTAS } from "./casas.js?v=32";
+import { plantinha } from "./vitrine.js?v=32";
+import { COMECO, reais } from "./precos.js?v=32";
 
 const novo = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }, casa = id => CASAS.find(c => c.id === id) || PRONTAS.find(c => c.id === id);
 const OPCOES = [
@@ -38,7 +38,7 @@ export async function escolheGente(){
       d.oncancel = e => e.preventDefault(); try { d.showModal(); } catch (e){ d.setAttribute("open", ""); }
     });
     if (r === "pronta"){ guardado.grava("personagens", null); return null; } if (r === "continua") return feita;
-    const { criaFamilia } = await import("./criador.js?v=31"), q = await criaFamilia(r === "antes" ? antes : null); if (q){ guardado.grava("personagens", JSON.stringify(q)); return q; } feita = null;
+    const { criaFamilia } = await import("./criador.js?v=32"), q = await criaFamilia(r === "antes" ? antes : null); if (q){ guardado.grava("personagens", JSON.stringify(q)); return q; } feita = null;
   }
 }
 // a família acabou de nascer: põe cada um no lugar e o dinheiro no bolso

@@ -1,8 +1,8 @@
 // Casinha 3D · a economia da cidade: preços e salários sobem e descem conforme o movimento. Só regra, sem desenho.
 //  · quem mexe nos preços são os moradores: os passeios de ontem de cada vizinho e o que a família comprou. Lugar cheio fica mais caro e paga melhor; vazio, faz promoção
 //  · e.eco = { d: último dia calculado, i: { lugar: índice }, m: { lugar: movimento de costume }, g: { lugar: compras da família hoje }, o: { tipo de loja: onda de procura } } · índice 1 = preço de sempre
-import { clamp } from "./base.js?v=31";
-import { ehAdulto } from "./fases.js?v=31";
+import { clamp } from "./base.js?v=32";
+import { ehAdulto } from "./fases.js?v=32";
 
 const DIA = 1440, LUG = ["padaria", "mercado", "cantina", "praca", "estudio"], NOME = { padaria: "A padaria", mercado: "O mercadinho", cantina: "A cantina", praca: "O carrinho de sorvete", estudio: "O ateliê" }, IC = { padaria: "sanduba", mercado: "laranja", cantina: "prato", praca: "sorvete", estudio: "pincel" };
 // de que cada jeito gosta mais: é daqui que sai a procura por cada tipo de loja na rua de vocês
