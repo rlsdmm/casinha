@@ -1,5 +1,5 @@
 // a regra do "enquanto você não estava", sem tela
-const J = new URL("../3d/js/", import.meta.url).href, R = await import(J + "resumo.js?v=32"); let falhas = 0; const ok = (n, c, d = "") => { console.log((c ? "ok " : "FALHOU ") + n, c ? "" : d); if (!c) falhas++; };
+const J = new URL("../3d/js/", import.meta.url).href, R = await import(J + "resumo.js?v=33"); let falhas = 0; const ok = (n, c, d = "") => { console.log((c ? "ok " : "FALHOU ") + n, c ? "" : d); if (!c) falhas++; };
 let P = [{ ap: "a", nome: "Rafa" }]; const v = { e: { fam: ["l", "b"] }, nome: id => ({ l: "Lia", b: "Bento" })[id], presentes: () => P }, N = R.nota, du = { ap: "b", nome: "Duda" }, T = q => R.resumo(v, q).l.map(x => x.t);
 N(v, "ajustes", "Painel: dinheiro: mais R$ 500"); N(v, "carta", "Chegou uma conta"); N(v, "alianca", "Zeca e Nina se casaram!"); ok("painel, conta e casamento de vizinho ficam fora", !v.e.nov);
 N(v, "termometro", "Lia pegou uma gripe. Descanso, chá e carinho ajudam"); ok("só coisa miúda não abre janela", !T(du).length); N(v, "alianca", "Lia e Bento se casaram!"); for (let i = 0; i < 60; i++) N(v, "peixe", "Lia bateu o recorde: peixe " + i); ok("guarda pouco e não perde o que importa", v.e.nov.l.length <= 40 && T(du)[0] === "Lia e Bento se casaram!", T(du)); ok("no máximo quatro", T(du).length === 4);

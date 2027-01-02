@@ -1,8 +1,8 @@
 // Casinha 3D · o carro da família: comprar, dar uma volta, ir trabalhar com ele e lavar. Só regra, sem desenho (garagem.js desenha).
 //  · e.carro = { m: modelo, c: cor, suj: 0 a 100 }
 //  · e.saiu = { k: "volta" | "trab", ids, fase: "entra" | "fora", de, ate, lim } enquanto alguém está usando. O lugar do carro sai da conta do relógio, então os dois aparelhos veem igual
-import { clamp } from "./base.js?v=32";
-import { reais } from "./precos.js?v=32";
+import { clamp } from "./base.js?v=33";
+import { reais } from "./precos.js?v=33";
 
 let quemSai, some, quemVai, marca, faz, chove; export const liga = o => { ({ quemSai, some, quemVai, marca, faz, chove } = o); }; // vida.js entrega: importar daqui faria uma roda de arquivos que se esperam
 export const MODELOS = [

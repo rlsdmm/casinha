@@ -2,7 +2,7 @@
 const nome = process.env.NOME || "gola"; await page.goto(url + "/3d/estilo.css");
 const F = { corpo: [.85, 1.9], perto: [1.2, .75], saia: [.62, 1.05] };
 await ev(async () => {
-  const T = await import("/3d/js/tres.js?v=32"), { Pessoa } = await import("/3d/js/gente.js?v=32"), { U } = await import("/3d/js/materiais.js?v=32");
+  const T = await import("/3d/js/tres.js?v=33"), { Pessoa } = await import("/3d/js/gente.js?v=33"), { U } = await import("/3d/js/materiais.js?v=33");
   document.documentElement.innerHTML = "<head></head><body style='margin:0;background:#a9ded7'></body>"; const cv = document.createElement("canvas"); document.body.append(cv); const r = new T.WebGLRenderer({ canvas: cv, antialias: true, preserveDrawingBuffer: true }); r.setPixelRatio(devicePixelRatio); r.setSize(innerWidth, innerHeight); r.shadowMap.enabled = true;
   const c = new T.Scene(); c.background = new T.Color("#a9ded7"); const sol = new T.DirectionalLight("#fff2dc", 2.2); sol.position.set(2.5, 5, 4); sol.castShadow = true; sol.shadow.mapSize.set(4096, 4096); Object.assign(sol.shadow.camera, { left: -5, right: 5, top: 4, bottom: -3 }); sol.shadow.bias = -.0009; sol.shadow.normalBias = .03; c.add(sol, new T.HemisphereLight("#e8f2f8", "#cbb9ad", 2)); U.uLamp.value = 0;
   const base = { idade: "adulto", corpo: "f", pele: "#c08055", cabelo: { t: "coque", c: "#3a2228" }, sapato: "#fff6ea" }, sa = { t: "saia", c: "#3f62b0" }, ca = { t: "calca", c: "#4a5f9e" };

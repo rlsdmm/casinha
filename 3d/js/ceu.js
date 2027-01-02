@@ -1,12 +1,12 @@
 // Casinha 3D · o céu desenhado: chuva, neve caindo, respingo no chão, relâmpago, folha e pétala no vento e o boneco de neve. As regras são de clima.js; a cor do dia, de luz.js.
 // Chuva e neve são um desenho só cada: quem mexe cada gota é a placa de vídeo. Só cai onde não é dentro de casa, porque a casa aqui não tem telhado.
-import { Mesh, InstancedBufferGeometry, InstancedBufferAttribute, BufferAttribute, ShaderMaterial, DataTexture, RedFormat, UnsignedByteType, LinearFilter, Color, Vector3 } from "./tres.js?v=32";
-import { LOTE, P, lugar, chao, lote, VISTA, UP, ALTURA, PORAO } from "./planta.js?v=32";
-import { U, material } from "./materiais.js?v=32";
-import { Molde } from "./formas.js?v=32";
-import { usoDe } from "./catalogo.js?v=32";
-import { sorteio, perseguir, clamp } from "./base.js?v=32";
-import { agora, estacao, diaDe } from "./clima.js?v=32";
+import { Mesh, InstancedBufferGeometry, InstancedBufferAttribute, BufferAttribute, ShaderMaterial, DataTexture, RedFormat, UnsignedByteType, LinearFilter, Color, Vector3 } from "./tres.js?v=33";
+import { LOTE, P, lugar, chao, lote, VISTA, UP, ALTURA, PORAO } from "./planta.js?v=33";
+import { U, material } from "./materiais.js?v=33";
+import { Molde } from "./formas.js?v=33";
+import { usoDe } from "./catalogo.js?v=33";
+import { sorteio, perseguir, clamp } from "./base.js?v=33";
+import { agora, estacao, diaDe } from "./clima.js?v=33";
 
 const ALTO = 5.6, MAIS = 900, QUANTAS = { leve: 300, media: 560, alta: 900 }, DW = 80, DH = 64;
 const placa = () => { const g = new InstancedBufferGeometry(); g.setAttribute("position", new BufferAttribute(new Float32Array([-.5, 0, 0, .5, 0, 0, .5, 1, 0, -.5, 1, 0]), 3)); g.setIndex([0, 1, 2, 0, 2, 3]); return g; };

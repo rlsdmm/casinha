@@ -1,5 +1,5 @@
 // a rua envelhecendo por muitos dias: node geracoes.mjs dias semente [ritmo] [ver]
-import { abre, FAMILIA, CASAIS, Vida, sorteio } from "./monta-casas.mjs"; const J = new URL("../3d/js/", import.meta.url).href; const { amanhece } = await import(J + "novidades.js?v=32"), ID = await import(J + "idades.js?v=32"), { par, viuCrescer } = await import(J + "lacos.js?v=32");
+import { abre, FAMILIA, CASAIS, Vida, sorteio } from "./monta-casas.mjs"; const J = new URL("../3d/js/", import.meta.url).href; const { amanhece } = await import(J + "novidades.js?v=33"), ID = await import(J + "idades.js?v=33"), { par, viuCrescer } = await import(J + "lacos.js?v=33");
 const [dias, sem, ritmo, ver] = [+process.argv[2] || 200, +process.argv[3] || 1, +(process.argv[4] || 2), process.argv[5]]; const mapa = abre("comeco"); let v = new Vida(FAMILIA, mapa, Vida.nova(FAMILIA, CASAIS), sorteio(sem), { rua: 1 }), R = v.rua; const erros = {}, E = k => erros[k] = (erros[k] || 0) + 1, conta = {}; let maior = 0, minG = 99, maxG = 0, maxV = 0, anti = {};
 ID.tique(v, 1); ID.aplicar(v, { t: "ritmo", v: ritmo });
 for (let d = 1; d <= dias; d++){

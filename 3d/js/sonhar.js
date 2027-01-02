@@ -1,7 +1,7 @@
 // Casinha 3D · a janela do sonho de vida: o sonho de agora, quanto falta, a escolha e o que a pessoa já realizou.
-import { I } from "./icones.js?v=32";
-import { base, novo, botao } from "./carteira.js?v=32";
-import * as SN from "./sonhos.js?v=32";
+import { I } from "./icones.js?v=33";
+import { base, novo, botao } from "./carteira.js?v=33";
+import * as SN from "./sonhos.js?v=33";
 
 let o = null, tela = null; const D = () => document.getElementById("trabalho");
 const janela = (t, volta) => { const d = base(t, volta); d.onclose = () => { tela = null; }; return d; };

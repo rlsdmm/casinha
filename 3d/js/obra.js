@@ -1,19 +1,19 @@
 // Casinha 3D · o modo Construir: o gesto (dedo ou mouse), o que está na mão, as ferramentas de obra e o desfazer.
 // As regras do que cabe onde estão no projeto.js, a tela na vitrine.js e as linhas-guia no guias.js. Enquanto isso o tempo da família fica parado.
-import { som } from "./som.js?v=32";
-import { P, Q, OX, OZ, NI, NJ, NJ1, J2, VISTA, PORAO, lote, naVista, trechoNaVista, fechados, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=32";
-import { prontas } from "./casas.js?v=32";
-import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=32";
-import * as R from "./projeto.js?v=32";
-import { situa, MAO } from "./moveis.js?v=32";
-import { U } from "./materiais.js?v=32";
-import { ladoDe } from "./casa.js?v=32";
-import { caixa, noChao, naAltura, naParede } from "./mira.js?v=32";
-import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=32";
-import { Vitrine } from "./vitrine.js?v=32";
-import { custo, lista, reais, revenda, precoItem, precoMuro, precoChao, precoDe, precoVao, precoTinta } from "./precos.js?v=32";
-import { conselhos } from "./conselhos.js?v=32";
-import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=32";
+import { som } from "./som.js?v=33";
+import { P, Q, OX, OZ, NI, NJ, NJ1, J2, VISTA, PORAO, lote, naVista, trechoNaVista, fechados, PE_DIREITO, deduz, serializa, carrega, idNovo, nivel, paredeDe, comodoDe, comodoEm, pisoDe, faceDe, estilo } from "./planta.js?v=33";
+import { prontas } from "./casas.js?v=33";
+import { CAT, VAOS, medida, comOp } from "./catalogo.js?v=33";
+import * as R from "./projeto.js?v=33";
+import { situa, MAO } from "./moveis.js?v=33";
+import { U } from "./materiais.js?v=33";
+import { ladoDe } from "./casa.js?v=33";
+import { caixa, noChao, naAltura, naParede } from "./mira.js?v=33";
+import { Guias, BOM, RUIM, OBRA } from "./guias.js?v=33";
+import { Vitrine } from "./vitrine.js?v=33";
+import { custo, lista, reais, revenda, precoItem, precoMuro, precoChao, precoDe, precoVao, precoTinta } from "./precos.js?v=33";
+import { conselhos } from "./conselhos.js?v=33";
+import { clamp, difAng, paraLocal, paraMundo, perseguir, girarPara, guardado } from "./base.js?v=33";
 
 const L = Math.PI / 2, LONGE = 1e8, copia = o => o ? JSON.parse(JSON.stringify(o)) : undefined, metros = n => String(n * Q).replace(".", ","), junto = l => l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " e " + l[l.length - 1];
 const altura = mv => { const b = mv.sobre && P.moveis.find(m => m.id === mv.sobre); return CAT[mv.t].parede ? mv.alt || 0 : b ? nivel(b.x, b.z) + (mv.alt || 0) : nivel(mv.x, mv.z); };

@@ -2,15 +2,15 @@
 //  · nada é mostrado: os dois se beijam, uma cortina fecha em volta (cortina.js) e, com tudo tapado, eles nem são desenhados. Saem só coraçõezinhos por cima
 //  · só entre dois adultos que já são um casal, com o sim da outra pessoa e sem mais ninguém por perto. O jogo nunca começa isso sozinho
 //  · cam = 1 com camisinha, 0 sem. A chance de bebê sai daqui e a resposta chega por bebes.js (e.tent, com k)
-import { usoDe } from "./catalogo.js?v=32";
-import { suave, mist, difAng } from "./base.js?v=32";
-import { LOTE, lugar } from "./planta.js?v=32";
-import { faz, nele } from "./acoes.js?v=32";
-import { naViagem } from "./destinos.js?v=32";
-import * as AP from "./apuros.js?v=32";
-import * as CR from "./carro.js?v=32";
-import * as BB from "./bebes.js?v=32";
-import * as PD from "./predio.js?v=32";
+import { usoDe } from "./catalogo.js?v=33";
+import { suave, mist, difAng } from "./base.js?v=33";
+import { LOTE, lugar } from "./planta.js?v=33";
+import { faz, nele } from "./acoes.js?v=33";
+import { naViagem } from "./destinos.js?v=33";
+import * as AP from "./apuros.js?v=33";
+import * as CR from "./carro.js?v=33";
+import * as BB from "./bebes.js?v=33";
+import * as PD from "./predio.js?v=33";
 
 export const CHANCE = { com: .02, sem: .3 }, PAUSA = 120, TEMPO = 20;
 const noite = v => v.hora() >= 19 || v.hora() < 5, emCasa = v => !v.e.onde || !!naViagem(v), naLoja = v => !!v.e.onde && v.e.onde.casa === "loja";

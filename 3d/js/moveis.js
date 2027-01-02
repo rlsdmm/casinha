@@ -1,19 +1,19 @@
 // Casinha 3D · a mobília inteira numa malha só. Cada móvel é modelado uma vez (forma) e colado no lugar dele, então pôr, girar ou mudar de cor
 // custa quase nada. O que mexe (cortina do chuveiro, balanço, tela da tevê, fogo, peixes) fica em peças soltas; a peça que está na mão também.
-import { passando } from "./cinema.js?v=32";
-import { Mesh, Group, MeshBasicMaterial, ShaderMaterial, PlaneGeometry, BufferGeometry, BufferAttribute, CanvasTexture, SpriteMaterial, Sprite, AdditiveBlending, Color } from "./tres.js?v=32";
-import { Molde, claro } from "./formas.js?v=32";
-import { material } from "./materiais.js?v=32";
-import { PAD } from "./padroes.js?v=32";
-import { CAT, medida } from "./catalogo.js?v=32";
-import { comPaleta, paleta, BASE } from "./tintas.js?v=32";
-import { D } from "./pecas.js?v=32";
-import "./pecas2.js?v=32";
-import "./pecas3.js?v=32";
-import { RODA } from "./pecas4.js?v=32";
-import { P, nivel, paredeDe, NIVEL, andarDe, poeAndar } from "./planta.js?v=32";
-import { CHUTOU } from "./poses.js?v=32";
-import { TAU, clamp, mist, suave, perseguir, paraMundo } from "./base.js?v=32";
+import { passando } from "./cinema.js?v=33";
+import { Mesh, Group, MeshBasicMaterial, ShaderMaterial, PlaneGeometry, BufferGeometry, BufferAttribute, CanvasTexture, SpriteMaterial, Sprite, AdditiveBlending, Color } from "./tres.js?v=33";
+import { Molde, claro } from "./formas.js?v=33";
+import { material } from "./materiais.js?v=33";
+import { PAD } from "./padroes.js?v=33";
+import { CAT, medida } from "./catalogo.js?v=33";
+import { comPaleta, paleta, BASE } from "./tintas.js?v=33";
+import { D } from "./pecas.js?v=33";
+import "./pecas2.js?v=33";
+import "./pecas3.js?v=33";
+import { RODA } from "./pecas4.js?v=33";
+import { P, nivel, paredeDe, NIVEL, andarDe, poeAndar } from "./planta.js?v=33";
+import { CHUTOU } from "./poses.js?v=33";
+import { TAU, clamp, mist, suave, perseguir, paraMundo } from "./base.js?v=33";
 
 // o telão do cinema: um filme por gênero, desenhado por conta (0 romance, 1 comédia, 2 susto, 3 aventura)
 const FILME = { vs: "varying vec2 v; void main(){ v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",

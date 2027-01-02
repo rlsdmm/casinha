@@ -1,9 +1,9 @@
 // Casinha 3D · joguinho valendo a louça: os dois montam o mesmo jogo da memória ao mesmo tempo, cada um no seu aparelho, e quem demora mais lava.
 //  · o tempo é contado em cada aparelho, desde que as cartas aparecem: internet lenta não atrapalha ninguém
 //  · tudo passa por gente/<aparelho>/jg = { c: partida, est, para, seed, par, ms }. est: chama → topa → joga → fim, ou nao, ou largou. Some quando o aparelho sai
-import { I } from "./icones.js?v=32";
-import { base, novo, botao } from "./carteira.js?v=32";
-import { sorteio } from "./base.js?v=32";
+import { I } from "./icones.js?v=33";
+import { base, novo, botao } from "./carteira.js?v=33";
+import { sorteio } from "./base.js?v=33";
 
 const FIG = ["gato", "cachorro", "bolo", "sol", "carro", "violao", "peixe", "flores", "estrela", "balao", "sorvete", "lua"], NOME = { gato: "gato", cachorro: "cachorro", bolo: "bolo", sol: "sol", carro: "carro", violao: "violão", peixe: "peixe", flores: "flores", estrela: "estrela", balao: "balão", sorvete: "sorvete", lua: "lua" }, PARES = 8, ESPERA = 40000, SUMIU = 7000, agora = () => performance.now();
 export const cartas = seed => { const r = sorteio(seed), mist = L => { for (let i = L.length - 1; i > 0; i--){ const j = Math.floor(r() * (i + 1)); [L[i], L[j]] = [L[j], L[i]]; } return L; }, F = mist(FIG.slice()).slice(0, PARES); return mist([...F, ...F]); };

@@ -1,13 +1,13 @@
 // Casinha 3D · o carro na rua: o desenho dos três modelos, ele chegando e saindo, e a janela de comprar, passear, pintar e vender. As regras ficam em carro.js.
-import { Group, Mesh } from "./tres.js?v=32";
-import { Molde, escuro, claro } from "./formas.js?v=32";
-import { material } from "./materiais.js?v=32";
-import { PAD } from "./padroes.js?v=32";
-import { tapa } from "./asos.js?v=32";
-import { CHAO_FORA } from "./planta.js?v=32";
-import { base, novo, botao } from "./carteira.js?v=32";
-import { reais } from "./precos.js?v=32";
-import { MODELOS, CORES, VAGA, GASOLINA, PINTURA, lugarDoCarro, podeComprar, podeSair, quemSaiDeCarro, revende, naRuaDoCarro } from "./carro.js?v=32";
+import { Group, Mesh } from "./tres.js?v=33";
+import { Molde, escuro, claro } from "./formas.js?v=33";
+import { material } from "./materiais.js?v=33";
+import { PAD } from "./padroes.js?v=33";
+import { tapa } from "./asos.js?v=33";
+import { CHAO_FORA } from "./planta.js?v=33";
+import { base, novo, botao } from "./carteira.js?v=33";
+import { reais } from "./precos.js?v=33";
+import { MODELOS, CORES, VAGA, GASOLINA, PINTURA, lugarDoCarro, podeComprar, podeSair, quemSaiDeCarro, revende, naRuaDoCarro } from "./carro.js?v=33";
 
 const LIMPO = "#bfe4ea", CROMO = "#eef1f4", PNEU = "#38343f", BARRO = "#9a7350", W = Math.PI / 2;
 // tudo olhando pra +z; w = largura, l = comprimento, r = raio da roda, a = altura do fundo, e = onde ficam as rodas

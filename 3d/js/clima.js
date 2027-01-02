@@ -2,12 +2,12 @@
 //  · quase nada é guardado: o tempo de cada dia sai da semente da rua (e.rua.sem) e do número do dia, então os dois aparelhos veem a mesma chuva e dá pra fazer previsão que sempre acerta
 //  · e.semclima = o jogador desligou chuva e neve · e.bon = { x, z, em } o boneco de neve do quintal, que derrete com a neve
 //  · o dia do jogo vira às 5h. As estações seguem as datas de festas.js: carnaval no verão, São João no inverno, Dia das Crianças na primavera, Natal no verão de novo
-import { hash, clamp, suave } from "./base.js?v=32";
-import { LOTE, PORTAO, P, Q, OX, OZ, NI, lugar } from "./planta.js?v=32";
-import { usoDe } from "./catalogo.js?v=32";
-import { ACOES, faz } from "./acoes.js?v=32";
-import { dataDe, ANO } from "./festas.js?v=32";
-import { naViagem } from "./destinos.js?v=32";
+import { hash, clamp, suave } from "./base.js?v=33";
+import { LOTE, PORTAO, P, Q, OX, OZ, NI, lugar } from "./planta.js?v=33";
+import { usoDe } from "./catalogo.js?v=33";
+import { ACOES, faz } from "./acoes.js?v=33";
+import { dataDe, ANO } from "./festas.js?v=33";
+import { naViagem } from "./destinos.js?v=33";
 
 const DIA = 1440, NADA = { k: "sol", f: 0, n: 0, neve: 0, molhado: 0 };
 export const ESTACOES = { verao: { nome: "Verão", ic: "sol", chega: "O verão chegou. Dias quentes, com pancada de chuva no fim da tarde" }, outono: { nome: "Outono", ic: "folhaseca", chega: "O outono chegou, e as folhas começaram a mudar de cor" }, inverno: { nome: "Inverno", ic: "neve", chega: "O inverno chegou. Pode até nevar" }, primavera: { nome: "Primavera", ic: "flor", chega: "A primavera chegou, e o jardim está florido" } };
