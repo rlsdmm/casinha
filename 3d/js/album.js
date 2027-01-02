@@ -5,10 +5,11 @@
 import { I } from "./icones.js?v=32";
 import { base, novo, botao } from "./carteira.js?v=32";
 import { espera } from "./fio.js?v=32";
+import { guardado } from "./base.js?v=32";
 import { diaDaSemana } from "./vida.js?v=32";
 
 export const MAX = 60, LEGENDA = 60;
-const PESO = 90000, SO = "so", ehFoto = t => typeof t === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t);
+const PESO = 90000, SO = guardado.criativo ? "criativo" : "so", ehFoto = t => typeof t === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(t);
 
 // ---- a gaveta deste aparelho
 let banco = null;

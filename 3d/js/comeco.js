@@ -18,7 +18,7 @@ const OPCOES = [
 const LUGAR = { predio: [[4.6, 26.6, 0], [3.4, 27.6, .8], [5.6, 26.2, -.5], [4.4, 29.9, .6], [7.3, 29.6, -.8], [3.9, 26, 0]], terreno: [[6.6, 7.4, 0], [5.3, 6.9, .6], [7.7, 6.6, -.5], [4.3, 7.6, .8], [8.8, 7.4, -.8], [6.4, 6, 0]], casinha: [[6.2, 7.6, -.6], [5.2, 6.2, .8], [7.4, 6.9, -1.6], [6.5, 10.4, 0], [5.4, 10.6, .4], [7.6, 10.6, -.4]] };
 
 export function escolheComeco(){
-  const ja = guardado.le("comeco"); if (OPCOES.some(o => o.id === ja)) return Promise.resolve(ja); const tinha = !!guardado.le("casa");
+  const ja = guardado.le("comeco"); if (guardado.criativo){ if (!ja || !guardado.le("casa")){ casa("terreno").faz(); guardado.grava("casa", serializa()); guardado.grava("comeco", "criativo"); } return Promise.resolve("criativo"); } if (OPCOES.some(o => o.id === ja)) return Promise.resolve(ja); const tinha = !!guardado.le("casa");
   return new Promise(ok => {
     const d = document.getElementById("comeco"), h = novo("header"), t = novo("h2", "", "Como vocês querem começar?"), c = novo("section"), fim = o => { if (o.din){ const v = guardado.le("casa"); if (v) guardado.grava("casa-antes", v); casa(o.casa).faz(); guardado.grava("casa", serializa()); } guardado.grava("comeco", o.id); d.close(); ok(o.id); };
     d.textContent = ""; t.id = "tcomeco"; h.append(t); d.append(h, c);
@@ -30,7 +30,7 @@ export function escolheComeco(){
 // ---- antes da casa, as pessoas. Devolve { L, lacos } ou nada (a família pronta)
 const le = k => { try { const q = JSON.parse(guardado.le(k)); return q && Array.isArray(q.L) && q.L.length && Array.isArray(q.lacos) ? q : null; } catch (e){ return null; } };
 export async function escolheGente(){
-  const ja = guardado.le("comeco"); if (OPCOES.some(o => o.id === ja)) return le("personagens"); const antes = le("personagens-antes"); let feita = le("personagens");
+  const ja = guardado.le("comeco"); if (ja === "criativo" || OPCOES.some(o => o.id === ja)) return le("personagens"); const antes = le("personagens-antes"); let feita = le("personagens");
   for (;;){
     const r = feita ? "continua" : await new Promise(ok => {
       const d = document.getElementById("comeco"), h = novo("header"), t = novo("h2", "", "Quem vai morar na casinha?"), c = novo("section"); d.textContent = ""; t.id = "tcomeco"; h.append(t); d.append(h, c);
@@ -43,5 +43,6 @@ export async function escolheGente(){
 }
 // a família acabou de nascer: põe cada um no lugar e o dinheiro no bolso
 export function comeca(estado, id){
-  const o = OPCOES.find(q => q.id === id); if (!o || !o.din) return estado; estado.din = { g: o.din }; estado.trab = {}; estado.fam.forEach((q, i) => { const [x, z, ry] = LUGAR[id][i % 6]; Object.assign(estado.p[q], { x, z, ry }); }); return estado;
+  // criativo: terreno vazio, tudo de graça, sem imprevistos, e o tempo parado até a casa ficar pronta
+  const o = id === "criativo" ? { livre: 1 } : OPCOES.find(q => q.id === id); if (!o || !o.din && !o.livre) return estado; if (o.livre){ estado.vel = 0; estado.calmo = 1; id = "terreno"; } else { estado.din = { g: o.din }; estado.trab = {}; } estado.fam.forEach((q, i) => { const [x, z, ry] = LUGAR[id][i % 6]; Object.assign(estado.p[q], { x, z, ry }); }); return estado;
 }
